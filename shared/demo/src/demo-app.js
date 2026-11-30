@@ -45,7 +45,12 @@
       type: 'explain',
       dir: 'data-to-text',
       obj: ['Cii', 'Aii'],
-      prompt: '<strong>Graph → Words:</strong> Look at the data from a roller-coaster cart: at 0 m height its kinetic energy is 196 J; at 4 m height its kinetic energy is 118 J; at 10 m height its kinetic energy is 0 J. Describe the pattern and explain it using energy transformation.',
+      prompt: '<strong>Table → Words:</strong> Look at the measurements from a roller-coaster cart in the table below. Describe the pattern and explain it using energy transformation.',
+      dataTable: {
+        title: 'Roller-coaster cart height and kinetic energy',
+        cols: ['Height (m)', 'Kinetic energy (J)'],
+        rows: [['0', '196'], ['4', '118'], ['10', '0']]
+      },
       words: ['decreases', 'height', 'kinetic energy', 'gravitational potential energy'],
       starters: ['As the height increases, the kinetic energy…', 'This happens because the kinetic energy transforms into…'],
       minWords: 10,

@@ -94,6 +94,7 @@
 
       return `<div class="ws-block">
         <div style="font-weight:700;margin-bottom:4px">Q${idx + 1}. ${q.prompt} <span style="font-weight:400;color:#555">(${maxPts} ${maxPts === 1 ? 'mark' : 'marks'})</span>${strandNote}</div>
+        ${WAB.questions.renderDataTableHTML(q.dataTable)}
         ${body}
       </div>`;
     }).join('');

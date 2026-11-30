@@ -271,6 +271,21 @@ body.journal-open .sh-main { margin-right: 0; }
 }
 
 /* ---- Questions & Graph-Pick ---- */
+.sh-data-table-wrap { margin: 10px 0 12px; overflow-x: auto; }
+.sh-data-table {
+  width: 100%; max-width: 460px; border-collapse: collapse;
+  background: #fff; font-size: .92rem; border-radius: 8px; overflow: hidden;
+}
+.sh-data-table caption {
+  text-align: left; font-weight: 700; font-size: .88rem; color: var(--muted);
+  margin-bottom: 5px;
+}
+.sh-data-table th, .sh-data-table td {
+  padding: 7px 11px; border: 1px solid var(--line); text-align: left;
+}
+.sh-data-table th { background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; }
+.sh-data-table td { font-family: var(--f-num); }
+
 .q-card {
   background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius);
   padding: 16px; margin-bottom: 14px;
@@ -1182,7 +1197,16 @@ window.__WAB_TEST_MODE = true;
 
     function scan(root) {
       if (!root) return;
-      const seen = new Set();
+      const seenByBlock = new WeakMap();
+      const blockOf = n => n.parentElement?.closest('.q-card, .sh-card, section, main') || root;
+      const getSeen = blk => {
+        if (!seenByBlock.has(blk)) {
+          const s = new Set();
+          blk.querySelectorAll('.sh-gloss[data-gloss]').forEach(el => s.add(el.dataset.gloss));
+          seenByBlock.set(blk, s);
+        }
+        return seenByBlock.get(blk);
+      };
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode(n) {
           const p = n.parentElement;
@@ -1193,6 +1217,7 @@ window.__WAB_TEST_MODE = true;
       const nodes = [];
       while (walker.nextNode()) nodes.push(walker.currentNode);
       nodes.forEach(node => {
+        const seen = getSeen(blockOf(node));
         re.lastIndex = 0;
         const text = node.nodeValue;
         let m, last = 0, frag = null;
@@ -1569,6 +1594,18 @@ window.__WAB_TEST_MODE = true;
     }
   }
 
+  function renderDataTableHTML(dt) {
+    if (!dt || !Array.isArray(dt.cols) || !Array.isArray(dt.rows)) return '';
+    const { esc } = WAB.core;
+    return `<div class="sh-data-table-wrap">
+      <table class="sh-data-table">
+        ${dt.title ? `<caption>${esc(dt.title)}</caption>` : ''}
+        <thead><tr>${dt.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${dt.rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  }
+
   /* ---- Render a single interactive question card (one-go lock) ---- */
   function renderQuestionCard(q, opts) {
     const { esc, shuffled, parseNum, near } = WAB.core;
@@ -1725,6 +1762,7 @@ window.__WAB_TEST_MODE = true;
           ${pill}
         </div>
         <div style="font-size:1.03rem;font-weight:600;margin-bottom:8px">${q.prompt}</div>
+        ${renderDataTableHTML(q.dataTable)}
         ${inner}
         ${sureHtml}
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px">
@@ -1850,7 +1888,7 @@ window.__WAB_TEST_MODE = true;
 
   WAB.questions = {
     SYNONYM_GROUPS, normWord, expandSynonyms, matchSynonym,
-    renderMiniGraphSVG, QLABEL, qMarks, renderQuestionCard,
+    renderMiniGraphSVG, renderDataTableHTML, QLABEL, qMarks, renderQuestionCard,
     TWO_WAY_PAIRS, validateQuestionPlan
   };
 })(window);
@@ -2474,6 +2512,7 @@ window.__WAB_TEST_MODE = true;
 
       return `<div class="ws-block">
         <div style="font-weight:700;margin-bottom:4px">Q${idx + 1}. ${q.prompt} <span style="font-weight:400;color:#555">(${maxPts} ${maxPts === 1 ? 'mark' : 'marks'})</span>${strandNote}</div>
+        ${WAB.questions.renderDataTableHTML(q.dataTable)}
         ${body}
       </div>`;
     }).join('');
@@ -2868,7 +2907,12 @@ window.__WAB_TEST_MODE = true;
       type: 'explain',
       dir: 'data-to-text',
       obj: ['Cii', 'Aii'],
-      prompt: '<strong>Graph → Words:</strong> Look at the data from a roller-coaster cart: at 0 m height its kinetic energy is 196 J; at 4 m height its kinetic energy is 118 J; at 10 m height its kinetic energy is 0 J. Describe the pattern and explain it using energy transformation.',
+      prompt: '<strong>Table → Words:</strong> Look at the measurements from a roller-coaster cart in the table below. Describe the pattern and explain it using energy transformation.',
+      dataTable: {
+        title: 'Roller-coaster cart height and kinetic energy',
+        cols: ['Height (m)', 'Kinetic energy (J)'],
+        rows: [['0', '196'], ['4', '118'], ['10', '0']]
+      },
       words: ['decreases', 'height', 'kinetic energy', 'gravitational potential energy'],
       starters: ['As the height increases, the kinetic energy…', 'This happens because the kinetic energy transforms into…'],
       minWords: 10,

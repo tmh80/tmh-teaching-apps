@@ -264,6 +264,21 @@ body.journal-open .sh-main { margin-right: 0; }
 }
 
 /* ---- Questions & Graph-Pick ---- */
+.sh-data-table-wrap { margin: 10px 0 12px; overflow-x: auto; }
+.sh-data-table {
+  width: 100%; max-width: 460px; border-collapse: collapse;
+  background: #fff; font-size: .92rem; border-radius: 8px; overflow: hidden;
+}
+.sh-data-table caption {
+  text-align: left; font-weight: 700; font-size: .88rem; color: var(--muted);
+  margin-bottom: 5px;
+}
+.sh-data-table th, .sh-data-table td {
+  padding: 7px 11px; border: 1px solid var(--line); text-align: left;
+}
+.sh-data-table th { background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; }
+.sh-data-table td { font-family: var(--f-num); }
+
 .q-card {
   background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius);
   padding: 16px; margin-bottom: 14px;

@@ -190,7 +190,16 @@
 
     function scan(root) {
       if (!root) return;
-      const seen = new Set();
+      const seenByBlock = new WeakMap();
+      const blockOf = n => n.parentElement?.closest('.q-card, .sh-card, section, main') || root;
+      const getSeen = blk => {
+        if (!seenByBlock.has(blk)) {
+          const s = new Set();
+          blk.querySelectorAll('.sh-gloss[data-gloss]').forEach(el => s.add(el.dataset.gloss));
+          seenByBlock.set(blk, s);
+        }
+        return seenByBlock.get(blk);
+      };
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode(n) {
           const p = n.parentElement;
@@ -201,6 +210,7 @@
       const nodes = [];
       while (walker.nextNode()) nodes.push(walker.currentNode);
       nodes.forEach(node => {
+        const seen = getSeen(blockOf(node));
         re.lastIndex = 0;
         const text = node.nodeValue;
         let m, last = 0, frag = null;

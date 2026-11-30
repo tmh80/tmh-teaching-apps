@@ -151,6 +151,18 @@
     }
   }
 
+  function renderDataTableHTML(dt) {
+    if (!dt || !Array.isArray(dt.cols) || !Array.isArray(dt.rows)) return '';
+    const { esc } = WAB.core;
+    return `<div class="sh-data-table-wrap">
+      <table class="sh-data-table">
+        ${dt.title ? `<caption>${esc(dt.title)}</caption>` : ''}
+        <thead><tr>${dt.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${dt.rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  }
+
   /* ---- Render a single interactive question card (one-go lock) ---- */
   function renderQuestionCard(q, opts) {
     const { esc, shuffled, parseNum, near } = WAB.core;
@@ -307,6 +319,7 @@
           ${pill}
         </div>
         <div style="font-size:1.03rem;font-weight:600;margin-bottom:8px">${q.prompt}</div>
+        ${renderDataTableHTML(q.dataTable)}
         ${inner}
         ${sureHtml}
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px">
@@ -432,7 +445,7 @@
 
   WAB.questions = {
     SYNONYM_GROUPS, normWord, expandSynonyms, matchSynonym,
-    renderMiniGraphSVG, QLABEL, qMarks, renderQuestionCard,
+    renderMiniGraphSVG, renderDataTableHTML, QLABEL, qMarks, renderQuestionCard,
     TWO_WAY_PAIRS, validateQuestionPlan
   };
 })(window);

@@ -46,6 +46,12 @@ function checkPlan(sections, opts = {}) {
       if (!Array.isArray(q.obj) || !q.obj.length) errors.push(`[${sec.id}/${q.id}] Missing MYP obj tag.`);
       if (!q.model && !q.feedback) errors.push(`[${sec.id}/${q.id}] Missing model answer/feedback.`);
       if (!q.dir) warnings.push(`[${sec.id}/${q.id}] Missing dir tag.`);
+      if (!q.dataTable && typeof q.prompt === 'string') {
+        const pairs = q.prompt.match(/\b\d+(?:\.\d+)?\s*(?:m|cm|km|s|kg|g|J|N|V|A|°C|W|kWh)\b/g) || [];
+        if (pairs.length >= 6) {
+          warnings.push(`[${sec.id}/${q.id}] Prompt has ${pairs.length} inline measurements without a dataTable. Whenever >2 comparative data points are provided, always use a table.`);
+        }
+      }
       if (q.type === 'mcq' && Array.isArray(q.options) && typeof q.answer === 'number') {
         const rightLen = String(q.options[q.answer] || '').length;
         const others = q.options.filter((_, idx) => idx !== q.answer).map(o => String(o).length);
