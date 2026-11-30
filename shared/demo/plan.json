@@ -1,0 +1,16 @@
+{
+  "sections": [
+    {
+      "id": "sec_energy",
+      "title": "Energy Transformations & Two-Way Data Check",
+      "questions": [
+        { "id": "q1_graphpick", "type": "graph-pick", "dir": "text-to-data", "obj": ["Aiii", "Cii"], "model": "Upward-sloping linear graph." },
+        { "id": "q2_explain",   "type": "explain",    "dir": "data-to-text", "obj": ["Cii", "Aii"],  "model": "As height increases, kinetic energy decreases into GPE." },
+        { "id": "q3_gap",       "type": "gap",        "dir": "scenario-to-model", "obj": ["Ai"],     "model": "thermal; stays the same." },
+        { "id": "q4_reason",    "type": "reason",     "dir": "model-to-scenario", "obj": ["Aii", "Aiii"], "model": "Liam is right because 10 J + 90 J = 100 J." },
+        { "id": "q5_fix",       "type": "fix",        "dir": "method-to-variables", "obj": ["Bi", "Aii"], "model": "Use g = 9.8 N/kg instead of 10." },
+        { "id": "q6_num",       "type": "num",        "dir": "question-to-method", "obj": ["Aii"],   "model": "4 * 9.8 * 2.5 = 98 J." }
+      ]
+    }
+  ]
+}

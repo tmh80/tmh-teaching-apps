@@ -79,7 +79,11 @@ When Tom batches feedback (a list, or artifact comments), make a task list from 
 
 ## 4. The shared lab shell
 
-Reuse these components across sims instead of rebuilding them. If a `shell/` folder already exists, copy it in and adapt the theme; if not, build them as reusable modules the first time.
+Reuse the plug-and-play modules in `shared/` (`shell-tokens.css`, `shell-core.js`, `shell-flow.js`, `shell-tools.js`, `shell-scaffolding.js`, `shell-questions.js`, `shell-literacy.js`, `shell-worksheet.js`, `shell-teacher.js`, `table-graph-maker.js`, and `build-app.js`) instead of rebuilding them per app. See `shared/README.md` and `shared/demo/` for the working reference.
+
+- **Literacy skill builder (`shared/shell-literacy.js`):** use for CER paragraph building (Read it → Mark it → Weak vs Strong → Write it) and in-app science article reading (Science & Application + Criterion D factor tagging across Environment, Society, Economy, and UN SDGs 1–17 with a live Evidence Board).
+- **Opt-in Challenge Level scaffolding (`shared/shell-scaffolding.js`):** optional 4-level system (Developing, Proficient, Mastering, Einstein) ported from Paper Plane Lab. Turn it on for Review/Check sections, open experiments/investigations, or CER/Criterion D writing tasks where students choose their scaffold level with a matching grade cap (Grade 6 bands only; Grade 7/8 MYP 1–8).
+- **Two-Way Skill Rule (`shared/check-plan.js`):** every core skill must be built and tested in at least two directions (e.g. `data-to-text` paired with `text-to-data` via `graph-pick` or `sketch`). See `wab-sim-review-questions` §4a-3.
 
 - **Info cards:** small dismissible cards over the scene that deliver teaching content.
 - **Journal:** every info card and key result is saved to a persistent journal the student can reopen from anywhere.

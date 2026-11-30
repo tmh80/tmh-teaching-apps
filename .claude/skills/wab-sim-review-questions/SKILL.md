@@ -69,13 +69,20 @@ Plan questions from their purpose, then pick a type from this bank. The aim is t
 | Observe | **Reading table / Freeze-frame table** (`freeze`) | one row per set-up or moment; pauses the sim at each moment listed (the row fills itself in), types the readings and the state (e.g. speeding up / steady / slowing down) | 1 per cell | table; key shows example values "students' will differ" and the scheme marks for consistency |
 | Observe | **Tap the moment** (`spot`) | taps a point on a graph ("where were the forces first balanced?") or a part of a picture ("tap the bulb that goes out", "tap the feature that helps it keep warm") | 1 per target | "mark an X"; key shades the region |
 | Observe | **Sketch the graph** (`sketch`) | sets a dot per time column to sketch a graph, usually as a prediction before a run; checked by shape features ("starts at zero", "levels off") | 1 per feature check | blank grid; key draws the model and lists the checks |
+| Observe (Reverse) | **Match the graph** (`graph-pick`) | reads a short description of a data set and picks the matching graph from 4 same-axis SVG graphs (words → graph) | 1 | 2×2 grid of lettered graphs |
 | Maths | **Calculate** (`num`) | number + unit picker, "Need a clue?" hint ladder, worked answer | 1 in the sim, 2 on paper | working box + answer |
 | Produce | **Draw it / build it** (`fbd`, drawing pad, builders) | builds a diagram, model or circuit; checks as chips; exemplar shown after | 1 per check | dashed drawing box |
 | Produce | **Explain it** (`explain`) | writes an answer with "Words to use"; self-ticks a checklist against the model answer | 1 per point | ruled lines |
 | Add-on | **How sure are you?** (`sure: true` on choose one, answer and reason, choose the words) | picks Guessing / Fairly sure / Certain before Check; not marked; the feedback page lists "certain but wrong" answers for Tom | 0 | small three-box line |
 
-**The question plan (do this before writing any questions).** For each section, write a short table in the brief or the chapter script: key idea or misconception → type → Learn step or Check. It passes when:
+**The question plan (do this before writing any questions).** For each section, write a short table in the brief or the chapter script: key idea or misconception → type → direction (`dir`) → Learn step or Check. Run `node shared/check-plan.js` on the plan. It passes when:
 - the Check uses **at least five different types**, with at least one from each of *misconception*, *observe* and *produce*, no more than two *choose one*, and never two of the same type in a row;
+- **Hard rule — Two-Way Skill Building:** every core skill must be grown and tested in **at least two directions** (forward and reversed), tagged with `dir`:
+  - Data & graphs: pair `data-to-text` (describe a graph/table) with `text-to-data` (`graph-pick` or `sketch` from a written description);
+  - CER & arguments: pair `evidence-to-claim` with `claim-to-evidence` (picking valid evidence for a given claim);
+  - Inquiry design (Crit B): pair `question-to-method` with `method-to-variables` (deducing IV/DV/question from a given method or table);
+  - Criterion D impacts: pair `article-to-factors` (tagging impacts in an article) with `claim-to-factors` (selecting evidence across Environment / Society / Economy / SDGs for a decision);
+  - Models & diagrams (Crit A): pair `scenario-to-model` with `model-to-scenario` (matching a real-world story to a diagram/FBD/model).
 - every key idea has at least one typed, ordered, sketched, built or written answer (not only choice questions);
 - every listed misconception is targeted at least twice, in different contexts;
 - every Learn step that runs the sim asks an *observe* question about that run before any *explain* question;

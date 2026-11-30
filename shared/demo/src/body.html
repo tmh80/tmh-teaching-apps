@@ -1,0 +1,32 @@
+<header class="sh-topbar no-print">
+  <div class="sh-brand">
+    <span>⚡ WAB Shared Shell Demo</span>
+    <span id="whoSlot"></span>
+  </div>
+  <div class="sh-top-actions">
+    <button type="button" class="btn mini" id="tourBtn">❓ How it works</button>
+    <button type="button" class="btn mini" id="journalBtn">📓 Journal</button>
+    <button type="button" class="btn mini" id="wsBtn">📄 Make my worksheet</button>
+    <button type="button" class="btn mini soft" id="teacherNavBtn">👩‍🏫 For teachers</button>
+  </div>
+</header>
+
+<div class="sh-layout">
+  <main class="sh-main" id="mainRoot">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px" id="navTabs">
+      <button type="button" class="btn primary" data-tab="questions">1. Two-Way Questions</button>
+      <button type="button" class="btn" data-tab="cer">2. CER Skill Builder</button>
+      <button type="button" class="btn" data-tab="article">3. Criterion D Article Reader</button>
+      <button type="button" class="btn" data-tab="teacher">4. Teacher &amp; Toddle Page</button>
+    </div>
+
+    <div id="levelBadgeSlot" style="margin-bottom:10px"></div>
+    <div id="progressBar" class="sh-progress-bar"></div>
+    <div id="levelPickerSlot"></div>
+
+    <section id="tab-questions"></section>
+    <section id="tab-cer" hidden></section>
+    <section id="tab-article" hidden></section>
+    <section id="tab-teacher" hidden></section>
+  </main>
+</div>

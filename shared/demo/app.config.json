@@ -1,0 +1,7 @@
+{
+  "title": "Shell Demo — Energy & EVs",
+  "outFile": "Shell-Demo-offline.html",
+  "modules": ["core", "flow", "tools", "scaffolding", "questions", "literacy", "worksheet", "teacher"],
+  "body": "src/body.html",
+  "js": ["src/demo-app.js"]
+}
