@@ -2738,7 +2738,12 @@ body.journal-open .sh-main { margin-right: 0; }
     }
 
     lines.push('', 'FEEDBACK STYLE');
-    lines.push('Give the score with a brief breakdown, 1–2 specific strengths quoting the student, and 1 next step with a hint rather than the answer.');
+    lines.push('Feedback must always be STATED as short bullet points — do NOT write full-sentence paragraphs. Use this exact format:');
+    lines.push('Your score: X/Y');
+    lines.push('Highlights:');
+    lines.push('- (1 to 2 short stated points — e.g. "Calculating an atom\'s weight and charge")');
+    lines.push('Next steps:');
+    lines.push('- (1 short stated point, or 2 if suitable — e.g. "Static discharge needs a conductor, not an insulator". If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")');
 
     if (strands.length) {
       lines.push('', isG6 ? 'MYP BANDS (Year 1 — report bands only, never numbers or /8)' : 'MYP LEVELS (Year 3 Sciences)');
