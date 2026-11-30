@@ -423,10 +423,10 @@ const RD = [
   ['readN', 'Normal force', 'normal', 'v', f => fmt(f.N, 1) + ' N'],
   ['readM', 'Mass', 'mass', '', f => fmt(f.m, 0) + ' kg'],
   ['readRes', 'Resultant force', 'resultant', 'res', f => Math.abs(f.net) < .5 ? '0 N (balanced)' : fmt(Math.abs(f.net), 1) + ' N ' + (f.net > 0 ? '→' : '←')],
-  ['readA', 'Acceleration', 'acceleration', '', f => fmt(f.a, 2) + ' m/s²'],
-  ['readV', 'Velocity', 'velocity', '', () => fmt(S.v, 2) + ' m/s'],
+  ['readA', 'Acceleration', 'acceleration', '', f => Math.abs(f.a) < 0.005 ? '0 m/s²' : fmt(Math.abs(f.a), 2) + ' m/s² ' + (f.a > 0 ? '→' : '←')],
+  ['readV', 'Velocity', 'velocity', '', () => Math.abs(S.v) < 0.005 ? '0 m/s' : fmt(Math.abs(S.v), 2) + ' m/s ' + (S.v > 0 ? '→' : '←')],
   ['readD', 'Braking distance', 'brakingdist', '', () => S.brakeFrom == null ? '0.00 m' : fmt(S.x - S.brakeFrom, 2) + ' m'],
-  ['readAV', 'Astronaut velocity', 'velocity', '', () => fmt(S.flags.tether ? -S.avPeak : S.av, 2) + ' m/s'],   // the tether stops the astronaut; the readout keeps the speed they pushed off at
+  ['readAV', 'Astronaut velocity', 'velocity', '', () => { const av = S.flags.tether ? -S.avPeak : S.av; return Math.abs(av) < 0.005 ? '0 m/s' : fmt(Math.abs(av), 2) + ' m/s ' + (av > 0 ? '→' : '←'); }],   // the tether stops the astronaut; the readout keeps the speed they pushed off at
   ['readAM', 'Astronaut mass', 'mass', '', () => fmt(S.astro, 0) + ' kg']
 ];
 function buildReads() {

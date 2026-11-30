@@ -51,7 +51,7 @@ function runEnd(why) {
   const R = runsAll(), i = R.findIndex(r => r.n === RUN.n && r.at === RUN.at); if (i >= 0) R[i] = RUN; dbSet('runs', R); RUN = null; RUNDIRTY = 1;
 }
 /* the sentence a student reads */
-const m2 = v => fmt(v, 2) + ' m', ms = v => fmt(v, 2) + ' m/s', NN = v => fmt(v, v < 100 && v % 1 ? 1 : 0) + ' N';
+const m2 = v => fmt(v, 2) + ' m', ms = v => Math.abs(v) < 0.005 ? '0 m/s' : fmt(Math.abs(v), 2) + ' m/s' + (v < 0 ? ' ←' : ''), NN = v => fmt(v, v < 100 && v % 1 ? 1 : 0) + ' N';
 const SNOWPH = { snow0: 'with friction switched off', snow: 'on packed snow', powder: 'on fresh powder' };
 function sledText(r) {
   const hk = `${r.nR} husk${r.nR === 1 ? 'y' : 'ies'}`, live = r.live && r.out === 'running';
