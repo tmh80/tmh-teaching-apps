@@ -4,17 +4,17 @@ const path = require('path');
 let mainWindow;
 
 /* Panel width targets */
-const PANEL_WIDTHS = { 0: 480, 1: 480, 2: 860, 3: 1260, manage: 1100 };
+const PANEL_WIDTHS = { 0: 760, 1: 860, 2: 1120, 3: 1380, 4: 1520, manage: 1240 };
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 480,
-    height: 720,
-    minWidth: 340,
-    minHeight: 400,
+    width: 1080,
+    height: 760,
+    minWidth: 680,
+    minHeight: 480,
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 12, y: 12 },
-    backgroundColor: '#f8f9fb',
+    backgroundColor: '#f3ede2',
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
