@@ -120,49 +120,64 @@ export function createStarterScienceRoom() {
   return {
     id: 'room-starter-lab',
     name: 'Science Lab 204',
-    width: 1080,
-    height: 680,
+    width: 1180,
+    height: 660,
     flooring: 'lab-tile',
     tableStyle: 'oak',
+    seatRoleLabels: {},
     backgroundItems: [
-      { id: 'bg-board', type: 'board', x: 350, y: 26, rotation: 0 },
+      { id: 'bg-board', type: 'board', x: 380, y: 24, rotation: 0 },
       { id: 'bg-door', type: 'door', x: 24, y: 24, rotation: 0 },
       { id: 'bg-win1', type: 'window', x: 14, y: 180, rotation: 0 },
       { id: 'bg-win2', type: 'window', x: 14, y: 360, rotation: 0 },
-      { id: 'bg-sink-ctr', type: 'sink-counter', x: 982, y: 130, rotation: 0 },
-      { id: 'bg-aqua', type: 'aquarium', x: 42, y: 586, rotation: 0 },
-      { id: 'bg-plant', type: 'plant-monstera', x: 980, y: 580, rotation: 0 },
-      { id: 'bg-shelf', type: 'bookshelf', x: 940, y: 26, rotation: 0 },
+      { id: 'bg-sink-ctr', type: 'sink-counter', x: 1082, y: 130, rotation: 0 },
+      { id: 'bg-aqua', type: 'aquarium', x: 42, y: 566, rotation: 0 },
+      { id: 'bg-plant', type: 'plant-monstera', x: 1080, y: 560, rotation: 0 },
+      { id: 'bg-shelf', type: 'bookshelf', x: 1030, y: 24, rotation: 0 },
     ],
     movableItems: [
-      { id: 'mv-tdesk', type: 'teacher-desk', x: 730, y: 38, rotation: 0, style: 'oak' },
+      { id: 'mv-tdesk', type: 'teacher-desk', x: 800, y: 34, rotation: 0, style: 'oak' },
+    ],
+    tables: [
+      // Horizontal 4-seat table (2+2 facing across table)
+      { id: 'tbl-1', variant: '4-table', seatCount: 4, x: 244, y: 222, rotation: 0, style: 'oak', isWorkbench: false },
+      // Vertical 4-seat table (rotated 90° — chairs left & right, upright horizontal names!)
+      { id: 'tbl-2', variant: '4-table', seatCount: 4, x: 572, y: 274, rotation: 90, style: 'oak', isWorkbench: false },
+      // Horizontal 3-seat bench
+      { id: 'tbl-3', variant: '3-bench', seatCount: 3, x: 266, y: 472, rotation: 0, style: 'slate', isWorkbench: true },
     ],
     seats: [
-      // 4-seat Pod (Bench 1)
-      { id: 'st-1', kind: 'rect', groupId: 'grp-1', x: 96,  y: 168, rotation: 0, style: 'oak', tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      { id: 'st-2', kind: 'rect', groupId: 'grp-1', x: 236, y: 168, rotation: 0, style: 'oak', tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      { id: 'st-3', kind: 'rect', groupId: 'grp-1', x: 96,  y: 236, rotation: 0, style: 'oak', tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      { id: 'st-4', kind: 'rect', groupId: 'grp-1', x: 236, y: 236, rotation: 0, style: 'oak', tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      // 3-seat Horizontal (Bench 2)
-      { id: 'st-5', kind: 'rect', groupId: 'grp-2', x: 480, y: 168, rotation: 0, style: 'oak', tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      { id: 'st-6', kind: 'rect', groupId: 'grp-2', x: 620, y: 168, rotation: 0, style: 'oak', tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      { id: 'st-7', kind: 'rect', groupId: 'grp-2', x: 760, y: 168, rotation: 0, style: 'oak', tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      // Snapped 2-trapezoid Hexagon (Hex Lab A — 6 seats!)
-      { id: 'st-t1-0', kind: 'trap-seat', trapId: 'trap-1', slotIndex: 0, groupId: 'grp-3', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      { id: 'st-t1-1', kind: 'trap-seat', trapId: 'trap-1', slotIndex: 1, groupId: 'grp-3', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      { id: 'st-t1-2', kind: 'trap-seat', trapId: 'trap-1', slotIndex: 2, groupId: 'grp-3', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      { id: 'st-t2-0', kind: 'trap-seat', trapId: 'trap-2', slotIndex: 0, groupId: 'grp-3', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      { id: 'st-t2-1', kind: 'trap-seat', trapId: 'trap-2', slotIndex: 1, groupId: 'grp-3', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
-      { id: 'st-t2-2', kind: 'trap-seat', trapId: 'trap-2', slotIndex: 2, groupId: 'grp-3', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      // Table 1 (4 seats: A, B, C, D)
+      { id: 'st-1', kind: 'table-seat', tableId: 'tbl-1', slotIndex: 0, groupId: 'grp-1', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-2', kind: 'table-seat', tableId: 'tbl-1', slotIndex: 1, groupId: 'grp-1', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-3', kind: 'table-seat', tableId: 'tbl-1', slotIndex: 2, groupId: 'grp-1', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-4', kind: 'table-seat', tableId: 'tbl-1', slotIndex: 3, groupId: 'grp-1', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      // Table 2 (4 seats rotated 90°: A, B, C, D)
+      { id: 'st-5', kind: 'table-seat', tableId: 'tbl-2', slotIndex: 0, groupId: 'grp-2', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-6', kind: 'table-seat', tableId: 'tbl-2', slotIndex: 1, groupId: 'grp-2', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-7', kind: 'table-seat', tableId: 'tbl-2', slotIndex: 2, groupId: 'grp-2', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-8', kind: 'table-seat', tableId: 'tbl-2', slotIndex: 3, groupId: 'grp-2', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      // Lab Bench 3 (3 seats: A, B, C)
+      { id: 'st-9',  kind: 'table-seat', tableId: 'tbl-3', slotIndex: 0, groupId: 'grp-3', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-10', kind: 'table-seat', tableId: 'tbl-3', slotIndex: 1, groupId: 'grp-3', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-11', kind: 'table-seat', tableId: 'tbl-3', slotIndex: 2, groupId: 'grp-3', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      // Snapped 2-trapezoid Hexagon (Hex Table 4 — 6 seats: A–F)
+      { id: 'st-t1-0', kind: 'trap-seat', trapId: 'trap-1', slotIndex: 0, groupId: 'grp-4', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-t1-1', kind: 'trap-seat', trapId: 'trap-1', slotIndex: 1, groupId: 'grp-4', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-t1-2', kind: 'trap-seat', trapId: 'trap-1', slotIndex: 2, groupId: 'grp-4', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-t2-0', kind: 'trap-seat', trapId: 'trap-2', slotIndex: 0, groupId: 'grp-4', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-t2-1', kind: 'trap-seat', trapId: 'trap-2', slotIndex: 1, groupId: 'grp-4', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
+      { id: 'st-t2-2', kind: 'trap-seat', trapId: 'trap-2', slotIndex: 2, groupId: 'grp-4', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
     ],
     trapezoids: [
-      { id: 'trap-1', x: 640, y: 390, rotation: 0,   seatCount: 3, style: 'oak' },
-      { id: 'trap-2', x: 640, y: 508, rotation: 180, seatCount: 3, style: 'oak' },
+      { id: 'trap-1', x: 874, y: 318, rotation: 0,   seatCount: 3, style: 'oak' },
+      { id: 'trap-2', x: 874, y: 436, rotation: 180, seatCount: 3, style: 'oak' },
     ],
     groups: [
-      { id: 'grp-1', seatIds: ['st-1', 'st-2', 'st-3', 'st-4'], label: 'Bench 1' },
-      { id: 'grp-2', seatIds: ['st-5', 'st-6', 'st-7'], label: 'Bench 2' },
-      { id: 'grp-3', seatIds: ['st-t1-0', 'st-t1-1', 'st-t1-2', 'st-t2-0', 'st-t2-1', 'st-t2-2'], label: 'Hex Table 3' },
+      { id: 'grp-1', seatIds: ['st-1', 'st-2', 'st-3', 'st-4'], label: 'Table 1' },
+      { id: 'grp-2', seatIds: ['st-5', 'st-6', 'st-7', 'st-8'], label: 'Table 2' },
+      { id: 'grp-3', seatIds: ['st-9', 'st-10', 'st-11'], label: 'Lab Bench 3' },
+      { id: 'grp-4', seatIds: ['st-t1-0', 'st-t1-1', 'st-t1-2', 'st-t2-0', 'st-t2-1', 'st-t2-2'], label: 'Hex Table 4' },
     ],
     createdAt: Date.now(),
   };

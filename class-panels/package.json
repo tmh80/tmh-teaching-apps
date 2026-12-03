@@ -1,6 +1,6 @@
 {
   "name": "classpanels",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Cosy illustrated classroom companion — classroom designer, seating, groups, cold call, timer, checklist",
   "main": "main.js",
   "scripts": {

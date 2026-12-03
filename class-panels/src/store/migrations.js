@@ -51,7 +51,9 @@ export function migrateClassSeatingLayout(raw) {
       },
       backgroundItems: raw.backgroundItems || [],
       movableItems: raw.movableItems || [],
+      tables: raw.tables || [],
       trapezoids: raw.trapezoids || [],
+      seatRoleLabels: raw.seatRoleLabels || {},
       seats,
       groups,
       tags: (raw.tags?.length ? raw.tags : DEFAULT_SEAT_TAGS).filter(t => !LEGACY_SEAT_TAGS.has(t)),
@@ -103,7 +105,9 @@ export function migrateClassSeatingLayout(raw) {
     },
     backgroundItems: scaledBg,
     movableItems: scaledMv,
+    tables: [],
     trapezoids: [],
+    seatRoleLabels: {},
     seats,
     groups,
     tags: (raw.tags?.length ? raw.tags : DEFAULT_SEAT_TAGS).filter(t => !LEGACY_SEAT_TAGS.has(t)),
@@ -115,7 +119,9 @@ export function migrateClassSeatingLayout(raw) {
    least one starter Science Lab blueprint exists on first launch). */
 export async function loadRoomBlueprints() {
   const existing = await load('cp-rooms', null);
-  if (Array.isArray(existing) && existing.length > 0) return existing;
+  if (Array.isArray(existing) && existing.length > 0) {
+    return existing.map(r => ({ ...r, tables: r.tables || [], seatRoleLabels: r.seatRoleLabels || {} }));
+  }
 
   const legacyTemplates = await load('ta-saved-layouts', []);
   const migrated = (legacyTemplates || []).map(tpl => {
@@ -127,8 +133,10 @@ export async function loadRoomBlueprints() {
       height: m.roomMeta.height,
       flooring: m.roomMeta.flooring,
       tableStyle: m.roomMeta.tableStyle,
+      seatRoleLabels: m.seatRoleLabels || {},
       backgroundItems: m.backgroundItems,
       movableItems: m.movableItems,
+      tables: m.tables || [],
       trapezoids: m.trapezoids,
       seats: m.seats.map(s => ({ ...s, studentId: null, locked: false })),
       groups: m.groups,
@@ -145,6 +153,13 @@ export async function loadRoomBlueprints() {
 export function instantiateRoomForClass(room, prevSeats = [], bestFitFn = null) {
   const seatIdMap = {};
   const trapIdMap = {};
+  const tableIdMap = {};
+
+  const tables = (room.tables || []).map(tb => {
+    const nid = uid();
+    tableIdMap[tb.id] = nid;
+    return { ...tb, id: nid };
+  });
 
   const trapezoids = (room.trapezoids || []).map(t => {
     const nid = uid();
@@ -158,6 +173,7 @@ export function instantiateRoomForClass(room, prevSeats = [], bestFitFn = null) 
     return {
       ...s,
       id: nid,
+      tableId: s.tableId ? (tableIdMap[s.tableId] || s.tableId) : undefined,
       trapId: s.trapId ? (trapIdMap[s.trapId] || s.trapId) : undefined,
       studentId: null,
       locked: false,
@@ -188,7 +204,9 @@ export function instantiateRoomForClass(room, prevSeats = [], bestFitFn = null) 
     },
     backgroundItems: (room.backgroundItems || []).map(b => ({ ...b, id: uid() })),
     movableItems: (room.movableItems || []).map(m => ({ ...m, id: uid() })),
+    tables,
     trapezoids,
+    seatRoleLabels: { ...(room.seatRoleLabels || {}) },
     seats: seated,
     groups,
   };

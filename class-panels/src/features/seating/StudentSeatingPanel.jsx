@@ -69,14 +69,14 @@ export default function StudentSeatingPanel({
     return () => window.removeEventListener('keydown', h);
   }, [displayMode]);
 
-  /* Auto-fit room to fill container (huge win for long classrooms!) */
+  /* Auto-fit room + Seat Key to fill container (huge win for long classrooms!) */
   const fitToContainer = useCallback((elRef, setter, meta) => {
     const el = elRef.current;
     if (!el || !meta) return;
     const pad = 36;
     const availW = Math.max(200, el.clientWidth - pad);
     const availH = Math.max(200, el.clientHeight - pad);
-    const scale = Math.min(availW / (meta.width || 1080), availH / (meta.height || 680), 1.85);
+    const scale = Math.min(availW / (meta.width || 1180), availH / ((meta.height || 660) + 56), 1.85);
     setter(Math.max(0.35, +scale.toFixed(2)));
   }, []);
 
@@ -88,10 +88,12 @@ export default function StudentSeatingPanel({
     load(`sl-${activeClass.id}`, null).then(raw => {
       const m = migrateClassSeatingLayout(raw) || {
         version: 2,
-        roomMeta: { width: 1080, height: 680, flooring: 'paper', tableStyle: 'oak' },
+        roomMeta: { width: 1180, height: 660, flooring: 'paper', tableStyle: 'oak' },
         backgroundItems: [],
         movableItems: [],
+        tables: [],
         trapezoids: [],
+        seatRoleLabels: {},
         seats: [],
         groups: [],
         rules: [],
@@ -106,6 +108,16 @@ export default function StudentSeatingPanel({
     setProjectorShowFlags(false); // Always default flags OFF on entering projector view
     requestAnimationFrame(() => fitToContainer(displayScrollRef, setDisplayZoom, layout.roomMeta));
   }, [displayMode, layout, fitToContainer]);
+
+  const handleUpdateSeatRoleLabel = (letter, label) => {
+    if (!layout || !activeClass?.id) return;
+    const nextLabels = { ...(layout.seatRoleLabels || {}) };
+    if (label) nextLabels[letter] = label;
+    else delete nextLabels[letter];
+    const next = { ...layout, seatRoleLabels: nextLabels };
+    setLayout(next);
+    save(`sl-${activeClass.id}`, next);
+  };
 
   const handleRandomise = async () => {
     if (!layout || !activeClass?.id) return;
@@ -239,10 +251,13 @@ export default function StudentSeatingPanel({
                 roomMeta={layout.roomMeta}
                 backgroundItems={layout.backgroundItems || []}
                 movableItems={layout.movableItems || []}
+                tables={layout.tables || []}
                 trapezoids={layout.trapezoids || []}
                 seats={layout.seats || []}
                 groups={layout.groups || []}
                 students={activeClass.students || []}
+                seatRoleLabels={layout.seatRoleLabels || {}}
+                onUpdateSeatRoleLabel={handleUpdateSeatRoleLabel}
                 flagsByStudent={flagsByStudent}
                 showFlags={showFlags}
                 firstNameOnly={firstNameOnly}
@@ -345,10 +360,13 @@ export default function StudentSeatingPanel({
                   roomMeta={layout.roomMeta}
                   backgroundItems={layout.backgroundItems || []}
                   movableItems={layout.movableItems || []}
+                  tables={layout.tables || []}
                   trapezoids={layout.trapezoids || []}
                   seats={layout.seats || []}
                   groups={layout.groups || []}
                   students={activeClass.students || []}
+                  seatRoleLabels={layout.seatRoleLabels || {}}
+                  onUpdateSeatRoleLabel={handleUpdateSeatRoleLabel}
                   flagsByStudent={flagsByStudent}
                   showFlags={projectorShowFlags}
                   firstNameOnly={firstNameOnly}

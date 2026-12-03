@@ -16,6 +16,7 @@ import {
   TRAP_H,
   findTrapezoidSnap,
   getSeatBox,
+  getTableMetrics,
   normAngle,
   rectTableLayout,
   rotateRectSeats90,
@@ -39,9 +40,10 @@ import {
 } from '../../ui/Icons.jsx';
 
 const ROOM_SIZES = [
-  { id: 'standard', label: 'Standard',  w: 1080, h: 680 },
-  { id: 'long',     label: 'Long Lab',  w: 1360, h: 720 },
-  { id: 'large',    label: 'Extra Big', w: 1440, h: 880 },
+  { id: 'standard', label: 'Standard',        w: 1180, h: 660 },
+  { id: 'long',     label: 'Long Horizontal', w: 1440, h: 620 },
+  { id: 'wide',     label: 'Wide Lab',        w: 1380, h: 760 },
+  { id: 'large',    label: 'Extra Big',       w: 1520, h: 880 },
 ];
 
 const nextGroupLabel = groups => {
@@ -62,10 +64,11 @@ export default function RoomDesignerView({
   const [tool, setTool] = useState('build'); // 'build' | 'group'
   const [tableFinish, setTableFinish] = useState(room?.tableStyle || 'oak');
   const [sfxOn, setSfxOn] = useState(true);
-  const [zoom, setZoom] = useState(0.95);
+  const [zoom, setZoom] = useState(0.9);
   const [toast, setToast] = useState(null);
 
   const [selSeatIds, setSelSeatIds] = useState(new Set());
+  const [selTableIds, setSelTableIds] = useState(new Set());
   const [selTrapIds, setSelTrapIds] = useState(new Set());
   const [selBgId, setSelBgId] = useState(null);
   const [selMovableId, setSelMovableId] = useState(null);
@@ -74,6 +77,7 @@ export default function RoomDesignerView({
   const [dragDelta, setDragDelta] = useState(null);
   const [snapGhost, setSnapGhost] = useState(null);
   const [rubberBand, setRubberBand] = useState(null);
+  const [resizingInfo, setResizingInfo] = useState(null);
 
   const undoRef = useRef([]);
   const [canUndo, setCanUndo] = useState(false);
@@ -98,6 +102,7 @@ export default function RoomDesignerView({
 
   const clearSelection = () => {
     setSelSeatIds(new Set());
+    setSelTableIds(new Set());
     setSelTrapIds(new Set());
     setSelBgId(null);
     setSelMovableId(null);
@@ -136,17 +141,19 @@ export default function RoomDesignerView({
     const nr = {
       id: `room-${uid()}`,
       name: `Room ${rooms.length + 1}`,
-      width: 1080,
-      height: 680,
+      width: 1180,
+      height: 660,
       flooring: 'paper',
       tableStyle: tableFinish,
+      seatRoleLabels: {},
       backgroundItems: [
-        { id: uid(), type: 'board', x: 380, y: 26, rotation: 0 },
+        { id: uid(), type: 'board', x: 420, y: 26, rotation: 0 },
         { id: uid(), type: 'door', x: 24, y: 24, rotation: 0 },
       ],
       movableItems: [
-        { id: uid(), type: 'teacher-desk', x: 740, y: 38, rotation: 0, style: tableFinish },
+        { id: uid(), type: 'teacher-desk', x: 820, y: 36, rotation: 0, style: tableFinish },
       ],
+      tables: [],
       trapezoids: [],
       seats: [],
       groups: [],
@@ -182,60 +189,91 @@ export default function RoomDesignerView({
   };
 
   /* ── Add furniture / tables / decor (smart open-floor placement) ── */
-  const stampOffset = () => snapGrid(((room.seats.length + room.trapezoids.length + room.backgroundItems.length) * 24) % 240);
+  const stampOffset = () => snapGrid(((room.seats.length + (room.tables || []).length + (room.trapezoids || []).length + room.backgroundItems.length) * 24) % 240);
 
   const findOpenSpot = (boxW, boxH) => {
-    const rw = room.width || 1080;
-    const rh = room.height || 680;
+    const rw = room.width || 1180;
+    const rh = room.height || 660;
     const trapMap = new Map((room.trapezoids || []).map(t => [t.id, t]));
+    const tableMap = new Map((room.tables || []).map(t => [t.id, t]));
     const occupied = [
-      ...(room.seats || []).filter(s => s.kind !== 'trap-seat').map(s => getSeatBox(s, trapMap)),
-      ...(room.trapezoids || []).map(t => ({ x: t.x - TRAP_BASE / 2, y: t.y - TRAP_H / 2, w: TRAP_BASE, h: TRAP_H })),
+      ...(room.seats || []).filter(s => s.kind !== 'trap-seat' && s.kind !== 'table-seat').map(s => getSeatBox(s, trapMap, null, tableMap)),
+      ...(room.tables || []).map(tb => {
+        const m = getTableMetrics(tb);
+        return { x: m.x - 16, y: m.y - 16, w: m.w + 32, h: m.h + 32 };
+      }),
+      ...(room.trapezoids || []).map(t => ({ x: t.x - TRAP_BASE / 2 - 14, y: t.y - TRAP_H / 2 - 14, w: TRAP_BASE + 28, h: TRAP_H + 28 })),
       ...(room.movableItems || []).map(m => ({ x: m.x, y: m.y, w: 170, h: 76 })),
     ];
-    const pad = 20;
+    const pad = 10;
     const overlaps = (x, y) => occupied.some(o =>
       x < o.x + o.w + pad && x + boxW + pad > o.x && y < o.y + o.h + pad && y + boxH + pad > o.y
     );
-    // Scan floor grid from middle-left to bottom-right for first collision-free spot
-    for (let y = 144; y <= rh - boxH - 44; y += 32) {
-      for (let x = 72; x <= rw - boxW - 140; x += 32) {
+    for (let y = 104; y <= rh - boxH - 20; y += 24) {
+      for (let x = 52; x <= rw - boxW - 44; x += 24) {
         if (!overlaps(x, y)) return { x: snapGrid(x), y: snapGrid(y) };
       }
     }
     const off = stampOffset();
-    return { x: snapGrid(Math.min(rw - boxW - 40, 120 + off)), y: snapGrid(Math.min(rh - boxH - 40, 160 + (off % 180))) };
+    return { x: snapGrid(Math.min(Math.max(40, rw - boxW - 40), 120 + off)), y: snapGrid(Math.min(Math.max(40, rh - boxH - 40), 150 + (off % 180))) };
   };
 
   const addRectTable = (n, orientation = 'H', isWorkbench = false) => {
-    const lay = rectTableLayout(n, orientation);
-    const cols = Math.max(...lay.map(l => l.c)) + 1;
-    const rows = Math.max(...lay.map(l => l.r)) + 1;
-    const { x: ox, y: oy } = findOpenSpot(cols * (SW + 4), rows * (SH + 4));
     const style = isWorkbench ? 'slate' : tableFinish;
     if (n === 1) {
+      const { x: ox, y: oy } = findOpenSpot(SW, SH);
       const ns = { id: uid(), kind: 'rect', groupId: null, x: ox, y: oy, rotation: 0, style, isWorkbench, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false };
       commitRoom(r => ({ ...r, seats: [...r.seats, ns] }));
+      clearSelection();
       setSelSeatIds(new Set([ns.id]));
-    } else {
-      const gid = uid();
-      const ns = lay.map(l => ({
-        id: uid(), kind: 'rect', groupId: gid,
-        x: ox + l.c * (SW + 4), y: oy + l.r * (SH + 4),
-        rotation: 0, style, isWorkbench, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false,
-      }));
-      const ng = { id: gid, seatIds: ns.map(s => s.id), label: isWorkbench ? `Bench ${room.groups.length + 1}` : nextGroupLabel(room.groups) };
-      commitRoom(r => ({ ...r, seats: [...r.seats, ...ns], groups: [...r.groups, ng] }));
-      setSelSeatIds(new Set(ns.map(s => s.id)));
-      setSelGroupId(gid);
+      audio.pop(420);
+      return;
     }
-    audio.pop(420);
+
+    // Solid rotatable multi-seat table (2, 3, or 4 seats) with protruding A/B/C/D chairs!
+    const rotation = orientation === 'V' ? 90 : 0;
+    const variant = n === 4 ? (isWorkbench ? '4-bench' : '4-table') : n === 3 ? '3-bench' : '2-bench';
+    const probe = getTableMetrics({ variant, seatCount: n, x: 0, y: 0, rotation });
+    const spot = findOpenSpot(probe.w + 32, probe.h + 32);
+    const tblId = uid();
+    const gid = uid();
+    const tbl = {
+      id: tblId,
+      variant,
+      seatCount: n,
+      x: snapGrid(spot.x + (probe.w + 32) / 2),
+      y: snapGrid(spot.y + (probe.h + 32) / 2),
+      rotation,
+      style,
+      isWorkbench,
+    };
+    const ns = Array.from({ length: n }, (_, slotIndex) => ({
+      id: uid(),
+      kind: 'table-seat',
+      tableId: tblId,
+      slotIndex,
+      groupId: gid,
+      x: 0, y: 0,
+      tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false,
+    }));
+    const ng = { id: gid, seatIds: ns.map(s => s.id), label: isWorkbench ? `Lab Bench ${room.groups.length + 1}` : nextGroupLabel(room.groups) };
+    commitRoom(r => ({
+      ...r,
+      tables: [...(r.tables || []), tbl],
+      seats: [...r.seats, ...ns],
+      groups: [...r.groups, ng],
+    }));
+    clearSelection();
+    setSelTableIds(new Set([tblId]));
+    setSelSeatIds(new Set(ns.map(s => s.id)));
+    setSelGroupId(gid);
+    audio.pop(440);
   };
 
   const addTrapezoid = (seatCount = 3) => {
-    const spot = findOpenSpot(TRAP_BASE, TRAP_H);
+    const spot = findOpenSpot(TRAP_BASE + 28, TRAP_H + 28);
     const trapId = uid();
-    const trap = { id: trapId, x: snapGrid(spot.x + TRAP_BASE / 2), y: snapGrid(spot.y + TRAP_H / 2), rotation: 0, seatCount, style: tableFinish };
+    const trap = { id: trapId, x: snapGrid(spot.x + (TRAP_BASE + 28) / 2), y: snapGrid(spot.y + (TRAP_H + 28) / 2), rotation: 0, seatCount, style: tableFinish };
     const gid = seatCount >= 2 ? uid() : null;
     const newSeats = Array.from({ length: seatCount }, (_, slotIndex) => ({
       id: uid(), kind: 'trap-seat', trapId, slotIndex, groupId: gid,
@@ -253,9 +291,9 @@ export default function RoomDesignerView({
   };
 
   const addHexagon = () => {
-    const spot = findOpenSpot(TRAP_BASE, TRAP_H * 2);
-    const cx = snapGrid(spot.x + TRAP_BASE / 2);
-    const cy = snapGrid(spot.y + TRAP_H / 2);
+    const spot = findOpenSpot(TRAP_BASE + 28, TRAP_H * 2 + 28);
+    const cx = snapGrid(spot.x + (TRAP_BASE + 28) / 2);
+    const cy = snapGrid(spot.y + (TRAP_H + 28) / 2);
     const t1 = { id: uid(), x: cx, y: cy, rotation: 0, seatCount: 3, style: tableFinish };
     const t2 = { id: uid(), x: cx, y: cy + TRAP_H, rotation: 180, seatCount: 3, style: tableFinish };
     const gid = uid();
@@ -275,7 +313,7 @@ export default function RoomDesignerView({
   };
 
   const addTeacherDesk = () => {
-    const item = { id: uid(), type: 'teacher-desk', x: 700, y: 48, rotation: 0, style: tableFinish };
+    const item = { id: uid(), type: 'teacher-desk', x: Math.max(80, (room.width || 1180) - 340), y: 40, rotation: 0, style: tableFinish };
     commitRoom(r => ({ ...r, movableItems: [...(r.movableItems || []), item] }));
     clearSelection();
     setSelMovableId(item.id);
@@ -291,7 +329,7 @@ export default function RoomDesignerView({
     audio.pop(510);
   };
 
-  /* ── Rotation handlers (60° for trapezoids, 90° for rect tables & fixtures) ── */
+  /* ── Rotation handlers (90° for solid tables, fixtures & teacher desk; 60° for trapezoids) ── */
   const rotateBgItem = id => {
     commitRoom(r => ({
       ...r,
@@ -308,6 +346,14 @@ export default function RoomDesignerView({
     audio.pop(560);
   };
 
+  const rotateTable = id => {
+    commitRoom(r => ({
+      ...r,
+      tables: (r.tables || []).map(tb => (tb.id === id ? { ...tb, rotation: normAngle((tb.rotation || 0) + 90) } : tb)),
+    }));
+    audio.pop(560);
+  };
+
   const rotateTrapezoid = id => {
     commitRoom(r => ({
       ...r,
@@ -319,6 +365,14 @@ export default function RoomDesignerView({
   const rotateSelected = () => {
     if (selBgId) { rotateBgItem(selBgId); return; }
     if (selMovableId) { rotateMovableItem(selMovableId); return; }
+    if (selTableIds.size > 0) {
+      commitRoom(r => ({
+        ...r,
+        tables: (r.tables || []).map(tb => (selTableIds.has(tb.id) ? { ...tb, rotation: normAngle((tb.rotation || 0) + 90) } : tb)),
+      }));
+      audio.pop(560);
+      return;
+    }
     if (selTrapIds.size > 0) {
       commitRoom(r => ({
         ...r,
@@ -328,7 +382,15 @@ export default function RoomDesignerView({
       return;
     }
     if (selSeatIds.size > 0) {
-      commitRoom(r => ({ ...r, seats: rotateRectSeats90(r.seats, selSeatIds) }));
+      // If a legacy rect seat belongs to a group, rotate the WHOLE stack/group together!
+      const expanded = new Set(selSeatIds);
+      selSeatIds.forEach(sid => {
+        const s = room.seats.find(x => x.id === sid);
+        if (s?.groupId) {
+          room.seats.filter(x => x.groupId === s.groupId).forEach(x => expanded.add(x.id));
+        }
+      });
+      commitRoom(r => ({ ...r, seats: rotateRectSeats90(r.seats, expanded) }));
       audio.pop(560);
     }
   };
@@ -367,23 +429,38 @@ export default function RoomDesignerView({
   /* Apply table finish to selected tables/trapezoids/teacher desk */
   const applyFinishToSelected = finish => {
     setTableFinish(finish);
-    if (!selSeatIds.size && !selTrapIds.size && !selMovableId) return;
+    if (!selSeatIds.size && !selTableIds.size && !selTrapIds.size && !selMovableId) return;
     commitRoom(r => ({
       ...r,
-      seats: r.seats.map(s => (selSeatIds.has(s.id) ? { ...s, style: finish, isWorkbench: finish === 'slate' } : s)),
+      tables: (r.tables || []).map(tb => (selTableIds.has(tb.id) ? { ...tb, style: finish, isWorkbench: finish === 'slate' } : tb)),
+      seats: r.seats.map(s => (selSeatIds.has(s.id) && s.kind !== 'table-seat' ? { ...s, style: finish, isWorkbench: finish === 'slate' } : s)),
       trapezoids: (r.trapezoids || []).map(t => (selTrapIds.has(t.id) ? { ...t, style: finish } : t)),
       movableItems: (r.movableItems || []).map(m => (m.id === selMovableId ? { ...m, style: finish } : m)),
     }));
   };
 
+  /* Update optional A/B/C/D role label on the Seat Key */
+  const handleUpdateSeatRoleLabel = (letter, label) => {
+    commitRoom(r => {
+      const next = { ...(r.seatRoleLabels || {}) };
+      if (label) next[letter] = label;
+      else delete next[letter];
+      return { ...r, seatRoleLabels: next };
+    });
+  };
+
   /* Delete selected items */
   const handleDeleteSelected = useCallback(() => {
-    if (!selBgId && !selMovableId && !selTrapIds.size && !selSeatIds.size) return;
+    if (!selBgId && !selMovableId && !selTableIds.size && !selTrapIds.size && !selSeatIds.size) return;
     commitRoom(r => {
       const removedSeatIds = new Set(selSeatIds);
-      r.seats.forEach(s => { if (s.trapId && selTrapIds.has(s.trapId)) removedSeatIds.add(s.id); });
+      r.seats.forEach(s => {
+        if (s.trapId && selTrapIds.has(s.trapId)) removedSeatIds.add(s.id);
+        if (s.tableId && selTableIds.has(s.tableId)) removedSeatIds.add(s.id);
+      });
       const nextBg = selBgId ? r.backgroundItems.filter(b => b.id !== selBgId) : r.backgroundItems;
       const nextMv = selMovableId ? r.movableItems.filter(m => m.id !== selMovableId) : r.movableItems;
+      const nextTables = (r.tables || []).filter(tb => !selTableIds.has(tb.id));
       const nextTraps = (r.trapezoids || []).filter(t => !selTrapIds.has(t.id));
       let nextSeats = r.seats.filter(s => !removedSeatIds.has(s.id));
       const nextGroups = r.groups
@@ -391,10 +468,10 @@ export default function RoomDesignerView({
         .filter(g => g.seatIds.length >= 2);
       const validGids = new Set(nextGroups.map(g => g.id));
       nextSeats = nextSeats.map(s => (s.groupId && !validGids.has(s.groupId) ? { ...s, groupId: null } : s));
-      return { ...r, backgroundItems: nextBg, movableItems: nextMv, trapezoids: nextTraps, seats: nextSeats, groups: nextGroups };
+      return { ...r, backgroundItems: nextBg, movableItems: nextMv, tables: nextTables, trapezoids: nextTraps, seats: nextSeats, groups: nextGroups };
     });
     clearSelection();
-  }, [selBgId, selMovableId, selTrapIds, selSeatIds, commitRoom]);
+  }, [selBgId, selMovableId, selTableIds, selTrapIds, selSeatIds, commitRoom]);
 
   /* Group a set of seat IDs (used by Click-and-Drag Group Tables lasso!) */
   const groupSeatsTogether = (seatIdList, customName) => {
@@ -417,7 +494,10 @@ export default function RoomDesignerView({
 
   const ungroupSelected = () => {
     const ids = new Set(selSeatIds);
-    room.seats.forEach(s => { if (s.trapId && selTrapIds.has(s.trapId)) ids.add(s.id); });
+    room.seats.forEach(s => {
+      if (s.trapId && selTrapIds.has(s.trapId)) ids.add(s.id);
+      if (s.tableId && selTableIds.has(s.tableId)) ids.add(s.id);
+    });
     if (selGroupId) {
       const g = room.groups.find(x => x.id === selGroupId);
       g?.seatIds.forEach(id => ids.add(id));
@@ -454,6 +534,42 @@ export default function RoomDesignerView({
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, []);
+
+  /* ── Click-and-Drag Room Wall Resizing ── */
+  const handleRoomResizeStart = (e, dir) => {
+    if (e.button !== 0) return;
+    e.stopPropagation(); e.preventDefault();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startW = room.width || 1180;
+    const startH = room.height || 660;
+    const prevRoom = room;
+    let nextW = startW;
+    let nextH = startH;
+    setResizingInfo({ dir, w: startW, h: startH });
+
+    const mm = e2 => {
+      const dx = (e2.clientX - startX) / zoom;
+      const dy = (e2.clientY - startY) / zoom;
+      nextW = (dir === 'e' || dir === 'se') ? Math.max(720, Math.min(1840, Math.round((startW + dx) / 20) * 20)) : startW;
+      nextH = (dir === 's' || dir === 'se') ? Math.max(460, Math.min(1200, Math.round((startH + dy) / 20) * 20)) : startH;
+      setResizingInfo({ dir, w: nextW, h: nextH });
+      onSaveRooms(rooms.map(r => (r.id === room.id ? { ...r, width: nextW, height: nextH } : r)));
+    };
+    const mu = () => {
+      window.removeEventListener('mousemove', mm);
+      window.removeEventListener('mouseup', mu);
+      setResizingInfo(null);
+      if (nextW !== startW || nextH !== startH) {
+        undoRef.current = [...undoRef.current, prevRoom].slice(-25);
+        setCanUndo(true);
+        onSaveRooms(rooms.map(r => (r.id === room.id ? { ...r, width: nextW, height: nextH } : r)));
+        audio.pop(480);
+      }
+    };
+    window.addEventListener('mousemove', mm);
+    window.addEventListener('mouseup', mu);
+  };
 
   /* ── Drag handlers ── */
   const handleBgMD = (e, id) => {
@@ -504,6 +620,44 @@ export default function RoomDesignerView({
     window.addEventListener('mouseup', mu);
   };
 
+  /* Solid rotatable multi-seat table drag */
+  const handleTableMD = (e, tableId) => {
+    if (e.button !== 0 || tool !== 'build') return;
+    e.stopPropagation(); e.preventDefault();
+    const tbl = (room.tables || []).find(t => t.id === tableId);
+    if (!tbl) return;
+    const dragTableIds = selTableIds.has(tableId) ? new Set(selTableIds) : new Set([tableId]);
+    if (!selTableIds.has(tableId)) {
+      clearSelection();
+      setSelTableIds(dragTableIds);
+      const mySeatIds = room.seats.filter(s => s.tableId === tableId).map(s => s.id);
+      setSelSeatIds(new Set(mySeatIds));
+      const gid = room.seats.find(s => s.tableId === tableId)?.groupId || null;
+      setSelGroupId(gid);
+    }
+    const sx = e.clientX, sy = e.clientY;
+    let dx = 0, dy = 0;
+
+    const mm = e2 => {
+      dx = snapGrid((e2.clientX - sx) / zoom);
+      dy = snapGrid((e2.clientY - sy) / zoom);
+      setDragDelta({ tableIds: dragTableIds, trapIds: new Set(), ids: new Set(), dx, dy });
+    };
+    const mu = () => {
+      window.removeEventListener('mousemove', mm);
+      window.removeEventListener('mouseup', mu);
+      setDragDelta(null);
+      if (dx !== 0 || dy !== 0) {
+        commitRoom(r => ({
+          ...r,
+          tables: (r.tables || []).map(tb => (dragTableIds.has(tb.id) ? { ...tb, x: Math.max(100, tb.x + dx), y: Math.max(76, tb.y + dy) } : tb)),
+        }));
+      }
+    };
+    window.addEventListener('mousemove', mm);
+    window.addEventListener('mouseup', mu);
+  };
+
   /* Trapezoid drag with MAGNETIC HEXAGON SNAPPING! */
   const handleTrapMD = (e, trapId) => {
     if (e.button !== 0 || tool !== 'build') return;
@@ -523,7 +677,7 @@ export default function RoomDesignerView({
       const cand = { ...trap, x: Math.max(80, trap.x + dx), y: Math.max(80, trap.y + dy) };
       lastSnap = findTrapezoidSnap(cand, others, 46);
       setSnapGhost(lastSnap);
-      setDragDelta({ trapIds: new Set([trapId]), ids: new Set(), dx: cand.x - trap.x, dy: cand.y - trap.y });
+      setDragDelta({ trapIds: new Set([trapId]), tableIds: new Set(), ids: new Set(), dx: cand.x - trap.x, dy: cand.y - trap.y });
     };
 
     const mu = () => {
@@ -535,7 +689,6 @@ export default function RoomDesignerView({
         const snapRes = lastSnap;
         commitRoom(r => {
           const nextTraps = r.trapezoids.map(t => (t.id === trapId ? { ...t, x: snapRes.x, y: snapRes.y, rotation: snapRes.rotation } : t));
-          // If snapped into a Hexagon, auto-merge both trapezoids into one shared Table Group!
           if (snapRes.snapType === 'hexagon') {
             const partnerSeats = r.seats.filter(s => s.trapId === snapRes.partnerId);
             const mySeats = r.seats.filter(s => s.trapId === trapId);
@@ -567,12 +720,12 @@ export default function RoomDesignerView({
     window.addEventListener('mouseup', mu);
   };
 
-  /* Rectangular seat drag */
+  /* Solo / legacy rectangular seat drag */
   const handleSeatMD = (e, seatId) => {
     if (e.button !== 0 || tool !== 'build') return;
     e.stopPropagation(); e.preventDefault();
     const s = room.seats.find(x => x.id === seatId);
-    if (!s || s.kind === 'trap-seat') return;
+    if (!s || s.kind === 'trap-seat' || s.kind === 'table-seat') return;
 
     const dragIds = selSeatIds.has(seatId) ? new Set(selSeatIds) : new Set([seatId]);
     if (!selSeatIds.has(seatId)) {
@@ -585,7 +738,7 @@ export default function RoomDesignerView({
     const mm = e2 => {
       dx = snapGrid((e2.clientX - sx) / zoom);
       dy = snapGrid((e2.clientY - sy) / zoom);
-      setDragDelta({ ids: dragIds, trapIds: new Set(), dx, dy });
+      setDragDelta({ ids: dragIds, tableIds: new Set(), trapIds: new Set(), dx, dy });
     };
     const mu = () => {
       window.removeEventListener('mousemove', mm);
@@ -610,17 +763,19 @@ export default function RoomDesignerView({
     if (!g) return;
     const seatIds = new Set(g.seatIds);
     const trapIds = new Set(room.seats.filter(s => seatIds.has(s.id) && s.trapId).map(s => s.trapId));
+    const tableIds = new Set(room.seats.filter(s => seatIds.has(s.id) && s.tableId).map(s => s.tableId));
     clearSelection();
     setSelGroupId(groupId);
     setSelSeatIds(seatIds);
     setSelTrapIds(trapIds);
+    setSelTableIds(tableIds);
 
     const sx = e.clientX, sy = e.clientY;
     let dx = 0, dy = 0;
     const mm = e2 => {
       dx = snapGrid((e2.clientX - sx) / zoom);
       dy = snapGrid((e2.clientY - sy) / zoom);
-      setDragDelta({ ids: seatIds, trapIds, dx, dy });
+      setDragDelta({ ids: seatIds, tableIds, trapIds, dx, dy });
     };
     const mu = () => {
       window.removeEventListener('mousemove', mm);
@@ -629,7 +784,8 @@ export default function RoomDesignerView({
       if (dx !== 0 || dy !== 0) {
         commitRoom(r => ({
           ...r,
-          seats: r.seats.map(x => (seatIds.has(x.id) && x.kind !== 'trap-seat' ? { ...x, x: Math.max(20, x.x + dx), y: Math.max(20, x.y + dy) } : x)),
+          seats: r.seats.map(x => (seatIds.has(x.id) && x.kind !== 'trap-seat' && x.kind !== 'table-seat' ? { ...x, x: Math.max(20, x.x + dx), y: Math.max(20, x.y + dy) } : x)),
+          tables: (r.tables || []).map(tb => (tableIds.has(tb.id) ? { ...tb, x: Math.max(100, tb.x + dx), y: Math.max(76, tb.y + dy) } : tb)),
           trapezoids: (r.trapezoids || []).map(t => (trapIds.has(t.id) ? { ...t, x: Math.max(80, t.x + dx), y: Math.max(80, t.y + dy) } : t)),
         }));
       }
@@ -638,12 +794,13 @@ export default function RoomDesignerView({
     window.addEventListener('mouseup', mu);
   };
 
-  /* Canvas rubber-band selection (in Build mode) OR Click-and-Drag Group Lasso (in Group mode!) */
+  /* Canvas rubber-band selection (Build mode) OR Click-and-Drag Group Lasso (Group mode!) */
   const handleCanvasMD = e => {
     if (e.button !== 0) return;
     const { x: x1, y: y1 } = toCanvasCoords(e.clientX, e.clientY);
     let moved = false;
     const trapMap = new Map((room.trapezoids || []).map(t => [t.id, t]));
+    const tableMap = new Map((room.tables || []).map(t => [t.id, t]));
 
     const mm = e2 => {
       const { x: x2, y: y2 } = toCanvasCoords(e2.clientX, e2.clientY);
@@ -663,16 +820,20 @@ export default function RoomDesignerView({
       const rw = Math.abs(x2 - x1), rh = Math.abs(y2 - y1);
       const hitSeats = [];
       const hitTraps = new Set();
+      const hitTables = new Set();
       room.seats.forEach(s => {
-        const b = getSeatBox(s, trapMap);
+        const b = getSeatBox(s, trapMap, null, tableMap);
         if (b.x + b.w > rx && b.x < rx + rw && b.y + b.h > ry && b.y < ry + rh) {
           hitSeats.push(s.id);
           if (s.trapId) hitTraps.add(s.trapId);
+          if (s.tableId) hitTables.add(s.tableId);
         }
       });
-      // Include all sibling seats of any touched trapezoid so trapezoids group cleanly
+      // Include all sibling seats of any touched trapezoid or solid table
       room.seats.forEach(s => {
-        if (s.trapId && hitTraps.has(s.trapId) && !hitSeats.includes(s.id)) hitSeats.push(s.id);
+        if ((s.trapId && hitTraps.has(s.trapId) || s.tableId && hitTables.has(s.tableId)) && !hitSeats.includes(s.id)) {
+          hitSeats.push(s.id);
+        }
       });
 
       if (tool === 'group' && hitSeats.length >= 2) {
@@ -682,6 +843,7 @@ export default function RoomDesignerView({
         clearSelection();
         setSelSeatIds(new Set(hitSeats));
         setSelTrapIds(hitTraps);
+        setSelTableIds(hitTables);
       }
     };
     window.addEventListener('mousemove', mm);
@@ -699,7 +861,7 @@ export default function RoomDesignerView({
   }
 
   const selectedTrap = selTrapIds.size === 1 ? (room.trapezoids || []).find(t => t.id === Array.from(selTrapIds)[0]) : null;
-  const hasSelection = !!(selBgId || selMovableId || selTrapIds.size || selSeatIds.size);
+  const hasSelection = !!(selBgId || selMovableId || selTableIds.size || selTrapIds.size || selSeatIds.size);
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--bg-app)', overflow: 'hidden' }}>
@@ -818,7 +980,7 @@ export default function RoomDesignerView({
             Room size:
             <select
               className="cp-select"
-              value={ROOM_SIZES.find(s => s.w === room.width && s.h === room.height)?.id || 'standard'}
+              value={ROOM_SIZES.find(s => s.w === room.width && s.h === room.height)?.id || 'custom'}
               onChange={e => {
                 const sz = ROOM_SIZES.find(s => s.id === e.target.value);
                 if (sz) commitRoom(r => ({ ...r, width: sz.w, height: sz.h }));
@@ -826,6 +988,9 @@ export default function RoomDesignerView({
               style={{ padding: '3px 6px', fontSize: '11.5px' }}
             >
               {ROOM_SIZES.map(s => <option key={s.id} value={s.id}>{s.label} ({s.w}×{s.h})</option>)}
+              {!ROOM_SIZES.some(s => s.w === room.width && s.h === room.height) && (
+                <option value="custom">Custom ({room.width}×{room.height})</option>
+              )}
             </select>
           </label>
 
@@ -843,8 +1008,8 @@ export default function RoomDesignerView({
 
           <span style={{ color: 'var(--ink-muted)', fontSize: '11.5px' }}>
             {tool === 'group'
-              ? 'Drag a box across desks or trapezoids to group them · Double-click any label to rename'
-              : 'Press R (or double-click) to rotate · Drag trapezoids together to snap into a Hexagon'}
+              ? 'Drag a box across tables or trapezoids to group them · Double-click any label to rename'
+              : 'Drag room walls/corner to resize · Press R (or double-click) any table to rotate 90°'}
           </span>
         </div>
 
@@ -932,10 +1097,14 @@ export default function RoomDesignerView({
                 roomMeta={{ width: room.width, height: room.height, flooring: room.flooring, tableStyle: room.tableStyle }}
                 backgroundItems={room.backgroundItems || []}
                 movableItems={room.movableItems || []}
+                tables={room.tables || []}
                 trapezoids={room.trapezoids || []}
                 seats={room.seats || []}
                 groups={room.groups || []}
+                seatRoleLabels={room.seatRoleLabels || {}}
+                onUpdateSeatRoleLabel={handleUpdateSeatRoleLabel}
                 selectedSeatIds={selSeatIds}
+                selectedTableIds={selTableIds}
                 selectedTrapIds={selTrapIds}
                 selectedBgId={selBgId}
                 selectedMovableId={selMovableId}
@@ -943,26 +1112,42 @@ export default function RoomDesignerView({
                 dragDelta={dragDelta}
                 snapGhost={snapGhost}
                 rubberBand={rubberBand}
+                resizingInfo={resizingInfo}
+                onRoomResizeStart={handleRoomResizeStart}
                 onBgItemMouseDown={handleBgMD}
                 onBgItemRotate={rotateBgItem}
                 onMovableItemMouseDown={handleMovableMD}
                 onMovableItemRotate={rotateMovableItem}
+                onTableMouseDown={handleTableMD}
+                onTableRotate={rotateTable}
                 onTrapMouseDown={handleTrapMD}
                 onTrapRotate={rotateTrapezoid}
                 onSeatMouseDown={handleSeatMD}
                 onSeatClick={(e, sid) => {
                   const multi = e.shiftKey || e.metaKey || e.ctrlKey;
                   setSelBgId(null); setSelMovableId(null); setSelGroupId(null);
+                  const s = room.seats.find(x => x.id === sid);
+                  if (s?.tableId && !multi) {
+                    setSelTableIds(new Set([s.tableId]));
+                    setSelTrapIds(new Set());
+                    setSelSeatIds(new Set(room.seats.filter(x => x.tableId === s.tableId).map(x => x.id)));
+                    setSelGroupId(s.groupId || null);
+                    return;
+                  }
                   if (multi) {
                     setSelSeatIds(p => { const n = new Set(p); n.has(sid) ? n.delete(sid) : n.add(sid); return n; });
                   } else {
                     setSelSeatIds(new Set([sid]));
-                    const s = room.seats.find(x => x.id === sid);
+                    setSelTableIds(new Set());
                     setSelTrapIds(s?.trapId ? new Set([s.trapId]) : new Set());
                   }
                 }}
                 onSeatRotate={sid => {
-                  commitRoom(r => ({ ...r, seats: rotateRectSeats90(r.seats, new Set([sid])) }));
+                  const s = room.seats.find(x => x.id === sid);
+                  if (s?.tableId) { rotateTable(s.tableId); return; }
+                  const expanded = new Set([sid]);
+                  if (s?.groupId) room.seats.filter(x => x.groupId === s.groupId).forEach(x => expanded.add(x.id));
+                  commitRoom(r => ({ ...r, seats: rotateRectSeats90(r.seats, expanded) }));
                   audio.pop(560);
                 }}
                 onGroupTabMouseDown={handleGroupTabMD}

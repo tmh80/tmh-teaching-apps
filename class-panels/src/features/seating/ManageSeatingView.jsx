@@ -26,6 +26,7 @@ import {
   TRAP_H,
   findTrapezoidSnap,
   getSeatBox,
+  getTableMetrics,
   normAngle,
   rectTableLayout,
   rotateRectSeats90,
@@ -243,6 +244,7 @@ export default function ManageSeatingView({
   const [toast, setToast] = useState(null);
 
   const [selSeatIds, setSelSeatIds] = useState(new Set());
+  const [selTableIds, setSelTableIds] = useState(new Set());
   const [selTrapIds, setSelTrapIds] = useState(new Set());
   const [selMovableId, setSelMovableId] = useState(null);
   const [selGroupId, setSelGroupId] = useState(null);
@@ -384,6 +386,7 @@ export default function ManageSeatingView({
 
   const students = activeClass?.students || [];
   const seats = layout?.seats || [];
+  const tables = layout?.tables || [];
   const trapezoids = layout?.trapezoids || [];
   const groups = layout?.groups || [];
   const avTags = layout?.tags || DEFAULT_SEAT_TAGS;
@@ -435,9 +438,10 @@ export default function ManageSeatingView({
 
   const findSeatAtPoint = (mx, my, currentLayout) => {
     const trapMap = new Map((currentLayout.trapezoids || []).map(t => [t.id, t]));
+    const tableMap = new Map((currentLayout.tables || []).map(t => [t.id, t]));
     return (currentLayout.seats || []).find(s => {
       if (!s.used || s.unavailable) return false;
-      const b = getSeatBox(s, trapMap);
+      const b = getSeatBox(s, trapMap, null, tableMap);
       return mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h;
     });
   };
@@ -603,19 +607,45 @@ export default function ManageSeatingView({
     setToast(`Sent ${imported.groups.length} table groups to Manage Groups!`);
   };
 
+  const handleUpdateSeatRoleLabel = (letter, label) => {
+    commitLayout(p => {
+      const next = { ...(p.seatRoleLabels || {}) };
+      if (label) next[letter] = label;
+      else delete next[letter];
+      return { ...p, seatRoleLabels: next };
+    });
+  };
+
   /* ── On-the-fly Table Move / Rotate / Add / Regroup (when Move & Rotate Tables is ON!) ── */
   const addQuickRectTable = (n, o = 'H', isWorkbench = false) => {
-    const off = snapGrid((seats.length * 18) % 180);
-    const ox = 110 + off, oy = 140 + (off % 140);
+    const off = snapGrid(((seats.length + tables.length) * 18) % 180);
     const style = isWorkbench ? 'slate' : (layout?.roomMeta?.tableStyle || 'oak');
     if (n === 1) {
-      const ns = { id: uid(), kind: 'rect', groupId: null, x: ox, y: oy, rotation: 0, style, isWorkbench, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false };
+      const ns = { id: uid(), kind: 'rect', groupId: null, x: 110 + off, y: 140 + (off % 140), rotation: 0, style, isWorkbench, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false };
       commitLayout(p => ({ ...p, seats: [...p.seats, ns] }));
     } else {
+      const rotation = o === 'V' ? 90 : 0;
+      const variant = n === 4 ? (isWorkbench ? '4-bench' : '4-table') : n === 3 ? '3-bench' : '2-bench';
+      const tblId = uid();
       const gid = uid();
-      const lay = rectTableLayout(n, o);
-      const ns = lay.map(l => ({ id: uid(), kind: 'rect', groupId: gid, x: ox + l.c * (SW + 4), y: oy + l.r * (SH + 4), rotation: 0, style, isWorkbench, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false }));
-      commitLayout(p => ({ ...p, seats: [...p.seats, ...ns], groups: [...p.groups, { id: gid, seatIds: ns.map(s => s.id), label: `Table ${p.groups.length + 1}` }] }));
+      const tbl = {
+        id: tblId, variant, seatCount: n,
+        x: snapGrid(240 + off), y: snapGrid(220 + (off % 140)),
+        rotation, style, isWorkbench,
+      };
+      const ns = Array.from({ length: n }, (_, slotIndex) => ({
+        id: uid(), kind: 'table-seat', tableId: tblId, slotIndex, groupId: gid,
+        x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false,
+      }));
+      commitLayout(p => ({
+        ...p,
+        tables: [...(p.tables || []), tbl],
+        seats: [...p.seats, ...ns],
+        groups: [...p.groups, { id: gid, seatIds: ns.map(s => s.id), label: isWorkbench ? `Lab Bench ${p.groups.length + 1}` : `Table ${p.groups.length + 1}` }],
+      }));
+      setSelTableIds(new Set([tblId]));
+      setSelSeatIds(new Set(ns.map(s => s.id)));
+      setSelGroupId(gid);
     }
     addTableMenu.close();
     audio.pop(420);
@@ -643,9 +673,19 @@ export default function ManageSeatingView({
     addTableMenu.close();
   };
 
+  const rotateTableById = id => {
+    commitLayout(p => ({ ...p, tables: (p.tables || []).map(tb => (tb.id === id ? { ...tb, rotation: normAngle((tb.rotation || 0) + 90) } : tb)) }));
+    audio.pop(560);
+  };
+
   const rotateSelectedFurniture = () => {
     if (selMovableId) {
       commitLayout(p => ({ ...p, movableItems: p.movableItems.map(m => (m.id === selMovableId ? { ...m, rotation: normAngle((m.rotation || 0) + 90) } : m)) }));
+      audio.pop(560);
+      return;
+    }
+    if (selTableIds.size > 0) {
+      commitLayout(p => ({ ...p, tables: (p.tables || []).map(tb => (selTableIds.has(tb.id) ? { ...tb, rotation: normAngle((tb.rotation || 0) + 90) } : tb)) }));
       audio.pop(560);
       return;
     }
@@ -655,7 +695,12 @@ export default function ManageSeatingView({
       return;
     }
     if (selSeatIds.size > 0) {
-      commitLayout(p => ({ ...p, seats: rotateRectSeats90(p.seats, selSeatIds) }));
+      const expanded = new Set(selSeatIds);
+      selSeatIds.forEach(sid => {
+        const s = seats.find(x => x.id === sid);
+        if (s?.groupId) seats.filter(x => x.groupId === s.groupId).forEach(x => expanded.add(x.id));
+      });
+      commitLayout(p => ({ ...p, seats: rotateRectSeats90(p.seats, expanded) }));
       audio.pop(560);
     }
   };
@@ -676,6 +721,10 @@ export default function ManageSeatingView({
 
   const ungroupSelected = () => {
     const ids = new Set(selSeatIds);
+    seats.forEach(s => {
+      if (s.trapId && selTrapIds.has(s.trapId)) ids.add(s.id);
+      if (s.tableId && selTableIds.has(s.tableId)) ids.add(s.id);
+    });
     if (selGroupId) groups.find(g => g.id === selGroupId)?.seatIds.forEach(id => ids.add(id));
     if (!ids.size) return;
     commitLayout(p => {
@@ -688,19 +737,23 @@ export default function ManageSeatingView({
   };
 
   const deleteSelectedTables = () => {
-    if (!selSeatIds.size && !selTrapIds.size && !selMovableId) return;
+    if (!selSeatIds.size && !selTableIds.size && !selTrapIds.size && !selMovableId) return;
     commitLayout(p => {
       const remSeats = new Set(selSeatIds);
-      p.seats.forEach(s => { if (s.trapId && selTrapIds.has(s.trapId)) remSeats.add(s.id); });
+      p.seats.forEach(s => {
+        if (s.trapId && selTrapIds.has(s.trapId)) remSeats.add(s.id);
+        if (s.tableId && selTableIds.has(s.tableId)) remSeats.add(s.id);
+      });
       const nextMv = selMovableId ? p.movableItems.filter(m => m.id !== selMovableId) : p.movableItems;
+      const nextTables = (p.tables || []).filter(tb => !selTableIds.has(tb.id));
       const nextTraps = (p.trapezoids || []).filter(t => !selTrapIds.has(t.id));
       let nextSeats = p.seats.filter(s => !remSeats.has(s.id));
       const nextGroups = p.groups.map(g => ({ ...g, seatIds: g.seatIds.filter(id => !remSeats.has(id)) })).filter(g => g.seatIds.length >= 2);
       const validGids = new Set(nextGroups.map(g => g.id));
       nextSeats = nextSeats.map(s => (s.groupId && !validGids.has(s.groupId) ? { ...s, groupId: null } : s));
-      return { ...p, movableItems: nextMv, trapezoids: nextTraps, seats: nextSeats, groups: nextGroups };
+      return { ...p, movableItems: nextMv, tables: nextTables, trapezoids: nextTraps, seats: nextSeats, groups: nextGroups };
     });
-    setSelSeatIds(new Set()); setSelTrapIds(new Set()); setSelMovableId(null); setSelGroupId(null);
+    setSelSeatIds(new Set()); setSelTableIds(new Set()); setSelTrapIds(new Set()); setSelMovableId(null); setSelGroupId(null);
   };
 
   /* Keyboard shortcuts: Cmd/Ctrl+Z undo, R rotate in Move mode, Delete in Move mode */
@@ -794,6 +847,37 @@ export default function ManageSeatingView({
     window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu);
   };
 
+  const handleTableMoveMD = (e, tableId) => {
+    if (e.button !== 0 || subMode !== 'move') return;
+    e.stopPropagation(); e.preventDefault();
+    const tbl = tables.find(t => t.id === tableId);
+    if (!tbl) return;
+    const dragTableIds = selTableIds.has(tableId) ? new Set(selTableIds) : new Set([tableId]);
+    if (!selTableIds.has(tableId)) {
+      setSelTableIds(dragTableIds);
+      setSelTrapIds(new Set());
+      setSelMovableId(null);
+      const mySeatIds = seats.filter(s => s.tableId === tableId).map(s => s.id);
+      setSelSeatIds(new Set(mySeatIds));
+      setSelGroupId(seats.find(s => s.tableId === tableId)?.groupId || null);
+    }
+    const sx = e.clientX, sy = e.clientY;
+    let dx = 0, dy = 0;
+    const mm = e2 => {
+      dx = snapGrid((e2.clientX - sx) / zoom);
+      dy = snapGrid((e2.clientY - sy) / zoom);
+      setDragDelta({ tableIds: dragTableIds, trapIds: new Set(), ids: new Set(), dx, dy });
+    };
+    const mu = () => {
+      window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu);
+      setDragDelta(null);
+      if (dx !== 0 || dy !== 0) {
+        commitLayout(p => ({ ...p, tables: (p.tables || []).map(tb => (dragTableIds.has(tb.id) ? { ...tb, x: Math.max(100, tb.x + dx), y: Math.max(76, tb.y + dy) } : tb)) }));
+      }
+    };
+    window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu);
+  };
+
   const handleGroupTabMD = (e, groupId) => {
     if (e.button !== 0 || subMode === 'seat') return;
     e.stopPropagation(); e.preventDefault();
@@ -801,13 +885,14 @@ export default function ManageSeatingView({
     if (!g) return;
     const sIds = new Set(g.seatIds);
     const tIds = new Set(seats.filter(s => sIds.has(s.id) && s.trapId).map(s => s.trapId));
-    setSelGroupId(groupId); setSelSeatIds(sIds); setSelTrapIds(tIds); setSelMovableId(null);
+    const tbIds = new Set(seats.filter(s => sIds.has(s.id) && s.tableId).map(s => s.tableId));
+    setSelGroupId(groupId); setSelSeatIds(sIds); setSelTrapIds(tIds); setSelTableIds(tbIds); setSelMovableId(null);
     const sx = e.clientX, sy = e.clientY;
     let dx = 0, dy = 0;
     const mm = e2 => {
       dx = snapGrid((e2.clientX - sx) / zoom);
       dy = snapGrid((e2.clientY - sy) / zoom);
-      setDragDelta({ ids: sIds, trapIds: tIds, dx, dy });
+      setDragDelta({ ids: sIds, tableIds: tbIds, trapIds: tIds, dx, dy });
     };
     const mu = () => {
       window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu);
@@ -815,7 +900,8 @@ export default function ManageSeatingView({
       if (dx !== 0 || dy !== 0) {
         commitLayout(p => ({
           ...p,
-          seats: p.seats.map(x => (sIds.has(x.id) && x.kind !== 'trap-seat' ? { ...x, x: Math.max(20, x.x + dx), y: Math.max(20, x.y + dy) } : x)),
+          seats: p.seats.map(x => (sIds.has(x.id) && x.kind !== 'trap-seat' && x.kind !== 'table-seat' ? { ...x, x: Math.max(20, x.x + dx), y: Math.max(20, x.y + dy) } : x)),
+          tables: (p.tables || []).map(tb => (tbIds.has(tb.id) ? { ...tb, x: Math.max(100, tb.x + dx), y: Math.max(76, tb.y + dy) } : tb)),
           trapezoids: (p.trapezoids || []).map(t => (tIds.has(t.id) ? { ...t, x: Math.max(80, t.x + dx), y: Math.max(80, t.y + dy) } : t)),
         }));
       }
@@ -828,6 +914,7 @@ export default function ManageSeatingView({
     const { x: x1, y: y1 } = toCanvasCoords(e.clientX, e.clientY);
     let moved = false;
     const trapMap = new Map(trapezoids.map(t => [t.id, t]));
+    const tableMap = new Map(tables.map(t => [t.id, t]));
     const mm = e2 => {
       const { x: x2, y: y2 } = toCanvasCoords(e2.clientX, e2.clientY);
       if (!moved && (Math.abs(x2 - x1) > 6 || Math.abs(y2 - y1) > 6)) moved = true;
@@ -837,21 +924,25 @@ export default function ManageSeatingView({
       window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu);
       setRubberBand(null);
       if (!moved) {
-        setSelSeatIds(new Set()); setSelTrapIds(new Set()); setSelMovableId(null); setSelGroupId(null);
+        setSelSeatIds(new Set()); setSelTableIds(new Set()); setSelTrapIds(new Set()); setSelMovableId(null); setSelGroupId(null);
         return;
       }
       const { x: x2, y: y2 } = toCanvasCoords(e2.clientX, e2.clientY);
       const rx = Math.min(x1, x2), ry = Math.min(y1, y2), rw = Math.abs(x2 - x1), rh = Math.abs(y2 - y1);
       const hits = [];
       const hitTraps = new Set();
+      const hitTables = new Set();
       seats.forEach(s => {
-        const b = getSeatBox(s, trapMap);
+        const b = getSeatBox(s, trapMap, null, tableMap);
         if (b.x + b.w > rx && b.x < rx + rw && b.y + b.h > ry && b.y < ry + rh) {
           hits.push(s.id);
           if (s.trapId) hitTraps.add(s.trapId);
+          if (s.tableId) hitTables.add(s.tableId);
         }
       });
-      seats.forEach(s => { if (s.trapId && hitTraps.has(s.trapId) && !hits.includes(s.id)) hits.push(s.id); });
+      seats.forEach(s => {
+        if ((s.trapId && hitTraps.has(s.trapId) || s.tableId && hitTables.has(s.tableId)) && !hits.includes(s.id)) hits.push(s.id);
+      });
 
       if (subMode === 'group-lasso' && hits.length >= 2) {
         groupSeatsTogether(hits);
@@ -859,6 +950,7 @@ export default function ManageSeatingView({
       } else {
         setSelSeatIds(new Set(hits));
         setSelTrapIds(hitTraps);
+        setSelTableIds(hitTables);
       }
     };
     window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu);
@@ -1151,19 +1243,21 @@ export default function ManageSeatingView({
                 <IconPlus size={13} /> Add Table <IconChevronDown size={11} />
               </button>
             </div>
-            <Popover menu={addTableMenu} width="210px">
+            <Popover menu={addTableMenu} width="224px">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(1, 'H')} style={{ justifyContent: 'flex-start' }}>1 Desk</button>
-                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(2, 'H')} style={{ justifyContent: 'flex-start' }}>2 Wide</button>
-                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(3, 'H')} style={{ justifyContent: 'flex-start' }}>3 Wide</button>
-                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(4, 'H')} style={{ justifyContent: 'flex-start' }}>4 Pod (2×2)</button>
-                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(4, 'H', true)} style={{ justifyContent: 'flex-start' }}>Lab Workbench (4)</button>
+                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(4, 'H')} style={{ justifyContent: 'flex-start' }}>4-Seat Table (Horizontal)</button>
+                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(4, 'V')} style={{ justifyContent: 'flex-start' }}>4-Seat Table (Vertical)</button>
+                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(3, 'H')} style={{ justifyContent: 'flex-start' }}>3-Seat Table (Horizontal)</button>
+                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(3, 'V')} style={{ justifyContent: 'flex-start' }}>3-Seat Table (Vertical)</button>
+                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(2, 'H')} style={{ justifyContent: 'flex-start' }}>2-Seat Table</button>
+                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(1, 'H')} style={{ justifyContent: 'flex-start' }}>1 Solo Desk</button>
+                <button type="button" className="cp-btn sm ghost" onClick={() => addQuickRectTable(4, 'H', true)} style={{ justifyContent: 'flex-start' }}>Lab Workbench (4 seats)</button>
                 <button type="button" className="cp-btn sm ghost" onClick={() => addQuickTrapezoid(false)} style={{ justifyContent: 'flex-start' }}><IconTrapezoid size={14} /> Trapezoid (3)</button>
                 <button type="button" className="cp-btn sm ochre" onClick={() => addQuickTrapezoid(true)} style={{ justifyContent: 'flex-start' }}><IconHexagon size={14} /> Hexagon Pair (6)</button>
               </div>
             </Popover>
 
-            {(selSeatIds.size > 0 || selTrapIds.size > 0 || selMovableId) && (
+            {(selSeatIds.size > 0 || selTableIds.size > 0 || selTrapIds.size > 0 || selMovableId) && (
               <>
                 <button type="button" className="cp-btn sm ochre" onClick={rotateSelectedFurniture}><IconRotate size={13} /> Rotate</button>
                 {selSeatIds.size >= 2 && (
@@ -1279,14 +1373,18 @@ export default function ManageSeatingView({
                 roomMeta={layout.roomMeta}
                 backgroundItems={layout.backgroundItems || []}
                 movableItems={layout.movableItems || []}
+                tables={tables}
                 trapezoids={trapezoids}
                 seats={seats}
                 groups={groups}
                 students={students}
+                seatRoleLabels={layout.seatRoleLabels || {}}
+                onUpdateSeatRoleLabel={handleUpdateSeatRoleLabel}
                 flagsByStudent={flagsByStudent}
                 showFlags={showFlags}
                 firstNameOnly={firstNameOnly}
                 selectedSeatIds={selSeatIds}
+                selectedTableIds={selTableIds}
                 selectedTrapIds={selTrapIds}
                 selectedMovableId={selMovableId}
                 selectedGroupId={selGroupId}
@@ -1301,6 +1399,8 @@ export default function ManageSeatingView({
                   commitLayout(p => ({ ...p, movableItems: p.movableItems.map(m => (m.id === id ? { ...m, rotation: normAngle((m.rotation || 0) + 90) } : m)) }));
                   audio.pop(560);
                 }}
+                onTableMouseDown={handleTableMoveMD}
+                onTableRotate={rotateTableById}
                 onTrapMouseDown={handleTrapMD}
                 onTrapRotate={id => {
                   commitLayout(p => ({ ...p, trapezoids: p.trapezoids.map(t => (t.id === id ? { ...t, rotation: normAngle((t.rotation || 0) + 60) } : t)) }));
@@ -1308,17 +1408,29 @@ export default function ManageSeatingView({
                 }}
                 onSeatMouseDown={handleSeatMoveMD}
                 onSeatRotate={id => {
-                  commitLayout(p => ({ ...p, seats: rotateRectSeats90(p.seats, new Set([id])) }));
+                  const s = seats.find(x => x.id === id);
+                  if (s?.tableId) { rotateTableById(s.tableId); return; }
+                  const expanded = new Set([id]);
+                  if (s?.groupId) seats.filter(x => x.groupId === s.groupId).forEach(x => expanded.add(x.id));
+                  commitLayout(p => ({ ...p, seats: rotateRectSeats90(p.seats, expanded) }));
                   audio.pop(560);
                 }}
                 onSeatClick={(e, sid) => {
                   const multi = e.shiftKey || e.metaKey || e.ctrlKey;
                   setSelMovableId(null); setSelGroupId(null);
+                  const s = seats.find(x => x.id === sid);
+                  if (subMode === 'move' && s?.tableId && !multi) {
+                    setSelTableIds(new Set([s.tableId]));
+                    setSelTrapIds(new Set());
+                    setSelSeatIds(new Set(seats.filter(x => x.tableId === s.tableId).map(x => x.id)));
+                    setSelGroupId(s.groupId || null);
+                    return;
+                  }
                   if (multi) {
                     setSelSeatIds(p => { const n = new Set(p); n.has(sid) ? n.delete(sid) : n.add(sid); return n; });
                   } else {
                     setSelSeatIds(new Set([sid]));
-                    const s = seats.find(x => x.id === sid);
+                    setSelTableIds(s?.tableId ? new Set([s.tableId]) : new Set());
                     setSelTrapIds(s?.trapId ? new Set([s.trapId]) : new Set());
                   }
                 }}
