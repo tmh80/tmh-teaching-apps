@@ -333,8 +333,8 @@ export default function RoomRenderer({
               );
             })}
 
-          {/* Table Group Halos */}
-          {groups.map((g, gi) => {
+          {/* Table Group Halos (shown only in Designer & Move/Regroup mode — never cluttering Live Seating!) */}
+          {canMoveFurniture && groups.map((g, gi) => {
             const gb = getGroupBounds(g, seats, trapezoids, dragDelta, tables);
             const col = EARTHY_COLORS[gi % EARTHY_COLORS.length];
             const isSel = selectedGroupId === g.id;
@@ -345,12 +345,12 @@ export default function RoomRenderer({
                   y={gb.y - GROUP_PAD}
                   width={gb.w + GROUP_PAD * 2}
                   height={gb.h + GROUP_PAD * 2}
-                  rx="15"
+                  rx="14"
                   fill={col.bg}
-                  fillOpacity={isSel ? 0.34 : isLive ? 0.12 : 0.2}
+                  fillOpacity={isSel ? 0.34 : 0.18}
                   stroke={col.border}
-                  strokeWidth={isSel ? '2.8' : '2'}
-                  strokeDasharray={isSel ? undefined : '7 4'}
+                  strokeWidth={isSel ? '2.8' : '1.8'}
+                  strokeDasharray={isSel ? undefined : '6 4'}
                 />
               </g>
             );
@@ -636,14 +636,14 @@ export default function RoomRenderer({
             seatRole = getSeatRole(off + (s.slotIndex || 0));
           }
 
-          // Back-of-long-classroom font sizing: bold, generous, crisp, ALWAYS upright horizontal!
+          // Back-of-long-classroom font sizing tuned for proportional tables (scales up cleanly on Fit/Projector!)
           const primaryLen = formatted?.primary?.length || 0;
-          const isWideRow = isTableSeat && b.w >= 165;
+          const isWideRow = isTableSeat && b.w >= 135;
           const primaryFont = isTrapSeat
-            ? (firstNameOnly ? (primaryLen > 9 ? 13.5 : 15.5) : (primaryLen > 9 ? 12 : 13.5))
+            ? (firstNameOnly ? (primaryLen > 9 ? 11.5 : 13.5) : (primaryLen > 9 ? 10.5 : 12))
             : isWideRow
-              ? (firstNameOnly ? (primaryLen > 10 ? 16 : 18.5) : (primaryLen > 10 ? 14 : 16))
-              : (firstNameOnly ? (primaryLen > 9 ? 15 : 17.5) : (primaryLen > 9 ? 13 : 15));
+              ? (firstNameOnly ? (primaryLen > 10 ? 14 : 16) : (primaryLen > 10 ? 12.5 : 14))
+              : (firstNameOnly ? (primaryLen > 9 ? 13 : 15) : (primaryLen > 9 ? 11.5 : 13));
 
           return (
             <div
@@ -683,7 +683,7 @@ export default function RoomRenderer({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: isTableSeat || isTrapSeat ? '1px' : '5px 6px',
+                padding: isTableSeat || isTrapSeat ? '1px' : '4px 5px',
                 cursor: canMoveFurniture ? 'grab' : isManageSeat ? 'pointer' : 'default',
                 zIndex: isSpotlight ? 25 : isSel ? 15 : 10,
               }}
@@ -694,10 +694,10 @@ export default function RoomRenderer({
                   className="cp-spotlight"
                   style={{
                     position: 'absolute',
-                    inset: '-8px',
-                    borderRadius: '14px',
-                    border: '5px solid var(--ochre)',
-                    boxShadow: '0 0 0 2.5px var(--border-ink), 0 0 22px rgba(229, 179, 90, 0.78)',
+                    inset: '-7px',
+                    borderRadius: '13px',
+                    border: '4.5px solid var(--ochre)',
+                    boxShadow: '0 0 0 2.5px var(--border-ink), 0 0 20px rgba(229, 179, 90, 0.78)',
                     background: 'transparent',
                     pointerEvents: 'none',
                     zIndex: 30,
@@ -708,13 +708,13 @@ export default function RoomRenderer({
                 >
                   <span
                     style={{
-                      marginTop: '-14px',
-                      padding: '1px 8px',
+                      marginTop: '-13px',
+                      padding: '1px 7px',
                       borderRadius: '99px',
                       background: 'var(--ochre)',
                       color: '#231e19',
-                      border: '2px solid var(--border-ink)',
-                      fontSize: '10px',
+                      border: '1.8px solid var(--border-ink)',
+                      fontSize: '9.5px',
                       fontWeight: 800,
                       letterSpacing: '0.05em',
                       boxShadow: '1.5px 1.5px 0 var(--border-ink)',
@@ -726,13 +726,28 @@ export default function RoomRenderer({
                 </div>
               )}
 
+              {/* Selected Seat Highlight Ring (Manage Seating — crystal clear even when occupied!) */}
+              {isManageSeat && isSel && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: '-4px',
+                    borderRadius: '11px',
+                    border: '3px solid var(--accent)',
+                    boxShadow: '0 0 0 1.5px #fffdf8',
+                    pointerEvents: 'none',
+                    zIndex: 21,
+                  }}
+                />
+              )}
+
               {/* Instant Drag-to-Swap Hover Indicator */}
               {isSwapTarget && (
                 <div
                   style={{
                     position: 'absolute',
                     inset: '-4px',
-                    borderRadius: '12px',
+                    borderRadius: '11px',
                     border: '3px solid var(--accent)',
                     background: 'rgba(59, 107, 88, 0.16)',
                     pointerEvents: 'none',
@@ -795,28 +810,31 @@ export default function RoomRenderer({
               {st ? (
                 <div
                   onMouseDown={isManageSeat && !s.locked ? e => { e.stopPropagation(); onStudentDragStart?.(e, st.id, s.id); } : undefined}
-                  onClick={e => {
-                    if (isManageSeat || (isLive && onStudentNameClick)) {
-                      e.stopPropagation();
-                      const r = e.currentTarget.getBoundingClientRect();
-                      onStudentNameClick?.({ studentId: st.id, name: st.name, x: r.left + r.width / 2, y: r.bottom });
-                    }
-                  }}
+                  onClick={
+                    isLive && onStudentNameClick
+                      ? e => {
+                          e.stopPropagation();
+                          const r = e.currentTarget.getBoundingClientRect();
+                          onStudentNameClick({ studentId: st.id, name: st.name, x: r.left + r.width / 2, y: r.bottom });
+                        }
+                      : undefined
+                  }
                   style={{
                     position: 'relative',
                     width: '100%',
                     height: '100%',
                     background: seatRole ? seatRole.tint : '#fffdf8',
-                    border: `2px solid ${s.locked && !isLive ? '#3b6282' : mismatch ? '#b84f39' : '#231e19'}`,
-                    borderLeft: seatRole ? `5px solid ${seatRole.color}` : undefined,
-                    borderRadius: '8px',
-                    boxShadow: '1.5px 1.5px 0px rgba(35,30,25,0.28)',
+                    border: `1.9px solid ${s.locked && !isLive ? '#3b6282' : mismatch ? '#b84f39' : '#231e19'}`,
+                    borderLeft: seatRole ? `4.5px solid ${seatRole.color}` : undefined,
+                    borderRadius: '7px',
+                    boxShadow: '1.2px 1.2px 0px rgba(35,30,25,0.25)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: seatRole ? 'flex-start' : 'center',
-                    gap: seatRole ? '6px' : '0',
-                    padding: seatRole ? '2px 7px 2px 5px' : '2px 6px',
-                    cursor: isManageSeat ? (s.locked ? 'pointer' : 'grab') : isLive && onStudentNameClick ? 'pointer' : 'default',
+                    gap: seatRole ? '5px' : '0',
+                    padding: seatRole ? '1px 5px 1px 4px' : '2px 5px',
+                    cursor: canMoveFurniture ? 'grab' : isManageSeat ? (s.locked ? 'pointer' : 'grab') : isLive && onStudentNameClick ? 'pointer' : 'default',
+                    pointerEvents: canMoveFurniture ? 'none' : 'auto',
                     zIndex: 5,
                     overflow: 'hidden',
                   }}
@@ -825,13 +843,13 @@ export default function RoomRenderer({
                   {seatRole && (
                     <span
                       style={{
-                        width: isTrapSeat ? '19px' : '22px',
-                        height: isTrapSeat ? '19px' : '22px',
-                        borderRadius: '6px',
+                        width: isTrapSeat ? '16px' : '19px',
+                        height: isTrapSeat ? '16px' : '19px',
+                        borderRadius: '5px',
                         background: seatRole.color,
                         color: '#fffdf8',
-                        border: '1.5px solid #231e19',
-                        fontSize: isTrapSeat ? '10.5px' : '11.5px',
+                        border: '1.3px solid #231e19',
+                        fontSize: isTrapSeat ? '9.5px' : '10.5px',
                         fontWeight: 800,
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -843,64 +861,69 @@ export default function RoomRenderer({
                     </span>
                   )}
 
-                  <div
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      display: 'flex',
-                      flexDirection: isWideRow && !firstNameOnly && formatted.secondary ? 'row' : 'column',
-                      alignItems: isWideRow && !firstNameOnly && formatted.secondary ? 'baseline' : seatRole ? 'flex-start' : 'center',
-                      justifyContent: seatRole ? 'flex-start' : 'center',
-                      gap: isWideRow && !firstNameOnly && formatted.secondary ? '5px' : '0',
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: `${primaryFont}px`,
-                        fontWeight: 700,
-                        color: s.locked && !isLive ? '#2d5372' : mismatch ? '#b84f39' : '#1a1612',
-                        lineHeight: 1.08,
-                        maxWidth: '100%',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {formatted.primary}
-                    </div>
-                    {formatted.secondary && (
+                  {(() => {
+                    const inlineFullName = isWideRow && !firstNameOnly && formatted.secondary && (formatted.primary.length + formatted.secondary.length <= 15);
+                    return (
                       <div
                         style={{
-                          fontSize: isTrapSeat ? '10px' : isWideRow ? '12px' : '11px',
-                          fontWeight: 700,
-                          color: '#54493d',
-                          lineHeight: 1.08,
-                          maxWidth: '100%',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                          marginTop: isWideRow ? '0' : '1px',
+                          flex: 1,
+                          minWidth: 0,
+                          display: 'flex',
+                          flexDirection: inlineFullName ? 'row' : 'column',
+                          alignItems: inlineFullName ? 'baseline' : seatRole ? 'flex-start' : 'center',
+                          justifyContent: seatRole ? 'flex-start' : 'center',
+                          gap: inlineFullName ? '4px' : '0',
                         }}
                       >
-                        {formatted.secondary}
+                        <div
+                          style={{
+                            fontSize: `${primaryFont}px`,
+                            fontWeight: 700,
+                            color: s.locked && !isLive ? '#2d5372' : mismatch ? '#b84f39' : '#1a1612',
+                            lineHeight: 1.06,
+                            maxWidth: '100%',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {formatted.primary}
+                        </div>
+                        {formatted.secondary && (
+                          <div
+                            style={{
+                              fontSize: isTrapSeat ? '9px' : inlineFullName ? '11px' : '10px',
+                              fontWeight: 700,
+                              color: '#54493d',
+                              lineHeight: 1.06,
+                              maxWidth: '100%',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                              marginTop: inlineFullName ? '0' : '1px',
+                            }}
+                          >
+                            {formatted.secondary}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
+                    );
+                  })()}
                 </div>
               ) : (
                 <div
                   style={{
-                    width: isTrapSeat ? '90%' : '100%',
-                    height: isTrapSeat ? '84%' : '100%',
-                    borderRadius: '7px',
-                    border: (isTableSeat || isTrapSeat) ? `1.6px dashed ${seatRole ? seatRole.color : 'rgba(35,30,25,0.35)'}` : 'none',
+                    width: isTrapSeat ? '92%' : '100%',
+                    height: isTrapSeat ? '86%' : '100%',
+                    borderRadius: '6px',
+                    border: (isTableSeat || isTrapSeat) ? `1.5px dashed ${seatRole ? seatRole.color : 'rgba(35,30,25,0.35)'}` : 'none',
                     background: (isTableSeat || isTrapSeat) ? 'rgba(255,253,248,0.68)' : 'transparent',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '6px',
-                    padding: '0 6px',
-                    fontSize: '11.5px',
+                    gap: '5px',
+                    padding: '0 4px',
+                    fontSize: '10.5px',
                     fontWeight: 700,
                     color: s.unavailable ? '#9c3e2a' : '#4a4138',
                     fontFamily: 'var(--font-hand)',
@@ -910,13 +933,13 @@ export default function RoomRenderer({
                   {seatRole && (
                     <span
                       style={{
-                        width: '18px',
-                        height: '18px',
-                        borderRadius: '5px',
+                        width: '16px',
+                        height: '16px',
+                        borderRadius: '4px',
                         background: seatRole.color,
                         color: '#fffdf8',
-                        border: '1.3px solid #231e19',
-                        fontSize: '10px',
+                        border: '1.2px solid #231e19',
+                        fontSize: '9.5px',
                         fontWeight: 800,
                         fontFamily: 'var(--font-sans)',
                         display: 'inline-flex',

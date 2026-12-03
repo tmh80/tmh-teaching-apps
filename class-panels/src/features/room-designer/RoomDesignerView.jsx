@@ -322,7 +322,22 @@ export default function RoomDesignerView({
 
   const addBgItem = type => {
     const off = stampOffset();
-    const item = { id: uid(), type, x: 100 + off, y: 100 + (off % 180), rotation: 0 };
+    const rw = room.width || 1180;
+    const rh = room.height || 660;
+    const candidateSpots = [
+      { x: Math.round(rw * 0.44) + (off % 140), y: Math.round(rh * 0.74) - (off % 60) },
+      { x: Math.round(rw * 0.72) - (off % 90), y: Math.round(rh * 0.72) },
+      { x: 140 + (off % 120), y: 80 + (off % 60) },
+    ];
+    const tableBoxes = (room.tables || []).map(t => getTableMetrics(t));
+    const chosen = candidateSpots.find(pt => !tableBoxes.some(b => pt.x + 60 > b.x && pt.x < b.x + b.w && pt.y + 60 > b.y && pt.y < b.y + b.h)) || candidateSpots[0];
+    const item = {
+      id: uid(),
+      type,
+      x: Math.max(24, Math.min(rw - 100, chosen.x)),
+      y: Math.max(24, Math.min(rh - 100, chosen.y)),
+      rotation: 0,
+    };
     commitRoom(r => ({ ...r, backgroundItems: [...(r.backgroundItems || []), item] }));
     clearSelection();
     setSelBgId(item.id);

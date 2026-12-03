@@ -1,19 +1,16 @@
 /* Classroom Table, Protruding Colour-Coded Chair (A/B/C/D), & Magnetic Trapezoid → Hexagon Geometry Engine
-   Engineered for back-of-long-classroom legibility AND horizontal/vertical rotation:
-   - Multi-seat tables (2, 3, 4 seats & workbenches) rotate cleanly in 90° steps as one solid unit
-     with protruding colour-coded chairs (A, B, C, D) while student names inside ALWAYS stay
-     upright, horizontal, and generous!
-   - Trapezoids (1–3 seats) rotate in 60° steps and magnetically snap into 6-seat Hexagons (A–F). */
+   Proportionally scaled to fit 6–8 tables comfortably alongside sinks, doors, aquarium, and teacher's desk,
+   while keeping student names ALWAYS upright, horizontal, and crystal-clear from the back of a long room! */
 
-export const SW = 136;
-export const SH = 64;
+export const SW = 112;
+export const SH = 54;
 export const SGR = 8;
-export const GROUP_PAD = 12;
-export const GROUP_BAR_H = 26;
+export const GROUP_PAD = 10;
+export const GROUP_BAR_H = 24;
 
-export const TRAP_TOP = 136;
-export const TRAP_BASE = 272;
-export const TRAP_H = 118; // Math.round(136 * Math.sqrt(3) / 2)
+export const TRAP_TOP = 112;
+export const TRAP_BASE = 224;
+export const TRAP_H = 97; // Math.round(112 * Math.sqrt(3) / 2)
 
 /* Cosy earthy colour-coded seat roles (A–F) — distinct hues + crisp letter labels */
 export const SEAT_ROLES = [
@@ -32,11 +29,9 @@ export const degToRad = deg => (deg * Math.PI) / 180;
 export const normAngle = deg => ((deg % 360) + 360) % 360;
 
 /* ── Solid Rotatable Multi-Seat Tables (2, 3, 4 seats & Lab Workbenches) ──
-   Each table is stored by its centre (x, y) and rotation (0 | 90 | 180 | 270).
-   - 4-table / 4-bench: 2 chairs on one side, 2 on the opposite side (facing across the table!)
-   - 3-bench: 3 chairs along one side (rotates horizontally ↔ vertically cleanly!)
-   - 2-bench: 2 chairs along one side (rotates horizontally ↔ vertically cleanly!)
-   Inside the table, seat name plates ALWAYS render upright & horizontal for back-of-room reading! */
+   Proportionally sized against Teacher's Desk (156×64), Door (64×64), and Lab Sink (68×72).
+   - 4-table / 4-bench: 2 chairs on one side, 2 on the opposite side (facing across the table)
+   - 3-bench / 2-bench: chairs along one sitting edge, rotates horizontally ↔ vertically cleanly! */
 export function getTableMetrics(table) {
   const rot = normAngle(table?.rotation || 0);
   const vert = rot === 90 || rot === 270;
@@ -44,15 +39,13 @@ export function getTableMetrics(table) {
   const count = table?.seatCount || (variant.startsWith('2') ? 2 : variant.startsWith('3') ? 3 : 4);
 
   if (count === 4) {
-    // 2 chairs on one side, 2 on the opposite side (facing across the table)
-    const w = vert ? 204 : 284;
-    const h = vert ? 244 : 148;
+    const w = vert ? 168 : 228;
+    const h = vert ? 192 : 114;
     const cx = table?.x || 0;
     const cy = table?.y || 0;
     const left = cx - w / 2;
     const top = cy - h / 2;
 
-    // Protruding chair coordinates in table-local space (relative to top-left of table box)
     let chairs;
     if (rot === 0) {
       chairs = [
@@ -76,7 +69,6 @@ export function getTableMetrics(table) {
         { roleIdx: 3, letter: 'D', x: w * 0.27, y: 0, side: 'top' },
       ];
     } else {
-      // 270°
       chairs = [
         { roleIdx: 0, letter: 'A', x: 0, y: h * 0.72, side: 'left' },
         { roleIdx: 1, letter: 'B', x: 0, y: h * 0.28, side: 'left' },
@@ -85,26 +77,20 @@ export function getTableMetrics(table) {
       ];
     }
 
-    // Always-upright horizontal name plates inside the table!
     let seatRects;
     if (!vert) {
-      // 2×2 spacious horizontal grid
-      const padX = 10, padY = 12, gapX = 8, gapY = 8;
+      const padX = 9, padY = 10, gapX = 6, gapY = 6;
       const rw = Math.floor((w - padX * 2 - gapX) / 2);
       const rh = Math.floor((h - padY * 2 - gapY) / 2);
       const grid = [
-        { x: left + padX,            y: top + padY,            w: rw, h: rh },
+        { x: left + padX,             y: top + padY,            w: rw, h: rh },
         { x: left + padX + rw + gapX, y: top + padY,            w: rw, h: rh },
-        { x: left + padX,            y: top + padY + rh + gapY, w: rw, h: rh },
+        { x: left + padX,             y: top + padY + rh + gapY, w: rw, h: rh },
         { x: left + padX + rw + gapX, y: top + padY + rh + gapY, w: rw, h: rh },
       ];
-      // Align A/B/C/D name plates visually near their chairs when 180°
-      seatRects = rot === 180
-        ? [grid[3], grid[2], grid[1], grid[0]]
-        : grid;
+      seatRects = rot === 180 ? [grid[3], grid[2], grid[1], grid[0]] : grid;
     } else {
-      // Vertical table -> 4 wide upright horizontal rows stacked neatly!
-      const padX = 10, padY = 10, gapY = 6;
+      const padX = 9, padY = 9, gapY = 5;
       const rw = w - padX * 2;
       const rh = Math.floor((h - padY * 2 - gapY * 3) / 4);
       seatRects = [0, 1, 2, 3].map(i => ({
@@ -122,9 +108,8 @@ export function getTableMetrics(table) {
   }
 
   if (count === 3) {
-    // 3-seat bench / stack: rotates cleanly between horizontal (3 wide) and vertical (3 stacked upright rows!)
-    const w = vert ? 194 : 376;
-    const h = vert ? 192 : 90;
+    const w = vert ? 164 : 294;
+    const h = vert ? 154 : 74;
     const cx = table?.x || 0;
     const cy = table?.y || 0;
     const left = cx - w / 2;
@@ -143,13 +128,13 @@ export function getTableMetrics(table) {
 
     let seatRects;
     if (!vert) {
-      const padX = 10, padY = 12, gapX = 8;
+      const padX = 8, padY = 10, gapX = 6;
       const rw = Math.floor((w - padX * 2 - gapX * 2) / 3);
       const rh = h - padY * 2;
       const row = [0, 1, 2].map(i => ({ x: left + padX + i * (rw + gapX), y: top + padY, w: rw, h: rh }));
       seatRects = rot === 180 ? [row[2], row[1], row[0]] : row;
     } else {
-      const padX = 10, padY = 10, gapY = 7;
+      const padX = 9, padY = 9, gapY = 6;
       const rw = w - padX * 2;
       const rh = Math.floor((h - padY * 2 - gapY * 2) / 3);
       seatRects = [0, 1, 2].map(i => ({ x: left + padX, y: top + padY + i * (rh + gapY), w: rw, h: rh }));
@@ -162,8 +147,8 @@ export function getTableMetrics(table) {
   }
 
   // 2-seat bench / table
-  const w = vert ? 188 : 264;
-  const h = vert ? 136 : 90;
+  const w = vert ? 160 : 212;
+  const h = vert ? 110 : 74;
   const cx = table?.x || 0;
   const cy = table?.y || 0;
   const left = cx - w / 2;
@@ -194,7 +179,7 @@ export function getTableMetrics(table) {
 
   let seatRects;
   if (!vert) {
-    const padX = 10, padY = 12, gapX = 8;
+    const padX = 9, padY = 10, gapX = 6;
     const rw = Math.floor((w - padX * 2 - gapX) / 2);
     const rh = h - padY * 2;
     const row = [
@@ -203,7 +188,7 @@ export function getTableMetrics(table) {
     ];
     seatRects = rot === 180 ? [row[1], row[0]] : row;
   } else {
-    const padX = 10, padY = 10, gapY = 8;
+    const padX = 9, padY = 9, gapY = 6;
     const rw = w - padX * 2;
     const rh = Math.floor((h - padY * 2 - gapY) / 2);
     seatRects = [0, 1].map(i => ({ x: left + padX, y: top + padY + i * (rh + gapY), w: rw, h: rh }));
@@ -217,10 +202,10 @@ export function getTableMetrics(table) {
 
 /* ── Trapezoid & Magnetic Hexagon Geometry ── */
 export const TRAP_LOCAL_VERTICES = [
-  { x: -TRAP_TOP / 2,  y: -TRAP_H / 2 }, // top-left
-  { x:  TRAP_TOP / 2,  y: -TRAP_H / 2 }, // top-right
-  { x:  TRAP_BASE / 2, y:  TRAP_H / 2 }, // bottom-right
-  { x: -TRAP_BASE / 2, y:  TRAP_H / 2 }, // bottom-left
+  { x: -TRAP_TOP / 2,  y: -TRAP_H / 2 },
+  { x:  TRAP_TOP / 2,  y: -TRAP_H / 2 },
+  { x:  TRAP_BASE / 2, y:  TRAP_H / 2 },
+  { x: -TRAP_BASE / 2, y:  TRAP_H / 2 },
 ];
 
 export function rotatePoint(x, y, deg) {
@@ -238,32 +223,30 @@ export function getTrapezoidVertices(trap) {
   });
 }
 
-/* Local seat centres inside a trapezoid for 1, 2, or 3 seats (max 3). */
 export function getTrapezoidLocalSeats(seatCount = 3) {
   const count = Math.max(1, Math.min(3, seatCount));
-  if (count === 1) return [{ x: 0, y: 4 }];
-  if (count === 2) return [{ x: -60, y: 8 }, { x: 60, y: 8 }];
+  if (count === 1) return [{ x: 0, y: 3 }];
+  if (count === 2) return [{ x: -48, y: 7 }, { x: 48, y: 7 }];
   return [
-    { x: 0,   y: -27 }, // top short edge
-    { x: -68, y:  25 }, // left angled edge
-    { x:  68, y:  25 }, // right angled edge
+    { x: 0,   y: -22 },
+    { x: -56, y:  20 },
+    { x:  56, y:  20 },
   ];
 }
 
-/* Protruding chair positions along the sitting outer edges of a trapezoid (in local space) */
 export function getTrapezoidLocalChairs(seatCount = 3) {
   const count = Math.max(1, Math.min(3, seatCount));
-  if (count === 1) return [{ x: 0, y: -TRAP_H / 2 - 12, angle: 0 }];
+  if (count === 1) return [{ x: 0, y: -TRAP_H / 2 - 10, angle: 0 }];
   if (count === 2) {
     return [
-      { x: -111, y: -6, angle: -60 },
-      { x:  111, y: -6, angle:  60 },
+      { x: -92, y: -5, angle: -60 },
+      { x:  92, y: -5, angle:  60 },
     ];
   }
   return [
-    { x:    0, y: -TRAP_H / 2 - 12, angle:   0 }, // top short edge
-    { x: -111, y: -6,               angle: -60 }, // left leg
-    { x:  111, y: -6,               angle:  60 }, // right leg
+    { x:   0, y: -TRAP_H / 2 - 10, angle:   0 },
+    { x: -92, y: -5,               angle: -60 },
+    { x:  92, y: -5,               angle:  60 },
   ];
 }
 
@@ -274,7 +257,6 @@ export function getTrapezoidSeatCenter(trap, slotIndex) {
   return { x: trap.x + p.x, y: trap.y + p.y };
 }
 
-/* Compute each trapezoid's starting role index (0 = A/B/C; second trap in same group = 3 → D/E/F!) */
 export function getTrapezoidRoleOffset(trapId, seats, groups) {
   const mySeat = (seats || []).find(s => s.kind === 'trap-seat' && s.trapId === trapId);
   if (!mySeat?.groupId) return 0;
@@ -287,7 +269,6 @@ export function getTrapezoidRoleOffset(trapId, seats, groups) {
   }
   const idx = seen.indexOf(trapId);
   if (idx <= 0) return 0;
-  // Sum seats in earlier trapezoids in this group
   let offset = 0;
   for (let i = 0; i < idx; i++) {
     offset += (seats || []).filter(x => x.trapId === seen[i]).length;
@@ -296,10 +277,10 @@ export function getTrapezoidRoleOffset(trapId, seats, groups) {
 }
 
 const TRAP_LOCAL_EDGES = [
-  { id: 'base',  mx: 0,    my:  TRAP_H / 2, normalDeg: 90,  len: TRAP_BASE },
-  { id: 'top',   mx: 0,    my: -TRAP_H / 2, normalDeg: 270, len: TRAP_TOP  },
-  { id: 'left',  mx: -102, my:  0,          normalDeg: 210, len: TRAP_TOP  },
-  { id: 'right', mx:  102, my:  0,          normalDeg: 330, len: TRAP_TOP  },
+  { id: 'base',  mx: 0,   my:  TRAP_H / 2, normalDeg: 90,  len: TRAP_BASE },
+  { id: 'top',   mx: 0,   my: -TRAP_H / 2, normalDeg: 270, len: TRAP_TOP  },
+  { id: 'left',  mx: -84, my:  0,          normalDeg: 210, len: TRAP_TOP  },
+  { id: 'right', mx:  84, my:  0,          normalDeg: 330, len: TRAP_TOP  },
 ];
 
 function getWorldEdges(trap) {
@@ -316,7 +297,7 @@ function getWorldEdges(trap) {
   });
 }
 
-export function findTrapezoidSnap(movingTrap, otherTraps, threshold = 44) {
+export function findTrapezoidSnap(movingTrap, otherTraps, threshold = 40) {
   let best = null;
   let bestDist = threshold;
 
@@ -360,7 +341,6 @@ export function findTrapezoidSnap(movingTrap, otherTraps, threshold = 44) {
   return best;
 }
 
-/* Rectangular table layout helper (preserved for legacy compatibility) */
 export function rectTableLayout(n, orientation = 'H') {
   if (n === 1) return [{ c: 0, r: 0 }];
   if (orientation === 'V') return Array.from({ length: n }, (_, i) => ({ c: 0, r: i }));
@@ -369,7 +349,6 @@ export function rectTableLayout(n, orientation = 'H') {
   return Array.from({ length: n }, (_, i) => ({ c: i % 2, r: Math.floor(i / 2) }));
 }
 
-/* Seat bounding box in world coordinates (works for table-seat, trap-seat, AND solo/legacy rect desks!) */
 export function getSeatBox(seat, trapezoidsMap, dragDelta = null, tablesMap = null) {
   const dx = dragDelta && (dragDelta.singleSeat === seat.id || dragDelta.ids?.has(seat.id)) ? dragDelta.dx : 0;
   const dy = dragDelta && (dragDelta.singleSeat === seat.id || dragDelta.ids?.has(seat.id)) ? dragDelta.dy : 0;
@@ -385,12 +364,12 @@ export function getSeatBox(seat, trapezoidsMap, dragDelta = null, tablesMap = nu
 
   if (seat.kind === 'trap-seat' && seat.trapId) {
     const trap = trapezoidsMap?.get(seat.trapId);
-    if (!trap) return { x: seat.x + dx, y: seat.y + dy, w: 112, h: 44, cx: seat.x + 56 + dx, cy: seat.y + 22 + dy };
+    if (!trap) return { x: seat.x + dx, y: seat.y + dy, w: 96, h: 36, cx: seat.x + 48 + dx, cy: seat.y + 18 + dy };
     const tdx = dragDelta?.trapIds?.has(trap.id) ? dragDelta.dx : 0;
     const tdy = dragDelta?.trapIds?.has(trap.id) ? dragDelta.dy : 0;
     const c = getTrapezoidSeatCenter({ ...trap, x: trap.x + tdx, y: trap.y + tdy }, seat.slotIndex || 0);
-    const w = 114;
-    const h = 44;
+    const w = 96;
+    const h = 36;
     return { x: c.x - w / 2, y: c.y - h / 2, w, h, cx: c.x, cy: c.y };
   }
 
@@ -403,7 +382,6 @@ export function getSeatBox(seat, trapezoidsMap, dragDelta = null, tablesMap = nu
   return { x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
 }
 
-/* Bounding box for a Table Group across solid tables, trapezoids, and rect seats */
 export function getGroupBounds(group, seats, trapezoids, dragDelta = null, tables = []) {
   const trapMap = new Map((trapezoids || []).map(t => [t.id, t]));
   const tableMap = new Map((tables || []).map(t => [t.id, t]));
@@ -422,11 +400,10 @@ export function getGroupBounds(group, seats, trapezoids, dragDelta = null, table
         const tdx = dragDelta?.tableIds?.has(tbl.id) ? dragDelta.dx : 0;
         const tdy = dragDelta?.tableIds?.has(tbl.id) ? dragDelta.dy : 0;
         const m = getTableMetrics({ ...tbl, x: tbl.x + tdx, y: tbl.y + tdy });
-        // Include space for protruding colour-coded chairs (16px)
-        minX = Math.min(minX, m.x - 14);
-        minY = Math.min(minY, m.y - 14);
-        maxX = Math.max(maxX, m.x + m.w + 14);
-        maxY = Math.max(maxY, m.y + m.h + 14);
+        minX = Math.min(minX, m.x - 12);
+        minY = Math.min(minY, m.y - 12);
+        maxX = Math.max(maxX, m.x + m.w + 12);
+        maxY = Math.max(maxY, m.y + m.h + 12);
       }
     } else if (s.kind === 'trap-seat' && s.trapId && trapMap.has(s.trapId)) {
       if (!seenTraps.has(s.trapId)) {
@@ -436,10 +413,10 @@ export function getGroupBounds(group, seats, trapezoids, dragDelta = null, table
         const tdy = dragDelta?.trapIds?.has(trap.id) ? dragDelta.dy : 0;
         const verts = getTrapezoidVertices({ ...trap, x: trap.x + tdx, y: trap.y + tdy });
         verts.forEach(v => {
-          minX = Math.min(minX, v.x - 12);
-          minY = Math.min(minY, v.y - 12);
-          maxX = Math.max(maxX, v.x + 12);
-          maxY = Math.max(maxY, v.y + 12);
+          minX = Math.min(minX, v.x - 10);
+          minY = Math.min(minY, v.y - 10);
+          maxX = Math.max(maxX, v.x + 10);
+          maxY = Math.max(maxY, v.y + 10);
         });
       }
     } else {
@@ -454,7 +431,6 @@ export function getGroupBounds(group, seats, trapezoids, dragDelta = null, table
   return { x: minX, y: minY, w: Math.max(SW, maxX - minX), h: Math.max(SH, maxY - minY) };
 }
 
-/* Rotate rectangular solo/legacy seats 90° clockwise around their shared centre */
 export function rotateRectSeats90(seats, selectedIds) {
   const targets = seats.filter(s => selectedIds.has(s.id) && s.kind !== 'trap-seat' && s.kind !== 'table-seat');
   if (!targets.length) return seats;
@@ -481,7 +457,6 @@ export function rotateRectSeats90(seats, selectedIds) {
   });
 }
 
-/* Compute display label for a student name plate (optimised for back-of-room legibility) */
 export function formatSeatName(fullName, firstOnly = false) {
   const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return { primary: '', secondary: '' };
