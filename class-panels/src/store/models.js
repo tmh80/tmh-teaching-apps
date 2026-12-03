@@ -130,9 +130,11 @@ export function createStarterScienceRoom() {
       { id: 'bg-door', type: 'door', x: 24, y: 24, rotation: 0 },
       { id: 'bg-win1', type: 'window', x: 14, y: 180, rotation: 0 },
       { id: 'bg-win2', type: 'window', x: 14, y: 360, rotation: 0 },
-      { id: 'bg-sink-ctr', type: 'sink-counter', x: 1082, y: 130, rotation: 0 },
+      { id: 'bg-sink-1', type: 'sink-unit', x: 1094, y: 148, rotation: 0 },
+      { id: 'bg-bench-dbl', type: 'lab-bench-2', x: 1094, y: 224, rotation: 0 },
+      { id: 'bg-sink-2', type: 'sink-unit', x: 1094, y: 372, rotation: 0 },
       { id: 'bg-aqua', type: 'aquarium', x: 42, y: 566, rotation: 0 },
-      { id: 'bg-plant', type: 'plant-monstera', x: 1080, y: 560, rotation: 0 },
+      { id: 'bg-plant', type: 'plant-monstera', x: 1084, y: 560, rotation: 0 },
       { id: 'bg-shelf', type: 'bookshelf', x: 1030, y: 24, rotation: 0 },
     ],
     movableItems: [
@@ -140,11 +142,11 @@ export function createStarterScienceRoom() {
     ],
     tables: [
       // Horizontal 4-seat table (2+2 facing across table)
-      { id: 'tbl-1', variant: '4-table', seatCount: 4, x: 244, y: 222, rotation: 0, style: 'oak', isWorkbench: false },
+      { id: 'tbl-1', variant: '4-table', seatCount: 4, x: 236, y: 220, rotation: 0, style: 'oak', isWorkbench: false },
       // Vertical 4-seat table (rotated 90° — chairs left & right, upright horizontal names!)
-      { id: 'tbl-2', variant: '4-table', seatCount: 4, x: 572, y: 274, rotation: 90, style: 'oak', isWorkbench: false },
+      { id: 'tbl-2', variant: '4-table', seatCount: 4, x: 540, y: 266, rotation: 90, style: 'oak', isWorkbench: false },
       // Horizontal 3-seat bench
-      { id: 'tbl-3', variant: '3-bench', seatCount: 3, x: 266, y: 472, rotation: 0, style: 'slate', isWorkbench: true },
+      { id: 'tbl-3', variant: '3-bench', seatCount: 3, x: 260, y: 448, rotation: 0, style: 'slate', isWorkbench: true },
     ],
     seats: [
       // Table 1 (4 seats: A, B, C, D)
@@ -170,8 +172,8 @@ export function createStarterScienceRoom() {
       { id: 'st-t2-2', kind: 'trap-seat', trapId: 'trap-2', slotIndex: 2, groupId: 'grp-4', x: 0, y: 0, tags: [], tagRule: 'OR', studentId: null, locked: false, used: true, unavailable: false },
     ],
     trapezoids: [
-      { id: 'trap-1', x: 874, y: 318, rotation: 0,   seatCount: 3, style: 'oak' },
-      { id: 'trap-2', x: 874, y: 436, rotation: 180, seatCount: 3, style: 'oak' },
+      { id: 'trap-1', x: 856, y: 318, rotation: 0,   seatCount: 3, style: 'oak' },
+      { id: 'trap-2', x: 856, y: 415, rotation: 180, seatCount: 3, style: 'oak' },
     ],
     groups: [
       { id: 'grp-1', seatIds: ['st-1', 'st-2', 'st-3', 'st-4'], label: 'Table 1' },

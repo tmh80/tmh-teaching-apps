@@ -13,18 +13,19 @@ import {
 
 export const BG_ITEM_CATALOGUE = [
   // Teaching & Science Fixtures
-  { type: 'board',           category: 'fixtures', label: 'Whiteboard',       w: 280, h: 28 },
-  { type: 'door',            category: 'fixtures', label: 'Door (Left)',      w: 64,  h: 64 },
-  { type: 'door-r',          category: 'fixtures', label: 'Door (Right)',     w: 64,  h: 64 },
-  { type: 'window',          category: 'fixtures', label: 'Window',           w: 14,  h: 96 },
-  { type: 'alcove',          category: 'fixtures', label: 'Wall Cut-Out',     w: 160, h: 120 },
-  { type: 'pillar',          category: 'fixtures', label: 'Room Pillar',      w: 56,  h: 56 },
-  { type: 'sink-counter',    category: 'fixtures', label: 'Lab Sink Counter', w: 68,  h: 280 },
-  { type: 'sink-unit',       category: 'fixtures', label: 'Lab Sink',         w: 68,  h: 72 },
-  { type: 'fume-hood',       category: 'fixtures', label: 'Fume Hood',        w: 136, h: 64 },
-  { type: 'demo-bench',      category: 'fixtures', label: 'Demo Bench',       w: 180, h: 62 },
-  { type: 'bookshelf',       category: 'fixtures', label: 'Bookshelf',        w: 108, h: 36 },
-  { type: 'cabinet',         category: 'fixtures', label: 'Storage Cabinet',  w: 96,  h: 44 },
+  { type: 'board',           category: 'fixtures', label: 'Whiteboard',           w: 280, h: 28 },
+  { type: 'door',            category: 'fixtures', label: 'Door (Left)',          w: 64,  h: 64 },
+  { type: 'door-r',          category: 'fixtures', label: 'Door (Right)',         w: 64,  h: 64 },
+  { type: 'window',          category: 'fixtures', label: 'Window',               w: 14,  h: 96 },
+  { type: 'alcove',          category: 'fixtures', label: 'Wall Cut-Out',         w: 160, h: 120 },
+  { type: 'pillar',          category: 'fixtures', label: 'Room Pillar',          w: 56,  h: 56 },
+  { type: 'sink-unit',       category: 'fixtures', label: 'Lab Sink',             w: 64,  h: 72 },
+  { type: 'lab-bench-1',     category: 'fixtures', label: 'Lab Bench (Single)',   w: 64,  h: 72 },
+  { type: 'lab-bench-2',     category: 'fixtures', label: 'Lab Bench (Double)',   w: 64,  h: 144 },
+  { type: 'fume-hood',       category: 'fixtures', label: 'Fume Hood',            w: 136, h: 64 },
+  { type: 'demo-bench',      category: 'fixtures', label: 'Demo Bench',           w: 180, h: 62 },
+  { type: 'bookshelf',       category: 'fixtures', label: 'Bookshelf',            w: 108, h: 36 },
+  { type: 'cabinet',         category: 'fixtures', label: 'Storage Cabinet',      w: 96,  h: 44 },
 
   // Cosy Classroom & Science Decor
   { type: 'aquarium',        category: 'decor',    label: 'Aquarium',         w: 132, h: 52 },
@@ -41,7 +42,7 @@ export const BG_ITEM_CATALOGUE = [
 export const BG_ITEM_META = Object.fromEntries(BG_ITEM_CATALOGUE.map(i => [i.type, i]));
 
 export function getBgItemDims(item) {
-  const m = BG_ITEM_META[item.type] || { w: 80, h: 48 };
+  const m = BG_ITEM_META[item.type] || (item.type === 'sink-counter' ? { w: 68, h: 280 } : { w: 80, h: 48 });
   const rot = ((item.rotation || 0) % 360 + 360) % 360;
   const swapped = rot === 90 || rot === 270;
   return {
@@ -407,6 +408,22 @@ export function BackgroundItemArt({ type, w, h }) {
         </g>
       );
 
+    case 'lab-bench-1':
+    case 'lab-bench-2':
+      return (
+        <g>
+          <rect x="2.5" y="3" width={w} height={h} rx="8" fill={ink} opacity="0.2" />
+          <rect x="0" y="0" width={w} height={h} rx="8" fill="#525c61" stroke={ink} strokeWidth="2.2" />
+          <rect x="5" y="5" width={w - 10} height={h - 10} rx="5" fill="#5e696f" stroke="rgba(255,255,255,0.16)" strokeWidth="1.2" />
+          {type === 'lab-bench-2' && (
+            <line x1="6" y1={h / 2} x2={w - 6} y2={h / 2} stroke={ink} strokeWidth="1.3" opacity="0.4" />
+          )}
+          <text x={w / 2} y={h / 2 + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#e9e4da" fontFamily="var(--font-hand)">
+            Bench
+          </text>
+        </g>
+      );
+
     case 'bin':
       return (
         <g>
@@ -460,25 +477,24 @@ export function TeacherDeskArt({ style = 'oak', selected = false }) {
 function ChairNub({ x, y, side, roleIdx }) {
   const role = getSeatRole(roleIdx);
   const ink = '#231e19';
-  // Chair protrudes ~15px outward from the table edge as a cosy curved seat cushion + upright letter!
-  const dx = side === 'left' ? -13 : side === 'right' ? 13 : 0;
-  const dy = side === 'top' ? -13 : side === 'bottom' ? 13 : 0;
+  const dx = side === 'left' ? -11 : side === 'right' ? 11 : 0;
+  const dy = side === 'top' ? -11 : side === 'bottom' ? 11 : 0;
   const cx = x + dx;
   const cy = y + dy;
   const isHoriz = side === 'top' || side === 'bottom';
-  const rw = isHoriz ? 34 : 26;
-  const rh = isHoriz ? 24 : 32;
+  const rw = isHoriz ? 28 : 22;
+  const rh = isHoriz ? 20 : 28;
   return (
     <g>
-      <rect x={cx - rw / 2 + 1.5} y={cy - rh / 2 + 2} width={rw} height={rh} rx="10" fill={ink} opacity="0.2" />
+      <rect x={cx - rw / 2 + 1.5} y={cy - rh / 2 + 1.8} width={rw} height={rh} rx="8" fill={ink} opacity="0.2" />
       <rect
-        x={cx - rw / 2} y={cy - rh / 2} width={rw} height={rh} rx="10"
-        fill={role.color} stroke={ink} strokeWidth="2.1"
+        x={cx - rw / 2} y={cy - rh / 2} width={rw} height={rh} rx="8"
+        fill={role.color} stroke={ink} strokeWidth="1.9"
       />
       <text
-        x={cx} y={cy + 4.5}
+        x={cx} y={cy + 4}
         textAnchor="middle"
-        fontSize="12.5"
+        fontSize="11"
         fontWeight="800"
         fill="#fffdf8"
         fontFamily="var(--font-sans)"
@@ -496,24 +512,21 @@ export function TableBodyArt({ table, selected = false }) {
   const style = table?.style || (table?.isWorkbench ? 'slate' : 'oak');
   return (
     <g>
-      {/* Protruding colour-coded chairs rendered tucked just under the table rim */}
       {m.chairs.map(ch => (
         <ChairNub key={ch.letter} x={ch.x} y={ch.y} side={ch.side} roleIdx={ch.roleIdx} />
       ))}
-      {/* Hand-inked drop shadow & solid table top */}
-      <rect x="3" y="4" width={m.w} height={m.h} rx="12" fill={ink} opacity="0.2" />
+      <rect x="2.5" y="3.5" width={m.w} height={m.h} rx="11" fill={ink} opacity="0.2" />
       <rect
-        x="0" y="0" width={m.w} height={m.h} rx="12"
+        x="0" y="0" width={m.w} height={m.h} rx="11"
         fill={tableFillFor(style)}
         stroke={selected ? '#3b6b58' : ink}
-        strokeWidth={selected ? '3.2' : '2.4'}
+        strokeWidth={selected ? '3.2' : '2.2'}
       />
-      {/* Subtle inner rim detail for cosy drawn workbench feel */}
       <rect
-        x="4" y="4" width={m.w - 8} height={m.h - 8} rx="9"
+        x="3.5" y="3.5" width={m.w - 7} height={m.h - 7} rx="8"
         fill="none"
         stroke={style === 'slate' ? 'rgba(255,255,255,0.14)' : 'rgba(35,30,25,0.12)'}
-        strokeWidth="1.2"
+        strokeWidth="1.1"
       />
     </g>
   );
@@ -527,18 +540,17 @@ export function TrapezoidBodyArt({ style = 'oak', selected = false, ghost = fals
   const counterRot = -((rotation || 0) % 360);
   return (
     <g opacity={ghost ? 0.5 : 1}>
-      {/* Protruding colour-coded chair nubs along the trapezoid's sitting edges */}
       {localChairs.map((ch, idx) => {
         const role = getSeatRole(roleOffset + idx);
         return (
           <g key={idx} transform={`translate(${ch.x}, ${ch.y})`}>
-            <circle cx="1.5" cy="2" r="12.5" fill={ink} opacity="0.2" />
-            <circle cx="0" cy="0" r="12.5" fill={role.color} stroke={ink} strokeWidth="2" />
+            <circle cx="1.2" cy="1.8" r="10.5" fill={ink} opacity="0.2" />
+            <circle cx="0" cy="0" r="10.5" fill={role.color} stroke={ink} strokeWidth="1.9" />
             <text
-              x="0" y="4.5"
+              x="0" y="3.8"
               transform={`rotate(${counterRot})`}
               textAnchor="middle"
-              fontSize="12"
+              fontSize="10.5"
               fontWeight="800"
               fill="#fffdf8"
               fontFamily="var(--font-sans)"
@@ -548,12 +560,12 @@ export function TrapezoidBodyArt({ style = 'oak', selected = false, ghost = fals
           </g>
         );
       })}
-      {!ghost && <polygon points={pts} transform="translate(3, 3.5)" fill={ink} opacity="0.22" />}
+      {!ghost && <polygon points={pts} transform="translate(2.5, 3)" fill={ink} opacity="0.22" />}
       <polygon
         points={pts}
         fill={ghost ? 'rgba(200,137,43,0.22)' : tableFillFor(style)}
         stroke={ghost ? '#c8892b' : selected ? '#3b6b58' : ink}
-        strokeWidth={ghost ? '2.5' : selected ? '3' : '2.2'}
+        strokeWidth={ghost ? '2.5' : selected ? '3' : '2.1'}
         strokeDasharray={ghost ? '6 4' : undefined}
         strokeLinejoin="round"
       />

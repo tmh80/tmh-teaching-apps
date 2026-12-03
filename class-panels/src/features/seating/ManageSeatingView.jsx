@@ -238,7 +238,7 @@ export default function ManageSeatingView({
   // Editor sub-mode: 'seat' (default — drag moves students only!) vs 'move' (move/rotate/regroup tables!)
   const [subMode, setSubMode] = useState('seat'); // 'seat' | 'move' | 'group-lasso'
   const [rosterSearch, setRosterSearch] = useState('');
-  const [rulesOpen, setRulesOpen] = useState(false);
+  const [rosterOpen, setRosterOpen] = useState(true);
   const [showManageTags, setShowManageTags] = useState(false);
   const [zoom, setZoom] = useState(0.95);
   const [toast, setToast] = useState(null);
@@ -268,6 +268,7 @@ export default function ManageSeatingView({
   const historyMenu = useAnchoredMenu();
   const groupsSyncMenu = useAnchoredMenu();
   const addTableMenu = useAnchoredMenu();
+  const rulesMenu = useAnchoredMenu();
 
   usePinchZoom(scrollRef, setZoom, 0.4, 2.2, true);
 
@@ -448,15 +449,20 @@ export default function ManageSeatingView({
 
   const startStudentDrag = (e, studentId, fromSeatId = null) => {
     if (e.button !== 0) return;
-    e.preventDefault();
     e.stopPropagation();
     const st = students.find(s => s.id === studentId);
     if (!st) return;
 
-    setStudentDrag({ studentId, name: st.name, fromSeatId, x: e.clientX, y: e.clientY });
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let dragging = false;
 
     const mm = e2 => {
-      setStudentDrag(p => (p ? { ...p, x: e2.clientX, y: e2.clientY } : null));
+      if (!dragging) {
+        if (Math.hypot(e2.clientX - startX, e2.clientY - startY) < 5) return;
+        dragging = true;
+      }
+      setStudentDrag({ studentId, name: st.name, fromSeatId, x: e2.clientX, y: e2.clientY });
       const cur = layoutRef.current;
       if (!cur) return;
       const { x: mx, y: my } = toCanvasCoords(e2.clientX, e2.clientY);
@@ -469,6 +475,7 @@ export default function ManageSeatingView({
       window.removeEventListener('mouseup', mu);
       setSwapTargetSeatId(null);
       setStudentDrag(null);
+      if (!dragging) return;
 
       const cur = layoutRef.current;
       if (!cur) return;
@@ -1131,6 +1138,52 @@ export default function ManageSeatingView({
             </button>
           </Popover>
 
+          {/* Rules & Tags Popover right in the toolbar (no wasted permanent sidebar!) */}
+          <div ref={rulesMenu.anchorRef}>
+            <button
+              type="button"
+              className={`cp-btn sm ${rules.length > 0 ? 'ochre' : ''}`}
+              onClick={() => rulesMenu.toggle(true)}
+              title="Classroom seating rules (keep apart / together) & seat tags"
+            >
+              <IconRules size={14} /> Rules{rules.length > 0 ? ` (${rules.length})` : ''}
+            </button>
+          </div>
+          <Popover menu={rulesMenu} width="310px">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>Seat Tags</span>
+                  <button
+                    type="button"
+                    onClick={() => { rulesMenu.close(); setShowManageTags(true); }}
+                    style={{ background: 'none', border: 'none', color: 'var(--accent)', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                  >
+                    Manage tags
+                  </button>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                  {avTags.map(t => {
+                    const tc = colorFor(t);
+                    return (
+                      <span key={t} style={{ fontSize: '10.5px', fontWeight: 700, padding: '2px 7px', borderRadius: '6px', background: tc.b, color: tc.t, border: `1px solid ${tc.t}44` }}>
+                        {t}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+              <div style={{ borderTop: '1px solid var(--border-soft)', paddingTop: '10px' }}>
+                <RuleEditor
+                  rules={rules}
+                  onChange={nr => commitLayout(p => ({ ...p, rules: nr }))}
+                  students={students}
+                  uid={uid}
+                />
+              </div>
+            </div>
+          </Popover>
+
           <button type="button" className="cp-btn sm" onClick={handleSaveSnapshot} title="Save a snapshot of who is sitting where right now">
             <IconCamera size={14} /> Snapshot
           </button>
@@ -1233,7 +1286,7 @@ export default function ManageSeatingView({
         >
           <span style={{ fontWeight: 700, color: 'var(--ink-1)' }}>
             {subMode === 'move'
-              ? 'Move & Rotate Mode: drag tables, trapezoids, workbenches, or Teacher\'s Desk (walls, sinks & decor stay locked). Press R to rotate!'
+              ? 'Move & Rotate Mode: click or drag any table, trapezoid, workbench, or Teacher\'s Desk (walls, sinks & decor stay locked). Press R to rotate!'
               : 'Regroup Mode: drag a box across tables/desks to combine them into a table group (e.g. 3-pods → 4-pods).'}
           </span>
 
@@ -1273,87 +1326,112 @@ export default function ManageSeatingView({
         </div>
       )}
 
-      {/* Main 3-Column Body */}
-      <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
-        {/* Left Roster Sidebar */}
-        <div
-          style={{
-            width: '204px',
-            flexShrink: 0,
-            background: 'var(--bg-surface)',
-            borderRight: '2px solid var(--border-ink)',
-            display: 'flex',
-            flexDirection: 'column',
-            padding: '10px',
-            gap: '8px',
-            overflow: 'hidden',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1.6px', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
-              Unplaced
-            </span>
-            <span style={{ fontSize: '11px', fontWeight: 700, padding: '1px 7px', borderRadius: '99px', background: unplaced.length ? 'var(--ochre-soft)' : 'var(--accent-soft)', color: unplaced.length ? 'var(--ochre)' : 'var(--accent)' }}>
-              {unplaced.length} / {students.length}
-            </span>
-          </div>
-
-          {students.length > 6 && (
-            <div style={{ position: 'relative' }}>
-              <IconSearch size={13} style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-muted)' }} />
-              <input
-                className="cp-input"
-                value={rosterSearch}
-                onChange={e => setRosterSearch(e.target.value)}
-                placeholder="Filter roster…"
-                style={{ width: '100%', padding: '5px 8px 5px 26px', fontSize: '12px' }}
-              />
-            </div>
-          )}
-
-          {conflicts.length > 0 && (
-            <div style={{ padding: '8px', borderRadius: '9px', background: 'var(--terra-soft)', border: '1.5px solid var(--terra)', fontSize: '11px', color: 'var(--terra)' }}>
-              <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '3px' }}>
-                <IconAlert size={13} /> Rule conflicts ({conflicts.length})
-              </div>
-              {conflicts.map((c, i) => <div key={i}>· {c}</div>)}
-            </div>
-          )}
-
-          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '4px', paddingRight: '2px' }}>
-            {unplaced.map(st => {
-              const stFlags = flagsByStudent?.get(st.id) || [];
-              return (
-                <div
-                  key={st.id}
-                  onMouseDown={e => startStudentDrag(e, st.id, null)}
-                  title="Drag onto any seat (drop on an occupied seat to swap)"
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: '5px',
-                    padding: '6px 8px', borderRadius: '9px',
-                    background: 'var(--bg-elevated)',
-                    border: '1.6px solid var(--border-ink)',
-                    boxShadow: '1px 1px 0px var(--border-ink)',
-                    fontSize: '12.5px', fontWeight: 700, color: 'var(--ink-1)',
-                    cursor: 'grab', userSelect: 'none',
-                  }}
+      {/* Main Body — Full-Width Canvas with Smart Collapsible Unplaced Drawer & Contextual Seat Inspector */}
+      <div style={{ flex: 1, display: 'flex', overflow: 'hidden', position: 'relative' }}>
+        {/* Left Roster Sidebar — shown only when unplaced students remain (or conflicts exist) & user hasn't collapsed it */}
+        {rosterOpen && (unplaced.length > 0 || conflicts.length > 0) && (
+          <div
+            style={{
+              width: '196px',
+              flexShrink: 0,
+              background: 'var(--bg-surface)',
+              borderRight: '2px solid var(--border-ink)',
+              display: 'flex',
+              flexDirection: 'column',
+              padding: '10px',
+              gap: '8px',
+              overflow: 'hidden',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px' }}>
+              <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1.6px', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
+                Unplaced
+              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, padding: '1px 7px', borderRadius: '99px', background: 'var(--ochre-soft)', color: 'var(--ochre)' }}>
+                  {unplaced.length} / {students.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setRosterOpen(false)}
+                  title="Hide unplaced list to give the room full width"
+                  style={{ background: 'none', border: 'none', color: 'var(--ink-muted)', cursor: 'pointer', display: 'flex', padding: '2px' }}
                 >
-                  <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{st.name}</span>
-                  {st.gender && <span style={{ fontSize: '9.5px', fontWeight: 700, padding: '1px 4px', borderRadius: '4px', background: 'var(--bg-subtle)', color: 'var(--ink-2)' }}>{st.gender}</span>}
-                  <FlagDots flags={stFlags} size={7} />
-                </div>
-              );
-            })}
-            {unplaced.length === 0 && students.length > 0 && (
-              <div style={{ textAlign: 'center', padding: '18px 6px', fontSize: '12px', color: 'var(--accent)', fontWeight: 700 }}>
-                All students seated!
+                  <IconClose size={13} />
+                </button>
+              </div>
+            </div>
+
+            {unplaced.length > 6 && (
+              <div style={{ position: 'relative' }}>
+                <IconSearch size={13} style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-muted)' }} />
+                <input
+                  className="cp-input"
+                  value={rosterSearch}
+                  onChange={e => setRosterSearch(e.target.value)}
+                  placeholder="Filter roster…"
+                  style={{ width: '100%', padding: '5px 8px 5px 26px', fontSize: '12px' }}
+                />
               </div>
             )}
+
+            {conflicts.length > 0 && (
+              <div style={{ padding: '8px', borderRadius: '9px', background: 'var(--terra-soft)', border: '1.5px solid var(--terra)', fontSize: '11px', color: 'var(--terra)' }}>
+                <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '3px' }}>
+                  <IconAlert size={13} /> Rule conflicts ({conflicts.length})
+                </div>
+                {conflicts.map((c, i) => <div key={i}>· {c}</div>)}
+              </div>
+            )}
+
+            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '4px', paddingRight: '2px' }}>
+              {unplaced.map(st => {
+                const stFlags = flagsByStudent?.get(st.id) || [];
+                return (
+                  <div
+                    key={st.id}
+                    onMouseDown={e => startStudentDrag(e, st.id, null)}
+                    title="Drag onto any seat (drop on an occupied seat to swap)"
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: '5px',
+                      padding: '6px 8px', borderRadius: '9px',
+                      background: 'var(--bg-elevated)',
+                      border: '1.6px solid var(--border-ink)',
+                      boxShadow: '1px 1px 0px var(--border-ink)',
+                      fontSize: '12.5px', fontWeight: 700, color: 'var(--ink-1)',
+                      cursor: 'grab', userSelect: 'none',
+                    }}
+                  >
+                    <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{st.name}</span>
+                    {st.gender && <span style={{ fontSize: '9.5px', fontWeight: 700, padding: '1px 4px', borderRadius: '4px', background: 'var(--bg-subtle)', color: 'var(--ink-2)' }}>{st.gender}</span>}
+                    <FlagDots flags={stFlags} size={7} />
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Center Room Canvas */}
         <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+          {/* Compact Floating Roster Pill when Unplaced Drawer is tucked away or everyone is seated */}
+          {(!rosterOpen || (unplaced.length === 0 && conflicts.length === 0)) && (
+            <button
+              type="button"
+              className={`cp-btn sm ${unplaced.length > 0 ? 'ochre' : ''}`}
+              onClick={() => { if (unplaced.length > 0 || conflicts.length > 0) setRosterOpen(true); }}
+              title={unplaced.length > 0 ? 'Show unplaced students' : 'All students are seated!'}
+              style={{
+                position: 'absolute', top: '12px', left: '12px', zIndex: 38,
+                cursor: unplaced.length > 0 ? 'pointer' : 'default',
+              }}
+            >
+              {unplaced.length > 0
+                ? `${unplaced.length} Unplaced`
+                : `All ${students.length} seated`}
+            </button>
+          )}
+
           <div
             ref={scrollRef}
             onMouseDown={handleCanvasMD}
@@ -1454,7 +1532,16 @@ export default function ManageSeatingView({
             </button>
           )}
           <div style={{ position: 'absolute', bottom: '14px', right: '14px', zIndex: 40 }}>
-            <ZoomControl zoom={zoom} onChange={setZoom} />
+            <ZoomControl
+              zoom={zoom}
+              onChange={setZoom}
+              onFit={() => {
+                const el = scrollRef.current;
+                if (!el || !layout?.roomMeta) return;
+                const s = Math.min((el.clientWidth - 48) / (layout.roomMeta.width || 1180), (el.clientHeight - 48) / ((layout.roomMeta.height || 660) + 56), 1.6);
+                setZoom(Math.max(0.4, +s.toFixed(2)));
+              }}
+            />
           </div>
 
           {toast && (
@@ -1464,78 +1551,101 @@ export default function ManageSeatingView({
           )}
         </div>
 
-        {/* Right Inspector: Classroom Rules & Selected Seat Tags */}
-        <div
-          style={{
-            width: '204px',
-            flexShrink: 0,
-            background: 'var(--bg-surface)',
-            borderLeft: '2px solid var(--border-ink)',
-            padding: '12px 10px',
-            overflowY: 'auto',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '14px',
-          }}
-        >
-          {/* Collapsible Classroom Rules */}
-          <div>
-            <button
-              type="button"
-              onClick={() => setRulesOpen(o => !o)}
+        {/* Contextual Right Seat Inspector — ONLY shown when one or more seats are selected! */}
+        {subMode === 'seat' && selSeats.length > 0 && (() => {
+          const singleSeat = selSeats.length === 1 ? selSeats[0] : null;
+          const occupant = singleSeat?.studentId ? students.find(st => st.id === singleSeat.studentId) : null;
+          const occTags = occupant?.tags || [];
+          const addableOccTags = avTags.filter(t => !occTags.includes(t));
+          return (
+            <div
               style={{
-                width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                background: 'none', border: 'none', cursor: 'pointer', padding: '2px 0', color: 'var(--ink-1)',
+                width: '236px',
+                flexShrink: 0,
+                background: 'var(--bg-surface)',
+                borderLeft: '2px solid var(--border-ink)',
+                padding: '12px',
+                overflowY: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
               }}
             >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '10.5px', fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase' }}>
-                <IconRules size={13} /> Classroom Rules
-              </span>
-              {rulesOpen ? <IconChevronUp size={13} /> : <IconChevronDown size={13} />}
-            </button>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+                <span className="cp-hand" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink-1)' }}>
+                  {occupant ? occupant.name : selSeats.length === 1 ? 'Selected Seat' : `${selSeats.length} Seats`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => { setSelSeatIds(new Set()); setSelTableIds(new Set()); setSelTrapIds(new Set()); }}
+                  title="Close inspector"
+                  style={{ background: 'none', border: 'none', color: 'var(--ink-muted)', cursor: 'pointer', display: 'flex', padding: '2px' }}
+                >
+                  <IconClose size={14} />
+                </button>
+              </div>
 
-            {rulesOpen && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '10px' }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>Tags</span>
-                    <button type="button" onClick={() => setShowManageTags(true)} style={{ background: 'none', border: 'none', color: 'var(--accent)', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
-                      Manage
+              {/* Occupied Student Quick Actions + Student Tags + Checklist */}
+              {occupant && singleSeat && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingBottom: '10px', borderBottom: '1.5px solid var(--border-soft)' }}>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      type="button"
+                      className={`cp-btn sm ${singleSeat.locked ? 'primary' : 'ghost'}`}
+                      onClick={() => commitLayout(p => ({ ...p, seats: p.seats.map(s => (s.id === singleSeat.id ? { ...s, locked: !s.locked } : s)) }))}
+                      style={{ flex: 1 }}
+                    >
+                      {singleSeat.locked ? 'Locked' : 'Lock Seat'}
                     </button>
+                    {!singleSeat.locked && (
+                      <button
+                        type="button"
+                        className="cp-btn sm danger-soft"
+                        onClick={() => commitLayout(p => ({ ...p, seats: p.seats.map(s => (s.id === singleSeat.id ? { ...s, studentId: null, locked: false } : s)) }))}
+                      >
+                        Unseat
+                      </button>
+                    )}
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                    {avTags.map(t => {
-                      const tc = colorFor(t);
-                      return (
-                        <span key={t} style={{ fontSize: '10.5px', fontWeight: 700, padding: '2px 7px', borderRadius: '6px', background: tc.b, color: tc.t, border: `1px solid ${tc.t}44` }}>
-                          {t}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-                <RuleEditor
-                  rules={rules}
-                  onChange={nr => commitLayout(p => ({ ...p, rules: nr }))}
-                  students={students}
-                  uid={uid}
-                />
-              </div>
-            )}
-          </div>
 
-          <div style={{ borderTop: '1.5px solid var(--border-soft)', paddingTop: '12px' }}>
-            {selSeats.length === 0 ? (
-              <div style={{ fontSize: '12px', color: 'var(--ink-muted)', textAlign: 'center', padding: '16px 4px', lineHeight: 1.6 }}>
-                Click any seat to set tags, lock, or mark unavailable.
-              </div>
-            ) : (
+                  <div>
+                    <div style={{ fontSize: '9.5px', fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase', color: 'var(--ink-muted)', marginBottom: '4px' }}>
+                      Student Tags
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '6px' }}>
+                      {occTags.length === 0 && <span style={{ fontSize: '11.5px', color: 'var(--ink-muted)', fontStyle: 'italic' }}>None</span>}
+                      {occTags.map(t => {
+                        const tc = colorFor(t);
+                        return (
+                          <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', fontWeight: 700, padding: '2px 5px 2px 7px', borderRadius: '99px', background: tc.b, color: tc.t }}>
+                            {t}
+                            <button type="button" onClick={() => toggleStudentTagHere(occupant.id, t, true)} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: 0 }}>
+                              <IconClose size={10} />
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+                    {addableOccTags.length > 0 && (
+                      <select className="cp-select" value="" onChange={e => { if (e.target.value) toggleStudentTagHere(occupant.id, e.target.value, false); }} style={{ width: '100%', padding: '4px 6px', fontSize: '11.5px' }}>
+                        <option value="">+ Add student tag…</option>
+                        {addableOccTags.map(t => <option key={t} value={t}>{t}</option>)}
+                      </select>
+                    )}
+                  </div>
+
+                  <StudentChecklistSection
+                    studentId={occupant.id}
+                    checklist={checklist}
+                    now={now}
+                    onChange={onChangeChecklist}
+                    onOpen={() => onGoToChecklist?.({ studentId: occupant.id })}
+                  />
+                </div>
+              )}
+
+              {/* Seat Availability & Seat Tags */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
-                  Selected · {selSeats.length} seat{selSeats.length !== 1 ? 's' : ''}
-                </div>
-
-                {/* Mark Unavailable / Unused */}
                 <button
                   type="button"
                   className={`cp-btn sm ${selSeats.every(s => s.unavailable) ? 'danger-soft' : 'ghost'}`}
@@ -1547,10 +1657,9 @@ export default function ManageSeatingView({
                     }));
                   }}
                 >
-                  {selSeats.every(s => s.unavailable) ? 'Mark Available' : 'Mark Unavailable'}
+                  {selSeats.every(s => s.unavailable) ? 'Mark Seat Available' : 'Mark Seat Unavailable'}
                 </button>
 
-                {/* Seat Tags */}
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                     <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>Seat Tags</span>
@@ -1593,7 +1702,6 @@ export default function ManageSeatingView({
                   </div>
                 </div>
 
-                {/* AND / OR toggle */}
                 {selSeats.length === 1 && (selSeats[0].tags || []).length > 1 && (
                   <div>
                     <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase', color: 'var(--ink-muted)', marginBottom: '5px' }}>
@@ -1618,9 +1726,9 @@ export default function ManageSeatingView({
                   </div>
                 )}
               </div>
-            )}
-          </div>
-        </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Student Drag Ghost */}
