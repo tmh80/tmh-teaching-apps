@@ -2,7 +2,14 @@
    Every piece shares crisp #231e19 ink outlines and earthy tones so the whole
    classroom feels drawn by the same hand. */
 
-import { TRAP_BASE, TRAP_H, TRAP_TOP } from '../../engine/trapezoidGeometry.js';
+import {
+  TRAP_BASE,
+  TRAP_H,
+  TRAP_TOP,
+  getSeatRole,
+  getTableMetrics,
+  getTrapezoidLocalChairs,
+} from '../../engine/trapezoidGeometry.js';
 
 export const BG_ITEM_CATALOGUE = [
   // Teaching & Science Fixtures
@@ -10,6 +17,8 @@ export const BG_ITEM_CATALOGUE = [
   { type: 'door',            category: 'fixtures', label: 'Door (Left)',      w: 64,  h: 64 },
   { type: 'door-r',          category: 'fixtures', label: 'Door (Right)',     w: 64,  h: 64 },
   { type: 'window',          category: 'fixtures', label: 'Window',           w: 14,  h: 96 },
+  { type: 'alcove',          category: 'fixtures', label: 'Wall Cut-Out',     w: 160, h: 120 },
+  { type: 'pillar',          category: 'fixtures', label: 'Room Pillar',      w: 56,  h: 56 },
   { type: 'sink-counter',    category: 'fixtures', label: 'Lab Sink Counter', w: 68,  h: 280 },
   { type: 'sink-unit',       category: 'fixtures', label: 'Lab Sink',         w: 68,  h: 72 },
   { type: 'fume-hood',       category: 'fixtures', label: 'Fume Hood',        w: 136, h: 64 },
@@ -367,6 +376,37 @@ export function BackgroundItemArt({ type, w, h }) {
         </g>
       );
 
+    case 'alcove':
+      return (
+        <g>
+          <rect x="0" y="0" width={w} height={h} rx="6" fill="var(--bg)" stroke={ink} strokeWidth="2.6" />
+          <line x1="12" y1="0" x2="0" y2="12" stroke="var(--ink-muted)" strokeWidth="1.2" opacity="0.45" />
+          <line x1="36" y1="0" x2="0" y2="36" stroke="var(--ink-muted)" strokeWidth="1.2" opacity="0.45" />
+          <line x1="60" y1="0" x2="0" y2="60" stroke="var(--ink-muted)" strokeWidth="1.2" opacity="0.45" />
+          <line x1="84" y1="0" x2="0" y2="84" stroke="var(--ink-muted)" strokeWidth="1.2" opacity="0.45" />
+          <line x1="108" y1="0" x2="0" y2="108" stroke="var(--ink-muted)" strokeWidth="1.2" opacity="0.45" />
+          <line x1="132" y1="0" x2="12" y2={h} stroke="var(--ink-muted)" strokeWidth="1.2" opacity="0.45" />
+          <line x1="156" y1="0" x2="36" y2={h} stroke="var(--ink-muted)" strokeWidth="1.2" opacity="0.45" />
+          <line x1={w} y1="20" x2="60" y2={h} stroke="var(--ink-muted)" strokeWidth="1.2" opacity="0.45" />
+          <line x1={w} y1="44" x2="84" y2={h} stroke="var(--ink-muted)" strokeWidth="1.2" opacity="0.45" />
+          <line x1={w} y1="68" x2="108" y2={h} stroke="var(--ink-muted)" strokeWidth="1.2" opacity="0.45" />
+          <line x1={w} y1="92" x2="132" y2={h} stroke="var(--ink-muted)" strokeWidth="1.2" opacity="0.45" />
+          <text x={w / 2} y={h / 2 + 4} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ink-muted)" fontFamily="var(--font-hand)">
+            Wall / Cut-Out
+          </text>
+        </g>
+      );
+
+    case 'pillar':
+      return (
+        <g>
+          <rect x="2" y="3" width={w} height={h} rx="7" fill={ink} opacity="0.2" />
+          <rect x="0" y="0" width={w} height={h} rx="7" fill="#c7bfb2" stroke={ink} strokeWidth="2.4" />
+          <line x1="8" y1="8" x2={w - 8} y2={h - 8} stroke={ink} strokeWidth="1.3" opacity="0.35" />
+          <line x1={w - 8} y1="8" x2="8" y2={h - 8} stroke={ink} strokeWidth="1.3" opacity="0.35" />
+        </g>
+      );
+
     case 'bin':
       return (
         <g>
@@ -416,12 +456,98 @@ export function TeacherDeskArt({ style = 'oak', selected = false }) {
   );
 }
 
-/* Illustrated Trapezoid Table Body (local coords centered at 0,0) */
-export function TrapezoidBodyArt({ style = 'oak', selected = false, ghost = false }) {
+/* Protruding colour-coded chair nub (A / B / C / D / E / F) peeking from a table edge */
+function ChairNub({ x, y, side, roleIdx }) {
+  const role = getSeatRole(roleIdx);
+  const ink = '#231e19';
+  // Chair protrudes ~15px outward from the table edge as a cosy curved seat cushion + upright letter!
+  const dx = side === 'left' ? -13 : side === 'right' ? 13 : 0;
+  const dy = side === 'top' ? -13 : side === 'bottom' ? 13 : 0;
+  const cx = x + dx;
+  const cy = y + dy;
+  const isHoriz = side === 'top' || side === 'bottom';
+  const rw = isHoriz ? 34 : 26;
+  const rh = isHoriz ? 24 : 32;
+  return (
+    <g>
+      <rect x={cx - rw / 2 + 1.5} y={cy - rh / 2 + 2} width={rw} height={rh} rx="10" fill={ink} opacity="0.2" />
+      <rect
+        x={cx - rw / 2} y={cy - rh / 2} width={rw} height={rh} rx="10"
+        fill={role.color} stroke={ink} strokeWidth="2.1"
+      />
+      <text
+        x={cx} y={cy + 4.5}
+        textAnchor="middle"
+        fontSize="12.5"
+        fontWeight="800"
+        fill="#fffdf8"
+        fontFamily="var(--font-sans)"
+      >
+        {role.letter}
+      </text>
+    </g>
+  );
+}
+
+/* Solid Illustrated Multi-Seat Table (2, 3, or 4 seats) + Protruding Colour-Coded Chairs (A/B/C/D) */
+export function TableBodyArt({ table, selected = false }) {
+  const m = getTableMetrics(table);
+  const ink = '#231e19';
+  const style = table?.style || (table?.isWorkbench ? 'slate' : 'oak');
+  return (
+    <g>
+      {/* Protruding colour-coded chairs rendered tucked just under the table rim */}
+      {m.chairs.map(ch => (
+        <ChairNub key={ch.letter} x={ch.x} y={ch.y} side={ch.side} roleIdx={ch.roleIdx} />
+      ))}
+      {/* Hand-inked drop shadow & solid table top */}
+      <rect x="3" y="4" width={m.w} height={m.h} rx="12" fill={ink} opacity="0.2" />
+      <rect
+        x="0" y="0" width={m.w} height={m.h} rx="12"
+        fill={tableFillFor(style)}
+        stroke={selected ? '#3b6b58' : ink}
+        strokeWidth={selected ? '3.2' : '2.4'}
+      />
+      {/* Subtle inner rim detail for cosy drawn workbench feel */}
+      <rect
+        x="4" y="4" width={m.w - 8} height={m.h - 8} rx="9"
+        fill="none"
+        stroke={style === 'slate' ? 'rgba(255,255,255,0.14)' : 'rgba(35,30,25,0.12)'}
+        strokeWidth="1.2"
+      />
+    </g>
+  );
+}
+
+/* Illustrated Trapezoid Table Body (local coords centered at 0,0) + Protruding Colour-Coded Chairs */
+export function TrapezoidBodyArt({ style = 'oak', selected = false, ghost = false, seatCount = 3, rotation = 0, roleOffset = 0 }) {
   const ink = '#231e19';
   const pts = `${-TRAP_TOP / 2},${-TRAP_H / 2} ${TRAP_TOP / 2},${-TRAP_H / 2} ${TRAP_BASE / 2},${TRAP_H / 2} ${-TRAP_BASE / 2},${TRAP_H / 2}`;
+  const localChairs = ghost ? [] : getTrapezoidLocalChairs(seatCount);
+  const counterRot = -((rotation || 0) % 360);
   return (
     <g opacity={ghost ? 0.5 : 1}>
+      {/* Protruding colour-coded chair nubs along the trapezoid's sitting edges */}
+      {localChairs.map((ch, idx) => {
+        const role = getSeatRole(roleOffset + idx);
+        return (
+          <g key={idx} transform={`translate(${ch.x}, ${ch.y})`}>
+            <circle cx="1.5" cy="2" r="12.5" fill={ink} opacity="0.2" />
+            <circle cx="0" cy="0" r="12.5" fill={role.color} stroke={ink} strokeWidth="2" />
+            <text
+              x="0" y="4.5"
+              transform={`rotate(${counterRot})`}
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="800"
+              fill="#fffdf8"
+              fontFamily="var(--font-sans)"
+            >
+              {role.letter}
+            </text>
+          </g>
+        );
+      })}
       {!ghost && <polygon points={pts} transform="translate(3, 3.5)" fill={ink} opacity="0.22" />}
       <polygon
         points={pts}

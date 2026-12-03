@@ -10,13 +10,13 @@ import {
   IconTrapezoid,
 } from '../../ui/Icons.jsx';
 
-const TABLE_PRESETS = [
-  { id: '1H',   n: 1, o: 'H', label: '1 Desk',       lay: [{ c: 0, r: 0 }] },
-  { id: '2H',   n: 2, o: 'H', label: '2 Wide',       lay: [{ c: 0, r: 0 }, { c: 1, r: 0 }] },
-  { id: '2V',   n: 2, o: 'V', label: '2 Stacked',    lay: [{ c: 0, r: 0 }, { c: 0, r: 1 }] },
-  { id: '3H',   n: 3, o: 'H', label: '3 Wide',       lay: [{ c: 0, r: 0 }, { c: 1, r: 0 }, { c: 2, r: 0 }] },
-  { id: '3V',   n: 3, o: 'V', label: '3 Stacked',    lay: [{ c: 0, r: 0 }, { c: 0, r: 1 }, { c: 0, r: 2 }] },
-  { id: '4H',   n: 4, o: 'H', label: '4 Pod (2×2)',  lay: [{ c: 0, r: 0 }, { c: 1, r: 0 }, { c: 0, r: 1 }, { c: 1, r: 1 }] },
+const SOLID_TABLE_PRESETS = [
+  { id: '4H', n: 4, rot: 0,  label: '4-Seat Table',      sub: '2+2 · Rotates 90°', chairs: ['top', 'bottom'] },
+  { id: '4V', n: 4, rot: 90, label: '4-Seat (Vertical)', sub: '2+2 · Long room',   chairs: ['left', 'right'] },
+  { id: '3H', n: 3, rot: 0,  label: '3-Seat Table',      sub: 'A·B·C · Horizontal', chairs: ['bottom3'] },
+  { id: '3V', n: 3, rot: 90, label: '3-Seat (Vertical)', sub: 'A·B·C · Stacked',    chairs: ['left3'] },
+  { id: '2H', n: 2, rot: 0,  label: '2-Seat Table',      sub: 'A·B · Rotates 90°',  chairs: ['bottom2'] },
+  { id: '1H', n: 1, rot: 0,  label: '1 Solo Desk',       sub: 'Individual desk',    chairs: [] },
 ];
 
 export default function FurnitureTray({
@@ -56,6 +56,68 @@ export default function FurnitureTray({
         {icon}
         <span>{label}</span>
       </button>
+    );
+  };
+
+  const swatchFill = tableFinish === 'white' ? '#f3f0e8' : tableFinish === 'slate' ? '#525b5e' : '#dab586';
+
+  const renderTableIcon = p => {
+    const colors = ['#d4694a', '#468a68', '#d49322', '#4778ab'];
+    if (p.id === '4H') {
+      return (
+        <svg width="40" height="28" viewBox="0 0 40 28">
+          <circle cx="13" cy="5" r="3" fill={colors[0]} stroke="#231e19" strokeWidth="1" />
+          <circle cx="27" cy="5" r="3" fill={colors[1]} stroke="#231e19" strokeWidth="1" />
+          <circle cx="13" cy="23" r="3" fill={colors[2]} stroke="#231e19" strokeWidth="1" />
+          <circle cx="27" cy="23" r="3" fill={colors[3]} stroke="#231e19" strokeWidth="1" />
+          <rect x="6" y="7" width="28" height="14" rx="3" fill={swatchFill} stroke="#231e19" strokeWidth="1.4" />
+        </svg>
+      );
+    }
+    if (p.id === '4V') {
+      return (
+        <svg width="40" height="28" viewBox="0 0 40 28">
+          <circle cx="9" cy="9" r="3" fill={colors[2]} stroke="#231e19" strokeWidth="1" />
+          <circle cx="9" cy="19" r="3" fill={colors[3]} stroke="#231e19" strokeWidth="1" />
+          <circle cx="31" cy="9" r="3" fill={colors[0]} stroke="#231e19" strokeWidth="1" />
+          <circle cx="31" cy="19" r="3" fill={colors[1]} stroke="#231e19" strokeWidth="1" />
+          <rect x="11" y="3" width="18" height="22" rx="3" fill={swatchFill} stroke="#231e19" strokeWidth="1.4" />
+        </svg>
+      );
+    }
+    if (p.id === '3H') {
+      return (
+        <svg width="40" height="28" viewBox="0 0 40 28">
+          <circle cx="10" cy="22" r="2.8" fill={colors[0]} stroke="#231e19" strokeWidth="1" />
+          <circle cx="20" cy="22" r="2.8" fill={colors[1]} stroke="#231e19" strokeWidth="1" />
+          <circle cx="30" cy="22" r="2.8" fill={colors[2]} stroke="#231e19" strokeWidth="1" />
+          <rect x="4" y="7" width="32" height="13" rx="3" fill={swatchFill} stroke="#231e19" strokeWidth="1.4" />
+        </svg>
+      );
+    }
+    if (p.id === '3V') {
+      return (
+        <svg width="40" height="28" viewBox="0 0 40 28">
+          <circle cx="11" cy="6" r="2.6" fill={colors[0]} stroke="#231e19" strokeWidth="1" />
+          <circle cx="11" cy="14" r="2.6" fill={colors[1]} stroke="#231e19" strokeWidth="1" />
+          <circle cx="11" cy="22" r="2.6" fill={colors[2]} stroke="#231e19" strokeWidth="1" />
+          <rect x="13" y="2" width="16" height="24" rx="3" fill={swatchFill} stroke="#231e19" strokeWidth="1.4" />
+        </svg>
+      );
+    }
+    if (p.id === '2H') {
+      return (
+        <svg width="40" height="28" viewBox="0 0 40 28">
+          <circle cx="13" cy="22" r="3" fill={colors[0]} stroke="#231e19" strokeWidth="1" />
+          <circle cx="27" cy="22" r="3" fill={colors[1]} stroke="#231e19" strokeWidth="1" />
+          <rect x="6" y="7" width="28" height="13" rx="3" fill={swatchFill} stroke="#231e19" strokeWidth="1.4" />
+        </svg>
+      );
+    }
+    return (
+      <svg width="40" height="28" viewBox="0 0 40 28">
+        <rect x="11" y="7" width="18" height="14" rx="3" fill={swatchFill} stroke="#231e19" strokeWidth="1.4" />
+      </svg>
     );
   };
 
@@ -123,42 +185,25 @@ export default function FurnitureTray({
               </div>
             </div>
 
-            {/* Classroom Rectangular Tables (Tom's exact real table shapes!) */}
+            {/* Rotatable Colour-Coded A/B/C/D Classroom Tables */}
             <div>
               <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', color: 'var(--ink-muted)', marginBottom: '6px' }}>
-                Classroom Tables
+                Classroom Tables (A·B·C·D)
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-                {TABLE_PRESETS.map(p => {
-                  const maxC = Math.max(...p.lay.map(l => l.c));
-                  const maxR = Math.max(...p.lay.map(l => l.r));
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      className="cp-btn sm"
-                      onClick={() => onAddRectTable(p.n, p.o)}
-                      title={`Place a ${p.label} table`}
-                      style={{ flexDirection: 'column', padding: '9px 6px', gap: '6px' }}
-                    >
-                      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${maxC + 1}, 13px)`, gridTemplateRows: `repeat(${maxR + 1}, 9px)`, gap: '2px' }}>
-                        {p.lay.map((l, i) => (
-                          <div
-                            key={i}
-                            style={{
-                              gridColumn: l.c + 1,
-                              gridRow: l.r + 1,
-                              background: tableFinish === 'white' ? '#f3f0e8' : tableFinish === 'slate' ? '#525b5e' : '#dab586',
-                              border: '1.3px solid #231e19',
-                              borderRadius: '2px',
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <span style={{ fontSize: '11px' }}>{p.label}</span>
-                    </button>
-                  );
-                })}
+                {SOLID_TABLE_PRESETS.map(p => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="cp-btn sm"
+                    onClick={() => onAddRectTable(p.n, p.rot === 90 ? 'V' : 'H')}
+                    title={`${p.label} — ${p.sub}. Double-click or press R to rotate 90°!`}
+                    style={{ flexDirection: 'column', padding: '7px 5px', gap: '4px' }}
+                  >
+                    {renderTableIcon(p)}
+                    <span style={{ fontSize: '10.5px', lineHeight: 1.15 }}>{p.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -192,7 +237,7 @@ export default function FurnitureTray({
                   type="button"
                   className="cp-btn sm ochre"
                   onClick={() => onAddHexagon()}
-                  title="Place two snapped trapezoid tables forming a 6-seat Hexagon"
+                  title="Place two snapped trapezoid tables forming a 6-seat Hexagon (A–F)"
                   style={{ justifyContent: 'flex-start', padding: '8px 10px' }}
                 >
                   <IconHexagon size={16} />
@@ -211,7 +256,7 @@ export default function FurnitureTray({
                   type="button"
                   className="cp-btn sm"
                   onClick={() => onAddWorkbench(4)}
-                  title="Place a 4-seat dark slate Science Lab Workbench"
+                  title="Place a 4-seat dark slate Science Lab Workbench (rotates 90°)"
                   style={{ justifyContent: 'flex-start', padding: '8px 10px' }}
                 >
                   <span style={{ width: '14px', height: '14px', borderRadius: '3px', background: '#525b5e', border: '1.5px solid #231e19' }} />
@@ -220,11 +265,21 @@ export default function FurnitureTray({
                 <button
                   type="button"
                   className="cp-btn sm"
-                  onClick={() => onAddWorkbench(2)}
-                  title="Place a 2-seat dark slate Science Lab Workbench"
+                  onClick={() => onAddWorkbench(3)}
+                  title="Place a 3-seat dark slate Science Lab Workbench (rotates 90°)"
                   style={{ justifyContent: 'flex-start', padding: '8px 10px' }}
                 >
-                  <span style={{ width: '14px', height: '10px', borderRadius: '3px', background: '#525b5e', border: '1.5px solid #231e19' }} />
+                  <span style={{ width: '14px', height: '11px', borderRadius: '3px', background: '#525b5e', border: '1.5px solid #231e19' }} />
+                  <span>Lab Workbench (3 seats)</span>
+                </button>
+                <button
+                  type="button"
+                  className="cp-btn sm"
+                  onClick={() => onAddWorkbench(2)}
+                  title="Place a 2-seat dark slate Science Lab Workbench (rotates 90°)"
+                  style={{ justifyContent: 'flex-start', padding: '8px 10px' }}
+                >
+                  <span style={{ width: '14px', height: '9px', borderRadius: '3px', background: '#525b5e', border: '1.5px solid #231e19' }} />
                   <span>Lab Workbench (2 seats)</span>
                 </button>
                 <button
