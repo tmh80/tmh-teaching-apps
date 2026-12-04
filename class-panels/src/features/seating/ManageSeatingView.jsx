@@ -518,6 +518,8 @@ export default function ManageSeatingView({
     const res = randomizeSeating({
       students,
       seats: layout.seats,
+      tables: layout.tables || [],
+      trapezoids: layout.trapezoids || [],
       rules: layout.rules || [],
       smartShuffle,
       hardTagRules,
@@ -576,6 +578,9 @@ export default function ManageSeatingView({
       activityGroups: groupIdsList,
       seats: layout.seats,
       tableGroups: layout.groups,
+      rules: layout.rules || [],
+      tables: layout.tables || [],
+      trapezoids: layout.trapezoids || [],
     });
     commitLayout(prev => ({ ...prev, seats: res.nextSeats }));
     groupsSyncMenu.close();

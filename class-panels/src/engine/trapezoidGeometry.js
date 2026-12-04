@@ -382,6 +382,26 @@ export function getSeatBox(seat, trapezoidsMap, dragDelta = null, tablesMap = nu
   return { x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
 }
 
+/* Exact physical chair position in room coordinates (used for Keep-Apart distance maximisation) */
+export function getSeatPhysicalPos(seat, trapezoidsMap = null, tablesMap = null) {
+  if (seat.kind === 'table-seat' && seat.tableId && tablesMap?.has(seat.tableId)) {
+    const tbl = tablesMap.get(seat.tableId);
+    const m = getTableMetrics(tbl);
+    const chair = m.chairs[seat.slotIndex || 0] || m.chairs[0];
+    if (chair) return { x: m.x + chair.x, y: m.y + chair.y };
+    return { x: m.cx, y: m.cy };
+  }
+  if (seat.kind === 'trap-seat' && seat.trapId && trapezoidsMap?.has(seat.trapId)) {
+    const trap = trapezoidsMap.get(seat.trapId);
+    const chairs = getTrapezoidLocalChairs(trap.seatCount || 3);
+    const local = chairs[seat.slotIndex || 0] || chairs[0];
+    const p = rotatePoint(local.x, local.y, normAngle(trap.rotation || 0));
+    return { x: trap.x + p.x, y: trap.y + p.y };
+  }
+  const b = getSeatBox(seat, trapezoidsMap, null, tablesMap);
+  return { x: b.cx, y: b.cy };
+}
+
 export function getGroupBounds(group, seats, trapezoids, dragDelta = null, tables = []) {
   const trapMap = new Map((trapezoids || []).map(t => [t.id, t]));
   const tableMap = new Map((tables || []).map(t => [t.id, t]));

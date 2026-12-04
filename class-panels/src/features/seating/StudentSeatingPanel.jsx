@@ -131,6 +131,8 @@ export default function StudentSeatingPanel({
     const res = randomizeSeating({
       students: activeClass.students || [],
       seats: seatsIn,
+      tables: layout.tables || [],
+      trapezoids: layout.trapezoids || [],
       rules: layout.rules || [],
       smartShuffle: !!opts?.smartShuffle,
       hardTagRules: opts?.hardTagRules !== false,
