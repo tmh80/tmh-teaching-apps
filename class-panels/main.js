@@ -3,15 +3,15 @@ const path = require('path');
 
 let mainWindow;
 
-/* Panel width targets */
-const PANEL_WIDTHS = { 0: 760, 1: 860, 2: 1120, 3: 1380, 4: 1520, manage: 1240 };
+/* Panel width targets — 0/1 panel never force-widens so teachers can keep a narrow Timer strip next to OneNote */
+const PANEL_WIDTHS = { 0: 0, 1: 0, 2: 960, 3: 1280, 4: 1460, manage: 1120 };
 
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1080,
     height: 760,
-    minWidth: 680,
-    minHeight: 480,
+    minWidth: 230,
+    minHeight: 360,
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 12, y: 12 },
     backgroundColor: '#f3ede2',
@@ -49,10 +49,11 @@ app.whenReady().then(() => {
   createWindow();
 });
 
-/* Resize window when panel count changes — only grow, never shrink */
+/* Resize window when panel count changes — only grow for multi-panel/Studio views, never widen a narrow single-panel strip */
 ipcMain.on('resize-for-panels', (event, count) => {
   if (!mainWindow) return;
-  const targetW = PANEL_WIDTHS[count] ?? 480;
+  const targetW = PANEL_WIDTHS[count] ?? 0;
+  if (!targetW) return;
   const [currentW, h] = mainWindow.getSize();
   const newW = Math.max(currentW, targetW);
   if (newW !== currentW) mainWindow.setSize(newW, h, true);

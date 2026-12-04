@@ -11,25 +11,26 @@ export default function ClassSwitcher({
   onNewClass,
   onManageClass,
   onDeleteClass,
+  compact = false,
 }) {
   const menu = useAnchoredMenu();
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const activeClass = classes.find(c => c.id === activeClassId);
 
   return (
-    <div ref={menu.anchorRef} className="no-drag">
+    <div ref={menu.anchorRef} className="no-drag" style={{ minWidth: 0 }}>
       <button
         type="button"
         className="cp-btn sm"
         onClick={() => { setConfirmDeleteId(null); menu.toggle(false); }}
         title="Switch active class or manage roster"
-        style={{ gap: '7px', padding: '5px 11px' }}
+        style={{ gap: compact ? '5px' : '7px', padding: compact ? '3px 8px' : '5px 11px', maxWidth: '100%' }}
       >
-        <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: 'var(--accent)', border: '1.5px solid var(--border-ink)', flexShrink: 0 }} />
-        <span className="cp-hand" style={{ fontSize: '15px', fontWeight: 700, maxWidth: '130px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <span style={{ width: compact ? '7px' : '9px', height: compact ? '7px' : '9px', borderRadius: '50%', background: 'var(--accent)', border: '1.5px solid var(--border-ink)', flexShrink: 0 }} />
+        <span className="cp-hand" style={{ fontSize: compact ? '13.5px' : '15px', fontWeight: 700, maxWidth: compact ? '84px' : '130px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {activeClass?.name || 'No class'}
         </span>
-        <IconChevronDown size={12} />
+        <IconChevronDown size={11} />
       </button>
 
       <Popover menu={menu} width="248px">

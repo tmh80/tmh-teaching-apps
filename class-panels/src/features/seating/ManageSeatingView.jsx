@@ -36,6 +36,7 @@ import {
   bestFitReseat,
   gradeSmartTags,
   randomizeSeating,
+  shouldFillRemainingSeats,
   studentMatchesSeat,
 } from '../../engine/seatingRandomiser.js';
 import { applyGroupsToSeating, importGroupsFromSeating } from '../../engine/seatingGroupSync.js';
@@ -518,6 +519,8 @@ export default function ManageSeatingView({
     const res = randomizeSeating({
       students,
       seats: layout.seats,
+      tables: layout.tables || [],
+      trapezoids: layout.trapezoids || [],
       rules: layout.rules || [],
       smartShuffle,
       hardTagRules,
@@ -528,6 +531,9 @@ export default function ManageSeatingView({
     if (res.placed && activeClass?.id) {
       setPairingHistory(res.nextHistory);
       save(phKey(activeClass.id, phMode, 'seating'), res.nextHistory);
+      if (res.filledRemaining) {
+        setToast('Randomised remaining students — already-seated students kept in place');
+      }
     }
     audio.snap();
   };
@@ -576,6 +582,9 @@ export default function ManageSeatingView({
       activityGroups: groupIdsList,
       seats: layout.seats,
       tableGroups: layout.groups,
+      rules: layout.rules || [],
+      tables: layout.tables || [],
+      trapezoids: layout.trapezoids || [],
     });
     commitLayout(prev => ({ ...prev, seats: res.nextSeats }));
     groupsSyncMenu.close();
@@ -1036,10 +1045,35 @@ export default function ManageSeatingView({
           </div>
         </div>
 
-        {/* Right Actions: Randomise, Groups Sync, Import Room, Snapshot, Options */}
+        {/* Right Actions: Randomise, Clear Seats, Groups Sync, Import Room, Rules, Snapshot, Options */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          <button type="button" className="cp-btn sm primary" onClick={handleRandomise} title="Randomly seat students respecting locks, seat tags, and rules">
-            <IconDice size={14} /> Randomise
+          {(() => {
+            const willFillRest = shouldFillRemainingSeats(students, seats);
+            return (
+              <button
+                type="button"
+                className="cp-btn sm primary"
+                onClick={handleRandomise}
+                title={willFillRest ? 'Randomly place remaining unseated students into empty seats while keeping already-seated students put' : 'Randomly reshuffle all unlocked students respecting locks, seat tags, and rules'}
+              >
+                <IconDice size={14} /> {willFillRest ? 'Randomise Rest' : 'Randomise'}
+              </button>
+            );
+          })()}
+          <button
+            type="button"
+            className="cp-btn sm ghost"
+            disabled={placedIds.size === 0}
+            onClick={() => {
+              commitLayout(p => ({ ...p, seats: p.seats.map(s => ({ ...s, studentId: null, locked: false })) }));
+              setSelSeatIds(new Set());
+              setRosterOpen(true);
+              setConflicts([]);
+              setToast('Cleared all seats — click Undo to restore');
+            }}
+            title="Remove all students from their seats back to the Unplaced list"
+          >
+            <IconClose size={13} /> Clear Seats
           </button>
 
           {/* Groups ↔ Seating Sync Popover */}
@@ -1250,19 +1284,6 @@ export default function ManageSeatingView({
                 label="Show checklist flags"
                 icon={<IconFlag size={13} />}
               />
-              <div style={{ borderTop: '1px solid var(--border-soft)', paddingTop: '8px' }}>
-                <button
-                  type="button"
-                  className="cp-btn sm danger-soft"
-                  onClick={() => {
-                    commitLayout(p => ({ ...p, seats: p.seats.map(s => ({ ...s, studentId: null, locked: false })) }));
-                    optionsMenu.close();
-                  }}
-                  style={{ width: '100%' }}
-                >
-                  Clear all students from seats
-                </button>
-              </div>
             </div>
           </Popover>
         </div>

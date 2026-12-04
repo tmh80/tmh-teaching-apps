@@ -314,6 +314,9 @@ export default function ManageGroupsView({
       activityGroups: result.groups,
       seats: seatingLayout.seats,
       tableGroups: seatingLayout.groups,
+      rules: seatingLayout.rules || [],
+      tables: seatingLayout.tables || [],
+      trapezoids: seatingLayout.trapezoids || [],
     });
     const nextSl = { ...seatingLayout, seats: res.nextSeats };
     await save(`sl-${activeClass.id}`, nextSl);

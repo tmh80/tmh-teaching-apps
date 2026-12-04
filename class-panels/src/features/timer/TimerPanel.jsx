@@ -47,7 +47,7 @@ function SegBar({ segments, currentIdx, segElapsed, totalDuration }) {
   );
 }
 
-function TimerCard({ timer, onDelete, onToggle, onReset, onSelect, onDisplay, isSelected, continuousAlarm, compact, timerStyle }) {
+function TimerCard({ timer, onDelete, onToggle, onReset, onSelect, onDisplay, isSelected, continuousAlarm, compact, ultraNarrow, timerStyle }) {
   const eff = getEffSegs(timer);
   const { currentSegIdx: ci, segElapsed: se, running, finished, repeatInfo: ri } = timer;
   const seg = eff[ci] || eff[0];
@@ -64,9 +64,9 @@ function TimerCard({ timer, onDelete, onToggle, onReset, onSelect, onDisplay, is
       onClick={() => onSelect(timer.id)}
       className="cp-card"
       style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: compact ? '7px' : '10px',
-        padding: compact ? '14px' : '20px', cursor: 'pointer', position: 'relative',
-        width: compact ? '100%' : '282px', maxWidth: '286px',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: ultraNarrow ? '6px' : compact ? '7px' : '10px',
+        padding: ultraNarrow ? '12px 10px' : compact ? '14px' : '20px', cursor: 'pointer', position: 'relative',
+        width: compact ? '100%' : '282px', maxWidth: compact ? '100%' : '286px', boxSizing: 'border-box',
         borderColor: isSelected ? 'var(--accent)' : finished ? 'var(--terra)' : 'var(--border-ink)',
         borderWidth: isSelected ? '2.5px' : '2px',
         animation: finished && continuousAlarm ? 'shake 0.4s ease-in-out infinite' : 'fadeIn 0.25s ease',
@@ -81,38 +81,38 @@ function TimerCard({ timer, onDelete, onToggle, onReset, onSelect, onDisplay, is
         type="button"
         onClick={e => { e.stopPropagation(); onDelete(timer.id); }}
         title="Remove timer"
-        style={{ position: 'absolute', top: '9px', right: '10px', background: 'none', border: 'none', color: 'var(--ink-muted)', cursor: 'pointer', display: 'flex', padding: '3px' }}
+        style={{ position: 'absolute', top: '8px', right: '8px', background: 'none', border: 'none', color: 'var(--ink-muted)', cursor: 'pointer', display: 'flex', padding: '3px' }}
       >
-        <IconClose size={15} />
+        <IconClose size={14} />
       </button>
 
-      <span style={{ fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 700 }}>
+      <span style={{ fontSize: ultraNarrow ? '10px' : '11px', letterSpacing: '1.6px', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 700, textAlign: 'center', padding: '0 18px' }}>
         {timer.name}{repLabel ? ` (${repLabel})` : ''}
       </span>
 
-      <div style={{ padding: '4px 15px', borderRadius: '99px', background: col.bg, border: `1.5px solid ${col.text}55` }}>
-        <span className="cp-hand" style={{ fontSize: '18px', fontWeight: 700, color: col.text }}>{finished ? 'Time Up!' : seg.task}</span>
+      <div style={{ padding: ultraNarrow ? '3px 12px' : '4px 15px', borderRadius: '99px', background: col.bg, border: `1.5px solid ${col.text}55`, maxWidth: '100%' }}>
+        <span className="cp-hand" style={{ fontSize: ultraNarrow ? '16px' : '18px', fontWeight: 700, color: col.text }}>{finished ? 'Time Up!' : seg.task}</span>
       </div>
 
       {timerStyle === 'blocks' ? (
-        <RetroBlocks time={fmtTime(segRem)} progress={finished ? 0 : prog} finished={finished} urgent={urgent} running={running} colorIdx={ci} />
+        <RetroBlocks time={fmtTime(segRem)} progress={finished ? 0 : prog} finished={finished} urgent={urgent} running={running} colorIdx={ci} small={ultraNarrow} />
       ) : (
         <>
-          <div className="cp-mono" style={{ fontSize: '36px', fontWeight: 700, color: finished || urgent ? 'var(--terra)' : 'var(--ink-1)', letterSpacing: '1.5px' }}>
+          <div className="cp-mono" style={{ fontSize: ultraNarrow ? '38px' : '36px', fontWeight: 700, color: finished || urgent ? 'var(--terra)' : 'var(--ink-1)', letterSpacing: '1px', lineHeight: 1.05 }}>
             {fmtTime(segRem)}
           </div>
-          <TimerViz timerStyle={timerStyle} progress={finished ? 0 : prog} size={compact ? 116 : 168} finished={finished || urgent} running={running} colorIdx={ci} />
+          <TimerViz timerStyle={timerStyle} progress={finished ? 0 : prog} size={ultraNarrow ? 126 : compact ? 136 : 168} finished={finished || urgent} running={running} colorIdx={ci} />
         </>
       )}
 
       {eff.length > 1 && <SegBar segments={eff} currentIdx={ci} segElapsed={se} totalDuration={totalDur} />}
 
-      <div style={{ display: 'flex', gap: '6px', marginTop: '4px', flexWrap: 'wrap', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', gap: '5px', marginTop: '4px', flexWrap: 'wrap', justifyContent: 'center', width: '100%' }}>
         <button
           type="button"
           className={`cp-btn sm ${finished ? 'danger' : running ? '' : 'primary'}`}
           onClick={e => { e.stopPropagation(); onToggle(timer.id); }}
-          style={{ minWidth: '78px' }}
+          style={{ minWidth: ultraNarrow ? '68px' : '78px', flex: ultraNarrow ? '1 1 auto' : undefined }}
         >
           {finished ? 'Dismiss' : running ? 'Pause' : 'Start'}
         </button>
@@ -213,7 +213,8 @@ export default function TimerPanel({ onStatusChange, timerStyle }) {
 
   const containerRef = useRef(null);
   const panelWidth = useElementWidth(containerRef);
-  const compact = panelWidth > 0 && panelWidth < 360;
+  const compact = panelWidth > 0 && panelWidth < 380;
+  const ultraNarrow = panelWidth > 0 && panelWidth < 305;
 
   useEffect(() => {
     load('saved-templates', []).then(t => setSavedTemplates(t || []));
@@ -312,10 +313,31 @@ export default function TimerPanel({ onStatusChange, timerStyle }) {
   /* One-click pinned routine templates on the Timer surface! */
   const quickRoutines = [...savedTemplates.slice(0, 3), ...DEFAULT_TEMPLATES].slice(0, 4);
 
+  const timerCardsBlock = timers.length > 0 && (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: compact ? '12px' : '16px', justifyContent: 'center', width: '100%', maxWidth: '920px', marginTop: compact ? '2px' : '6px' }}>
+      {timers.map(t => (
+        <TimerCard
+          key={t.id}
+          timer={t}
+          onDelete={deleteTimer}
+          onToggle={toggleTimer}
+          onReset={resetTimer}
+          onSelect={setSelectedId}
+          onDisplay={id => { setSelectedId(id); setDisplayMode(true); }}
+          isSelected={t.id === currentId}
+          continuousAlarm={continuousAlarm}
+          compact={compact}
+          ultraNarrow={ultraNarrow}
+          timerStyle={timerStyle}
+        />
+      ))}
+    </div>
+  );
+
   return (
     <div ref={containerRef} style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--bg-canvas)', overflow: 'hidden' }}>
       <PanelHeader
-        eyebrow="Classroom"
+        eyebrow={ultraNarrow ? undefined : 'Classroom'}
         title="Timer"
         actions={
           <>
@@ -326,15 +348,18 @@ export default function TimerPanel({ onStatusChange, timerStyle }) {
               </>
             )}
             <button type="button" className="cp-btn sm primary" onClick={() => setShowBuilder(true)} title="Build a custom multi-step timer">
-              <IconPlus size={13} /> Build Timer
+              <IconPlus size={13} /> {ultraNarrow ? 'Build' : 'Build Timer'}
             </button>
           </>
         }
       />
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: compact ? '14px 10px 40px' : '18px 18px 50px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px' }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: ultraNarrow ? '10px 8px 32px' : compact ? '14px 10px 40px' : '18px 18px 50px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: ultraNarrow ? '10px' : '14px' }}>
+        {/* In narrow split-screen strip mode, pin active Timer(s) RIGHT AT THE TOP so students always see the countdown beside OneNote! */}
+        {compact && timerCardsBlock}
+
         {/* Quick Time Presets */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', justifyContent: 'center', maxWidth: '560px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: ultraNarrow ? '4px' : '5px', justifyContent: 'center', maxWidth: '560px', width: '100%' }}>
           {TIME_PRESETS.map(p => (
             <div key={p.label} style={{ display: 'inline-flex' }}>
               <button
@@ -342,7 +367,7 @@ export default function TimerPanel({ onStatusChange, timerStyle }) {
                 className="cp-btn sm"
                 onClick={() => addTimer(p.label, [{ task: 'Timer', minutes: Math.floor(p.seconds / 60), seconds: p.seconds % 60 }], null, false, true)}
                 title={`Start a fresh ${p.label} timer immediately`}
-                style={{ borderRadius: '9px 0 0 9px', borderRightWidth: '1px' }}
+                style={{ borderRadius: '9px 0 0 9px', borderRightWidth: '1px', padding: ultraNarrow ? '4px 6px' : undefined, fontSize: ultraNarrow ? '11.5px' : undefined }}
               >
                 {p.label}
               </button>
@@ -351,7 +376,7 @@ export default function TimerPanel({ onStatusChange, timerStyle }) {
                 className="cp-btn sm"
                 onClick={() => (currentId ? addToCurrent(Math.floor(p.seconds / 60), p.seconds % 60) : addTimer(p.label, [{ task: 'Timer', minutes: Math.floor(p.seconds / 60), seconds: p.seconds % 60 }], null, false, true))}
                 title={currentId ? `Add ${p.label} to active timer` : `Start a ${p.label} timer`}
-                style={{ borderRadius: '0 9px 9px 0', background: currentId ? 'var(--accent-soft)' : 'var(--bg-subtle)', color: currentId ? 'var(--accent)' : 'var(--ink-2)', padding: '5px 7px' }}
+                style={{ borderRadius: '0 9px 9px 0', background: currentId ? 'var(--accent-soft)' : 'var(--bg-subtle)', color: currentId ? 'var(--accent)' : 'var(--ink-2)', padding: ultraNarrow ? '4px 5px' : '5px 7px', fontSize: ultraNarrow ? '11.5px' : undefined }}
               >
                 +
               </button>
@@ -360,7 +385,7 @@ export default function TimerPanel({ onStatusChange, timerStyle }) {
         </div>
 
         {/* One-Click Routine Timers! */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', justifyContent: 'center', maxWidth: '580px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: ultraNarrow ? '4px' : '6px', justifyContent: 'center', maxWidth: '580px', width: '100%' }}>
           {quickRoutines.map((tpl, i) => (
             <button
               key={tpl.name + i}
@@ -371,7 +396,7 @@ export default function TimerPanel({ onStatusChange, timerStyle }) {
                 addTimer(tpl.name, tpl.segments.map(s => ({ ...s })), rep, !!tpl.paraphraseMode, true);
               }}
               title={`Start "${tpl.name}" routine in one click`}
-              style={{ borderStyle: 'dashed' }}
+              style={{ borderStyle: 'dashed', padding: ultraNarrow ? '4px 7px' : undefined, fontSize: ultraNarrow ? '11px' : undefined }}
             >
               <IconTimer size={12} /> {tpl.name}
             </button>
@@ -379,10 +404,10 @@ export default function TimerPanel({ onStatusChange, timerStyle }) {
         </div>
 
         {/* Custom Time Row */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}>
-          <input className="cp-input cp-mono" type="number" min="0" placeholder="m" value={customMin} onChange={e => setCustomMin(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleCustomGo()} style={{ width: '46px', textAlign: 'center', padding: '5px' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <input className="cp-input cp-mono" type="number" min="0" placeholder="m" value={customMin} onChange={e => setCustomMin(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleCustomGo()} style={{ width: ultraNarrow ? '40px' : '46px', textAlign: 'center', padding: '5px' }} />
           <span style={{ color: 'var(--ink-muted)', fontWeight: 700 }}>:</span>
-          <input className="cp-input cp-mono" type="number" min="0" max="59" placeholder="s" value={customSec} onChange={e => setCustomSec(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleCustomGo()} style={{ width: '46px', textAlign: 'center', padding: '5px' }} />
+          <input className="cp-input cp-mono" type="number" min="0" max="59" placeholder="s" value={customSec} onChange={e => setCustomSec(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleCustomGo()} style={{ width: ultraNarrow ? '40px' : '46px', textAlign: 'center', padding: '5px' }} />
           <button type="button" className="cp-btn sm primary" onClick={handleCustomGo}>Go</button>
           {currentId && (
             <button
@@ -398,29 +423,13 @@ export default function TimerPanel({ onStatusChange, timerStyle }) {
           )}
         </div>
 
-        {/* Timer Cards */}
+        {/* Wide mode Timer Cards (below presets) or Empty State */}
         {timers.length === 0 ? (
-          <div style={{ color: 'var(--ink-muted)', fontSize: '14px', fontStyle: 'italic', marginTop: '28px', textAlign: 'center' }}>
+          <div style={{ color: 'var(--ink-muted)', fontSize: ultraNarrow ? '12.5px' : '14px', fontStyle: 'italic', marginTop: ultraNarrow ? '14px' : '28px', textAlign: 'center', padding: '0 8px' }}>
             Tap a time preset or routine above to start counting down
           </div>
         ) : (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', justifyContent: 'center', width: '100%', maxWidth: '920px', marginTop: '6px' }}>
-            {timers.map(t => (
-              <TimerCard
-                key={t.id}
-                timer={t}
-                onDelete={deleteTimer}
-                onToggle={toggleTimer}
-                onReset={resetTimer}
-                onSelect={setSelectedId}
-                onDisplay={id => { setSelectedId(id); setDisplayMode(true); }}
-                isSelected={t.id === currentId}
-                continuousAlarm={continuousAlarm}
-                compact={compact}
-                timerStyle={timerStyle}
-              />
-            ))}
-          </div>
+          !compact && timerCardsBlock
         )}
       </div>
 

@@ -334,16 +334,26 @@ export default function App() {
 
   const panelOrder = ['timer', 'seating', 'groups', 'checklist'];
   const openList = panelOrder.filter(p => openPanels[p]);
-  const PANEL_MIN = { timer: 240, seating: 360, groups: 280, checklist: 340 };
+  const PANEL_MIN = { timer: 200, seating: 220, groups: 200, checklist: 220 };
   const PANEL_DEFAULT = { timer: 420, seating: 540, groups: 400, checklist: 540 };
   const [colWidths, setColWidths] = useState({});
   const colWidth = id => colWidths[id] ?? PANEL_DEFAULT[id] ?? 380;
   const isLastOpen = id => openList.length > 0 && openList[openList.length - 1] === id;
 
+  /* Track window width so ClassPanels adapts smoothly down to a 230px 1/5-screen Timer strip beside OneNote */
+  const [winW, setWinW] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1080));
+  useEffect(() => {
+    const onResize = () => setWinW(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  const isStrip = winW < 540;
+  const isMedium = winW >= 540 && winW < 860;
+
   const startResize = (panelId, e) => {
     e.preventDefault();
     const startX = e.clientX, startW = colWidth(panelId);
-    const onMove = e2 => setColWidths(w => ({ ...w, [panelId]: Math.max(PANEL_MIN[panelId] || 220, startW + (e2.clientX - startX)) }));
+    const onMove = e2 => setColWidths(w => ({ ...w, [panelId]: Math.max(PANEL_MIN[panelId] || 200, startW + (e2.clientX - startX)) }));
     const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
@@ -366,135 +376,259 @@ export default function App() {
     { id: 'checklist', label: 'Checklist', icon: <IconChecklist size={15} />, help: 'Teacher work tracker — Done, Late, Resubmit, Overdue, and opt-in seating flags.' },
   ];
 
+  const studioPopover = (
+    <Popover menu={studioMenu} width="224px">
+      <div style={{ fontSize: '9.5px', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', color: 'var(--ink-muted)', marginBottom: '6px' }}>
+        Teacher Studio
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+        <button
+          type="button"
+          className={`cp-btn sm ${studioView === 'designer' ? 'primary' : 'ghost'}`}
+          onClick={() => { openStudio('designer'); studioMenu.close(); }}
+          title="Design rooms like a cosy mini-game: tables, trapezoids, lab sinks, aquariums & plants"
+          style={{ justifyContent: 'flex-start' }}
+        >
+          <IconRoom size={15} /> Classroom Designer
+        </button>
+        <button
+          type="button"
+          className={`cp-btn sm ${studioView === 'seating' ? 'primary' : 'ghost'}`}
+          onClick={() => { openStudio('seating'); studioMenu.close(); }}
+          title="Place students, swap seats, move/rotate tables, set rules & sync from Groups"
+          style={{ justifyContent: 'flex-start' }}
+        >
+          <IconSeating size={15} /> Manage Seating
+        </button>
+        <button
+          type="button"
+          className={`cp-btn sm ${studioView === 'groups' ? 'primary' : 'ghost'}`}
+          onClick={() => { openStudio('groups'); studioMenu.close(); }}
+          title="Create activity groups, import from Seating, or send groups to Seating"
+          style={{ justifyContent: 'flex-start' }}
+        >
+          <IconGroups size={15} /> Manage Groups
+        </button>
+      </div>
+    </Popover>
+  );
+
   return (
     <div data-theme={theme} style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--bg-app)', color: 'var(--ink-1)' }}>
-      {/* ═══ 3-ZONE TOP BAR (Always-visible Active Class · Live Panels · Cold Call & Studio) ═══ */}
-      <div
-        className="drag-bar"
-        style={{
-          height: '52px',
-          padding: '0 14px',
-          background: 'var(--bg-header)',
-          borderBottom: '2px solid var(--border-ink)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '10px',
-          flexShrink: 0,
-          zIndex: 100,
-        }}
-      >
-        {/* Left: macOS traffic-light spacer + Active Class Pill */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-          <div style={{ width: '64px', flexShrink: 0 }} />
-          <ClassSwitcher
-            classes={classes}
-            activeClassId={activeClassId}
-            onSetActiveClass={id => { setActiveClassId(id); save('ta-active-class', id); }}
-            onNewClass={() => setEditingClass({ id: `cls-${Date.now()}`, name: 'New class', isDemo: false, students: [], availableTags: DEFAULT_SEAT_TAGS })}
-            onManageClass={() => activeClass && setEditingClass({ ...activeClass, students: [...activeClass.students] })}
-            onDeleteClass={handleDeleteClass}
-          />
-        </div>
-
-        {/* Center: Live Classroom Panels */}
-        <div className="no-drag" style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'nowrap', overflowX: 'auto' }}>
-          {tabs.map(tab => {
-            const active = !studioView && openPanels[tab.id];
-            const showBadge = tab.id === 'timer' && !active && timerStatus?.running;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                className={`cp-btn sm ${active ? 'primary' : ''}`}
-                onClick={() => togglePanel(tab.id)}
-                title={tab.help}
-                style={{ padding: '6px 12px' }}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-                {showBadge && (
-                  <span className="cp-mono" style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '5px', background: 'var(--ochre)', color: '#231e19' }}>
-                    {timerStatus.timeDisplay}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Right: Global Fair Cold Call · Studio Launcher · Settings · Help */}
-        <div className="no-drag" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-          {eligibleColdCall.length > 0 && (
-            <button
-              type="button"
-              className="cp-btn sm ochre"
-              onClick={handleColdCall}
-              title={`Fair Cold Call from ${activeClass.name} (${remainingColdCall}/${eligibleColdCall.length} left in bag) — spotlights their desk on Seating!`}
-            >
-              <IconColdCall size={14} /> Cold Call
-            </button>
-          )}
-
-          <div ref={studioMenu.anchorRef}>
-            <button
-              type="button"
-              className={`cp-btn sm ${studioView ? 'primary' : ''}`}
-              onClick={() => studioMenu.toggle(true)}
-              title="Open Classroom Designer, Manage Seating, or Manage Groups"
-            >
-              <IconStudio size={14} /> Studio <IconChevronDown size={11} />
-            </button>
-          </div>
-          <Popover menu={studioMenu} width="224px">
-            <div style={{ fontSize: '9.5px', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', color: 'var(--ink-muted)', marginBottom: '6px' }}>
-              Teacher Studio
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-              <button
-                type="button"
-                className={`cp-btn sm ${studioView === 'designer' ? 'primary' : 'ghost'}`}
-                onClick={() => { openStudio('designer'); studioMenu.close(); }}
-                title="Design rooms like a cosy mini-game: tables, trapezoids, lab sinks, aquariums & plants"
-                style={{ justifyContent: 'flex-start' }}
-              >
-                <IconRoom size={15} /> Classroom Designer
-              </button>
-              <button
-                type="button"
-                className={`cp-btn sm ${studioView === 'seating' ? 'primary' : 'ghost'}`}
-                onClick={() => { openStudio('seating'); studioMenu.close(); }}
-                title="Place students, swap seats, move/rotate tables, set rules & sync from Groups"
-                style={{ justifyContent: 'flex-start' }}
-              >
-                <IconSeating size={15} /> Manage Seating
-              </button>
-              <button
-                type="button"
-                className={`cp-btn sm ${studioView === 'groups' ? 'primary' : 'ghost'}`}
-                onClick={() => { openStudio('groups'); studioMenu.close(); }}
-                title="Create activity groups, import from Seating, or send groups to Seating"
-                style={{ justifyContent: 'flex-start' }}
-              >
-                <IconGroups size={15} /> Manage Groups
-              </button>
-            </div>
-          </Popover>
-
-          <button type="button" className="cp-btn sm icon" onClick={() => setShowSettings(true)} title="Settings — Warm Paper / Chalkboard theme, Timer style & Backup">
-            <IconSettings size={15} />
-          </button>
-          <button
-            type="button"
-            data-help-btn
-            className={`cp-btn sm icon ${helpMode ? 'primary' : ''}`}
-            onClick={() => setHelpMode(h => !h)}
-            title={helpMode ? 'Exit help mode (or double-click anywhere)' : 'Help mode — hover anything to see what it does'}
+      {/* ═══ TOP BAR — Adapts cleanly from spacious 3-zone header down to a sleek 230px narrow OneNote side-strip ═══ */}
+      {isStrip ? (
+        <div
+          style={{
+            background: 'var(--bg-header)',
+            borderBottom: '2px solid var(--border-ink)',
+            display: 'flex',
+            flexDirection: 'column',
+            flexShrink: 0,
+            zIndex: 100,
+          }}
+        >
+          {/* Row 1: macOS traffic-light spacer + compact class pill + settings */}
+          <div
+            className="drag-bar"
+            style={{
+              height: '38px',
+              padding: '0 8px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '6px',
+            }}
           >
-            <IconHelp size={15} />
-          </button>
+            <div style={{ width: '64px', flexShrink: 0 }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 }}>
+              <ClassSwitcher
+                classes={classes}
+                activeClassId={activeClassId}
+                onSetActiveClass={id => { setActiveClassId(id); save('ta-active-class', id); }}
+                onNewClass={() => setEditingClass({ id: `cls-${Date.now()}`, name: 'New class', isDemo: false, students: [], availableTags: DEFAULT_SEAT_TAGS })}
+                onManageClass={() => activeClass && setEditingClass({ ...activeClass, students: [...activeClass.students] })}
+                onDeleteClass={handleDeleteClass}
+                compact
+              />
+              <button
+                type="button"
+                className="cp-btn sm icon no-drag"
+                onClick={() => setShowSettings(true)}
+                title="Settings — Warm Paper / Chalkboard theme & Timer style"
+                style={{ padding: '4px 6px' }}
+              >
+                <IconSettings size={14} />
+              </button>
+            </div>
+          </div>
+
+          {/* Row 2: Compact icon strip for all panels + Cold Call + Studio */}
+          <div
+            className="no-drag"
+            style={{
+              height: '38px',
+              padding: '0 8px 4px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '4px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flex: 1, minWidth: 0 }}>
+              {tabs.map(tab => {
+                const active = !studioView && openPanels[tab.id];
+                const showBadge = tab.id === 'timer' && !active && timerStatus?.running;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    className={`cp-btn sm ${active ? 'primary' : ''}`}
+                    onClick={() => togglePanel(tab.id)}
+                    title={`${tab.label} — ${tab.help}`}
+                    aria-label={tab.label}
+                    style={{ flex: 1, padding: '5px 4px', minWidth: 0, justifyContent: 'center', gap: '3px' }}
+                  >
+                    {tab.icon}
+                    {showBadge && (
+                      <span className="cp-mono" style={{ fontSize: '9px', padding: '0 3px', borderRadius: '4px', background: 'var(--ochre)', color: '#231e19' }}>
+                        {timerStatus.timeDisplay}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+              {eligibleColdCall.length > 0 && (
+                <button
+                  type="button"
+                  className="cp-btn sm ochre icon"
+                  onClick={handleColdCall}
+                  title={`Fair Cold Call from ${activeClass.name} (${remainingColdCall}/${eligibleColdCall.length} left)`}
+                  aria-label="Cold Call"
+                  style={{ padding: '5px 7px' }}
+                >
+                  <IconColdCall size={14} />
+                </button>
+              )}
+              <div ref={studioMenu.anchorRef}>
+                <button
+                  type="button"
+                  className={`cp-btn sm icon ${studioView ? 'primary' : ''}`}
+                  onClick={() => studioMenu.toggle(true)}
+                  title="Studio — Classroom Designer, Manage Seating, Manage Groups"
+                  aria-label="Studio"
+                  style={{ padding: '5px 7px' }}
+                >
+                  <IconStudio size={14} />
+                </button>
+              </div>
+              {studioPopover}
+            </div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div
+          className="drag-bar"
+          style={{
+            height: '52px',
+            padding: isMedium ? '0 10px' : '0 14px',
+            background: 'var(--bg-header)',
+            borderBottom: '2px solid var(--border-ink)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: isMedium ? '6px' : '10px',
+            flexShrink: 0,
+            zIndex: 100,
+          }}
+        >
+          {/* Left: macOS traffic-light spacer + Active Class Pill */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+            <div style={{ width: '64px', flexShrink: 0 }} />
+            <ClassSwitcher
+              classes={classes}
+              activeClassId={activeClassId}
+              onSetActiveClass={id => { setActiveClassId(id); save('ta-active-class', id); }}
+              onNewClass={() => setEditingClass({ id: `cls-${Date.now()}`, name: 'New class', isDemo: false, students: [], availableTags: DEFAULT_SEAT_TAGS })}
+              onManageClass={() => activeClass && setEditingClass({ ...activeClass, students: [...activeClass.students] })}
+              onDeleteClass={handleDeleteClass}
+              compact={isMedium}
+            />
+          </div>
+
+          {/* Center: Live Classroom Panels */}
+          <div className="no-drag" style={{ display: 'flex', alignItems: 'center', gap: isMedium ? '4px' : '5px', flexWrap: 'nowrap', overflowX: 'auto' }}>
+            {tabs.map(tab => {
+              const active = !studioView && openPanels[tab.id];
+              const showBadge = tab.id === 'timer' && !active && timerStatus?.running;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`cp-btn sm ${active ? 'primary' : ''}`}
+                  onClick={() => togglePanel(tab.id)}
+                  title={tab.help}
+                  aria-label={tab.label}
+                  style={{ padding: isMedium ? '5px 8px' : '6px 12px' }}
+                >
+                  {tab.icon}
+                  {!isMedium && <span>{tab.label}</span>}
+                  {showBadge && (
+                    <span className="cp-mono" style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '5px', background: 'var(--ochre)', color: '#231e19' }}>
+                      {timerStatus.timeDisplay}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Global Fair Cold Call · Studio Launcher · Settings · Help */}
+          <div className="no-drag" style={{ display: 'flex', alignItems: 'center', gap: isMedium ? '4px' : '6px', flexShrink: 0 }}>
+            {eligibleColdCall.length > 0 && (
+              <button
+                type="button"
+                className={`cp-btn sm ochre ${isMedium ? 'icon' : ''}`}
+                onClick={handleColdCall}
+                title={`Fair Cold Call from ${activeClass.name} (${remainingColdCall}/${eligibleColdCall.length} left in bag) — spotlights their desk on Seating!`}
+                aria-label="Cold Call"
+              >
+                <IconColdCall size={14} /> {!isMedium && 'Cold Call'}
+              </button>
+            )}
+
+            <div ref={studioMenu.anchorRef}>
+              <button
+                type="button"
+                className={`cp-btn sm ${studioView ? 'primary' : ''}`}
+                onClick={() => studioMenu.toggle(true)}
+                title="Open Classroom Designer, Manage Seating, or Manage Groups"
+                aria-label="Studio"
+              >
+                <IconStudio size={14} /> {!isMedium && 'Studio'} <IconChevronDown size={11} />
+              </button>
+            </div>
+            {studioPopover}
+
+            <button type="button" className="cp-btn sm icon" onClick={() => setShowSettings(true)} title="Settings — Warm Paper / Chalkboard theme, Timer style & Backup">
+              <IconSettings size={15} />
+            </button>
+            {!isMedium && (
+              <button
+                type="button"
+                data-help-btn
+                className={`cp-btn sm icon ${helpMode ? 'primary' : ''}`}
+                onClick={() => setHelpMode(h => !h)}
+                title={helpMode ? 'Exit help mode (or double-click anywhere)' : 'Help mode — hover anything to see what it does'}
+              >
+                <IconHelp size={15} />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Global Fair Cold Call Banner */}
       {!studioView && (
@@ -558,13 +692,13 @@ export default function App() {
         ) : (
           <>
             {/* Timer always mounted so running countdowns never pause when hidden */}
-            <div style={{ display: openPanels.timer ? 'flex' : 'none', flexDirection: 'column', ...(isLastOpen('timer') ? { flex: 1, minWidth: PANEL_MIN.timer } : { width: colWidth('timer'), flexShrink: 0 }), overflow: 'hidden' }}>
+            <div style={{ display: openPanels.timer ? 'flex' : 'none', flexDirection: 'column', ...(isLastOpen('timer') ? { flex: 1, minWidth: openList.length === 1 ? 0 : PANEL_MIN.timer } : { width: colWidth('timer'), flexShrink: 0 }), overflow: 'hidden' }}>
               <TimerPanel onStatusChange={setTimerStatus} timerStyle={timerStyle} />
             </div>
             {openPanels.timer && !isLastOpen('timer') && <ResizeHandle panelId="timer" />}
 
             {openPanels.seating && (
-              <div style={{ display: 'flex', flexDirection: 'column', ...(isLastOpen('seating') ? { flex: 1, minWidth: PANEL_MIN.seating } : { width: colWidth('seating'), flexShrink: 0 }), overflow: 'hidden' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', ...(isLastOpen('seating') ? { flex: 1, minWidth: openList.length === 1 ? 0 : PANEL_MIN.seating } : { width: colWidth('seating'), flexShrink: 0 }), overflow: 'hidden' }}>
                 <StudentSeatingPanel
                   activeClass={activeClass}
                   layoutVersion={layoutVersion}
@@ -585,7 +719,7 @@ export default function App() {
             {openPanels.seating && !isLastOpen('seating') && <ResizeHandle panelId="seating" />}
 
             {openPanels.groups && (
-              <div style={{ display: 'flex', flexDirection: 'column', ...(isLastOpen('groups') ? { flex: 1, minWidth: PANEL_MIN.groups } : { width: colWidth('groups'), flexShrink: 0 }), overflow: 'hidden' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', ...(isLastOpen('groups') ? { flex: 1, minWidth: openList.length === 1 ? 0 : PANEL_MIN.groups } : { width: colWidth('groups'), flexShrink: 0 }), overflow: 'hidden' }}>
                 <StudentGroupsPanel
                   activeClass={activeClass}
                   groupsVersion={groupsVersion}
@@ -598,7 +732,7 @@ export default function App() {
             {openPanels.groups && !isLastOpen('groups') && <ResizeHandle panelId="groups" />}
 
             {openPanels.checklist && (
-              <div style={{ display: 'flex', flexDirection: 'column', ...(isLastOpen('checklist') ? { flex: 1, minWidth: PANEL_MIN.checklist } : { width: colWidth('checklist'), flexShrink: 0 }), overflow: 'hidden' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', ...(isLastOpen('checklist') ? { flex: 1, minWidth: openList.length === 1 ? 0 : PANEL_MIN.checklist } : { width: colWidth('checklist'), flexShrink: 0 }), overflow: 'hidden' }}>
                 <ChecklistPanel
                   activeClass={activeClass}
                   classes={classes}
@@ -615,9 +749,9 @@ export default function App() {
             )}
 
             {openList.length === 0 && (
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', background: 'var(--bg-canvas)', color: 'var(--ink-muted)' }}>
-                <div className="cp-hand" style={{ fontSize: '22px' }}>Choose a panel above to begin</div>
-                <div style={{ fontSize: '13px' }}>Open Timer, Seating, Groups, or Checklist — or launch Studio to design your room.</div>
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', padding: '16px', textAlign: 'center', background: 'var(--bg-canvas)', color: 'var(--ink-muted)' }}>
+                <div className="cp-hand" style={{ fontSize: isStrip ? '18px' : '22px' }}>Choose a panel above to begin</div>
+                <div style={{ fontSize: '12.5px' }}>Open Timer, Seating, Groups, or Checklist — or launch Studio to design your room.</div>
               </div>
             )}
           </>
