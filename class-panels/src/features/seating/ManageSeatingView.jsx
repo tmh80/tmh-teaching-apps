@@ -1041,10 +1041,25 @@ export default function ManageSeatingView({
           </div>
         </div>
 
-        {/* Right Actions: Randomise, Groups Sync, Import Room, Snapshot, Options */}
+        {/* Right Actions: Randomise, Clear Seats, Groups Sync, Import Room, Rules, Snapshot, Options */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
           <button type="button" className="cp-btn sm primary" onClick={handleRandomise} title="Randomly seat students respecting locks, seat tags, and rules">
             <IconDice size={14} /> Randomise
+          </button>
+          <button
+            type="button"
+            className="cp-btn sm ghost"
+            disabled={placedIds.size === 0}
+            onClick={() => {
+              commitLayout(p => ({ ...p, seats: p.seats.map(s => ({ ...s, studentId: null, locked: false })) }));
+              setSelSeatIds(new Set());
+              setRosterOpen(true);
+              setConflicts([]);
+              setToast('Cleared all seats — click Undo to restore');
+            }}
+            title="Remove all students from their seats back to the Unplaced list"
+          >
+            <IconClose size={13} /> Clear Seats
           </button>
 
           {/* Groups ↔ Seating Sync Popover */}
@@ -1255,19 +1270,6 @@ export default function ManageSeatingView({
                 label="Show checklist flags"
                 icon={<IconFlag size={13} />}
               />
-              <div style={{ borderTop: '1px solid var(--border-soft)', paddingTop: '8px' }}>
-                <button
-                  type="button"
-                  className="cp-btn sm danger-soft"
-                  onClick={() => {
-                    commitLayout(p => ({ ...p, seats: p.seats.map(s => ({ ...s, studentId: null, locked: false })) }));
-                    optionsMenu.close();
-                  }}
-                  style={{ width: '100%' }}
-                >
-                  Clear all students from seats
-                </button>
-              </div>
             </div>
           </Popover>
         </div>
