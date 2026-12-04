@@ -36,6 +36,7 @@ import {
   bestFitReseat,
   gradeSmartTags,
   randomizeSeating,
+  shouldFillRemainingSeats,
   studentMatchesSeat,
 } from '../../engine/seatingRandomiser.js';
 import { applyGroupsToSeating, importGroupsFromSeating } from '../../engine/seatingGroupSync.js';
@@ -530,6 +531,9 @@ export default function ManageSeatingView({
     if (res.placed && activeClass?.id) {
       setPairingHistory(res.nextHistory);
       save(phKey(activeClass.id, phMode, 'seating'), res.nextHistory);
+      if (res.filledRemaining) {
+        setToast('Randomised remaining students — already-seated students kept in place');
+      }
     }
     audio.snap();
   };
@@ -1043,9 +1047,19 @@ export default function ManageSeatingView({
 
         {/* Right Actions: Randomise, Clear Seats, Groups Sync, Import Room, Rules, Snapshot, Options */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          <button type="button" className="cp-btn sm primary" onClick={handleRandomise} title="Randomly seat students respecting locks, seat tags, and rules">
-            <IconDice size={14} /> Randomise
-          </button>
+          {(() => {
+            const willFillRest = shouldFillRemainingSeats(students, seats);
+            return (
+              <button
+                type="button"
+                className="cp-btn sm primary"
+                onClick={handleRandomise}
+                title={willFillRest ? 'Randomly place remaining unseated students into empty seats while keeping already-seated students put' : 'Randomly reshuffle all unlocked students respecting locks, seat tags, and rules'}
+              >
+                <IconDice size={14} /> {willFillRest ? 'Randomise Rest' : 'Randomise'}
+              </button>
+            );
+          })()}
           <button
             type="button"
             className="cp-btn sm ghost"

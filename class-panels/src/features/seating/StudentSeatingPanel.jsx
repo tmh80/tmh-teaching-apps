@@ -10,7 +10,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { LEGACY_SEAT_TAGS, phKey } from '../../store/models.js';
 import { load, save } from '../../store/storage.js';
 import { migrateClassSeatingLayout } from '../../store/migrations.js';
-import { randomizeSeating } from '../../engine/seatingRandomiser.js';
+import { randomizeSeating, shouldFillRemainingSeats } from '../../engine/seatingRandomiser.js';
 import RoomRenderer from '../room-canvas/RoomRenderer.jsx';
 import { StudentChecklistSection } from '../checklist/ChecklistEditors.jsx';
 import { PanelHeader, Toggle, ZoomControl, usePinchZoom } from '../../ui/Primitives.jsx';
@@ -173,6 +173,7 @@ export default function StudentSeatingPanel({
   }
 
   const hasSeats = (layout.seats || []).length > 0 || (layout.backgroundItems || []).length > 0;
+  const willFillRemaining = shouldFillRemainingSeats(activeClass.students || [], layout.seats || []);
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--bg-canvas)', overflow: 'hidden' }}>
@@ -197,8 +198,13 @@ export default function StudentSeatingPanel({
               </button>
             )}
             {hasSeats && (
-              <button type="button" className="cp-btn sm primary" onClick={handleRandomise} title="Randomly seat students using your tags & rules">
-                <IconDice size={14} /> Randomise
+              <button
+                type="button"
+                className="cp-btn sm primary"
+                onClick={handleRandomise}
+                title={willFillRemaining ? 'Randomly seat remaining unplaced students while keeping already-seated students in place' : 'Randomly reshuffle all unlocked students using your tags & rules'}
+              >
+                <IconDice size={14} /> {willFillRemaining ? 'Randomise Rest' : 'Randomise'}
               </button>
             )}
             <Toggle checked={showFlags} onChange={onSetShowFlags} label="Flags" icon={<IconFlag size={13} />} compact title="Show/hide checklist flag dots on seats" />

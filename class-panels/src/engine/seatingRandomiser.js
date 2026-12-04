@@ -85,6 +85,18 @@ export function extractApartPairs(rules) {
   return pairs;
 }
 
+/* Returns true when some students are already seated AND unplaced students + empty usable seats remain.
+   In that state, clicking Randomise fills the remaining empty seats without disturbing already-seated students! */
+export function shouldFillRemainingSeats(students, seats) {
+  const usable = (seats || []).filter(s => s.used && !s.unavailable);
+  const validStudentIds = new Set((students || []).map(s => s.id));
+  const seatedIds = new Set(usable.map(s => s.studentId).filter(id => id && validStudentIds.has(id)));
+  const hasSeated = seatedIds.size > 0;
+  const hasUnplaced = (students || []).some(st => !seatedIds.has(st.id));
+  const hasEmptySeat = usable.some(s => !s.studentId || !validStudentIds.has(s.studentId));
+  return hasSeated && hasUnplaced && hasEmptySeat;
+}
+
 export function randomizeSeating({
   students,
   seats,
@@ -94,20 +106,30 @@ export function randomizeSeating({
   smartShuffle,
   hardTagRules,
   pairingHistory,
+  fillRemaining = true,
 }) {
   const studentMap = new Map((students || []).map(s => [s.id, s]));
   const studentById = id => studentMap.get(id);
   const usedSeats = seats.filter(s => s.used && !s.unavailable);
-  const lockedSeats = usedSeats.filter(s => s.locked && s.studentId);
-  const lockedIds = new Set(lockedSeats.map(s => s.studentId));
-  const freeSeats = usedSeats.filter(s => !s.locked);
-  const pool = students.filter(s => !lockedIds.has(s.id));
+  const isFillRemaining = fillRemaining && shouldFillRemainingSeats(students, seats);
+
+  // In fill-remaining mode, every currently seated student stays right where they are (without permanently locking them).
+  // Otherwise (empty room, all students already seated, or no empty seats left), only explicitly locked seats stay fixed.
+  const fixedSeats = isFillRemaining
+    ? usedSeats.filter(s => s.studentId && studentMap.has(s.studentId))
+    : usedSeats.filter(s => s.locked && s.studentId && studentMap.has(s.studentId));
+  const fixedSeatIds = new Set(fixedSeats.map(s => s.id));
+  const fixedStudentIds = new Set(fixedSeats.map(s => s.studentId));
+  const freeSeats = usedSeats.filter(s => !fixedSeatIds.has(s.id));
+  const pool = students.filter(s => !fixedStudentIds.has(s.id));
   const taggedSeats = freeSeats.filter(s => (s.tags || []).length > 0);
   const untaggedSeats = freeSeats.filter(s => !(s.tags || []).length);
 
-  const applicableRules = (rules || []).filter(
-    r => r.type !== 'together' || ruleStudentIds(r).every(id => pool.some(s => s.id === id))
-  );
+  const applicableRules = (rules || []).filter(r => {
+    if (r.type !== 'together') return true;
+    const ids = ruleStudentIds(r);
+    return ids.every(id => pool.some(s => s.id === id) || fixedStudentIds.has(id));
+  });
 
   // Physical chair coordinates in room space so Keep-Apart pushes students to opposite ends of the room
   const tableMap = new Map((tables || []).map(t => [t.id, t]));
@@ -160,7 +182,7 @@ export function randomizeSeating({
       if (!clusters[gid]) clusters[gid] = [];
       clusters[gid].push(sid);
     });
-    lockedSeats.forEach(s => {
+    fixedSeats.forEach(s => {
       const gid = seatGroupId[s.id] || s.id;
       if (!clusters[gid]) clusters[gid] = [];
       clusters[gid].push(s.studentId);
@@ -180,9 +202,9 @@ export function randomizeSeating({
      minDist guarantees NO apart pair ends up on nearby tables/adjacent chairs,
      and avgDist pushes every apart pair as far across the room as possible. */
   const apartMetrics = assign => {
-    if (!hasApart) return { minDist: Infinity, avgDist: Infinity };
+    if (!hasApart) return { seatedApart: 0, minDist: Infinity, avgDist: Infinity };
     const studentSeatPos = new Map();
-    lockedSeats.forEach(s => {
+    fixedSeats.forEach(s => {
       const pos = seatPos.get(s.id);
       if (pos) studentSeatPos.set(s.studentId, pos);
     });
@@ -217,7 +239,7 @@ export function randomizeSeating({
     seats.forEach(s => {
       const gid = seatGroupId[s.id] || s.id;
       if (!clusters[gid]) clusters[gid] = [];
-      const occupant = s.locked && s.studentId ? s.studentId : assign[s.id];
+      const occupant = fixedSeatIds.has(s.id) ? s.studentId : assign[s.id];
       if (occupant) clusters[gid].push(occupant);
     });
     const grouped = Object.values(clusters).map(ids => ids.map(studentById).filter(Boolean));
@@ -248,7 +270,7 @@ export function randomizeSeating({
   for (let i = 0; i < MAX; i++) {
     const assign = tryAssign(fisherYates(pool));
     const conflictCount = conflictsFor(assign).length;
-    const apart = hasApart ? apartMetrics(assign) : { minDist: Infinity, avgDist: Infinity };
+    const apart = hasApart ? apartMetrics(assign) : { seatedApart: 0, minDist: Infinity, avgDist: Infinity };
     const smart = conflictCount === 0 && smartShuffle ? scoreAssign(assign) : Infinity;
     const cand = { assign, conflictCount, apart, smart };
     if (isBetterThan(cand, bestState)) {
@@ -258,14 +280,14 @@ export function randomizeSeating({
   }
 
   // Phase 2: Targeted local-swap hill climbing for Keep-Apart students so they always reach
-  // opposite ends / farthest outer seats in the classroom (while preserving all tags, locks, and together rules!)
+  // opposite ends / farthest outer seats in the classroom (while preserving all fixed seats, tags, locks, and together rules!)
   if (hasApart && bestState) {
     const cur = { ...bestState.assign };
     let curConflict = bestState.conflictCount;
     let curApart = bestState.apart;
     let curSmart = bestState.smart;
 
-    const unlockedApartStudents = [...apartStudentIds].filter(id => !lockedIds.has(id));
+    const movableApartStudents = [...apartStudentIds].filter(id => !fixedStudentIds.has(id));
     const seatCanTake = (sid, seat, prevOccupant) => {
       if (!sid) return true;
       if (!seat.tags || !seat.tags.length) return true;
@@ -278,7 +300,7 @@ export function randomizeSeating({
 
     for (let pass = 0; pass < 24; pass++) {
       let improved = false;
-      const order = fisherYates(unlockedApartStudents);
+      const order = fisherYates(movableApartStudents);
 
       for (const sA of order) {
         const seatA = freeSeats.find(s => cur[s.id] === sA);
@@ -334,7 +356,7 @@ export function randomizeSeating({
 
   const nextSeats = seats.map(s => {
     if (!s.used || s.unavailable) return { ...s, studentId: null };
-    if (s.locked && s.studentId) return s;
+    if (fixedSeatIds.has(s.id)) return s;
     return { ...s, studentId: bestAssign?.[s.id] || null };
   });
 
@@ -363,5 +385,6 @@ export function randomizeSeating({
     conflicts: bestAssign ? conflictsFor(bestAssign) : [],
     nextHistory,
     placed: !!bestAssign,
+    filledRemaining: isFillRemaining,
   };
 }
