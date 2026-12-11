@@ -1,3 +1,192 @@
 {
-  "sections": []
+  "sections": [
+    {
+      "id": "ch1_washed_up",
+      "title": "Chapter 1: Washed Up",
+      "questions": [
+        {
+          "id": "c1_q1",
+          "type": "sort",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Sort each island substance into its state of matter at room temperature (22 °C).",
+          "groups": [
+            "Solid",
+            "Liquid",
+            "Gas"
+          ],
+          "items": [
+            {
+              "text": "Driftwood branch",
+              "group": 0
+            },
+            {
+              "text": "Seawater inside a glass bottle",
+              "group": 1
+            },
+            {
+              "text": "Water vapour rising off a hot rock",
+              "group": 2
+            },
+            {
+              "text": "Chocolate bar in cool shade",
+              "group": 0
+            }
+          ],
+          "model": "Driftwood and cool chocolate are solids; seawater is a liquid; water vapour is a gas.",
+          "feedback": "Solids keep their own shape, liquids flow to fill the bottom of a container, and gases spread into the air."
+        },
+        {
+          "id": "c1_q2",
+          "type": "mcq",
+          "sure": true,
+          "dir": "model-to-scenario",
+          "obj": [
+            "Aii"
+          ],
+          "prompt": "Maya leaves a chocolate bar on a sunny rock and it turns into a shiny puddle. Which statement describes this change accurately?",
+          "options": [
+            "It is a physical change because the chocolate only changed state from solid to liquid.",
+            "It is a chemical change because the chocolate formed a brand-new liquid substance.",
+            "It is a chemical change because heat energy always makes changes irreversible.",
+            "It is a physical change because the chocolate evaporated away into invisible gas."
+          ],
+          "answer": 0,
+          "model": "It is a physical change because the chocolate only changed state from solid to liquid.",
+          "feedback": "Melting changes shape and state without forming a new substance; cooling it turns it right back into solid chocolate."
+        },
+        {
+          "id": "c1_q3",
+          "type": "gap",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Complete the summary sentence about island changes:",
+          "text": "Melting wax in the sun is a {0} change because it can turn solid again when cooled. Burning driftwood into ash is a {1} change because new substances are made.",
+          "gaps": [
+            {
+              "accept": [
+                "physical",
+                "reversible"
+              ]
+            },
+            {
+              "accept": [
+                "chemical",
+                "irreversible"
+              ]
+            }
+          ],
+          "model": "physical (or reversible); chemical (or irreversible).",
+          "feedback": "Melting is a reversible physical change, whereas burning wood forms new substances and is an irreversible chemical change."
+        },
+        {
+          "id": "c1_q4",
+          "type": "reason",
+          "dir": "model-to-scenario",
+          "obj": [
+            "Aiii"
+          ],
+          "prompt": "<strong>Who is right?</strong> Maya, Leo, and Sam are arguing about heat and changes on the beach.",
+          "voices": [
+            {
+              "name": "Maya",
+              "say": "Every change caused by heat is permanent and cannot be undone."
+            },
+            {
+              "name": "Leo",
+              "say": "Melting wax with heat can be undone by cooling, while burning wood cannot."
+            },
+            {
+              "name": "Sam",
+              "say": "Both melting wax and burning wood can be reversed if you cool them down."
+            }
+          ],
+          "answers": [
+            "Maya is right",
+            "Leo is right",
+            "Sam is right"
+          ],
+          "answerIdx": 1,
+          "reasons": [
+            "Heating always destroys old substances and makes new ones",
+            "Melting only changes state, while burning forms new ash and smoke",
+            "Cooling any hot material puts its original particles back together"
+          ],
+          "reasonIdx": 1,
+          "model": "Leo is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).",
+          "feedback": "Heat can cause both reversible physical changes (melting) and irreversible chemical changes (burning)."
+        },
+        {
+          "id": "c1_q5",
+          "type": "pick",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Aii"
+          ],
+          "prompt": "Choose the best words to describe how states of matter behave in your shelter.",
+          "text": "A solid driftwood pole {0}. Liquid water poured into a cup {1}. Water vapour gas escaping from a puddle {2}.",
+          "picks": [
+            [
+              [
+                "keeps its fixed shape",
+                "flows to fit the cup",
+                "spreads across the island"
+              ],
+              0
+            ],
+            [
+              [
+                "keeps its fixed shape",
+                "flows to fit the bottom",
+                "vanishes into nothing"
+              ],
+              1
+            ],
+            [
+              [
+                "stays stacked in one corner",
+                "sinks below solid wood",
+                "spreads out to fill the air"
+              ],
+              2
+            ]
+          ],
+          "model": "keeps its fixed shape; flows to fit the bottom; spreads out to fill the air.",
+          "feedback": "Solids hold a fixed shape, liquids flow to take the container bottom shape, and gases spread freely."
+        },
+        {
+          "id": "c1_q6",
+          "type": "explain",
+          "dir": "model-to-scenario",
+          "obj": [
+            "Ai",
+            "Aiii"
+          ],
+          "prompt": "When you cool melted chocolate down to 20 °C it turns back into a chocolate bar, but when you cool wood ash down to 20 °C it stays ash. Explain why.",
+          "words": [
+            "physical change",
+            "chemical change",
+            "reversible",
+            "irreversible",
+            "new substance"
+          ],
+          "starters": [
+            "Cooling melted chocolate works because…",
+            "However, cooling wood ash does not give wood back because…"
+          ],
+          "minWords": 12,
+          "model": "Melting chocolate is a reversible physical change because no new substance was made, so cooling turns the liquid back into solid chocolate. Burning wood is an irreversible chemical change that made new substances (ash and smoke), so cooling cannot turn ash back into wood.",
+          "checklist": [
+            "Identifies melting chocolate as a reversible physical change (no new substance)",
+            "Identifies burning wood as an irreversible chemical change",
+            "Mentions that burning created new substances (ash/smoke)"
+          ]
+        }
+      ]
+    }
+  ]
 }

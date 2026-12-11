@@ -101,6 +101,9 @@ def run():
                     page.evaluate("window.__stranded.setUser('Maya Student', '6A', false)")
                 page.evaluate(f"window.__stranded.openWorksheet({num}, '{mode}')")
                 page.wait_for_timeout(150)
+                if page.locator("#shWarnGo").is_visible():
+                    page.click("#shWarnGo")
+                    page.wait_for_timeout(150)
                 ws_txt = page.locator("#wsSheetInner").inner_text()
                 check_text_clean(ws_txt, mode)
                 page.click("#wsCloseBtn")
