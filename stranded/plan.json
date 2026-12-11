@@ -507,6 +507,176 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ch3_fresh_water",
+      "title": "Chapter 3: Fresh Water",
+      "questions": [
+        {
+          "id": "c3_q1",
+          "type": "order",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Aii"
+          ],
+          "prompt": "Order how water particles move through a working solar still from start to finish:",
+          "steps": [
+            "Liquid water particles in seawater absorb heat from sunlight.",
+            "Water particles escape from the surface and evaporate into gas vapour.",
+            "Water vapour hits the cool lid, slows down, and condenses into liquid drops.",
+            "Pure fresh water drops slide down the sloped cover into the catch cup."
+          ],
+          "model": "Absorb heat → Evaporate as vapour → Condense on cool lid → Drip into catch cup.",
+          "feedback": "Evaporation turns salty liquid into gas vapour; cooling on the lid condenses pure liquid drops."
+        },
+        {
+          "id": "c3_q2",
+          "type": "reason",
+          "sure": true,
+          "dir": "model-to-scenario",
+          "obj": [
+            "Aii"
+          ],
+          "prompt": "<strong>Who is right?</strong> Leo dissolves 15 g of salt into 150 g of water until the solution looks completely clear.",
+          "voices": [
+            {
+              "name": "Maya",
+              "say": "The cup still weighs 165 g because the salt particles spread out between water particles."
+            },
+            {
+              "name": "Leo",
+              "say": "The cup weighs 150 g because the salt vanished when it became invisible."
+            },
+            {
+              "name": "Sam",
+              "say": "The cup weighs 135 g because dissolving destroys solid particles."
+            }
+          ],
+          "answers": [
+            "Maya is right",
+            "Leo is right",
+            "Sam is right"
+          ],
+          "answerIdx": 0,
+          "reasons": [
+            "Dissolving spreads solute particles evenly without destroying their mass",
+            "Anything that becomes invisible stops having mass on a scale",
+            "Water turns solid salt into light gas that floats out of the cup"
+          ],
+          "reasonIdx": 0,
+          "model": "Maya is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.",
+          "feedback": "Even when salt dissolves invisibly, its particles are still there and keep all 15 g of mass."
+        },
+        {
+          "id": "c3_q3",
+          "type": "mcq",
+          "dir": "model-to-scenario",
+          "obj": [
+            "Di",
+            "Aii"
+          ],
+          "prompt": "Islanders melt washed-up plastic bottle caps in a metal tin and pour them into a boat-plug mould. Why does this recycling method work?",
+          "options": [
+            "Melting is a physical change, so cooling turns the liquid back into solid plastic.",
+            "Melting destroys the old plastic particles and invents brand-new wood particles.",
+            "Warming plastic makes it dissolve into air like seawater inside a still.",
+            "Cooling any burned ash inside a mould turns the ash back into hard plastic."
+          ],
+          "answer": 0,
+          "model": "Melting is a physical change, so cooling turns the liquid back into solid plastic.",
+          "feedback": "Recycling by melting uses a reversible physical change — the substance stays plastic throughout."
+        },
+        {
+          "id": "c3_q4",
+          "type": "sort",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Match each observation to the correct physical change:",
+          "groups": [
+            "Melting",
+            "Evaporation",
+            "Condensation"
+          ],
+          "items": [
+            {
+              "text": "Droplets forming on the cold underside of a plastic sheet",
+              "group": 2
+            },
+            {
+              "text": "Solid wax turning runny in a warm pan",
+              "group": 0
+            },
+            {
+              "text": "Water leaving a shallow pan on a sunny afternoon to leave salt",
+              "group": 1
+            },
+            {
+              "text": "Morning mist turning into wet dew on cool palm leaves",
+              "group": 2
+            }
+          ],
+          "model": "Cold lid droplets & dew = Condensation; warm wax = Melting; sunlit pan drying = Evaporation.",
+          "feedback": "Solid → liquid = melting; liquid → gas = evaporation; gas → liquid = condensation."
+        },
+        {
+          "id": "c3_q5",
+          "type": "gap",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Complete the seawater separation explanation:",
+          "text": "When seawater sits in a sunny salt pan, liquid water particles {0} into the air as gas, while the solid {1} particles stay behind in crystals.",
+          "gaps": [
+            {
+              "accept": [
+                "evaporate",
+                "vaporize",
+                "boil"
+              ]
+            },
+            {
+              "accept": [
+                "salt",
+                "solute"
+              ]
+            }
+          ],
+          "model": "evaporate; salt (or solute).",
+          "feedback": "Water particles evaporate into gas, leaving dissolved salt crystals behind in the pan."
+        },
+        {
+          "id": "c3_q6",
+          "type": "explain",
+          "dir": "model-to-scenario",
+          "obj": [
+            "Ai",
+            "Aiii",
+            "Di"
+          ],
+          "prompt": "A student thinks salt disappears forever when it dissolves in seawater. Explain how the solar still and salt pans prove the salt is still there and how the still makes fresh drinking water.",
+          "words": [
+            "dissolve",
+            "evaporate",
+            "condense",
+            "salt particles",
+            "fresh water"
+          ],
+          "starters": [
+            "Salt does not disappear because…",
+            "In a solar still, fresh water separates when…"
+          ],
+          "minWords": 14,
+          "model": "When salt dissolves, salt particles spread between water particles without disappearing. In a solar still, sunlight makes water particles evaporate into vapour while salt particles stay behind as crystals in the pan. The vapour hits the cool lid and condenses into pure fresh water drops.",
+          "checklist": [
+            "States salt particles spread out when dissolving rather than vanishing",
+            "Explains water evaporates as vapour while salt stays behind in the pan/pit",
+            "Explains vapour condenses on the cool lid into fresh liquid water"
+          ]
+        }
+      ]
     }
   ]
 }
