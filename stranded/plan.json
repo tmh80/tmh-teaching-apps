@@ -1441,6 +1441,340 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ch7_rescue",
+      "title": "Chapter 7: Rescue",
+      "questions": [
+        {
+          "id": "c7_q1",
+          "type": "sort",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Sort all four island processes from Chapters 1–7 into Physical Change or Chemical Change:",
+          "groups": [
+            "Physical change",
+            "Chemical change"
+          ],
+          "items": [
+            {
+              "text": "Melting wax scraps in a warm tin to make a new candle",
+              "group": 0
+            },
+            {
+              "text": "Evaporating seawater in a salt pan to leave solid salt",
+              "group": 0
+            },
+            {
+              "text": "Iron knife reacting with saltwater and oxygen into orange rust",
+              "group": 1
+            },
+            {
+              "text": "Baking soda reacting with lime juice to produce CO₂ bubbles",
+              "group": 1
+            }
+          ],
+          "model": "Physical: melting wax, evaporating seawater. Chemical: iron rusting, baking soda + lime fizzing.",
+          "feedback": "Physical changes keep the same substances; chemical changes make new products like rust or carbon dioxide."
+        },
+        {
+          "id": "c7_q2",
+          "type": "graph-pick",
+          "dir": "text-to-data",
+          "obj": [
+            "Ci",
+            "Aiii"
+          ],
+          "prompt": "<strong>Words → Graph:</strong> A castaway heats a mystery liquid from 20 °C. Its temperature climbs steadily until it boils flat at 85 °C, then climbs again as gas. Which graph matches?",
+          "axes": {
+            "xLabel": "Time (min)",
+            "yLabel": "Temp (°C)",
+            "xTicks": [
+              "0",
+              "5",
+              "10"
+            ],
+            "yTicks": [
+              "20",
+              "85",
+              "120"
+            ]
+          },
+          "graphs": [
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.08
+                ],
+                [
+                  0.4,
+                  0.65
+                ],
+                [
+                  0.75,
+                  0.65
+                ],
+                [
+                  1,
+                  0.94
+                ]
+              ],
+              "alt": "Rises steadily then plateaus flat at 85 °C before rising again"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.94
+                ],
+                [
+                  0.4,
+                  0.65
+                ],
+                [
+                  0.75,
+                  0.65
+                ],
+                [
+                  1,
+                  0.08
+                ]
+              ],
+              "alt": "Cools down with a flat plateau"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.08
+                ],
+                [
+                  0.35,
+                  0.35
+                ],
+                [
+                  0.7,
+                  0.65
+                ],
+                [
+                  1,
+                  0.94
+                ]
+              ],
+              "alt": "Straight rising line with no boiling plateau"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.65
+                ],
+                [
+                  0.4,
+                  0.65
+                ],
+                [
+                  0.75,
+                  0.65
+                ],
+                [
+                  1,
+                  0.65
+                ]
+              ],
+              "alt": "Flat horizontal line at 85 °C the whole time"
+            }
+          ],
+          "answer": 0,
+          "model": "The upward graph showing a steady climb, a flat boiling plateau at 85 °C, and a climb afterward.",
+          "feedback": "Boiling produces a flat plateau while heat energy separates liquid particles into gas."
+        },
+        {
+          "id": "c7_q3",
+          "type": "reason",
+          "sure": true,
+          "dir": "model-to-scenario",
+          "obj": [
+            "Aii",
+            "Aiii"
+          ],
+          "prompt": "<strong>Who is right?</strong> Maya, Leo, and Sam review particle theory before boarding the rescue boat.",
+          "voices": [
+            {
+              "name": "Maya",
+              "say": "Heating water to steam melts the individual water particles so each one grows larger."
+            },
+            {
+              "name": "Leo",
+              "say": "Every water particle stays the same size; heating makes them move faster and spread far apart."
+            },
+            {
+              "name": "Sam",
+              "say": "Heating water to 100 °C is a chemical reaction that splits water into black ash."
+            }
+          ],
+          "answers": [
+            "Maya is right",
+            "Leo is right",
+            "Sam is right"
+          ],
+          "answerIdx": 1,
+          "reasons": [
+            "Particles themselves swell when heated from liquid into gas",
+            "State changes only alter particle speed and spacing, keeping the same particles",
+            "All changes above 100 °C are irreversible chemical reactions"
+          ],
+          "reasonIdx": 1,
+          "model": "Leo is right because physical state changes only change particle speed and spacing without altering the particles themselves.",
+          "feedback": "Particles never melt, swell, or vanish during physical changes."
+        },
+        {
+          "id": "c7_q4",
+          "type": "fix",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Aii"
+          ],
+          "prompt": "<strong>Spot the mistake:</strong> A student wrote these review notes on dissolving. Tap the wrong line and fix it.",
+          "lines": [
+            "Salt is a solute that dissolves into water (the solvent) to make a solution.",
+            "Because the salt turns invisible, 100 g water + 10 g salt weighs only 100 g.",
+            "Evaporating the water lets you recover the 10 g of salt crystals again."
+          ],
+          "wrongLine": 1,
+          "acceptFix": [
+            "110",
+            "conserved",
+            "still there",
+            "same mass",
+            "stays"
+          ],
+          "model": "Line 2 should say: 100 g water + 10 g salt still weighs 110 g because the salt particles remain inside the solution.",
+          "feedback": "Mass is conserved when solids dissolve — total mass equals 110 g."
+        },
+        {
+          "id": "c7_q5",
+          "type": "tick",
+          "dir": "data-to-text",
+          "obj": [
+            "Aiii",
+            "Cii"
+          ],
+          "prompt": "Look at the island chemistry test summary table below. Tick <strong>all</strong> true statements supported by the table.",
+          "dataTable": {
+            "title": "Summary of Island Survival Tests",
+            "cols": [
+              "Material",
+              "Heated to (°C)",
+              "Result after cooling to 20 °C"
+            ],
+            "rows": [
+              [
+                "Wax",
+                "60",
+                "Hard solid wax again"
+              ],
+              [
+                "Sugar",
+                "200",
+                "Black brittle carbon"
+              ],
+              [
+                "Raw Egg",
+                "85",
+                "Firm solid white mesh"
+              ],
+              [
+                "Seawater",
+                "100",
+                "Pure condensed water + salt"
+              ]
+            ]
+          },
+          "options": [
+            "Wax and seawater underwent physical changes because original materials were recovered.",
+            "Sugar at 200 °C and raw egg at 85 °C underwent irreversible chemical changes.",
+            "Heating any solid always reverses back to the exact same material when cooled.",
+            "Evaporating seawater destroys all salt particles so no crystals remain."
+          ],
+          "answers": [
+            0,
+            1
+          ],
+          "model": "True: Wax & seawater were physical/recoverable; Sugar at 200 °C & egg at 85 °C were irreversible chemical changes.",
+          "feedback": "Wax melting and seawater desalination are physical (recoverable), while charring sugar and cooking egg proteins make permanent new products."
+        },
+        {
+          "id": "c7_q6",
+          "type": "gap",
+          "dir": "model-to-scenario",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Complete the final island particle review:",
+          "text": "Particles inside a solid {0} in place. When steam cools on a lid, water vapour particles {1} back into liquid drops. Burning dry wood in the signal beacon is an {2} chemical change.",
+          "gaps": [
+            {
+              "accept": [
+                "vibrate",
+                "vibrating",
+                "shake"
+              ]
+            },
+            {
+              "accept": [
+                "condense",
+                "condenses"
+              ]
+            },
+            {
+              "accept": [
+                "irreversible",
+                "not reversible"
+              ]
+            }
+          ],
+          "model": "vibrate; condense; irreversible.",
+          "feedback": "Solid particles vibrate; cooling gas condenses into liquid; combustion is irreversible."
+        },
+        {
+          "id": "c7_q7",
+          "type": "explain",
+          "dir": "data-to-text",
+          "obj": [
+            "Ai",
+            "Aii",
+            "Di"
+          ],
+          "prompt": "Compare one physical change and one chemical change from your island survival journey. Explain what happens to particles in each and why one is reversible while the other is not.",
+          "words": [
+            "physical change",
+            "chemical change",
+            "particles",
+            "reversible",
+            "irreversible",
+            "evidence"
+          ],
+          "starters": [
+            "One physical change on the island was…",
+            "In contrast, one chemical change was…"
+          ],
+          "minWords": 16,
+          "model": "Purifying seawater in a solar still is a reversible physical change: heat makes water particles evaporate into gas and cool back into liquid without making new substances, leaving solid salt crystals behind. Burning logs in the signal beacon is an irreversible chemical change: wood reacts with oxygen to rearrange particles into brand-new products (ash, smoke, and heat), which cannot turn back into wood.",
+          "checklist": [
+            "Describes one reversible physical change with evidence",
+            "Describes one irreversible chemical change with evidence",
+            "Explains particle identity staying the same vs rearranging into new substances"
+          ]
+        }
+      ]
     }
   ]
 }
