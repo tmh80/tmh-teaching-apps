@@ -48,8 +48,9 @@
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “I found an old brass lens in a crate! Let's look at <strong>particles</strong> inside water and sugar as we turn the heat slider up and down.”
+            <strong>Classmate Maya:</strong> “Leo and I pulled an old brass lens from one of our field-trip ferry crates! Let's zoom in on the <strong>particles</strong> inside water and sugar as we turn the heat slider up and down.”
           </div>
+          ${STR.widgets.keyWordsCardHTML(2, ['particle', 'vibrate', 'melting point', 'boiling point', 'plateau'])}
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -59,9 +60,10 @@
             <p>When ice melts into liquid water and then boils into steam, what happens to each individual water particle?</p>
             <div class="q-opts">
               ${[
-                'The particles themselves melt, swell up bigger, and turn blue into steam.',
+                'The ice particles burst into hot orange smoke and turn into new wood ash.',
                 'Each particle stays the same size, but heat makes particles move faster and spread further apart.',
-                'Half of the particles disappear completely when the ice finishes melting.'
+                'Half of the water particles vanish completely once the ice melts into a puddle.',
+                'Each solid particle itself softens, melts, and swells up much larger inside liquid water.'
               ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c2p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c2PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Now test both Water and Sugar in the Particle Bench below.</p>`}
@@ -124,14 +126,15 @@
           <div class="sh-key-idea">
             <strong>Key Idea Check — Tap the true statement about particles:</strong>
             <div class="q-opts" style="margin-top:8px;font-weight:500;font-size:.96rem">
-              ${[
+              ${WAB.core.shuffled([
+                'Boiling pure water destroys the water particles and turns them into sea salt.',
+                'Sugar melting at 160 °C and burning into black carbon at 195 °C are both reversible physical changes.',
                 'When ice melts, the water particles stay the same size; added heat energy makes them move faster and slide past one another.',
-                'When ice melts, each solid particle swells bigger until it pops into a soft liquid droplet.',
-                'Sugar melting at 160 °C and burning at 195 °C are both reversible physical changes.'
-              ].map((s, i) => {
+                'When ice melts, each individual ice particle warms up, softens, and swells bigger until it becomes a liquid droplet.'
+              ].map((s, i) => ({ s, i })), 209).map(({ s, i }) => {
                 const sel = st.keyChoice === i;
                 let cls = sel ? 'selected' : '';
-                if (st.keyLocked) cls = sel ? (i === 0 ? 'right' : 'wrong') : (i === 0 ? 'reveal-right' : '');
+                if (st.keyLocked) cls = sel ? (i === 2 ? 'right' : 'wrong') : (i === 2 ? 'reveal-right' : '');
                 return `<button type="button" class="q-opt ${cls}" data-c2key="${i}" ${st.keyLocked ? 'disabled' : ''}>${esc(s)}</button>`;
               }).join('')}
             </div>
@@ -418,8 +421,9 @@
         answerIdx: 0,
         reasons: [
           'Individual particles do not melt or grow; only their speed and spacing change',
-          'Solid particles always melt inside when temperature rises above 0 °C',
-          'Melting destroys half of the solid particles to leave room for liquid'
+          'Adding heat to pure water turns hydrogen gas directly into table salt crystals',
+          'Melting destroys half of the solid particles to leave room for liquid droplets',
+          'Solid water particles themselves soften and swell larger when temperature rises above 0 °C'
         ],
         reasonIdx: 0,
         model: 'Maya is right because individual particles do not melt or grow; added heat only increases their speed and spacing.',

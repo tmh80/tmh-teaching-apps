@@ -59,6 +59,16 @@ def run():
         if page.locator("#shTourClose").is_visible():
             page.click("#shTourClose")
 
+        # Verify animated field-trip Intro Story button opens modal, advances all 4 scenes, and closes
+        page.click("#homeIntroBtn")
+        page.wait_for_timeout(160)
+        assert page.locator("#strIntroBg").is_visible(), "Intro story modal should open"
+        assert "SS Science Explorer" in page.locator("#strIntroCap").inner_text()
+        for _ in range(4):
+            page.click("#strIntroNext")
+            page.wait_for_timeout(100)
+        assert page.locator("#strIntroBg").count() == 0, "Intro story modal should close after Enter Camp"
+
         check_no_overflow(page, "home_desktop_light")
         page.screenshot(path=f"{SHOT_DIR}/app_home_desktop_light.png")
 
@@ -184,6 +194,37 @@ def run():
             page.locator("#qcard-c7_q5 [data-tickopt='1']").click()
             page.click("#qCheck-c7_q5")
             assert "2 of 2 pts" in page.locator("#qcard-c7_q5").inner_text()
+
+        # Verify Key Words cards, Interactive Bottle Discovery, Discovery Beats, and 4-option Scroll Readers
+        page.evaluate("window.__stranded.go('chapter', 1, 'learn')")
+        page.wait_for_timeout(160)
+        assert page.locator(".kw-card").is_visible(), "Ch 1 Key Words to Know card should render"
+        assert "irreversible" in page.locator(".kw-card").inner_text().lower()
+        assert page.locator("[data-c1p]").count() == 4, "Ch 1 Predict must show 4 choices"
+
+        page.evaluate("window.__stranded.go('chapter', 1, 'activity')")
+        page.wait_for_timeout(180)
+        assert page.locator("#c1BottleCanvas").is_visible(), "Ch 1 shoreline bottle canvas should render"
+        page.click("#c1OpenBottleBtn")
+        page.wait_for_selector("#c1ScrollHost [data-ks]", timeout=3500)
+        assert "Message in a Bottle" in page.locator("#c1ScrollHost").inner_text()
+        assert page.locator("#c1ScrollHost [data-ks]").count() == 4, "Ch 1 Bottle Scroll must have 4 sentences"
+        assert page.locator("#scrollQHost [data-opt]").count() == 4, "Ch 1 Bottle Check must have 4 options"
+
+        if 3 in ch_nums:
+            page.evaluate("window.__stranded.go('chapter', 3, 'activity')")
+            page.wait_for_timeout(150)
+            assert page.locator("#c3OpenCrateBtn").is_visible(), "Ch 3 Supply Crate beat should render"
+            page.click("#c3OpenCrateBtn")
+            page.wait_for_selector("#c3ScrollHost [data-ks]", timeout=2500)
+            assert page.locator("#c3ScrollHost [data-ks]").count() == 4, "Ch 3 Manual Scroll must have 4 sentences"
+        if 7 in ch_nums:
+            page.evaluate("window.__stranded.go('chapter', 7, 'activity')")
+            page.wait_for_timeout(150)
+            assert page.locator("#c7OpenLogBtn").is_visible(), "Ch 7 Logbook beat should render"
+            page.click("#c7OpenLogBtn")
+            page.wait_for_selector("#c7LogHost [data-ks]", timeout=2500)
+            assert page.locator("#c7LogHost [data-ks]").count() == 4, "Ch 7 Logbook Scroll must have 4 sentences"
 
         # Test Sandbox Mode actions + Undo
         page.evaluate("window.__stranded.go('sandbox')")

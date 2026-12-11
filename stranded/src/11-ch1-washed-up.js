@@ -46,8 +46,9 @@
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “I washed up with a <strong>chocolate bar</strong>, a puddle of <strong>seawater</strong>, and dry <strong>driftwood</strong>. Predict first, test all three in different conditions, then type what you observe!”
+            <strong>Maya (your classmate · Camp Coordinator):</strong> “Phew — the storm blew our Grade 6 field-trip ferry onto the sandbar, and the radio is soaked! Leo, Sam, and I gathered a washed-up <strong>chocolate bar</strong>, a jar of <strong>seawater</strong>, and dry <strong>driftwood</strong>. Predict first, test all three on our camp bench, then record what you observe!”
           </div>
+          ${STR.widgets.keyWordsCardHTML(1, ['physical change', 'chemical change', 'reversible', 'irreversible'])}
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -57,9 +58,10 @@
             <p>If we leave a chocolate bar in the hot 38 °C sun and later move it back into a cool 20 °C cave, what do you predict will happen?</p>
             <div class="q-opts">
               ${[
+                'It will turn into salty ocean froth and blow away on the wind.',
+                'It will burn into black ash in the sun and stay ash inside the cool cave.',
                 'It will melt into a liquid in the sun and turn back into solid chocolate in the cool cave.',
-                'It will burn into black ash in the sun and stay ash in the cool cave.',
-                'It will turn into water and evaporate away completely in the sun.'
+                'It will melt into liquid chocolate in the sun and stay runny forever even after cooling down.'
               ].map((opt, i) => `
                 <button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c1p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(opt)}</button>
               `).join('')}
@@ -119,14 +121,15 @@
           </div>
 
           <div class="sh-key-idea">
-            <div><strong>Key Idea:</strong> A <strong>physical change</strong> (like melting or evaporating) changes how matter looks or flows without making a new substance, so it is often <strong>reversible</strong>. A <strong>chemical change</strong> (like burning) makes new substances and is <input type="text" id="c1KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}>.</div>
+            <div><strong>Key Idea:</strong> A <strong>physical change</strong> (like melting or evaporating) changes how matter looks or flows without making a new substance, so it is often <strong>reversible</strong>. A <strong>chemical change</strong> (like burning) makes new substances and is <input type="text" id="c1KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:155px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}>.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page if you need the exact word or spelling.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c1KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Chemical changes are <strong>irreversible</strong>.</div>`}
           </div>
 
           ${done ? `
             <div class="sh-banner good">
-              <span>✓ Chapter 1 Learn complete! Next up: read the Message in a Bottle.</span>
-              <button type="button" class="btn primary mini" id="c1ToAct">Next: Bottle Diary →</button>
+              <span>✓ Chapter 1 Learn complete! Look at the shoreline — waves just washed a corked glass bottle with a rolled paper inside onto the sand!</span>
+              <button type="button" class="btn primary mini" id="c1ToAct">Next: Open Message in a Bottle →</button>
             </div>` : ''}`;
 
         const cv = host.querySelector('#c1BenchCanvas');
@@ -208,57 +211,87 @@
 
     renderActivity(host, api) {
       const store = api.store;
-      host.innerHTML = `<div id="c1ScrollHost"></div><div id="c1ActNext"></div>`;
-      const updateDone = () => {
-        const s = store.get('scroll.c1_bottle', {});
-        const q = store.get('q.c1_act_q', {});
-        const done = !!(s.keyLocked && q.locked);
-        if (done) {
-          store.set('progress.ch1.activityDone', true);
-          api.refreshProgress();
-          host.querySelector('#c1ActNext').innerHTML = `
-            <div class="sh-banner good">
-              <span>✓ Bottle Diary read! Now use what you learned to build your Leaf & Driftwood Shelter.</span>
-              <button type="button" class="btn primary mini" id="c1ToBuild">Next: Build Shelter →</button>
-            </div>`;
-          host.querySelector('#c1ToBuild').addEventListener('click', () => api.setStage('build'));
-        }
-      };
+      const userName = (api.identity && api.identity.getUser().name) || 'explorer';
 
-      STR.widgets.renderScrollReader('#c1ScrollHost', {
-        id: 'c1_bottle',
-        title: 'Message in a Bottle — Castaway Diary (Day 1)',
-        intro: 'Read the damp diary carefully, tap the key sentence, then answer the check question.',
-        paragraphs: [
-          'If you find this bottle, learn from my mistakes! On my first morning I left my wax candle and chocolate on the hot beach sand. Both melted into runny puddles, so I thought they were ruined forever.',
-          'When I moved the melted wax into a shady palm grove, the cool night air turned it back into a solid block. That change was completely reversible because the wax stayed wax.',
-          'Unfortunately, I also burned half of my dry driftwood crate trying to signal a plane during a fog. The wood turned into grey ash and floating smoke, and no amount of cooling could ever turn that ash back into solid wood.'
-        ],
-        keyPrompt: 'explains why cooling brought the wax back into a solid.',
-        sentences: [
-          'Both melted into runny puddles, so I thought they were ruined forever.',
-          'That change was completely reversible because the wax stayed wax.',
-          'The wood turned into grey ash and floating smoke.'
-        ],
-        keyAnswer: 1,
-        keyWhy: 'Because melting did not create a new substance, cooling the wax reversed the physical change back to a solid.',
-        question: {
-          id: 'c1_act_q',
-          type: 'mcq',
-          prompt: 'Which observation from the bottle diary describes an irreversible chemical change?',
-          options: [
-            'Wax melting into a runny liquid puddle on hot sand',
-            'Rainwater drying off warm beach pebbles into the air',
-            'Driftwood burning into grey ash and rising smoke',
-            'Liquid wax hardening back into a solid block at night'
+      function drawActivity() {
+        const opened = !!store.get('ch1.bottleOpened', false);
+        if (!opened && STR.scenes) {
+          host.innerHTML = `<div id="c1BottleSceneHost"></div>`;
+          STR.scenes.renderBottleDiscovery(host.querySelector('#c1BottleSceneHost'), {
+            store,
+            userName,
+            onOpened: drawActivity,
+            onCleanup: fn => api.onCleanup && api.onCleanup(fn)
+          });
+          return;
+        }
+
+        host.innerHTML = `
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+            <button type="button" class="btn mini soft" id="c1ReplayBottle">🍾 Replay bottle wash-up</button>
+          </div>
+          <div id="c1ScrollHost"></div>
+          <div id="c1ActNext"></div>`;
+
+        host.querySelector('#c1ReplayBottle')?.addEventListener('click', () => {
+          store.set('ch1.bottleOpened', false);
+          drawActivity();
+        });
+
+        const updateDone = () => {
+          const s = store.get('scroll.c1_bottle', {});
+          const q = store.get('q.c1_act_q', {});
+          const done = !!(s.keyLocked && q.locked);
+          if (done) {
+            store.set('progress.ch1.activityDone', true);
+            api.refreshProgress();
+            host.querySelector('#c1ActNext').innerHTML = `
+              <div class="sh-banner good">
+                <span>✓ Bottle Diary read! Now use what you learned to build your Class Shelter.</span>
+                <button type="button" class="btn primary mini" id="c1ToBuild">Next: Build Shelter →</button>
+              </div>`;
+            host.querySelector('#c1ToBuild').addEventListener('click', () => api.setStage('build'));
+          }
+        };
+
+        STR.widgets.renderScrollReader('#c1ScrollHost', {
+          id: 'c1_bottle',
+          title: 'Message in a Bottle — Castaway Diary (Day 1)',
+          intro: 'Read the damp diary you just pulled from the bottle, tap the key sentence, then answer the check question.',
+          paragraphs: [
+            'If you find this bottle, learn from my mistakes! On my first morning I left my wax candle and chocolate on the hot beach sand. Both melted into runny puddles, so I thought they were ruined forever.',
+            'When I moved the melted wax into a shady palm grove, the cool night air turned it back into a solid block. That change was completely reversible because the wax stayed wax.',
+            'Unfortunately, I also burned half of my dry driftwood crate trying to signal a plane during a fog. The wood turned into grey ash and floating smoke, and no amount of cooling could ever turn that ash back into solid wood.'
           ],
-          answer: 2,
-          model: 'Driftwood burning into grey ash and rising smoke makes new substances and cannot be reversed.',
-          feedback: 'Burning wood produces new substances (ash and smoke), whereas melting, freezing, and evaporating only change state.'
-        }
-      }, { store, onUpdate: updateDone });
+          keyPrompt: 'explains why cooling brought the wax back into a solid.',
+          sentences: [
+            'The wood turned into grey ash and floating smoke, and no amount of cooling could ever turn that ash back into solid wood.',
+            'Both melted into runny puddles, so I thought they were ruined forever.',
+            'When I moved the melted wax into a shady palm grove, the cool night air turned it back into a solid block.',
+            'That change was completely reversible because the wax stayed wax.'
+          ],
+          keyAnswer: 3,
+          keyWhy: 'Because melting did not create a new substance, cooling the wax reversed the physical change back to a solid.',
+          question: {
+            id: 'c1_act_q',
+            type: 'mcq',
+            prompt: 'Which observation from the bottle diary describes an irreversible chemical change?',
+            options: [
+              'Wax melting into a runny liquid puddle on hot sand',
+              'Rainwater drying off warm beach pebbles into the air',
+              'Driftwood burning into grey ash and rising smoke',
+              'Liquid wax hardening back into a solid block at night'
+            ],
+            answer: 2,
+            model: 'Driftwood burning into grey ash and rising smoke makes new substances and cannot be reversed.',
+            feedback: 'Burning wood produces new substances (ash and smoke), whereas melting, freezing, and evaporating only change state.'
+          }
+        }, { store, onUpdate: updateDone });
 
-      updateDone();
+        updateDone();
+      }
+
+      drawActivity();
     },
 
     renderBuild(host, api) {
@@ -284,23 +317,28 @@
                 <div class="sh-card">
                   <strong>1. Choose frame poles (must hold a rigid solid shape):</strong>
                   <div class="q-opts" style="margin-bottom:0">
-                    <button type="button" class="q-opt ${st.frame === 'driftwood' ? 'selected' : ''}" data-bf="driftwood">Solid driftwood logs (fixed shape, strong support)</button>
-                    <button type="button" class="q-opt ${st.frame === 'seawater' ? 'selected' : ''}" data-bf="seawater">Liquid seawater (flows and cannot stand upright)</button>
-                    <button type="button" class="q-opt ${st.frame === 'steam' ? 'selected' : ''}" data-bf="steam">Water vapour gas (spreads out into the air)</button>
+                    <button type="button" class="q-opt ${st.frame === 'driftwood' ? 'selected' : ''}" data-bf="driftwood">Solid driftwood logs</button>
+                    <button type="button" class="q-opt ${st.frame === 'wet_sand' ? 'selected' : ''}" data-bf="wet_sand">Loose wet beach sand</button>
+                    <button type="button" class="q-opt ${st.frame === 'seawater' ? 'selected' : ''}" data-bf="seawater">Liquid seawater in buckets</button>
+                    <button type="button" class="q-opt ${st.frame === 'steam' ? 'selected' : ''}" data-bf="steam">Water vapour gas</button>
                   </div>
                 </div>
                 <div class="sh-card">
                   <strong>2. Choose roof cover (keeps rain and hot sun off):</strong>
                   <div class="q-opts" style="margin-bottom:0">
-                    <button type="button" class="q-opt ${st.roof === 'palm' ? 'selected' : ''}" data-br="palm">Overlapping green palm leaves (solid waterproof shade)</button>
-                    <button type="button" class="q-opt ${st.roof === 'choc' ? 'selected' : ''}" data-br="choc">Chocolate slabs (melts into sticky liquid at 34 °C)</button>
+                    <button type="button" class="q-opt ${st.roof === 'palm' ? 'selected' : ''}" data-br="palm">Overlapping green palm leaves</button>
+                    <button type="button" class="q-opt ${st.roof === 'wax' ? 'selected' : ''}" data-br="wax">Thin sheets of melted-and-cooled candle wax</button>
+                    <button type="button" class="q-opt ${st.roof === 'choc' ? 'selected' : ''}" data-br="choc">Bars of solid milk chocolate</button>
+                    <button type="button" class="q-opt ${st.roof === 'mist' ? 'selected' : ''}" data-br="mist">Puffs of cool sea mist</button>
                   </div>
                 </div>
                 <div class="sh-card">
                   <strong>3. Where will you store spare snacks?</strong>
                   <div class="q-opts" style="margin-bottom:0">
                     <button type="button" class="q-opt ${st.foodSpot === 'shade' ? 'selected' : ''}" data-bs="shade">Inside the cool 20 °C shaded shelf</button>
+                    <button type="button" class="q-opt ${st.foodSpot === 'warm_rock' ? 'selected' : ''}" data-bs="warm_rock">On a warm 35 °C dark basalt rock</button>
                     <button type="button" class="q-opt ${st.foodSpot === 'sand' ? 'selected' : ''}" data-bs="sand">Out on the hot 38 °C beach sand</button>
+                    <button type="button" class="q-opt ${st.foodSpot === 'embers' ? 'selected' : ''}" data-bs="embers">Right beside the 220 °C campfire embers</button>
                   </div>
                 </div>
               </div>
@@ -402,8 +440,9 @@
         answers: ['Maya is right', 'Leo is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
-          'Heating always destroys old substances and makes new ones',
+          'All solids shrink away into invisible gas every time sunlight touches them',
           'Melting only changes state, while burning forms new ash and smoke',
+          'Heating always destroys old substances and ruins every material permanently',
           'Cooling any hot material always turns it back into what it started as'
         ],
         reasonIdx: 1,

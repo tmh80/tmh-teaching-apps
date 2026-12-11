@@ -48,8 +48,9 @@
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “We cannot drink salty seawater! Let's check whether dissolved salt truly disappears, then warm seawater under a cool lid and melt scrap candle wax into a mould.”
+            <strong>Classmate Maya:</strong> “Our class cannot drink salty seawater! While Leo sets up the camp balance, let's test whether dissolved salt really disappears, then warm seawater under a cool lid and melt scrap candle wax into a mould.”
           </div>
+          ${STR.widgets.keyWordsCardHTML(3, ['dissolve', 'solute', 'solvent', 'evaporate', 'condense'])}
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -59,9 +60,10 @@
             <p>Maya places 100 g of fresh water and 12 g of solid salt on a digital scale, then stirs until the salt dissolves completely. What will the scale read?</p>
             <div class="q-opts">
               ${[
-                '100 g — dissolved salt vanishes and loses all its mass.',
-                '112 g — all the salt particles are still in the water, spread out invisibly.',
-                '88 g — salt eats away 12 g of the liquid water.'
+                '200 g — stirring doubles the liquid mass inside the beaker.',
+                '88 g — dissolving lets the salt eat away 12 g of the liquid water.',
+                '100 g — dissolved salt crystals become invisible and lose all their mass.',
+                '112 g — all the salt particles are still present, spread invisibly among the water particles.'
               ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c3p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c3PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Check the live scale readout inside the lab bench below.</p>`}
@@ -126,6 +128,7 @@
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> Dissolving spreads solute particles evenly through a solvent without losing mass. Heating makes water <input type="text" id="c3KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> into gas, leaving salt behind, before cooling condenses pure fresh water droplets.</div>
+            <div style="margin-top:4px;font-size:.86rem;color:var(--muted)">Need a hint? Check the word bank inside <strong>🔑 Key Words to Know</strong> at the top of Learn.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c3KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Water evaporates as gas and condenses back to pure liquid.</div>`}
           </div>
 
@@ -206,75 +209,98 @@
 
     renderActivity(host, api) {
       const store = api.store;
-      host.innerHTML = `<div id="c3ScrollHost"></div><div id="c3OrderHost"></div><div id="c3ActNext"></div>`;
 
-      const updateDone = () => {
-        const s = store.get('scroll.c3_manual', {});
-        const q1 = store.get('q.c3_act_q', {});
-        const q2 = store.get('q.c3_method_ord', {});
-        if (s.keyLocked && q1.locked && q2.locked) {
-          store.set('progress.ch3.activityDone', true);
-          api.refreshProgress();
-          host.querySelector('#c3ActNext').innerHTML = `
-            <div class="sh-banner good">
-              <span>✓ Survival Manual and Method Order complete! Now build the real Solar Still.</span>
-              <button type="button" class="btn primary mini" id="c3ToBuild">Next: Build Solar Still →</button>
-            </div>`;
-          host.querySelector('#c3ToBuild').addEventListener('click', () => api.setStage('build'));
+      function drawActivity() {
+        if (!store.get('disc.ch3_manual', false) && STR.scenes) {
+          host.innerHTML = `<div id="c3DiscHost"></div>`;
+          STR.scenes.renderDiscoveryBeat(host.querySelector('#c3DiscHost'), {
+            id: 'ch3_manual',
+            store,
+            speaker: 'Classmate Maya',
+            sprite: 'solar_still',
+            title: '📦 Waterproof Ferry Supply Case · Washed Ashore',
+            message: '“Look what Leo found wedged between the rocks from our SS Science Explorer supply locker! Pop open this waterproof survival crate before we run out of drinking water.”',
+            detail: 'Click below to unlatch the waterproof ferry crate and pull out Page 14 of the Survival Manual on desalination and solar stills.',
+            btnId: 'c3OpenCrateBtn',
+            buttonLabel: '📦 Unlatch waterproof crate & read manual',
+            toastMsg: '📦 Found Page 14 of the Survival Manual!',
+            onOpened: drawActivity
+          });
+          return;
         }
-      };
 
-      STR.widgets.renderScrollReader('#c3ScrollHost', {
-        id: 'c3_manual',
-        title: 'Washed-Up Survival Manual — Page 14: Desalination & Recycling',
-        intro: 'Read how a solar still separates fresh water from dissolved salt, and how melting lets castaways recycle wax and plastics.',
-        paragraphs: [
-          'A solar still cleans seawater using two reversible physical changes: evaporation and condensation. Sunlight warms salty water in a lined dark pit so water particles escape into the air as pure water vapour, leaving heavier salt particles behind in salt pans.',
-          'Build it in order: set a clean catch cup in the centre of the lined pit first, then pour seawater carefully around the outside of the cup, seal a clear plastic cover over the pit, and set a small pebble above the cup so condensed fresh water drops drip straight in.',
-          'Solid scraps of wax or clean plastic can also be recycled without burning them: gently warm them until they melt, pour into a hollow mould, and wait for cooling to solidify them into useful candles or plugs.'
-        ],
-        keyPrompt: 'explains how the pure water vapour turns back into drinking droplets.',
-        sentences: [
-          'Sunlight warms salty water in a lined dark pit so water particles escape into the air.',
-          'When warm water vapour touches the cool plastic cover, it condenses into fresh drops and drips down the pebble slope into the catch cup.',
-          'Gently warm wax scraps until they melt and wait for cooling to solidify them.'
-        ],
-        keyAnswer: 1,
-        keyWhy: 'Condensation happens when gas vapour cools on a surface and turns back into pure liquid droplets.',
-        question: {
-          id: 'c3_act_q',
-          type: 'mcq',
-          prompt: 'Why is the water collected inside the catch cup fresh instead of salty?',
-          options: [
-            'Salt particles sink to the ocean floor before sunlight hits the water.',
-            'Water particles evaporate as vapour while salt particles stay behind in the pit.',
-            'The clear plastic cover chemically destroys all salt particles on contact.',
-            'Sunlight turns salt particles into sweet sugar crystals inside the still.'
+        host.innerHTML = `<div id="c3ScrollHost"></div><div id="c3OrderHost"></div><div id="c3ActNext"></div>`;
+
+        const updateDone = () => {
+          const s = store.get('scroll.c3_manual', {});
+          const q1 = store.get('q.c3_act_q', {});
+          const q2 = store.get('q.c3_method_ord', {});
+          if (s.keyLocked && q1.locked && q2.locked) {
+            store.set('progress.ch3.activityDone', true);
+            api.refreshProgress();
+            host.querySelector('#c3ActNext').innerHTML = `
+              <div class="sh-banner good">
+                <span>✓ Survival Manual and Method Order complete! Now build the real Solar Still.</span>
+                <button type="button" class="btn primary mini" id="c3ToBuild">Next: Build Solar Still →</button>
+              </div>`;
+            host.querySelector('#c3ToBuild').addEventListener('click', () => api.setStage('build'));
+          }
+        };
+
+        STR.widgets.renderScrollReader('#c3ScrollHost', {
+          id: 'c3_manual',
+          title: 'Washed-Up Survival Manual — Page 14: Desalination & Recycling',
+          intro: 'Read how a solar still separates fresh water from dissolved salt, and how melting lets castaways recycle wax and plastics.',
+          paragraphs: [
+            'A solar still cleans seawater using two reversible physical changes: evaporation and condensation. Sunlight warms salty water in a lined dark pit so water particles escape into the air as pure water vapour, leaving heavier salt particles behind in salt pans.',
+            'Build it in order: set a clean catch cup in the centre of the lined pit first, pour seawater carefully around the outside of the cup, and seal a clear plastic cover with a small pebble above the cup. When warm water vapour touches the cool plastic cover, it condenses into fresh drops and drips down the pebble slope into the catch cup.',
+            'Solid scraps of wax or clean plastic can also be recycled without burning them: gently warm them until they melt, pour into a hollow mould, and wait for cooling to solidify them into useful candles or plugs.'
           ],
-          answer: 1,
-          model: 'Water evaporates as vapour while dissolved salt particles stay behind in the pit.',
-          feedback: 'Salt has a much higher boiling point than water, so only water evaporates at solar still temperatures.'
-        }
-      }, { store, onUpdate: updateDone });
+          keyPrompt: 'explains how the pure water vapour turns back into drinking droplets.',
+          sentences: [
+            'Gently warm wax scraps until they melt and wait for cooling to solidify them into useful candles or plugs.',
+            'Sunlight warms salty water in a lined dark pit so water particles escape into the air as pure water vapour, leaving heavier salt particles behind in salt pans.',
+            'Build it in order: set a clean catch cup in the centre of the lined pit first, pour seawater carefully around the outside of the cup, and seal a clear plastic cover with a small pebble above the cup.',
+            'When warm water vapour touches the cool plastic cover, it condenses into fresh drops and drips down the pebble slope into the catch cup.'
+          ],
+          keyAnswer: 3,
+          keyWhy: 'Condensation happens when gas vapour cools on a surface and turns back into pure liquid droplets.',
+          question: {
+            id: 'c3_act_q',
+            type: 'mcq',
+            prompt: 'Why is the water collected inside the catch cup fresh instead of salty?',
+            options: [
+              'The clear plastic sheet turns ocean salt into floating wood ash.',
+              'Sunlight turns salt particles into sweet sugar crystals inside the still.',
+              'Heavy salt particles sink straight into the bottom sand before water can move.',
+              'Water particles evaporate as vapour while salt particles stay behind in the pit.'
+            ],
+            answer: 3,
+            model: 'Water evaporates as vapour while dissolved salt particles stay behind in the pit.',
+            feedback: 'Salt has a much higher boiling point than water, so only water evaporates at solar still temperatures.'
+          }
+        }, { store, onUpdate: updateDone });
 
-      STR.widgets.renderMethodOrderer('#c3OrderHost', {
-        id: 'c3_method_ord',
-        prompt: 'Put these 6 hands-on steps for building and running a solar still into the right order:',
-        first: 'Prepare the pit',
-        last: 'Collect fresh water',
-        steps: [
-          'Dig a shallow pit in sunny sand and line it with a waterproof dark sheet.',
-          'Set an empty clean catch cup in the middle of the lined pit.',
-          'Pour seawater carefully around the outside of the cup (keeping water out of the cup).',
-          'Stretch a clear plastic cover tightly over the pit and seal the edges with rocks.',
-          'Place one small pebble in the centre of the plastic cover directly above the cup.',
-          'Leave in bright sun so water evaporates, condenses under the cover, and drips into the cup.'
-        ],
-        model: 'Line dark pit → Set catch cup in centre → Pour seawater around cup → Seal clear cover → Add centre pebble → Collect condensed fresh drops.',
-        feedback: 'Set the empty catch cup in the middle first, then pour seawater around it before sealing the cover and adding the pebble.'
-      }, { store, onUpdate: updateDone });
+        STR.widgets.renderMethodOrderer('#c3OrderHost', {
+          id: 'c3_method_ord',
+          prompt: 'Put these 6 hands-on steps for building and running a solar still into the right order:',
+          first: 'Prepare the pit',
+          last: 'Collect fresh water',
+          steps: [
+            'Dig a shallow pit in sunny sand and line it with a waterproof dark sheet.',
+            'Set an empty clean catch cup in the middle of the lined pit.',
+            'Pour seawater carefully around the outside of the cup (keeping water out of the cup).',
+            'Stretch a clear plastic cover tightly over the pit and seal the edges with rocks.',
+            'Place one small pebble in the centre of the plastic cover directly above the cup.',
+            'Leave in bright sun so water evaporates, condenses under the cover, and drips into the cup.'
+          ],
+          model: 'Line dark pit → Set catch cup in centre → Pour seawater around cup → Seal clear cover → Add centre pebble → Collect condensed fresh drops.',
+          feedback: 'Set the empty catch cup in the middle first, then pour seawater around it before sealing the cover and adding the pebble.'
+        }, { store, onUpdate: updateDone });
 
-      updateDone();
+        updateDone();
+      }
+      drawActivity();
     },
 
     renderBuild(host, api) {
@@ -385,8 +411,9 @@
         answerIdx: 0,
         reasons: [
           'Dissolving spreads solute particles evenly without destroying their mass',
-          'Anything that becomes invisible stops having mass on a scale',
-          'Water turns solid salt into light gas that floats out of the cup'
+          'Adding solid crystals to a cup always makes all mass vanish into empty space',
+          'Stirring fast with a wooden spoon splits salt crystals into floating smoke',
+          'Once dissolved crystals become invisible to our eyes, they no longer push down on a scale'
         ],
         reasonIdx: 0,
         model: 'Maya is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.',
@@ -400,9 +427,9 @@
         prompt: 'Islanders melt washed-up plastic bottle caps in a metal container and pour them into a boat-plug mould. Why does this recycling method work?',
         options: [
           'Melting is a physical change, so cooling turns the liquid back into solid plastic.',
-          'Melting destroys the old plastic particles and invents brand-new wood particles.',
-          'Warming plastic makes it dissolve into air like seawater inside a still.',
-          'Cooling any burned ash inside a mould turns the ash back into hard plastic.'
+          'Heating plastic inside a pan destroys plastic particles and grows wooden chips.',
+          'Warming plastic makes it evaporate and condense cleanly inside a fresh-water still.',
+          'Cooling any melted or burned material inside a tight mould brings back solid plastic.'
         ],
         answer: 0,
         model: 'Melting is a physical change, so cooling turns the liquid back into solid plastic.',

@@ -807,6 +807,137 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
   .stage-tab { flex: 1 1 44%; font-size: .88rem; padding: 8px 6px; }
 }
 
+/* Key Words to Know card */
+.kw-card {
+  background: var(--parchment);
+  border: 2px solid var(--parchment-edge);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 10px rgba(38, 26, 12, .08);
+}
+.kw-card > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--ink);
+}
+.kw-card > summary::-webkit-details-marker { display: none; }
+.kw-hint {
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.kw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.kw-item {
+  background: var(--panel);
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: .9rem;
+  line-height: 1.4;
+}
+.kw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.kw-badge {
+  font-size: .7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+html[data-theme="dark"] .kw-badge {
+  color: var(--accent-dark);
+}
+
+/* Animated Intro Cutscene Modal & Interactive Bottle Shoreline */
+.story-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: rgba(14, 22, 28, .72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.story-modal {
+  width: min(640px, 100%);
+  max-height: 94vh;
+  overflow: auto;
+  background: var(--panel);
+  color: var(--ink);
+  border: 3px solid var(--wood);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.story-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 600 / 280;
+  display: block;
+  border-radius: 10px;
+  border: 2px solid var(--brass);
+  background: #132632;
+}
+.story-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.story-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--wood);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.story-dot.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.15);
+}
+.bottle-scene-wrap {
+  position: relative;
+  margin: 10px 0;
+  border-radius: 12px;
+  border: 2px solid var(--brass);
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow .18s;
+}
+.bottle-scene-wrap:hover {
+  box-shadow: 0 0 0 3px rgba(36, 111, 140, .28);
+}
+.bottle-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 560 / 195;
+  display: block;
+  background: #132632;
+}
+
+
 </style>
 </head>
 <body>
@@ -5464,11 +5595,26 @@ window.__WAB_TEST_MODE = true;
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(500, 96, 38, 18);
 
-      // Washed-up shore items along south beach
+      // Beached field-trip ferry hull resting on the west sandbar
+      ctx.save();
+      ctx.translate(42, 226);
+      ctx.rotate(-0.18);
+      ctx.fillStyle = '#1f5f8b';
+      ctx.fillRect(-18, -5, 36, 10);
+      ctx.fillStyle = '#b93829';
+      ctx.fillRect(-16, 4, 32, 4);
+      ctx.fillStyle = '#f8f2e4';
+      ctx.fillRect(-11, -14, 22, 9);
+      ctx.fillStyle = '#b8862d';
+      ctx.fillRect(-5, -20, 10, 6);
+      ctx.restore();
+
+      // Washed-up shore items along south beach (bottle gently bobs in tide!)
       (washItems || []).slice(0, 5).forEach((item, idx) => {
         const sp = SPR[item];
         const ix = 120 + idx * 78;
-        const iy = 266 + (idx % 2) * 8;
+        const bobB = item === 'bottle' ? Math.round(Math.sin(t * 3) * 2) : 0;
+        const iy = 266 + (idx % 2) * 8 + bobB;
         if (sp && sp.complete) ctx.drawImage(sp, ix, iy, 32, 32);
       });
 
@@ -5494,7 +5640,18 @@ window.__WAB_TEST_MODE = true;
         }
       });
 
-      // Maya standing near camp centre
+      // Classmates Leo & Sam scouting camp alongside Class Coordinator Maya
+      const wv = Math.round(Math.sin(t * 3.4));
+      [[264, 106, '#16a34a', '#1e2420'], [342, 126, '#f59e0b', '#92400e']].forEach(([kx, ky, shirt, hair]) => {
+        ctx.fillStyle = hair; ctx.fillRect(kx + 3, ky, 10, 4);
+        ctx.fillStyle = '#f3c39b'; ctx.fillRect(kx + 3, ky + 4, 10, 6);
+        ctx.fillStyle = '#1e2420'; ctx.fillRect(kx + 5, ky + 6, 2, 2); ctx.fillRect(kx + 9, ky + 6, 2, 2);
+        ctx.fillStyle = shirt; ctx.fillRect(kx + 2, ky + 10, 12, 8);
+        ctx.fillRect(kx - 1, ky + 10 + wv, 3, 4); ctx.fillRect(kx + 14, ky + 10 - wv, 3, 4);
+        ctx.fillStyle = '#3c4d63'; ctx.fillRect(kx + 3, ky + 18, 4, 5); ctx.fillRect(kx + 9, ky + 18, 4, 5);
+      });
+
+      // Classmate Maya standing near camp centre
       const maya = SPR.maya_happy;
       if (maya && maya.complete) {
         const bob = Math.round(Math.sin(t * 3) * 1.5);
@@ -5533,6 +5690,12 @@ window.__WAB_TEST_MODE = true;
       const r = canvas.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width * W;
       const y = (e.clientY - r.top) / r.height * H;
+      if (opts.onBottleClick && (washItems || []).includes('bottle')) {
+        const bIdx = washItems.indexOf('bottle');
+        const bx = 120 + bIdx * 78 + 16;
+        const by = 266 + (bIdx % 2) * 8 + 16;
+        if (Math.hypot(x - bx, y - by) <= 28) { opts.onBottleClick(); return; }
+      }
       const hit = HOTSPOTS.find(h => Math.hypot(x - h.x, y - h.y) <= 32);
       if (hit) onHotspot(hit.ch, hit);
     });
@@ -5599,7 +5762,7 @@ window.__WAB_TEST_MODE = true;
             <div class="sh-key-idea">
               <strong>Tap the sentence that ${esc(cfg.keyPrompt)}</strong>
               <div style="display:grid;gap:6px;margin-top:8px;font-weight:500;font-size:.96rem">
-                ${(cfg.sentences || []).map((s, i) => {
+                ${WAB.core.shuffled((cfg.sentences || []).map((s, i) => ({ s, i })), 73 + (cfg.id || 's').length * 19).map(({ s, i }) => {
                   const sel = st.keyTapIdx === i;
                   let cls = sel ? 'selected' : '';
                   if (st.keyLocked) cls = sel ? (i === cfg.keyAnswer ? 'right' : 'wrong') : (i === cfg.keyAnswer ? 'reveal-right' : '');
@@ -5965,6 +6128,31 @@ window.__WAB_TEST_MODE = true;
     };
   }
 
+  /* ---- 7. Explicit "Key Words to Know" Pre-Teaching Card ---- */
+  function keyWordsCardHTML(chNum, terms) {
+    const { esc } = WAB.core;
+    const dict = (STR.data && STR.data.GLOSSARY) || {};
+    const list = (terms || []).filter(Boolean);
+    if (!list.length) return '';
+    return `
+      <details open class="kw-card no-gloss">
+        <summary>
+          <span>🔑 Key Words to Know in Chapter ${esc(chNum)}</span>
+          <span class="kw-hint">Read these first — you will use them in the Key Idea and Check!</span>
+        </summary>
+        <div class="kw-grid">
+          ${list.map(t => {
+            const def = dict[t.toLowerCase()] || '';
+            const label = t.charAt(0).toUpperCase() + t.slice(1);
+            return `<div class="kw-item">
+              <div class="kw-head"><strong>${esc(label)}</strong><span class="kw-badge">Key Word</span></div>
+              <div>${esc(def)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </details>`;
+  }
+
   STR.widgets = {
     renderScrollReader,
     renderHypothesisBuilder,
@@ -5974,8 +6162,530 @@ window.__WAB_TEST_MODE = true;
     openParticleLens,
     getHypothesisBlock,
     getEvalBlock,
-    getGraphBlock
+    getGraphBlock,
+    keyWordsCardHTML
   };
+})(window);
+
+
+/* === src/04-story-scenes.js === */
+/* ==========================================================================
+   Stranded — Animated Field-Trip Intro Cutscene & Shoreline Discovery Beats
+   Exposes window.STR.scenes = { openIntroStory, renderBottleDiscovery, renderDiscoveryBeat }
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const STR = global.STR = global.STR || {};
+
+  function spriteImg(name) {
+    if (!STR.sprites) return null;
+    const img = new Image();
+    img.src = STR.sprites.renderURI(name, 3);
+    return img;
+  }
+
+  function drawKid(ctx, x, y, shirtCol, hairCol, waveY) {
+    // Crisp 16-bit pixel classmate (no smooth filtering)
+    ctx.fillStyle = hairCol;
+    ctx.fillRect(x + 4, y, 12, 5);
+    ctx.fillStyle = '#f3c39b'; // face
+    ctx.fillRect(x + 4, y + 5, 12, 8);
+    ctx.fillStyle = '#1e2420'; // eyes
+    ctx.fillRect(x + 6, y + 8, 2, 2);
+    ctx.fillRect(x + 12, y + 8, 2, 2);
+    ctx.fillStyle = shirtCol; // torso
+    ctx.fillRect(x + 3, y + 13, 14, 10);
+    ctx.fillRect(x - 1, y + 13 + (waveY || 0), 4, 5);
+    ctx.fillRect(x + 17, y + 13 - (waveY || 0), 4, 5);
+    ctx.fillStyle = '#3c4d63'; // shorts/pants
+    ctx.fillRect(x + 4, y + 23, 5, 6);
+    ctx.fillRect(x + 11, y + 23, 5, 6);
+  }
+
+  function drawFerry(ctx, cx, cy, tiltRad, brokenRadio) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tiltRad || 0);
+    // Hull
+    ctx.fillStyle = '#1f5f8b';
+    ctx.fillRect(-74, -6, 148, 22);
+    ctx.fillStyle = '#b93829';
+    ctx.fillRect(-68, 14, 136, 8);
+    // White cabin deck
+    ctx.fillStyle = '#f8f2e4';
+    ctx.fillRect(-54, -34, 108, 28);
+    ctx.fillStyle = '#38bdf8';
+    for (let i = -44; i <= 32; i += 20) ctx.fillRect(i, -26, 12, 10);
+    // Wheelhouse & funnel
+    ctx.fillStyle = '#b8862d';
+    ctx.fillRect(-24, -52, 46, 18);
+    ctx.fillStyle = '#3c4d63';
+    ctx.fillRect(-16, -46, 18, 9);
+    // Radio mast
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(28, -68, 4, 34);
+    if (brokenRadio) {
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(24, -72, 10, 4);
+      ctx.fillRect(36, -66, 6, 4);
+    } else {
+      ctx.fillStyle = '#e03b24';
+      ctx.fillRect(32, -68, 12, 6);
+    }
+    ctx.restore();
+  }
+
+  function drawPalm(ctx, x, y) {
+    ctx.fillStyle = '#5c3818';
+    ctx.fillRect(x - 4, y - 34, 8, 34);
+    ctx.fillStyle = '#8b5a2b';
+    ctx.fillRect(x - 2, y - 32, 4, 30);
+    const f = [[-20, -38, 18, 6], [2, -38, 18, 6], [-14, -44, 14, 6], [0, -44, 14, 6]];
+    f.forEach(([dx, dy, w, h], i) => {
+      ctx.fillStyle = i % 2 ? '#245c30' : '#3b874b';
+      ctx.fillRect(x + dx, y + dy, w, h);
+    });
+  }
+
+  /* ---- 1. 4-Scene Animated Class Field-Trip Stranding Cutscene ---- */
+  function openIntroStory(opts = {}) {
+    const { esc } = WAB.core;
+    const user = opts.user || { name: 'Explorer', cls: 'Grade 6' };
+    const stuName = user.name || 'Explorer';
+    const stuCls = user.cls || 'Grade 6';
+    const existing = document.querySelector('#strIntroBg');
+    if (existing) existing.remove();
+
+    const SCENES = [
+      {
+        title: `1 · ${stuCls} Science Field Trip!`,
+        badge: 'Chapter 0 · Setting Sail',
+        caption: `All aboard the ferry "SS Science Explorer"! Your ${stuCls} science class—including classmates Maya, Leo, and Sam—set off for a sunny coastal reef survey.`
+      },
+      {
+        title: '2 · Sudden Tropical Squall!',
+        badge: 'Hold on tight!',
+        caption: 'Dark storm clouds rolled in fast! Heavy rain soaked the ferry radio and huge waves pushed the boat off course onto an uncharted coral sandbar.'
+      },
+      {
+        title: '3 · Washed Ashore Together',
+        badge: 'Everyone made it safely!',
+        caption: 'At dawn your ferry rested on the reef. You, Maya, Leo, and Sam scrambled safely ashore alongside floating lab crates, snacks, and a drifting glass bottle.'
+      },
+      {
+        title: '4 · Your Class Survival Mission',
+        badge: 'Teamwork + Chemistry',
+        caption: `Classmate Maya (Camp Coordinator) is checking supplies while Leo and Sam scout the cove. With the radio soaked, you (${stuName}, Lead Chemist) must use kitchen chemistry to keep your class safe and signal a rescue boat!`
+      }
+    ];
+
+    const bg = document.createElement('div');
+    bg.className = 'story-modal-bg no-print';
+    bg.id = 'strIntroBg';
+    bg.innerHTML = `
+      <div class="story-modal" role="dialog" aria-modal="true" aria-label="Stranded Intro Story">
+        <div class="wood-head">
+          <span id="strIntroTitle">${esc(SCENES[0].title)}</span>
+          <button type="button" class="btn mini" id="strIntroSkip" style="background:rgba(255,255,255,.22);color:#fff;border-color:transparent">Skip Intro →</button>
+        </div>
+        <div class="wood-body">
+          <canvas id="strIntroCanvas" class="story-canvas px-art" width="600" height="280"></canvas>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <span class="sh-pill info" id="strIntroBadge">${esc(SCENES[0].badge)}</span>
+            <div class="story-dots" id="strIntroDots">
+              ${SCENES.map((_, i) => `<button type="button" class="story-dot ${i === 0 ? 'on' : ''}" data-sdot="${i}" aria-label="Scene ${i + 1}"></button>`).join('')}
+            </div>
+          </div>
+          <p id="strIntroCap" style="font-size:1.02rem;line-height:1.5;margin:8px 0 12px">${esc(SCENES[0].caption)}</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn mini" id="strIntroBack" disabled>◀ Back</button>
+              <button type="button" class="btn mini" id="strIntroReplay">↻ Replay</button>
+            </div>
+            <button type="button" class="btn primary" id="strIntroNext">Next ▶</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(bg);
+
+    const cv = bg.querySelector('#strIntroCanvas');
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const SPR = {
+      maya: spriteImg('maya_happy'),
+      mayaWave: spriteImg('maya_celebrating'),
+      bottle: spriteImg('bottle'),
+      choc: spriteImg('chocolate'),
+      still: spriteImg('solar_still'),
+      shelter: spriteImg('shelter')
+    };
+
+    let idx = 0;
+    let sceneTime = 0;
+    let lastTs = performance.now();
+    let rafId = null;
+    let closed = false;
+    let autoPlay = true;
+
+    function syncUI() {
+      const s = SCENES[idx];
+      bg.querySelector('#strIntroTitle').textContent = s.title;
+      bg.querySelector('#strIntroBadge').textContent = s.badge;
+      bg.querySelector('#strIntroCap').textContent = s.caption;
+      bg.querySelector('#strIntroBack').disabled = idx === 0;
+      const nextBtn = bg.querySelector('#strIntroNext');
+      nextBtn.textContent = idx === SCENES.length - 1 ? '🏝️ Enter Camp →' : 'Next ▶';
+      bg.querySelectorAll('[data-sdot]').forEach((d, di) => d.classList.toggle('on', di === idx));
+    }
+
+    function drawFrame(dt) {
+      const rm = WAB.core.RMOTION;
+      sceneTime += dt;
+      const W = 600, H = 280;
+      ctx.clearRect(0, 0, W, H);
+
+      if (idx === 0) {
+        // Sunny sky & gentle sea
+        ctx.fillStyle = '#7ec8e3';
+        ctx.fillRect(0, 0, W, 170);
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(496, 26, 46, 46);
+        ctx.fillStyle = '#f8f5ec';
+        ctx.fillRect(88 + Math.round(sceneTime * 10) % 40, 36, 62, 16);
+        ctx.fillRect(280 + Math.round(sceneTime * 7) % 40, 54, 48, 14);
+        ctx.fillStyle = '#2680a6';
+        ctx.fillRect(0, 170, W, H - 170);
+
+        const bob = rm ? 0 : Math.sin(sceneTime * 2.5) * 3;
+        const shipX = 240 + Math.min(80, sceneTime * 18);
+        drawFerry(ctx, shipX, 174 + bob, rm ? 0 : Math.sin(sceneTime * 2) * 0.03, false);
+        // Waving class kids on deck
+        const wave = rm ? 0 : Math.round(Math.sin(sceneTime * 6)) * 2;
+        drawKid(ctx, shipX - 42, 134 + bob, '#3b82f6', '#7c4722', wave);
+        drawKid(ctx, shipX - 18, 134 + bob, '#16a34a', '#1e2420', -wave);
+        drawKid(ctx, shipX + 8, 134 + bob, '#f59e0b', '#92400e', wave);
+        drawKid(ctx, shipX + 32, 134 + bob, '#e03b24', '#54361d', -wave);
+
+        ctx.fillStyle = '#e6f8ff';
+        for (let i = 0; i < 8; i++) {
+          ctx.fillRect((i * 80 + Math.round(sceneTime * 28)) % W, 200 + (i % 3) * 24, 26, 4);
+        }
+      } else if (idx === 1) {
+        // Dark squall + rain + lightning flash
+        const flash = !rm && Math.sin(sceneTime * 4.5) > 0.92;
+        ctx.fillStyle = flash ? '#94a3b8' : '#263544';
+        ctx.fillRect(0, 0, W, 165);
+        if (flash) {
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(410, 16, 8, 56);
+          ctx.fillRect(402, 54, 16, 8);
+          ctx.fillRect(410, 62, 8, 48);
+        }
+        ctx.fillStyle = '#18445c';
+        ctx.fillRect(0, 165, W, H - 165);
+        // Distant island silhouette
+        ctx.fillStyle = '#1e2f23';
+        ctx.fillRect(430, 146, 170, 24);
+        const tilt = rm ? -0.14 : Math.sin(sceneTime * 5) * 0.16;
+        const bob = rm ? 0 : Math.sin(sceneTime * 4) * 6;
+        drawFerry(ctx, 250 + Math.min(95, sceneTime * 24), 174 + bob, tilt, true);
+        // Pixel rain streaks
+        ctx.fillStyle = '#bae6fd';
+        for (let i = 0; i < 38; i++) {
+          const rx = ((i * 37) + Math.round(sceneTime * 110)) % W;
+          const ry = ((i * 29) + Math.round(sceneTime * 240)) % 250;
+          ctx.fillRect(rx, ry, 2, 10);
+        }
+        // Lightning waves
+        ctx.fillStyle = '#7dd3fc';
+        for (let i = 0; i < 9; i++) {
+          ctx.fillRect((i * 76 - Math.round(sceneTime * 60) + 600) % W, 195 + (i % 3) * 25, 32, 6);
+        }
+      } else if (idx === 2) {
+        // Calm dawn shoreline, beached ferry, washed-up class & drifting bottle
+        ctx.fillStyle = '#e69f7b';
+        ctx.fillRect(0, 0, W, 130);
+        ctx.fillStyle = '#2b6f8f';
+        ctx.fillRect(0, 130, W, 75);
+        ctx.fillStyle = '#e7cf9e';
+        ctx.fillRect(140, 160, W - 140, H - 160);
+        ctx.fillStyle = '#538a4e';
+        ctx.fillRect(220, 148, W - 220, 62);
+        drawPalm(ctx, 270, 162);
+        drawPalm(ctx, 530, 174);
+        // Beached ferry tilted on west sandbar
+        drawFerry(ctx, 98, 178, -0.18, true);
+        // Classmates ashore
+        const jump = rm ? 0 : Math.abs(Math.round(Math.sin(sceneTime * 4) * 2));
+        drawKid(ctx, 290, 184 - jump, '#3b82f6', '#7c4722', 2);
+        drawKid(ctx, 326, 190, '#16a34a', '#1e2420', 0);
+        drawKid(ctx, 362, 188, '#f59e0b', '#92400e', 2);
+        if (SPR.maya && SPR.maya.complete) ctx.drawImage(SPR.maya, 412, 174, 44, 44);
+        if (SPR.choc && SPR.choc.complete) ctx.drawImage(SPR.choc, 240, 224, 30, 30);
+        // Bottle floating onto south-left tide
+        const bx = 138 + Math.min(54, sceneTime * 16);
+        const by = 224 + (rm ? 0 : Math.round(Math.sin(sceneTime * 4) * 3));
+        if (SPR.bottle && SPR.bottle.complete) ctx.drawImage(SPR.bottle, bx, by, 32, 32);
+      } else {
+        // Class survival mission scene
+        ctx.fillStyle = '#7ec8e3';
+        ctx.fillRect(0, 0, W, 120);
+        ctx.fillStyle = '#2680a6';
+        ctx.fillRect(0, 120, W, 42);
+        ctx.fillStyle = '#eed8a1';
+        ctx.fillRect(0, 162, W, H - 162);
+        ctx.fillStyle = '#579c4c';
+        ctx.fillRect(42, 142, W - 84, 92);
+        drawPalm(ctx, 88, 164);
+        drawPalm(ctx, 514, 166);
+        drawFerry(ctx, 74, 134, -0.14, true);
+
+        // Camp blueprint ghost box
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,250,240,0.75)';
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(250, 156, 56, 56);
+        ctx.restore();
+        if (SPR.still && SPR.still.complete) {
+          ctx.globalAlpha = 0.55 + Math.sin(sceneTime * 3) * 0.15;
+          ctx.drawImage(SPR.still, 254, 160, 48, 48);
+          ctx.globalAlpha = 1;
+        }
+        // Maya waving + classmates Leo & Sam
+        const mSp = !rm && Math.sin(sceneTime * 4) > 0 && SPR.mayaWave ? SPR.mayaWave : SPR.maya;
+        if (mSp && mSp.complete) ctx.drawImage(mSp, 182, 168, 48, 48);
+        drawKid(ctx, 350, 178, '#16a34a', '#1e2420', rm ? 0 : 2);
+        drawKid(ctx, 392, 182, '#f59e0b', '#92400e', rm ? 0 : -2);
+        // Role tags
+        ctx.fillStyle = 'rgba(30,25,21,0.72)';
+        ctx.fillRect(156, 220, 102, 20);
+        ctx.fillRect(340, 214, 92, 20);
+        ctx.fillStyle = '#fff9ec';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Classmate Maya', 207, 234);
+        ctx.fillText('Leo & Sam', 386, 228);
+      }
+    }
+
+    function tick(now) {
+      if (closed) return;
+      const dt = Math.min(0.08, (now - lastTs) / 1000);
+      lastTs = now;
+      drawFrame(dt);
+      if (autoPlay && sceneTime >= 4.2 && idx < SCENES.length - 1) {
+        idx++;
+        sceneTime = 0;
+        syncUI();
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function finish() {
+      if (closed) return;
+      closed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      bg.remove();
+      opts.onDone && opts.onDone();
+    }
+
+    bg.querySelector('#strIntroSkip').addEventListener('click', finish);
+    bg.querySelector('#strIntroBack').addEventListener('click', () => {
+      autoPlay = false;
+      if (idx > 0) { idx--; sceneTime = 0; syncUI(); }
+    });
+    bg.querySelector('#strIntroReplay').addEventListener('click', () => {
+      idx = 0; sceneTime = 0; autoPlay = true; syncUI();
+    });
+    bg.querySelector('#strIntroNext').addEventListener('click', () => {
+      autoPlay = false;
+      if (idx < SCENES.length - 1) { idx++; sceneTime = 0; syncUI(); }
+      else finish();
+    });
+    bg.querySelectorAll('[data-sdot]').forEach(dot => dot.addEventListener('click', () => {
+      autoPlay = false;
+      idx = Number(dot.dataset.sdot);
+      sceneTime = 0;
+      syncUI();
+    }));
+
+    drawFrame(0);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  /* ---- 2. Ch 1 Interactive Washed-Up Message in a Bottle Scene ---- */
+  function renderBottleDiscovery(hostEl, opts = {}) {
+    const { esc, toast } = WAB.core;
+    const store = opts.store;
+    const userName = opts.userName || 'explorer';
+
+    hostEl.innerHTML = `
+      <div class="sh-speech">
+        <strong>Classmate Maya:</strong> “Hey ${esc(userName)}, look down at the water's edge! The tide just pushed a corked glass bottle up onto the wet sand—and there's a rolled paper note sealed inside!”
+      </div>
+      <div class="wood-panel">
+        <div class="wood-head">
+          <span>🍾 Tide Discovery · Uncork the Bottle</span>
+          <span class="sh-pill todo">Tap bottle to open</span>
+        </div>
+        <div class="wood-body">
+          <div class="bottle-scene-wrap" id="c1BottleWrap" title="Click the bottle to uncork it and pull out the paper!">
+            <canvas id="c1BottleCanvas" class="bottle-canvas px-art" width="560" height="195" aria-label="Interactive washed-up bottle on beach"></canvas>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px">
+            <span style="font-size:.9rem;color:var(--muted)" id="c1BottleStatus">Wait for the wave to land the bottle, then click the bottle to pull out the note!</span>
+            <button type="button" class="btn primary" id="c1OpenBottleBtn">🍾 Click the bottle to pull out the paper</button>
+          </div>
+        </div>
+      </div>`;
+
+    const cv = hostEl.querySelector('#c1BottleCanvas');
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const bottleImg = spriteImg('bottle');
+    const mayaImg = spriteImg('maya_happy');
+
+    let state = 'washing'; // 'washing' -> 'landed' -> 'opening'
+    let elapsed = 0;
+    let openElapsed = 0;
+    let lastTs = performance.now();
+    let rafId = null;
+    let finished = false;
+
+    function drawShore(dt) {
+      const rm = WAB.core.RMOTION;
+      elapsed += dt;
+      if (state === 'washing' && elapsed >= 0.9) state = 'landed';
+      if (state === 'opening') openElapsed += dt;
+
+      const W = 560, H = 195;
+      // Sky + ocean + wet/dry sand
+      ctx.fillStyle = '#7ec8e3';
+      ctx.fillRect(0, 0, W, 52);
+      ctx.fillStyle = '#2680a6';
+      ctx.fillRect(0, 52, W, 62);
+      ctx.fillStyle = '#d9b97d';
+      ctx.fillRect(0, 102, W, 24);
+      ctx.fillStyle = '#eed8a1';
+      ctx.fillRect(0, 124, W, H - 124);
+      drawPalm(ctx, 74, 128);
+      if (mayaImg && mayaImg.complete) ctx.drawImage(mayaImg, 444, 92, 46, 46);
+
+      // Rolling foam wave
+      const waveY = 98 + (rm ? 0 : Math.round(Math.sin(elapsed * 3) * 4));
+      ctx.fillStyle = '#e6f8ff';
+      ctx.fillRect(0, waveY, W, 6);
+
+      // Bottle travel from wave (x=90,y=74) onto wet sand (x=250,y=118)
+      const tWash = Math.min(1, elapsed / 0.9);
+      const bx = 96 + tWash * 154;
+      const by = 78 + tWash * 40 + (state === 'landed' && !rm ? Math.sin(elapsed * 4) * 2 : 0);
+
+      if (state === 'opening') {
+        const op = Math.min(1, openElapsed / 0.65);
+        // Tilted upright bottle
+        if (bottleImg && bottleImg.complete) ctx.drawImage(bottleImg, bx, by, 48, 48);
+        // Cork flying upward
+        ctx.fillStyle = '#8b5a2b';
+        ctx.fillRect(bx + 19, by - 4 - op * 34, 10, 8);
+        // Water splashes
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillRect(bx + 8 - op * 14, by + 6 - op * 18, 5, 5);
+        ctx.fillRect(bx + 36 + op * 14, by + 6 - op * 18, 5, 5);
+        // Rolled paper sliding out & unrolling cleanly!
+        const paperW = Math.round(14 + op * 76);
+        const paperH = Math.round(18 + op * 26);
+        ctx.fillStyle = '#f9f2dd';
+        ctx.fillRect(bx + 24 - paperW / 2, by - 14 - op * 38, paperW, paperH);
+        ctx.strokeStyle = '#9c7f52';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx + 24 - paperW / 2, by - 14 - op * 38, paperW, paperH);
+        if (op > 0.45) {
+          ctx.fillStyle = '#6b4c14';
+          ctx.fillRect(bx + 28 - paperW / 2, by - 6 - op * 38, paperW - 10, 3);
+          ctx.fillRect(bx + 28 - paperW / 2, by + 2 - op * 38, paperW - 16, 3);
+        }
+        if (op >= 1 && !finished) {
+          finished = true;
+          if (rafId) cancelAnimationFrame(rafId);
+          store.set('ch1.bottleOpened', true);
+          toast('📜 You uncorked the bottle and pulled out a damp castaway diary!', 'good');
+          opts.onOpened && opts.onOpened();
+        }
+      } else {
+        // Highlight ring once washed onto shore
+        if (state === 'landed') {
+          ctx.save();
+          ctx.strokeStyle = `rgba(36, 111, 140, ${(0.5 + Math.sin(elapsed * 5) * 0.35).toFixed(2)})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(bx + 24, by + 24, 30, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = '#1e2420';
+          ctx.fillRect(bx - 16, by - 22, 82, 18);
+          ctx.fillStyle = '#fff9ec';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Click the bottle!', bx + 25, by - 9);
+        }
+        if (bottleImg && bottleImg.complete) ctx.drawImage(bottleImg, bx, by, 48, 48);
+      }
+    }
+
+    function loop(now) {
+      if (finished) return;
+      const dt = Math.min(0.08, (now - lastTs) / 1000);
+      lastTs = now;
+      drawShore(dt);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function triggerOpen() {
+      if (state === 'opening' || finished) return;
+      state = 'opening';
+      openElapsed = 0;
+      const stEl = hostEl.querySelector('#c1BottleStatus');
+      if (stEl) stEl.textContent = 'Uncorking bottle and unrolling paper...';
+      const btn = hostEl.querySelector('#c1OpenBottleBtn');
+      if (btn) btn.disabled = true;
+    }
+
+    hostEl.querySelector('#c1BottleWrap').addEventListener('click', triggerOpen);
+    hostEl.querySelector('#c1OpenBottleBtn').addEventListener('click', triggerOpen);
+    drawShore(0);
+    rafId = requestAnimationFrame(loop);
+    opts.onCleanup && opts.onCleanup(() => { finished = true; if (rafId) cancelAnimationFrame(rafId); });
+  }
+
+  /* ---- 3. Lightweight Discovery Beats (Ch 3 Waterproof Crate, Ch 7 Logbook) ---- */
+  function renderDiscoveryBeat(hostEl, cfg) {
+    const { esc, toast } = WAB.core;
+    const spr = cfg.sprite && STR.sprites ? STR.sprites.imgHTML(cfg.sprite, cfg.title, 4) : '';
+    hostEl.innerHTML = `
+      <div class="sh-speech">
+        <strong>${esc(cfg.speaker || 'Classmate Maya')}:</strong> ${esc(cfg.message)}
+      </div>
+      <div class="wood-panel">
+        <div class="wood-head">
+          <span>${esc(cfg.title)}</span>
+          <span class="sh-pill todo">Tap to open</span>
+        </div>
+        <div class="wood-body" style="text-align:center;padding:22px 16px">
+          <div style="margin-bottom:10px">${spr}</div>
+          <p style="max-width:520px;margin:0 auto 14px;color:var(--muted)">${esc(cfg.detail || '')}</p>
+          <button type="button" class="btn primary" id="${esc(cfg.btnId)}">${esc(cfg.buttonLabel)}</button>
+        </div>
+      </div>`;
+    hostEl.querySelector('#' + cfg.btnId).addEventListener('click', () => {
+      cfg.store.set(`disc.${cfg.id}`, true);
+      if (cfg.toastMsg) toast(cfg.toastMsg, 'good');
+      cfg.onOpened && cfg.onOpened();
+    });
+  }
+
+  STR.scenes = { openIntroStory, renderBottleDiscovery, renderDiscoveryBeat };
 })(window);
 
 
@@ -6028,8 +6738,9 @@ window.__WAB_TEST_MODE = true;
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “I washed up with a <strong>chocolate bar</strong>, a puddle of <strong>seawater</strong>, and dry <strong>driftwood</strong>. Predict first, test all three in different conditions, then type what you observe!”
+            <strong>Maya (your classmate · Camp Coordinator):</strong> “Phew — the storm blew our Grade 6 field-trip ferry onto the sandbar, and the radio is soaked! Leo, Sam, and I gathered a washed-up <strong>chocolate bar</strong>, a jar of <strong>seawater</strong>, and dry <strong>driftwood</strong>. Predict first, test all three on our camp bench, then record what you observe!”
           </div>
+          ${STR.widgets.keyWordsCardHTML(1, ['physical change', 'chemical change', 'reversible', 'irreversible'])}
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -6039,9 +6750,10 @@ window.__WAB_TEST_MODE = true;
             <p>If we leave a chocolate bar in the hot 38 °C sun and later move it back into a cool 20 °C cave, what do you predict will happen?</p>
             <div class="q-opts">
               ${[
+                'It will turn into salty ocean froth and blow away on the wind.',
+                'It will burn into black ash in the sun and stay ash inside the cool cave.',
                 'It will melt into a liquid in the sun and turn back into solid chocolate in the cool cave.',
-                'It will burn into black ash in the sun and stay ash in the cool cave.',
-                'It will turn into water and evaporate away completely in the sun.'
+                'It will melt into liquid chocolate in the sun and stay runny forever even after cooling down.'
               ].map((opt, i) => `
                 <button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c1p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(opt)}</button>
               `).join('')}
@@ -6101,14 +6813,15 @@ window.__WAB_TEST_MODE = true;
           </div>
 
           <div class="sh-key-idea">
-            <div><strong>Key Idea:</strong> A <strong>physical change</strong> (like melting or evaporating) changes how matter looks or flows without making a new substance, so it is often <strong>reversible</strong>. A <strong>chemical change</strong> (like burning) makes new substances and is <input type="text" id="c1KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}>.</div>
+            <div><strong>Key Idea:</strong> A <strong>physical change</strong> (like melting or evaporating) changes how matter looks or flows without making a new substance, so it is often <strong>reversible</strong>. A <strong>chemical change</strong> (like burning) makes new substances and is <input type="text" id="c1KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:155px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}>.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page if you need the exact word or spelling.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c1KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Chemical changes are <strong>irreversible</strong>.</div>`}
           </div>
 
           ${done ? `
             <div class="sh-banner good">
-              <span>✓ Chapter 1 Learn complete! Next up: read the Message in a Bottle.</span>
-              <button type="button" class="btn primary mini" id="c1ToAct">Next: Bottle Diary →</button>
+              <span>✓ Chapter 1 Learn complete! Look at the shoreline — waves just washed a corked glass bottle with a rolled paper inside onto the sand!</span>
+              <button type="button" class="btn primary mini" id="c1ToAct">Next: Open Message in a Bottle →</button>
             </div>` : ''}`;
 
         const cv = host.querySelector('#c1BenchCanvas');
@@ -6190,57 +6903,87 @@ window.__WAB_TEST_MODE = true;
 
     renderActivity(host, api) {
       const store = api.store;
-      host.innerHTML = `<div id="c1ScrollHost"></div><div id="c1ActNext"></div>`;
-      const updateDone = () => {
-        const s = store.get('scroll.c1_bottle', {});
-        const q = store.get('q.c1_act_q', {});
-        const done = !!(s.keyLocked && q.locked);
-        if (done) {
-          store.set('progress.ch1.activityDone', true);
-          api.refreshProgress();
-          host.querySelector('#c1ActNext').innerHTML = `
-            <div class="sh-banner good">
-              <span>✓ Bottle Diary read! Now use what you learned to build your Leaf & Driftwood Shelter.</span>
-              <button type="button" class="btn primary mini" id="c1ToBuild">Next: Build Shelter →</button>
-            </div>`;
-          host.querySelector('#c1ToBuild').addEventListener('click', () => api.setStage('build'));
-        }
-      };
+      const userName = (api.identity && api.identity.getUser().name) || 'explorer';
 
-      STR.widgets.renderScrollReader('#c1ScrollHost', {
-        id: 'c1_bottle',
-        title: 'Message in a Bottle — Castaway Diary (Day 1)',
-        intro: 'Read the damp diary carefully, tap the key sentence, then answer the check question.',
-        paragraphs: [
-          'If you find this bottle, learn from my mistakes! On my first morning I left my wax candle and chocolate on the hot beach sand. Both melted into runny puddles, so I thought they were ruined forever.',
-          'When I moved the melted wax into a shady palm grove, the cool night air turned it back into a solid block. That change was completely reversible because the wax stayed wax.',
-          'Unfortunately, I also burned half of my dry driftwood crate trying to signal a plane during a fog. The wood turned into grey ash and floating smoke, and no amount of cooling could ever turn that ash back into solid wood.'
-        ],
-        keyPrompt: 'explains why cooling brought the wax back into a solid.',
-        sentences: [
-          'Both melted into runny puddles, so I thought they were ruined forever.',
-          'That change was completely reversible because the wax stayed wax.',
-          'The wood turned into grey ash and floating smoke.'
-        ],
-        keyAnswer: 1,
-        keyWhy: 'Because melting did not create a new substance, cooling the wax reversed the physical change back to a solid.',
-        question: {
-          id: 'c1_act_q',
-          type: 'mcq',
-          prompt: 'Which observation from the bottle diary describes an irreversible chemical change?',
-          options: [
-            'Wax melting into a runny liquid puddle on hot sand',
-            'Rainwater drying off warm beach pebbles into the air',
-            'Driftwood burning into grey ash and rising smoke',
-            'Liquid wax hardening back into a solid block at night'
+      function drawActivity() {
+        const opened = !!store.get('ch1.bottleOpened', false);
+        if (!opened && STR.scenes) {
+          host.innerHTML = `<div id="c1BottleSceneHost"></div>`;
+          STR.scenes.renderBottleDiscovery(host.querySelector('#c1BottleSceneHost'), {
+            store,
+            userName,
+            onOpened: drawActivity,
+            onCleanup: fn => api.onCleanup && api.onCleanup(fn)
+          });
+          return;
+        }
+
+        host.innerHTML = `
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+            <button type="button" class="btn mini soft" id="c1ReplayBottle">🍾 Replay bottle wash-up</button>
+          </div>
+          <div id="c1ScrollHost"></div>
+          <div id="c1ActNext"></div>`;
+
+        host.querySelector('#c1ReplayBottle')?.addEventListener('click', () => {
+          store.set('ch1.bottleOpened', false);
+          drawActivity();
+        });
+
+        const updateDone = () => {
+          const s = store.get('scroll.c1_bottle', {});
+          const q = store.get('q.c1_act_q', {});
+          const done = !!(s.keyLocked && q.locked);
+          if (done) {
+            store.set('progress.ch1.activityDone', true);
+            api.refreshProgress();
+            host.querySelector('#c1ActNext').innerHTML = `
+              <div class="sh-banner good">
+                <span>✓ Bottle Diary read! Now use what you learned to build your Class Shelter.</span>
+                <button type="button" class="btn primary mini" id="c1ToBuild">Next: Build Shelter →</button>
+              </div>`;
+            host.querySelector('#c1ToBuild').addEventListener('click', () => api.setStage('build'));
+          }
+        };
+
+        STR.widgets.renderScrollReader('#c1ScrollHost', {
+          id: 'c1_bottle',
+          title: 'Message in a Bottle — Castaway Diary (Day 1)',
+          intro: 'Read the damp diary you just pulled from the bottle, tap the key sentence, then answer the check question.',
+          paragraphs: [
+            'If you find this bottle, learn from my mistakes! On my first morning I left my wax candle and chocolate on the hot beach sand. Both melted into runny puddles, so I thought they were ruined forever.',
+            'When I moved the melted wax into a shady palm grove, the cool night air turned it back into a solid block. That change was completely reversible because the wax stayed wax.',
+            'Unfortunately, I also burned half of my dry driftwood crate trying to signal a plane during a fog. The wood turned into grey ash and floating smoke, and no amount of cooling could ever turn that ash back into solid wood.'
           ],
-          answer: 2,
-          model: 'Driftwood burning into grey ash and rising smoke makes new substances and cannot be reversed.',
-          feedback: 'Burning wood produces new substances (ash and smoke), whereas melting, freezing, and evaporating only change state.'
-        }
-      }, { store, onUpdate: updateDone });
+          keyPrompt: 'explains why cooling brought the wax back into a solid.',
+          sentences: [
+            'The wood turned into grey ash and floating smoke, and no amount of cooling could ever turn that ash back into solid wood.',
+            'Both melted into runny puddles, so I thought they were ruined forever.',
+            'When I moved the melted wax into a shady palm grove, the cool night air turned it back into a solid block.',
+            'That change was completely reversible because the wax stayed wax.'
+          ],
+          keyAnswer: 3,
+          keyWhy: 'Because melting did not create a new substance, cooling the wax reversed the physical change back to a solid.',
+          question: {
+            id: 'c1_act_q',
+            type: 'mcq',
+            prompt: 'Which observation from the bottle diary describes an irreversible chemical change?',
+            options: [
+              'Wax melting into a runny liquid puddle on hot sand',
+              'Rainwater drying off warm beach pebbles into the air',
+              'Driftwood burning into grey ash and rising smoke',
+              'Liquid wax hardening back into a solid block at night'
+            ],
+            answer: 2,
+            model: 'Driftwood burning into grey ash and rising smoke makes new substances and cannot be reversed.',
+            feedback: 'Burning wood produces new substances (ash and smoke), whereas melting, freezing, and evaporating only change state.'
+          }
+        }, { store, onUpdate: updateDone });
 
-      updateDone();
+        updateDone();
+      }
+
+      drawActivity();
     },
 
     renderBuild(host, api) {
@@ -6266,23 +7009,28 @@ window.__WAB_TEST_MODE = true;
                 <div class="sh-card">
                   <strong>1. Choose frame poles (must hold a rigid solid shape):</strong>
                   <div class="q-opts" style="margin-bottom:0">
-                    <button type="button" class="q-opt ${st.frame === 'driftwood' ? 'selected' : ''}" data-bf="driftwood">Solid driftwood logs (fixed shape, strong support)</button>
-                    <button type="button" class="q-opt ${st.frame === 'seawater' ? 'selected' : ''}" data-bf="seawater">Liquid seawater (flows and cannot stand upright)</button>
-                    <button type="button" class="q-opt ${st.frame === 'steam' ? 'selected' : ''}" data-bf="steam">Water vapour gas (spreads out into the air)</button>
+                    <button type="button" class="q-opt ${st.frame === 'driftwood' ? 'selected' : ''}" data-bf="driftwood">Solid driftwood logs</button>
+                    <button type="button" class="q-opt ${st.frame === 'wet_sand' ? 'selected' : ''}" data-bf="wet_sand">Loose wet beach sand</button>
+                    <button type="button" class="q-opt ${st.frame === 'seawater' ? 'selected' : ''}" data-bf="seawater">Liquid seawater in buckets</button>
+                    <button type="button" class="q-opt ${st.frame === 'steam' ? 'selected' : ''}" data-bf="steam">Water vapour gas</button>
                   </div>
                 </div>
                 <div class="sh-card">
                   <strong>2. Choose roof cover (keeps rain and hot sun off):</strong>
                   <div class="q-opts" style="margin-bottom:0">
-                    <button type="button" class="q-opt ${st.roof === 'palm' ? 'selected' : ''}" data-br="palm">Overlapping green palm leaves (solid waterproof shade)</button>
-                    <button type="button" class="q-opt ${st.roof === 'choc' ? 'selected' : ''}" data-br="choc">Chocolate slabs (melts into sticky liquid at 34 °C)</button>
+                    <button type="button" class="q-opt ${st.roof === 'palm' ? 'selected' : ''}" data-br="palm">Overlapping green palm leaves</button>
+                    <button type="button" class="q-opt ${st.roof === 'wax' ? 'selected' : ''}" data-br="wax">Thin sheets of melted-and-cooled candle wax</button>
+                    <button type="button" class="q-opt ${st.roof === 'choc' ? 'selected' : ''}" data-br="choc">Bars of solid milk chocolate</button>
+                    <button type="button" class="q-opt ${st.roof === 'mist' ? 'selected' : ''}" data-br="mist">Puffs of cool sea mist</button>
                   </div>
                 </div>
                 <div class="sh-card">
                   <strong>3. Where will you store spare snacks?</strong>
                   <div class="q-opts" style="margin-bottom:0">
                     <button type="button" class="q-opt ${st.foodSpot === 'shade' ? 'selected' : ''}" data-bs="shade">Inside the cool 20 °C shaded shelf</button>
+                    <button type="button" class="q-opt ${st.foodSpot === 'warm_rock' ? 'selected' : ''}" data-bs="warm_rock">On a warm 35 °C dark basalt rock</button>
                     <button type="button" class="q-opt ${st.foodSpot === 'sand' ? 'selected' : ''}" data-bs="sand">Out on the hot 38 °C beach sand</button>
+                    <button type="button" class="q-opt ${st.foodSpot === 'embers' ? 'selected' : ''}" data-bs="embers">Right beside the 220 °C campfire embers</button>
                   </div>
                 </div>
               </div>
@@ -6384,8 +7132,9 @@ window.__WAB_TEST_MODE = true;
         answers: ['Maya is right', 'Leo is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
-          'Heating always destroys old substances and makes new ones',
+          'All solids shrink away into invisible gas every time sunlight touches them',
           'Melting only changes state, while burning forms new ash and smoke',
+          'Heating always destroys old substances and ruins every material permanently',
           'Cooling any hot material always turns it back into what it started as'
         ],
         reasonIdx: 1,
@@ -6481,8 +7230,9 @@ window.__WAB_TEST_MODE = true;
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “I found an old brass lens in a crate! Let's look at <strong>particles</strong> inside water and sugar as we turn the heat slider up and down.”
+            <strong>Classmate Maya:</strong> “Leo and I pulled an old brass lens from one of our field-trip ferry crates! Let's zoom in on the <strong>particles</strong> inside water and sugar as we turn the heat slider up and down.”
           </div>
+          ${STR.widgets.keyWordsCardHTML(2, ['particle', 'vibrate', 'melting point', 'boiling point', 'plateau'])}
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -6492,9 +7242,10 @@ window.__WAB_TEST_MODE = true;
             <p>When ice melts into liquid water and then boils into steam, what happens to each individual water particle?</p>
             <div class="q-opts">
               ${[
-                'The particles themselves melt, swell up bigger, and turn blue into steam.',
+                'The ice particles burst into hot orange smoke and turn into new wood ash.',
                 'Each particle stays the same size, but heat makes particles move faster and spread further apart.',
-                'Half of the particles disappear completely when the ice finishes melting.'
+                'Half of the water particles vanish completely once the ice melts into a puddle.',
+                'Each solid particle itself softens, melts, and swells up much larger inside liquid water.'
               ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c2p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c2PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Now test both Water and Sugar in the Particle Bench below.</p>`}
@@ -6557,14 +7308,15 @@ window.__WAB_TEST_MODE = true;
           <div class="sh-key-idea">
             <strong>Key Idea Check — Tap the true statement about particles:</strong>
             <div class="q-opts" style="margin-top:8px;font-weight:500;font-size:.96rem">
-              ${[
+              ${WAB.core.shuffled([
+                'Boiling pure water destroys the water particles and turns them into sea salt.',
+                'Sugar melting at 160 °C and burning into black carbon at 195 °C are both reversible physical changes.',
                 'When ice melts, the water particles stay the same size; added heat energy makes them move faster and slide past one another.',
-                'When ice melts, each solid particle swells bigger until it pops into a soft liquid droplet.',
-                'Sugar melting at 160 °C and burning at 195 °C are both reversible physical changes.'
-              ].map((s, i) => {
+                'When ice melts, each individual ice particle warms up, softens, and swells bigger until it becomes a liquid droplet.'
+              ].map((s, i) => ({ s, i })), 209).map(({ s, i }) => {
                 const sel = st.keyChoice === i;
                 let cls = sel ? 'selected' : '';
-                if (st.keyLocked) cls = sel ? (i === 0 ? 'right' : 'wrong') : (i === 0 ? 'reveal-right' : '');
+                if (st.keyLocked) cls = sel ? (i === 2 ? 'right' : 'wrong') : (i === 2 ? 'reveal-right' : '');
                 return `<button type="button" class="q-opt ${cls}" data-c2key="${i}" ${st.keyLocked ? 'disabled' : ''}>${esc(s)}</button>`;
               }).join('')}
             </div>
@@ -6851,8 +7603,9 @@ window.__WAB_TEST_MODE = true;
         answerIdx: 0,
         reasons: [
           'Individual particles do not melt or grow; only their speed and spacing change',
-          'Solid particles always melt inside when temperature rises above 0 °C',
-          'Melting destroys half of the solid particles to leave room for liquid'
+          'Adding heat to pure water turns hydrogen gas directly into table salt crystals',
+          'Melting destroys half of the solid particles to leave room for liquid droplets',
+          'Solid water particles themselves soften and swell larger when temperature rises above 0 °C'
         ],
         reasonIdx: 0,
         model: 'Maya is right because individual particles do not melt or grow; added heat only increases their speed and spacing.',
@@ -6984,8 +7737,9 @@ window.__WAB_TEST_MODE = true;
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “We cannot drink salty seawater! Let's check whether dissolved salt truly disappears, then warm seawater under a cool lid and melt scrap candle wax into a mould.”
+            <strong>Classmate Maya:</strong> “Our class cannot drink salty seawater! While Leo sets up the camp balance, let's test whether dissolved salt really disappears, then warm seawater under a cool lid and melt scrap candle wax into a mould.”
           </div>
+          ${STR.widgets.keyWordsCardHTML(3, ['dissolve', 'solute', 'solvent', 'evaporate', 'condense'])}
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -6995,9 +7749,10 @@ window.__WAB_TEST_MODE = true;
             <p>Maya places 100 g of fresh water and 12 g of solid salt on a digital scale, then stirs until the salt dissolves completely. What will the scale read?</p>
             <div class="q-opts">
               ${[
-                '100 g — dissolved salt vanishes and loses all its mass.',
-                '112 g — all the salt particles are still in the water, spread out invisibly.',
-                '88 g — salt eats away 12 g of the liquid water.'
+                '200 g — stirring doubles the liquid mass inside the beaker.',
+                '88 g — dissolving lets the salt eat away 12 g of the liquid water.',
+                '100 g — dissolved salt crystals become invisible and lose all their mass.',
+                '112 g — all the salt particles are still present, spread invisibly among the water particles.'
               ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c3p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c3PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Check the live scale readout inside the lab bench below.</p>`}
@@ -7062,6 +7817,7 @@ window.__WAB_TEST_MODE = true;
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> Dissolving spreads solute particles evenly through a solvent without losing mass. Heating makes water <input type="text" id="c3KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> into gas, leaving salt behind, before cooling condenses pure fresh water droplets.</div>
+            <div style="margin-top:4px;font-size:.86rem;color:var(--muted)">Need a hint? Check the word bank inside <strong>🔑 Key Words to Know</strong> at the top of Learn.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c3KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Water evaporates as gas and condenses back to pure liquid.</div>`}
           </div>
 
@@ -7142,75 +7898,98 @@ window.__WAB_TEST_MODE = true;
 
     renderActivity(host, api) {
       const store = api.store;
-      host.innerHTML = `<div id="c3ScrollHost"></div><div id="c3OrderHost"></div><div id="c3ActNext"></div>`;
 
-      const updateDone = () => {
-        const s = store.get('scroll.c3_manual', {});
-        const q1 = store.get('q.c3_act_q', {});
-        const q2 = store.get('q.c3_method_ord', {});
-        if (s.keyLocked && q1.locked && q2.locked) {
-          store.set('progress.ch3.activityDone', true);
-          api.refreshProgress();
-          host.querySelector('#c3ActNext').innerHTML = `
-            <div class="sh-banner good">
-              <span>✓ Survival Manual and Method Order complete! Now build the real Solar Still.</span>
-              <button type="button" class="btn primary mini" id="c3ToBuild">Next: Build Solar Still →</button>
-            </div>`;
-          host.querySelector('#c3ToBuild').addEventListener('click', () => api.setStage('build'));
+      function drawActivity() {
+        if (!store.get('disc.ch3_manual', false) && STR.scenes) {
+          host.innerHTML = `<div id="c3DiscHost"></div>`;
+          STR.scenes.renderDiscoveryBeat(host.querySelector('#c3DiscHost'), {
+            id: 'ch3_manual',
+            store,
+            speaker: 'Classmate Maya',
+            sprite: 'solar_still',
+            title: '📦 Waterproof Ferry Supply Case · Washed Ashore',
+            message: '“Look what Leo found wedged between the rocks from our SS Science Explorer supply locker! Pop open this waterproof survival crate before we run out of drinking water.”',
+            detail: 'Click below to unlatch the waterproof ferry crate and pull out Page 14 of the Survival Manual on desalination and solar stills.',
+            btnId: 'c3OpenCrateBtn',
+            buttonLabel: '📦 Unlatch waterproof crate & read manual',
+            toastMsg: '📦 Found Page 14 of the Survival Manual!',
+            onOpened: drawActivity
+          });
+          return;
         }
-      };
 
-      STR.widgets.renderScrollReader('#c3ScrollHost', {
-        id: 'c3_manual',
-        title: 'Washed-Up Survival Manual — Page 14: Desalination & Recycling',
-        intro: 'Read how a solar still separates fresh water from dissolved salt, and how melting lets castaways recycle wax and plastics.',
-        paragraphs: [
-          'A solar still cleans seawater using two reversible physical changes: evaporation and condensation. Sunlight warms salty water in a lined dark pit so water particles escape into the air as pure water vapour, leaving heavier salt particles behind in salt pans.',
-          'Build it in order: set a clean catch cup in the centre of the lined pit first, then pour seawater carefully around the outside of the cup, seal a clear plastic cover over the pit, and set a small pebble above the cup so condensed fresh water drops drip straight in.',
-          'Solid scraps of wax or clean plastic can also be recycled without burning them: gently warm them until they melt, pour into a hollow mould, and wait for cooling to solidify them into useful candles or plugs.'
-        ],
-        keyPrompt: 'explains how the pure water vapour turns back into drinking droplets.',
-        sentences: [
-          'Sunlight warms salty water in a lined dark pit so water particles escape into the air.',
-          'When warm water vapour touches the cool plastic cover, it condenses into fresh drops and drips down the pebble slope into the catch cup.',
-          'Gently warm wax scraps until they melt and wait for cooling to solidify them.'
-        ],
-        keyAnswer: 1,
-        keyWhy: 'Condensation happens when gas vapour cools on a surface and turns back into pure liquid droplets.',
-        question: {
-          id: 'c3_act_q',
-          type: 'mcq',
-          prompt: 'Why is the water collected inside the catch cup fresh instead of salty?',
-          options: [
-            'Salt particles sink to the ocean floor before sunlight hits the water.',
-            'Water particles evaporate as vapour while salt particles stay behind in the pit.',
-            'The clear plastic cover chemically destroys all salt particles on contact.',
-            'Sunlight turns salt particles into sweet sugar crystals inside the still.'
+        host.innerHTML = `<div id="c3ScrollHost"></div><div id="c3OrderHost"></div><div id="c3ActNext"></div>`;
+
+        const updateDone = () => {
+          const s = store.get('scroll.c3_manual', {});
+          const q1 = store.get('q.c3_act_q', {});
+          const q2 = store.get('q.c3_method_ord', {});
+          if (s.keyLocked && q1.locked && q2.locked) {
+            store.set('progress.ch3.activityDone', true);
+            api.refreshProgress();
+            host.querySelector('#c3ActNext').innerHTML = `
+              <div class="sh-banner good">
+                <span>✓ Survival Manual and Method Order complete! Now build the real Solar Still.</span>
+                <button type="button" class="btn primary mini" id="c3ToBuild">Next: Build Solar Still →</button>
+              </div>`;
+            host.querySelector('#c3ToBuild').addEventListener('click', () => api.setStage('build'));
+          }
+        };
+
+        STR.widgets.renderScrollReader('#c3ScrollHost', {
+          id: 'c3_manual',
+          title: 'Washed-Up Survival Manual — Page 14: Desalination & Recycling',
+          intro: 'Read how a solar still separates fresh water from dissolved salt, and how melting lets castaways recycle wax and plastics.',
+          paragraphs: [
+            'A solar still cleans seawater using two reversible physical changes: evaporation and condensation. Sunlight warms salty water in a lined dark pit so water particles escape into the air as pure water vapour, leaving heavier salt particles behind in salt pans.',
+            'Build it in order: set a clean catch cup in the centre of the lined pit first, pour seawater carefully around the outside of the cup, and seal a clear plastic cover with a small pebble above the cup. When warm water vapour touches the cool plastic cover, it condenses into fresh drops and drips down the pebble slope into the catch cup.',
+            'Solid scraps of wax or clean plastic can also be recycled without burning them: gently warm them until they melt, pour into a hollow mould, and wait for cooling to solidify them into useful candles or plugs.'
           ],
-          answer: 1,
-          model: 'Water evaporates as vapour while dissolved salt particles stay behind in the pit.',
-          feedback: 'Salt has a much higher boiling point than water, so only water evaporates at solar still temperatures.'
-        }
-      }, { store, onUpdate: updateDone });
+          keyPrompt: 'explains how the pure water vapour turns back into drinking droplets.',
+          sentences: [
+            'Gently warm wax scraps until they melt and wait for cooling to solidify them into useful candles or plugs.',
+            'Sunlight warms salty water in a lined dark pit so water particles escape into the air as pure water vapour, leaving heavier salt particles behind in salt pans.',
+            'Build it in order: set a clean catch cup in the centre of the lined pit first, pour seawater carefully around the outside of the cup, and seal a clear plastic cover with a small pebble above the cup.',
+            'When warm water vapour touches the cool plastic cover, it condenses into fresh drops and drips down the pebble slope into the catch cup.'
+          ],
+          keyAnswer: 3,
+          keyWhy: 'Condensation happens when gas vapour cools on a surface and turns back into pure liquid droplets.',
+          question: {
+            id: 'c3_act_q',
+            type: 'mcq',
+            prompt: 'Why is the water collected inside the catch cup fresh instead of salty?',
+            options: [
+              'The clear plastic sheet turns ocean salt into floating wood ash.',
+              'Sunlight turns salt particles into sweet sugar crystals inside the still.',
+              'Heavy salt particles sink straight into the bottom sand before water can move.',
+              'Water particles evaporate as vapour while salt particles stay behind in the pit.'
+            ],
+            answer: 3,
+            model: 'Water evaporates as vapour while dissolved salt particles stay behind in the pit.',
+            feedback: 'Salt has a much higher boiling point than water, so only water evaporates at solar still temperatures.'
+          }
+        }, { store, onUpdate: updateDone });
 
-      STR.widgets.renderMethodOrderer('#c3OrderHost', {
-        id: 'c3_method_ord',
-        prompt: 'Put these 6 hands-on steps for building and running a solar still into the right order:',
-        first: 'Prepare the pit',
-        last: 'Collect fresh water',
-        steps: [
-          'Dig a shallow pit in sunny sand and line it with a waterproof dark sheet.',
-          'Set an empty clean catch cup in the middle of the lined pit.',
-          'Pour seawater carefully around the outside of the cup (keeping water out of the cup).',
-          'Stretch a clear plastic cover tightly over the pit and seal the edges with rocks.',
-          'Place one small pebble in the centre of the plastic cover directly above the cup.',
-          'Leave in bright sun so water evaporates, condenses under the cover, and drips into the cup.'
-        ],
-        model: 'Line dark pit → Set catch cup in centre → Pour seawater around cup → Seal clear cover → Add centre pebble → Collect condensed fresh drops.',
-        feedback: 'Set the empty catch cup in the middle first, then pour seawater around it before sealing the cover and adding the pebble.'
-      }, { store, onUpdate: updateDone });
+        STR.widgets.renderMethodOrderer('#c3OrderHost', {
+          id: 'c3_method_ord',
+          prompt: 'Put these 6 hands-on steps for building and running a solar still into the right order:',
+          first: 'Prepare the pit',
+          last: 'Collect fresh water',
+          steps: [
+            'Dig a shallow pit in sunny sand and line it with a waterproof dark sheet.',
+            'Set an empty clean catch cup in the middle of the lined pit.',
+            'Pour seawater carefully around the outside of the cup (keeping water out of the cup).',
+            'Stretch a clear plastic cover tightly over the pit and seal the edges with rocks.',
+            'Place one small pebble in the centre of the plastic cover directly above the cup.',
+            'Leave in bright sun so water evaporates, condenses under the cover, and drips into the cup.'
+          ],
+          model: 'Line dark pit → Set catch cup in centre → Pour seawater around cup → Seal clear cover → Add centre pebble → Collect condensed fresh drops.',
+          feedback: 'Set the empty catch cup in the middle first, then pour seawater around it before sealing the cover and adding the pebble.'
+        }, { store, onUpdate: updateDone });
 
-      updateDone();
+        updateDone();
+      }
+      drawActivity();
     },
 
     renderBuild(host, api) {
@@ -7321,8 +8100,9 @@ window.__WAB_TEST_MODE = true;
         answerIdx: 0,
         reasons: [
           'Dissolving spreads solute particles evenly without destroying their mass',
-          'Anything that becomes invisible stops having mass on a scale',
-          'Water turns solid salt into light gas that floats out of the cup'
+          'Adding solid crystals to a cup always makes all mass vanish into empty space',
+          'Stirring fast with a wooden spoon splits salt crystals into floating smoke',
+          'Once dissolved crystals become invisible to our eyes, they no longer push down on a scale'
         ],
         reasonIdx: 0,
         model: 'Maya is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.',
@@ -7336,9 +8116,9 @@ window.__WAB_TEST_MODE = true;
         prompt: 'Islanders melt washed-up plastic bottle caps in a metal container and pour them into a boat-plug mould. Why does this recycling method work?',
         options: [
           'Melting is a physical change, so cooling turns the liquid back into solid plastic.',
-          'Melting destroys the old plastic particles and invents brand-new wood particles.',
-          'Warming plastic makes it dissolve into air like seawater inside a still.',
-          'Cooling any burned ash inside a mould turns the ash back into hard plastic.'
+          'Heating plastic inside a pan destroys plastic particles and grows wooden chips.',
+          'Warming plastic makes it evaporate and condense cleanly inside a fresh-water still.',
+          'Cooling any melted or burned material inside a tight mould brings back solid plastic.'
         ],
         answer: 0,
         model: 'Melting is a physical change, so cooling turns the liquid back into solid plastic.',
@@ -7489,8 +8269,9 @@ window.__WAB_TEST_MODE = true;
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “Wait — why did my iron knife turn orange near the wet rocks, and why won't a cooked egg turn runny again when cooled? Let's look for signs of <strong>chemical change</strong>!”
+            <strong>Classmate Maya:</strong> “Our class needs hot food and rust-free tools! Why did our ferry utility knife turn orange near the wet rocks, and why won't a cooked egg turn runny again when cooled? Let's investigate!”
           </div>
+          ${STR.widgets.keyWordsCardHTML(4, ['chemical change', 'reactant', 'product', 'combustion', 'rust'])}
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -7500,9 +8281,10 @@ window.__WAB_TEST_MODE = true;
             <p>Maya heats a raw egg to 85 °C until it turns firm and white, then lets it cool back to 22 °C. What will happen?</p>
             <div class="q-opts">
               ${[
-                'It will melt back into runny clear raw egg when cooled, just like wax.',
+                'It will turn into salty ocean water and evaporate away at 22 °C.',
+                'It will ignite into grey driftwood ash as soon as it cools back to 22 °C.',
                 'It will stay a firm cooked solid because heat caused an irreversible chemical change.',
-                'It will evaporate completely into invisible steam.'
+                'It will melt back into runny clear raw egg once it cools down, just like wax.'
               ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c4p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c4PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Test all three items on the bench below.</p>`}
@@ -7567,6 +8349,7 @@ window.__WAB_TEST_MODE = true;
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> Signs like a permanent colour change, smoke or gas bubbles, heat/light during burning (combustion), and flaky rust show a <input type="text" id="c4KeyInp" value="${esc(st.keyGap)}" placeholder="type key words..." style="width:160px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> because reactants rearrange into brand-new products.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page if you need the exact words or spelling.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c4KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Those clues signal a <strong>chemical change</strong>.</div>`}
           </div>
 
@@ -7831,9 +8614,10 @@ window.__WAB_TEST_MODE = true;
         answers: ['Maya is right', 'Leo is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
-          'Rust flakes off easily because it is ordinary dried sand',
+          'Sunshine on a beach is hot enough to melt solid iron tools',
           'Rust has different properties from iron and cannot wipe back into shiny metal',
-          'Sunshine on a beach is hot enough to melt iron tools'
+          'Rust flakes off easily because it is ordinary dried sand washed onto the blade',
+          'Salty sea air simply stains the outer layer of the silver iron darker without forming a new substance'
         ],
         reasonIdx: 1,
         model: 'Leo is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.',
@@ -8004,8 +8788,9 @@ window.__WAB_TEST_MODE = true;
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “I found a jar of baking soda! When I squeezed sour lime juice onto it at 24 °C, it fizzed immediately — even without fire. Let's measure how much dough rises!”
+            <strong>Classmate Maya:</strong> “Sam found baking soda from the ferry pantry! When we squeezed sour lime juice onto it at 24 °C, it fizzed immediately — even without fire. Let's measure how much dough rises for the class!”
           </div>
+          ${STR.widgets.keyWordsCardHTML(5, ['chemical reaction', 'carbon dioxide', 'independent variable', 'dependent variable', 'control variable'])}
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -8015,9 +8800,10 @@ window.__WAB_TEST_MODE = true;
             <p>Why do bubbles appear inside cold dough (24 °C) when baking soda meets sour lime juice?</p>
             <div class="q-opts">
               ${[
-                'The lime juice is secretly boiling at 24 °C.',
+                'Tiny sea salt crystals trapped in the spoon expand into chocolate blocks.',
                 'Baking soda and lime acid react chemically to produce a new gas (carbon dioxide).',
-                'Air hides inside the flour and jumps out when touched by any spoon.'
+                'The cool 24 °C lime juice is secretly reaching its 100 °C boiling point.',
+                'Dry air pockets trapped inside the flour simply float out whenever liquids wet the bowl.'
               ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c5p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c5PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Mix all four amounts (0, 1, 2, 3 spoons) and read the ruler yourself.</p>`}
@@ -8068,6 +8854,7 @@ window.__WAB_TEST_MODE = true;
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> When baking soda reacts with acid in lime juice, particles rearrange to produce <input type="text" id="c5KeyInp" value="${esc(st.keyGap)}" placeholder="type gas name..." style="width:155px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> gas bubbles, making an irreversible chemical change that lifts the bread.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page if you need the exact words or spelling.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c5KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! <strong>Carbon dioxide (CO₂)</strong> gas makes the bread rise.</div>`}
           </div>
 
@@ -8271,9 +9058,10 @@ window.__WAB_TEST_MODE = true;
         answers: ['Maya is right', 'Leo is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
-          'Bubbles can only appear when water reaches its boiling point',
+          'Cold lime juice always freezes solid powder into sweet white sugar crystals',
           'Two substances reacted at 24 °C to create a brand-new gas product',
-          'Acids always freeze solid powder into steam bubbles'
+          'Bubbles can only ever appear once liquid reaches its 100 °C boiling point',
+          'Adding wet lime juice simply pushes trapped air pockets out from inside dry baking soda'
         ],
         reasonIdx: 1,
         model: 'Leo is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.',
@@ -8477,8 +9265,9 @@ window.__WAB_TEST_MODE = true;
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “We need more fresh water every day! Before running our big Solar Still investigation, let's see why changing <strong>two variables at once</strong> breaks a test.”
+            <strong>Classmate Maya:</strong> “Our class needs much more fresh water every day! Before running our big Solar Still investigation together, let's see why changing <strong>two variables at once</strong> breaks a test.”
           </div>
+          ${STR.widgets.keyWordsCardHTML(6, ['fair test', 'surface area', 'evaporation rate', 'mean', 'limitation'])}
 
           <div class="wood-panel">
             <div class="wood-head"><span>Step 1 · Break vs Fix the Fair Test</span></div>
@@ -8507,14 +9296,15 @@ window.__WAB_TEST_MODE = true;
             </div>
             <p>Why couldn't Maya draw a valid conclusion from Test A?</p>
             <div class="q-opts">
-              ${[
+              ${WAB.core.shuffled([
+                'Because valid solar stills can only evaporate rainwater at freezing temperatures below 0 °C.',
+                'Because wide trays only work when you test 1 tray once instead of repeating 3 trials.',
                 'Because changing both dish width and temperature at the same time makes it impossible to tell which variable caused the extra evaporation.',
-                'Because Tray 2 should have evaporated less water in hot weather.',
-                'Because valid tests only work when you test 1 tray once instead of repeating trials.'
-              ].map((o, i) => {
+                'Because changing two helpful variables together saves camp time and still shows which wide tray works better.'
+              ].map((o, i) => ({ o, i })), 611).map(({ o, i }) => {
                 const sel = st.brokenAns === i;
                 let cls = sel ? 'selected' : '';
-                if (st.brokenLocked) cls = sel ? (i === 0 ? 'right' : 'wrong') : (i === 0 ? 'reveal-right' : '');
+                if (st.brokenLocked) cls = sel ? (i === 2 ? 'right' : 'wrong') : (i === 2 ? 'reveal-right' : '');
                 return `<button type="button" class="q-opt ${cls}" data-c6ba="${i}" ${st.brokenLocked ? 'disabled' : ''}>${esc(o)}</button>`;
               }).join('')}
             </div>
@@ -8523,6 +9313,7 @@ window.__WAB_TEST_MODE = true;
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> When measuring <strong>evaporation rate</strong> (mL evaporated per minute), a fair test changes only <input type="text" id="c6KeyInp" value="${esc(st.keyGap)}" placeholder="number..." style="width:90px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> independent variable at a time, keeps all control variables steady, and repeats 3 trials to calculate a reliable average.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page to review these terms.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c6KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Change only <strong>one</strong> variable at a time.</div>`}
           </div>
 
@@ -8860,8 +9651,9 @@ window.__WAB_TEST_MODE = true;
         answerIdx: 0,
         reasons: [
           'A fair test changes only one independent variable while keeping control variables constant',
-          'Changing more variables at once always makes conclusions stronger and faster',
-          'Starting volumes never affect how long water takes to evaporate'
+          'Starting water volumes never affect how fast a solar still can evaporate water',
+          'Repeating trials three times ruins average calculations across hot and cool trays',
+          'Testing a wide hot tray against a narrow cool tray saves time and still isolates the better tray'
         ],
         reasonIdx: 0,
         model: 'Maya is right because a fair test changes only one independent variable at a time while holding control variables steady.',
@@ -9025,8 +9817,9 @@ window.__WAB_TEST_MODE = true;
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “I spotted a rescue boat on the horizon! Let's complete all 4 survival stations by classifying each chemistry skill we need for rescue.”
+            <strong>Classmate Maya:</strong> “Sam just spotted a coastguard rescue boat near the reef! Let's check off all 4 survival chemistry stations with our class before firing our final cliffside signal beacon!”
           </div>
+          ${STR.widgets.keyWordsCardHTML(7, ['particle theory', 'physical change', 'chemical change', 'reversible', 'irreversible'])}
 
           <div class="wood-panel">
             <div class="wood-head">
@@ -9046,7 +9839,8 @@ window.__WAB_TEST_MODE = true;
                     ${[
                       'Physical change (state change or separation — no new substance)',
                       'Preventing a chemical change (keeping reactants apart)',
-                      'Chemical change (reaction making new substances + energy)'
+                      'Chemical change (reaction making new substances + energy)',
+                      'Destroying particles completely (matter disappears into empty space)'
                     ].map((opt, oi) => `<button type="button" class="q-opt" data-c7ans="${oi}">${esc(opt)}</button>`).join('')}
                   </div>
                   <div id="c7StMsg" class="q-fb ${st.doneStations[s.id] ? 'good' : 'info'}">${st.doneStations[s.id] ? '✓ ' + esc(s.msg) : 'Choose an option to test this station!'}</div>
@@ -9061,14 +9855,15 @@ window.__WAB_TEST_MODE = true;
           <div class="sh-key-idea">
             <strong>Unit Synthesis Key Idea — Tap the completely true rule:</strong>
             <div class="q-opts" style="margin-top:8px;font-weight:500;font-size:.96rem">
-              ${[
+              ${WAB.core.shuffled([
+                'Physical changes only happen in solids like wax, while liquids and gases can never undergo physical changes.',
+                'Dissolving salt into seawater creates a brand-new liquid element that destroys all salt particles forever.',
                 'Physical changes keep the same particles and identity (melting, dissolving, evaporating), whereas chemical changes rearrange particles into new substances (burning, cooking, rusting, CO₂ fizzing).',
-                'Whenever heat is applied to any object, its particles swell bigger and permanently change into new substances.',
-                'Dissolving salt into seawater creates a brand-new liquid element that destroys all salt particles forever.'
-              ].map((txt, i) => {
+                'Heating an object only melts or swells each individual particle slightly larger without ever rearranging them.'
+              ].map((txt, i) => ({ txt, i })), 709).map(({ txt, i }) => {
                 const sel = st.keyChoice === i;
                 let cls = sel ? 'selected' : '';
-                if (st.keyLocked) cls = sel ? (i === 0 ? 'right' : 'wrong') : (i === 0 ? 'reveal-right' : '');
+                if (st.keyLocked) cls = sel ? (i === 2 ? 'right' : 'wrong') : (i === 2 ? 'reveal-right' : '');
                 return `<button type="button" class="q-opt ${cls}" data-c7key="${i}" ${st.keyLocked ? 'disabled' : ''}>${esc(txt)}</button>`;
               }).join('')}
             </div>
@@ -9116,59 +9911,83 @@ window.__WAB_TEST_MODE = true;
 
     renderActivity(host, api) {
       const store = api.store;
-      host.innerHTML = `<div id="c7LogHost"></div><div id="c7CerHost"></div><div id="c7ActNext"></div>`;
 
-      const checkDone = () => {
-        const s = store.get('scroll.c7_logbook', {});
-        const q = store.get('q.c7_log_q', {});
-        const cer = store.get(`literacy.cer.${CH7_CER.id}`, {});
-        if (s.keyLocked && q.locked && cer.markLocked && cer.critLocked && cer.writeLocked) {
-          store.set('progress.ch7.activityDone', true);
-          api.refreshProgress();
-          host.querySelector('#c7ActNext').innerHTML = `
-            <div class="sh-banner good">
-              <span>✓ Final Logbook & Open CER complete! Now fire the Rescue Signal Beacon!</span>
-              <button type="button" class="btn primary mini" id="c7ToBuild">Next: Light Signal Beacon →</button>
-            </div>`;
-          host.querySelector('#c7ToBuild').addEventListener('click', () => api.setStage('build'));
+      function drawActivity() {
+        if (!store.get('disc.ch7_log', false) && STR.scenes) {
+          host.innerHTML = `<div id="c7DiscHost"></div>`;
+          STR.scenes.renderDiscoveryBeat(host.querySelector('#c7DiscHost'), {
+            id: 'ch7_log',
+            store,
+            speaker: 'Classmate Maya',
+            sprite: 'maya_celebrating',
+            title: '📖 Class Field-Trip Logbook · Ready for Review',
+            message: '“Before we light the cliffside rescue beacon for our Grade 6 class, open our camp logbook so we can check all our chemistry evidence together!”',
+            detail: 'Click below to unlatch the waterproof class logbook and compare every physical and chemical change from our 7 days on the island.',
+            btnId: 'c7OpenLogBtn',
+            buttonLabel: '📖 Open our class camp logbook',
+            toastMsg: '📖 Class camp logbook opened!',
+            onOpened: drawActivity
+          });
+          return;
         }
-      };
 
-      STR.widgets.renderScrollReader('#c7LogHost', {
-        id: 'c7_logbook',
-        title: 'Final Island Logbook — Day 7 Summary',
-        intro: 'Read Maya\'s final logbook entry, tap the key sentence, and answer the review question.',
-        paragraphs: [
-          'Day 7: When I washed ashore, chocolate melted in the sun and seawater ruined my knife blade with rust. Using the Brass Particle Lens showed me that every solid, liquid, and gas is made of identical tiny particles simply moving at different speeds.',
-          'Our solar still proved that dissolving never destroys salt particles: water evaporates and condenses cleanly while salt stays behind in dry crystals. Meanwhile, our fire pit, clay oven, and lime-and-soda island bread proved that chemical reactions rearrange particles into permanent new products like ash, firm cooked egg proteins, and carbon dioxide gas.',
-          'Tonight I will seal my flare with cooled melted wax, keep my mirror dry, and ignite the cliffside beacon so the rescue ship spots our bright flame and smoke plume!'
-        ],
-        keyPrompt: 'explains the difference between physical separation in the still and chemical reactions in cooking and bread.',
-        sentences: [
-          'Using the Brass Particle Lens showed me that matter is made of moving particles.',
-          'Our solar still proved that dissolving never destroys salt particles: water evaporates and condenses cleanly while salt stays behind.',
-          'Chemical reactions rearrange particles into permanent new products like ash, firm cooked egg proteins, and carbon dioxide gas.'
-        ],
-        keyAnswer: 2,
-        keyWhy: 'Rearranging particles into permanent new products (ash, cooked proteins, CO₂) is the defining sign of a chemical reaction.',
-        question: {
-          id: 'c7_log_q',
-          type: 'mcq',
-          prompt: 'Which pair from Maya\'s logbook are BOTH reversible physical changes?',
-          options: [
-            'Melting wax for flares and evaporating/condensing fresh water',
-            'Cooking breakfast eggs and burning driftwood logs',
-            'Iron knife rusting in sea spray and baking clay hard in an oven',
-            'Mixing lime juice with baking soda and burning green leaves for smoke'
+        host.innerHTML = `<div id="c7LogHost"></div><div id="c7CerHost"></div><div id="c7ActNext"></div>`;
+
+        const checkDone = () => {
+          const s = store.get('scroll.c7_logbook', {});
+          const q = store.get('q.c7_log_q', {});
+          const cer = store.get(`literacy.cer.${CH7_CER.id}`, {});
+          if (s.keyLocked && q.locked && cer.markLocked && cer.critLocked && cer.writeLocked) {
+            store.set('progress.ch7.activityDone', true);
+            api.refreshProgress();
+            host.querySelector('#c7ActNext').innerHTML = `
+              <div class="sh-banner good">
+                <span>✓ Final Logbook & Open CER complete! Now fire the Rescue Signal Beacon!</span>
+                <button type="button" class="btn primary mini" id="c7ToBuild">Next: Light Signal Beacon →</button>
+              </div>`;
+            host.querySelector('#c7ToBuild').addEventListener('click', () => api.setStage('build'));
+          }
+        };
+
+        STR.widgets.renderScrollReader('#c7LogHost', {
+          id: 'c7_logbook',
+          title: 'Final Class Logbook — Day 7 Summary',
+          intro: 'Read our class\'s final logbook entry, tap the key sentence, and answer the review question.',
+          paragraphs: [
+            'Day 7: When our Grade 6 ferry washed ashore, chocolate melted in the sun and seawater ruined our utility knife with rust. Using the Brass Particle Lens showed our class that every solid, liquid, and gas is made of identical tiny particles simply moving at different speeds.',
+            'Our solar still proved that dissolving never destroys salt particles: water evaporates and condenses cleanly while salt stays behind in dry crystals. Unlike reversible melting and dissolving where particles stay the same, our fire pit, clay oven, and lime-and-soda island bread proved that chemical reactions rearrange particles into permanent new products like ash, firm cooked egg proteins, and carbon dioxide gas.',
+            'Tonight we will seal our signal flare with cooled melted wax, keep our mirror dry, and ignite the cliffside beacon so the coastguard boat spots our class!'
           ],
-          answer: 0,
-          model: 'Melting wax and evaporating/condensing water only change physical state without making new substances.',
-          feedback: 'Cooking, burning, rusting, firing clay, and acid+soda fizzing are all chemical changes; melting and evaporating/condensing are reversible physical changes.'
-        }
-      }, { store, onUpdate: checkDone });
+          keyPrompt: 'explains the difference between physical changes where particles stay the same and chemical reactions.',
+          sentences: [
+            'Tonight we will seal our signal flare with cooled melted wax, keep our mirror dry, and ignite the cliffside beacon so the coastguard boat spots our class!',
+            'Using the Brass Particle Lens showed our class that every solid, liquid, and gas is made of identical tiny particles simply moving at different speeds.',
+            'Our solar still proved that dissolving never destroys salt particles: water evaporates and condenses cleanly while salt stays behind in dry crystals.',
+            'Unlike reversible melting and dissolving where particles stay the same, our fire pit, clay oven, and lime-and-soda island bread proved that chemical reactions rearrange particles into permanent new products like ash, firm cooked egg proteins, and carbon dioxide gas.'
+          ],
+          keyAnswer: 3,
+          keyWhy: 'Rearranging particles into permanent new products (ash, cooked proteins, CO₂) is the defining sign of a chemical reaction.',
+          question: {
+            id: 'c7_log_q',
+            type: 'mcq',
+            prompt: 'Which pair from the class logbook are BOTH reversible physical changes?',
+            options: [
+              'Melting wax for flares and evaporating/condensing fresh water',
+              'Cooking breakfast eggs and burning driftwood logs',
+              'Iron knife rusting in sea spray and baking clay hard in an oven',
+              'Mixing lime juice with baking soda and burning green leaves for smoke'
+            ],
+            answer: 0,
+            model: 'Melting wax and evaporating/condensing water only change physical state without making new substances.',
+            feedback: 'Cooking, burning, rusting, firing clay, and acid+soda fizzing are all chemical changes; melting and evaporating/condensing are reversible physical changes.'
+          }
+        }, { store, onUpdate: checkDone });
 
-      WAB.literacy.renderCERBuilder('#c7CerHost', CH7_CER, { store, onUpdate: checkDone });
-      checkDone();
+        WAB.literacy.renderCERBuilder('#c7CerHost', CH7_CER, { store, onUpdate: checkDone });
+        checkDone();
+      }
+
+      drawActivity();
     },
 
     renderBuild(host, api) {
@@ -9315,9 +10134,10 @@ window.__WAB_TEST_MODE = true;
         answers: ['Maya is right', 'Leo is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
-          'Particles themselves swell when heated from liquid into gas',
+          'Heating water at camp turns clear droplets into solid black driftwood ash',
           'State changes only alter particle speed and spacing, keeping the same particles',
-          'All changes above 100 °C are irreversible chemical reactions'
+          'All changes above 100 °C are irreversible chemical reactions',
+          'Individual particles themselves swell larger when heated from liquid into gas'
         ],
         reasonIdx: 1,
         model: 'Leo is right because physical state changes only change particle speed and spacing without altering the particles themselves.',
@@ -10071,7 +10891,17 @@ window.__WAB_TEST_MODE = true;
     onReady: () => {
       identity.renderWhoChip('#whoSlot');
       render();
-      tour.open(false);
+      if (!identity.isTeacher() && !store.get('introSeen', false) && STR.scenes) {
+        STR.scenes.openIntroStory({
+          user: identity.getUser(),
+          onDone: () => {
+            store.set('introSeen', true);
+            tour.open(false);
+          }
+        });
+      } else {
+        tour.open(false);
+      }
     }
   });
 
@@ -10103,8 +10933,8 @@ window.__WAB_TEST_MODE = true;
     store,
     storeKey: 'tourDismissed',
     cards: [
-      { title: 'Welcome to Stranded!', body: 'You washed up on a deserted island. Use kitchen chemistry in each chapter to build survival gear for your camp!' },
-      { title: '4 Steps Every Chapter', body: 'Each chapter rotates: 1. Learn in the lab, 2. Practise a science skill, 3. Build for your camp, and 4. Check your ideas to save a worksheet PDF.' },
+      { title: 'Welcome to Your Class Camp!', body: 'Your Grade 6 class field-trip ferry washed ashore during a storm! You are Lead Camp Chemist, working with classmate Maya (Camp Coordinator), Leo, and Sam.' },
+      { title: '4 Steps Every Chapter', body: 'Each chapter rotates: 1. Learn in the lab (check Key Words to Know first!), 2. Practise a science skill, 3. Build for camp, and 4. Check your ideas to save a worksheet PDF.' },
       { title: 'Journal & Glossary', body: 'Tap any dotted word for a meaning. Open 📓 Journal anytime to see your experiment runs, notes, and science vocabulary.' },
       { title: 'Need a Calculator?', body: 'Use the 🧮 Calculator in the bottom-right corner whenever you need to calculate averages or evaporation rates.' }
     ]
@@ -10250,13 +11080,16 @@ window.__WAB_TEST_MODE = true;
 
     root.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-        <button type="button" class="btn mini" id="homeTourBtn">🧭 Replay Tour</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn mini soft" id="homeIntroBtn">🎬 Watch Intro Story</button>
+          <button type="button" class="btn mini" id="homeTourBtn">🧭 Replay Tour</button>
+        </div>
         <button type="button" class="btn soft mini" id="openTeacherPageBtn">👩‍🏫 For teachers: set classwork or homework</button>
       </div>
 
       <section class="wood-panel">
         <div class="wood-head">
-          <span>🏝️ Castaway Camp — Island Chemistry Adventure</span>
+          <span>🏝️ Castaway Camp — ${esc(u.cls || 'Grade 6')} Field-Trip Island</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap" id="campLightBar">
             ${['dawn', 'day', 'dusk', 'night'].map(lt => `<button type="button" class="btn mini ${campLighting === lt ? 'primary' : ''}" data-lt="${lt}">${lt === 'dawn' ? '🌅 Dawn' : lt === 'day' ? '☀️ Day' : lt === 'dusk' ? '🌇 Dusk' : '🌙 Night'}</button>`).join('')}
           </div>
@@ -10266,19 +11099,19 @@ window.__WAB_TEST_MODE = true;
             <div class="camp-canvas-wrap">
               <canvas id="homeCampCanvas" class="camp-canvas px-art" width="640" height="360"></canvas>
               <div class="camp-bar">
-                <span>Tap any camp spot on the map to jump to its chapter!</span>
+                <span>Tap any camp spot—or the tide bottle—to jump right in!</span>
                 <span><strong>${Object.values(unlockedMap).filter(Boolean).length} of 7</strong> builds unlocked</span>
               </div>
             </div>
             <div>
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-                ${STR.sprites.imgHTML('maya_happy', 'Maya the explorer', 3)}
+                ${STR.sprites.imgHTML('maya_happy', 'Classmate Maya', 3)}
                 <div>
                   <h1 style="margin:0;font-size:1.5rem">Stranded!</h1>
-                  <div style="font-size:.9rem;color:var(--muted)">Grade 6 Kitchen Chemistry</div>
+                  <div style="font-size:.9rem;color:var(--muted)">${esc(u.cls || 'Grade 6')} Kitchen Chemistry Field Trip</div>
                 </div>
               </div>
-              <p>You washed ashore with a few groceries and empty bottles. Use states of matter, particle theory, and physical vs. chemical changes to survive and signal a rescue boat.</p>
+              <p>A storm beached your class ferry with classmates <strong>Maya (Camp Coordinator)</strong>, <strong>Leo</strong>, and <strong>Sam</strong>! As Lead Camp Chemist, use states of matter, particle theory, and physical vs. chemical changes to help your class survive and signal a rescue boat.</p>
               <div class="stamp-row" aria-label="Chapter Stamps">
                 ${chapters.map(ch => `<span class="stamp-chip ${isUnlocked(ch.num) ? 'earned' : ''}">${isUnlocked(ch.num) ? '✓' : '○'} Ch ${ch.num}</span>`).join('')}
               </div>
@@ -10348,6 +11181,7 @@ window.__WAB_TEST_MODE = true;
         unlocked: unlockedMap,
         lighting: campLighting,
         rescued: isUnlocked(7),
+        onBottleClick: () => { activeChNum = 1; activeStage = 'activity'; activeView = 'chapter'; render(); },
         onHotspot: chNum => {
           if (STR.registry.getChapter(chNum)) {
             activeChNum = chNum; activeStage = 'learn'; activeView = 'chapter'; render();
@@ -10373,6 +11207,9 @@ window.__WAB_TEST_MODE = true;
       activeView = 'chapter';
       render();
     }));
+    $('#homeIntroBtn')?.addEventListener('click', () => {
+      STR.scenes && STR.scenes.openIntroStory({ user: identity.getUser(), onDone: () => store.set('introSeen', true) });
+    });
     $('#homeTourBtn')?.addEventListener('click', () => tour.open(true));
     $('#openTeacherPageBtn')?.addEventListener('click', () => { activeView = 'teacher'; render(); });
     $('#openSandboxBtn')?.addEventListener('click', () => {
@@ -10603,7 +11440,8 @@ window.__WAB_TEST_MODE = true;
       store,
       identity,
       registry: STR.registry,
-      setUser: (name, cls, teacher) => { store.set('user', { name, cls, teacher: !!teacher }); identity.renderWhoChip('#whoSlot'); render(); },
+      setUser: (name, cls, teacher) => { store.set('user', { name, cls, teacher: !!teacher }); store.set('introSeen', true); identity.renderWhoChip('#whoSlot'); render(); },
+      openIntro: () => { STR.scenes && STR.scenes.openIntroStory({ user: identity.getUser(), onDone: () => store.set('introSeen', true) }); },
       go: (view, chNum, stage) => {
         activeView = view || 'home';
         if (chNum) activeChNum = Number(chNum);

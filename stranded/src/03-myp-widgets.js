@@ -38,7 +38,7 @@
             <div class="sh-key-idea">
               <strong>Tap the sentence that ${esc(cfg.keyPrompt)}</strong>
               <div style="display:grid;gap:6px;margin-top:8px;font-weight:500;font-size:.96rem">
-                ${(cfg.sentences || []).map((s, i) => {
+                ${WAB.core.shuffled((cfg.sentences || []).map((s, i) => ({ s, i })), 73 + (cfg.id || 's').length * 19).map(({ s, i }) => {
                   const sel = st.keyTapIdx === i;
                   let cls = sel ? 'selected' : '';
                   if (st.keyLocked) cls = sel ? (i === cfg.keyAnswer ? 'right' : 'wrong') : (i === cfg.keyAnswer ? 'reveal-right' : '');
@@ -404,6 +404,31 @@
     };
   }
 
+  /* ---- 7. Explicit "Key Words to Know" Pre-Teaching Card ---- */
+  function keyWordsCardHTML(chNum, terms) {
+    const { esc } = WAB.core;
+    const dict = (STR.data && STR.data.GLOSSARY) || {};
+    const list = (terms || []).filter(Boolean);
+    if (!list.length) return '';
+    return `
+      <details open class="kw-card no-gloss">
+        <summary>
+          <span>🔑 Key Words to Know in Chapter ${esc(chNum)}</span>
+          <span class="kw-hint">Read these first — you will use them in the Key Idea and Check!</span>
+        </summary>
+        <div class="kw-grid">
+          ${list.map(t => {
+            const def = dict[t.toLowerCase()] || '';
+            const label = t.charAt(0).toUpperCase() + t.slice(1);
+            return `<div class="kw-item">
+              <div class="kw-head"><strong>${esc(label)}</strong><span class="kw-badge">Key Word</span></div>
+              <div>${esc(def)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </details>`;
+  }
+
   STR.widgets = {
     renderScrollReader,
     renderHypothesisBuilder,
@@ -413,6 +438,7 @@
     openParticleLens,
     getHypothesisBlock,
     getEvalBlock,
-    getGraphBlock
+    getGraphBlock,
+    keyWordsCardHTML
   };
 })(window);

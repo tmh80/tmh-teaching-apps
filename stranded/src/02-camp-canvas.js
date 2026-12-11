@@ -113,11 +113,26 @@
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(500, 96, 38, 18);
 
-      // Washed-up shore items along south beach
+      // Beached field-trip ferry hull resting on the west sandbar
+      ctx.save();
+      ctx.translate(42, 226);
+      ctx.rotate(-0.18);
+      ctx.fillStyle = '#1f5f8b';
+      ctx.fillRect(-18, -5, 36, 10);
+      ctx.fillStyle = '#b93829';
+      ctx.fillRect(-16, 4, 32, 4);
+      ctx.fillStyle = '#f8f2e4';
+      ctx.fillRect(-11, -14, 22, 9);
+      ctx.fillStyle = '#b8862d';
+      ctx.fillRect(-5, -20, 10, 6);
+      ctx.restore();
+
+      // Washed-up shore items along south beach (bottle gently bobs in tide!)
       (washItems || []).slice(0, 5).forEach((item, idx) => {
         const sp = SPR[item];
         const ix = 120 + idx * 78;
-        const iy = 266 + (idx % 2) * 8;
+        const bobB = item === 'bottle' ? Math.round(Math.sin(t * 3) * 2) : 0;
+        const iy = 266 + (idx % 2) * 8 + bobB;
         if (sp && sp.complete) ctx.drawImage(sp, ix, iy, 32, 32);
       });
 
@@ -143,7 +158,18 @@
         }
       });
 
-      // Maya standing near camp centre
+      // Classmates Leo & Sam scouting camp alongside Class Coordinator Maya
+      const wv = Math.round(Math.sin(t * 3.4));
+      [[264, 106, '#16a34a', '#1e2420'], [342, 126, '#f59e0b', '#92400e']].forEach(([kx, ky, shirt, hair]) => {
+        ctx.fillStyle = hair; ctx.fillRect(kx + 3, ky, 10, 4);
+        ctx.fillStyle = '#f3c39b'; ctx.fillRect(kx + 3, ky + 4, 10, 6);
+        ctx.fillStyle = '#1e2420'; ctx.fillRect(kx + 5, ky + 6, 2, 2); ctx.fillRect(kx + 9, ky + 6, 2, 2);
+        ctx.fillStyle = shirt; ctx.fillRect(kx + 2, ky + 10, 12, 8);
+        ctx.fillRect(kx - 1, ky + 10 + wv, 3, 4); ctx.fillRect(kx + 14, ky + 10 - wv, 3, 4);
+        ctx.fillStyle = '#3c4d63'; ctx.fillRect(kx + 3, ky + 18, 4, 5); ctx.fillRect(kx + 9, ky + 18, 4, 5);
+      });
+
+      // Classmate Maya standing near camp centre
       const maya = SPR.maya_happy;
       if (maya && maya.complete) {
         const bob = Math.round(Math.sin(t * 3) * 1.5);
@@ -182,6 +208,12 @@
       const r = canvas.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width * W;
       const y = (e.clientY - r.top) / r.height * H;
+      if (opts.onBottleClick && (washItems || []).includes('bottle')) {
+        const bIdx = washItems.indexOf('bottle');
+        const bx = 120 + bIdx * 78 + 16;
+        const by = 266 + (bIdx % 2) * 8 + 16;
+        if (Math.hypot(x - bx, y - by) <= 28) { opts.onBottleClick(); return; }
+      }
       const hit = HOTSPOTS.find(h => Math.hypot(x - h.x, y - h.y) <= 32);
       if (hit) onHotspot(hit.ch, hit);
     });

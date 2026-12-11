@@ -47,7 +47,17 @@
     onReady: () => {
       identity.renderWhoChip('#whoSlot');
       render();
-      tour.open(false);
+      if (!identity.isTeacher() && !store.get('introSeen', false) && STR.scenes) {
+        STR.scenes.openIntroStory({
+          user: identity.getUser(),
+          onDone: () => {
+            store.set('introSeen', true);
+            tour.open(false);
+          }
+        });
+      } else {
+        tour.open(false);
+      }
     }
   });
 
@@ -79,8 +89,8 @@
     store,
     storeKey: 'tourDismissed',
     cards: [
-      { title: 'Welcome to Stranded!', body: 'You washed up on a deserted island. Use kitchen chemistry in each chapter to build survival gear for your camp!' },
-      { title: '4 Steps Every Chapter', body: 'Each chapter rotates: 1. Learn in the lab, 2. Practise a science skill, 3. Build for your camp, and 4. Check your ideas to save a worksheet PDF.' },
+      { title: 'Welcome to Your Class Camp!', body: 'Your Grade 6 class field-trip ferry washed ashore during a storm! You are Lead Camp Chemist, working with classmate Maya (Camp Coordinator), Leo, and Sam.' },
+      { title: '4 Steps Every Chapter', body: 'Each chapter rotates: 1. Learn in the lab (check Key Words to Know first!), 2. Practise a science skill, 3. Build for camp, and 4. Check your ideas to save a worksheet PDF.' },
       { title: 'Journal & Glossary', body: 'Tap any dotted word for a meaning. Open 📓 Journal anytime to see your experiment runs, notes, and science vocabulary.' },
       { title: 'Need a Calculator?', body: 'Use the 🧮 Calculator in the bottom-right corner whenever you need to calculate averages or evaporation rates.' }
     ]
@@ -226,13 +236,16 @@
 
     root.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-        <button type="button" class="btn mini" id="homeTourBtn">🧭 Replay Tour</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn mini soft" id="homeIntroBtn">🎬 Watch Intro Story</button>
+          <button type="button" class="btn mini" id="homeTourBtn">🧭 Replay Tour</button>
+        </div>
         <button type="button" class="btn soft mini" id="openTeacherPageBtn">👩‍🏫 For teachers: set classwork or homework</button>
       </div>
 
       <section class="wood-panel">
         <div class="wood-head">
-          <span>🏝️ Castaway Camp — Island Chemistry Adventure</span>
+          <span>🏝️ Castaway Camp — ${esc(u.cls || 'Grade 6')} Field-Trip Island</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap" id="campLightBar">
             ${['dawn', 'day', 'dusk', 'night'].map(lt => `<button type="button" class="btn mini ${campLighting === lt ? 'primary' : ''}" data-lt="${lt}">${lt === 'dawn' ? '🌅 Dawn' : lt === 'day' ? '☀️ Day' : lt === 'dusk' ? '🌇 Dusk' : '🌙 Night'}</button>`).join('')}
           </div>
@@ -242,19 +255,19 @@
             <div class="camp-canvas-wrap">
               <canvas id="homeCampCanvas" class="camp-canvas px-art" width="640" height="360"></canvas>
               <div class="camp-bar">
-                <span>Tap any camp spot on the map to jump to its chapter!</span>
+                <span>Tap any camp spot—or the tide bottle—to jump right in!</span>
                 <span><strong>${Object.values(unlockedMap).filter(Boolean).length} of 7</strong> builds unlocked</span>
               </div>
             </div>
             <div>
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-                ${STR.sprites.imgHTML('maya_happy', 'Maya the explorer', 3)}
+                ${STR.sprites.imgHTML('maya_happy', 'Classmate Maya', 3)}
                 <div>
                   <h1 style="margin:0;font-size:1.5rem">Stranded!</h1>
-                  <div style="font-size:.9rem;color:var(--muted)">Grade 6 Kitchen Chemistry</div>
+                  <div style="font-size:.9rem;color:var(--muted)">${esc(u.cls || 'Grade 6')} Kitchen Chemistry Field Trip</div>
                 </div>
               </div>
-              <p>You washed ashore with a few groceries and empty bottles. Use states of matter, particle theory, and physical vs. chemical changes to survive and signal a rescue boat.</p>
+              <p>A storm beached your class ferry with classmates <strong>Maya (Camp Coordinator)</strong>, <strong>Leo</strong>, and <strong>Sam</strong>! As Lead Camp Chemist, use states of matter, particle theory, and physical vs. chemical changes to help your class survive and signal a rescue boat.</p>
               <div class="stamp-row" aria-label="Chapter Stamps">
                 ${chapters.map(ch => `<span class="stamp-chip ${isUnlocked(ch.num) ? 'earned' : ''}">${isUnlocked(ch.num) ? '✓' : '○'} Ch ${ch.num}</span>`).join('')}
               </div>
@@ -324,6 +337,7 @@
         unlocked: unlockedMap,
         lighting: campLighting,
         rescued: isUnlocked(7),
+        onBottleClick: () => { activeChNum = 1; activeStage = 'activity'; activeView = 'chapter'; render(); },
         onHotspot: chNum => {
           if (STR.registry.getChapter(chNum)) {
             activeChNum = chNum; activeStage = 'learn'; activeView = 'chapter'; render();
@@ -349,6 +363,9 @@
       activeView = 'chapter';
       render();
     }));
+    $('#homeIntroBtn')?.addEventListener('click', () => {
+      STR.scenes && STR.scenes.openIntroStory({ user: identity.getUser(), onDone: () => store.set('introSeen', true) });
+    });
     $('#homeTourBtn')?.addEventListener('click', () => tour.open(true));
     $('#openTeacherPageBtn')?.addEventListener('click', () => { activeView = 'teacher'; render(); });
     $('#openSandboxBtn')?.addEventListener('click', () => {
@@ -579,7 +596,8 @@
       store,
       identity,
       registry: STR.registry,
-      setUser: (name, cls, teacher) => { store.set('user', { name, cls, teacher: !!teacher }); identity.renderWhoChip('#whoSlot'); render(); },
+      setUser: (name, cls, teacher) => { store.set('user', { name, cls, teacher: !!teacher }); store.set('introSeen', true); identity.renderWhoChip('#whoSlot'); render(); },
+      openIntro: () => { STR.scenes && STR.scenes.openIntroStory({ user: identity.getUser(), onDone: () => store.set('introSeen', true) }); },
       go: (view, chNum, stage) => {
         activeView = view || 'home';
         if (chNum) activeChNum = Number(chNum);

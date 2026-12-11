@@ -121,8 +121,9 @@
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “We need more fresh water every day! Before running our big Solar Still investigation, let's see why changing <strong>two variables at once</strong> breaks a test.”
+            <strong>Classmate Maya:</strong> “Our class needs much more fresh water every day! Before running our big Solar Still investigation together, let's see why changing <strong>two variables at once</strong> breaks a test.”
           </div>
+          ${STR.widgets.keyWordsCardHTML(6, ['fair test', 'surface area', 'evaporation rate', 'mean', 'limitation'])}
 
           <div class="wood-panel">
             <div class="wood-head"><span>Step 1 · Break vs Fix the Fair Test</span></div>
@@ -151,14 +152,15 @@
             </div>
             <p>Why couldn't Maya draw a valid conclusion from Test A?</p>
             <div class="q-opts">
-              ${[
+              ${WAB.core.shuffled([
+                'Because valid solar stills can only evaporate rainwater at freezing temperatures below 0 °C.',
+                'Because wide trays only work when you test 1 tray once instead of repeating 3 trials.',
                 'Because changing both dish width and temperature at the same time makes it impossible to tell which variable caused the extra evaporation.',
-                'Because Tray 2 should have evaporated less water in hot weather.',
-                'Because valid tests only work when you test 1 tray once instead of repeating trials.'
-              ].map((o, i) => {
+                'Because changing two helpful variables together saves camp time and still shows which wide tray works better.'
+              ].map((o, i) => ({ o, i })), 611).map(({ o, i }) => {
                 const sel = st.brokenAns === i;
                 let cls = sel ? 'selected' : '';
-                if (st.brokenLocked) cls = sel ? (i === 0 ? 'right' : 'wrong') : (i === 0 ? 'reveal-right' : '');
+                if (st.brokenLocked) cls = sel ? (i === 2 ? 'right' : 'wrong') : (i === 2 ? 'reveal-right' : '');
                 return `<button type="button" class="q-opt ${cls}" data-c6ba="${i}" ${st.brokenLocked ? 'disabled' : ''}>${esc(o)}</button>`;
               }).join('')}
             </div>
@@ -167,6 +169,7 @@
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> When measuring <strong>evaporation rate</strong> (mL evaporated per minute), a fair test changes only <input type="text" id="c6KeyInp" value="${esc(st.keyGap)}" placeholder="number..." style="width:90px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> independent variable at a time, keeps all control variables steady, and repeats 3 trials to calculate a reliable average.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page to review these terms.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c6KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Change only <strong>one</strong> variable at a time.</div>`}
           </div>
 
@@ -504,8 +507,9 @@
         answerIdx: 0,
         reasons: [
           'A fair test changes only one independent variable while keeping control variables constant',
-          'Changing more variables at once always makes conclusions stronger and faster',
-          'Starting volumes never affect how long water takes to evaporate'
+          'Starting water volumes never affect how fast a solar still can evaporate water',
+          'Repeating trials three times ruins average calculations across hot and cool trays',
+          'Testing a wide hot tray against a narrow cool tray saves time and still isolates the better tray'
         ],
         reasonIdx: 0,
         model: 'Maya is right because a fair test changes only one independent variable at a time while holding control variables steady.',

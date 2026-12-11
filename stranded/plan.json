@@ -112,8 +112,9 @@
           ],
           "answerIdx": 1,
           "reasons": [
-            "Heating always destroys old substances and makes new ones",
+            "All solids shrink away into invisible gas every time sunlight touches them",
             "Melting only changes state, while burning forms new ash and smoke",
+            "Heating always destroys old substances and ruins every material permanently",
             "Cooling any hot material always turns it back into what it started as"
           ],
           "reasonIdx": 1,
@@ -360,8 +361,9 @@
           "answerIdx": 0,
           "reasons": [
             "Individual particles do not melt or grow; only their speed and spacing change",
-            "Solid particles always melt inside when temperature rises above 0 °C",
-            "Melting destroys half of the solid particles to leave room for liquid"
+            "Adding heat to pure water turns hydrogen gas directly into table salt crystals",
+            "Melting destroys half of the solid particles to leave room for liquid droplets",
+            "Solid water particles themselves soften and swell larger when temperature rises above 0 °C"
           ],
           "reasonIdx": 0,
           "model": "Maya is right because individual particles do not melt or grow; added heat only increases their speed and spacing.",
@@ -560,8 +562,9 @@
           "answerIdx": 0,
           "reasons": [
             "Dissolving spreads solute particles evenly without destroying their mass",
-            "Anything that becomes invisible stops having mass on a scale",
-            "Water turns solid salt into light gas that floats out of the cup"
+            "Adding solid crystals to a cup always makes all mass vanish into empty space",
+            "Stirring fast with a wooden spoon splits salt crystals into floating smoke",
+            "Once dissolved crystals become invisible to our eyes, they no longer push down on a scale"
           ],
           "reasonIdx": 0,
           "model": "Maya is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.",
@@ -578,9 +581,9 @@
           "prompt": "Islanders melt washed-up plastic bottle caps in a metal container and pour them into a boat-plug mould. Why does this recycling method work?",
           "options": [
             "Melting is a physical change, so cooling turns the liquid back into solid plastic.",
-            "Melting destroys the old plastic particles and invents brand-new wood particles.",
-            "Warming plastic makes it dissolve into air like seawater inside a still.",
-            "Cooling any burned ash inside a mould turns the ash back into hard plastic."
+            "Heating plastic inside a pan destroys plastic particles and grows wooden chips.",
+            "Warming plastic makes it evaporate and condense cleanly inside a fresh-water still.",
+            "Cooling any melted or burned material inside a tight mould brings back solid plastic."
           ],
           "answer": 0,
           "model": "Melting is a physical change, so cooling turns the liquid back into solid plastic.",
@@ -867,9 +870,10 @@
           ],
           "answerIdx": 1,
           "reasons": [
-            "Rust flakes off easily because it is ordinary dried sand",
+            "Sunshine on a beach is hot enough to melt solid iron tools",
             "Rust has different properties from iron and cannot wipe back into shiny metal",
-            "Sunshine on a beach is hot enough to melt iron tools"
+            "Rust flakes off easily because it is ordinary dried sand washed onto the blade",
+            "Salty sea air simply stains the outer layer of the silver iron darker without forming a new substance"
           ],
           "reasonIdx": 1,
           "model": "Leo is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.",
@@ -1047,9 +1051,10 @@
           ],
           "answerIdx": 1,
           "reasons": [
-            "Bubbles can only appear when water reaches its boiling point",
+            "Cold lime juice always freezes solid powder into sweet white sugar crystals",
             "Two substances reacted at 24 °C to create a brand-new gas product",
-            "Acids always freeze solid powder into steam bubbles"
+            "Bubbles can only ever appear once liquid reaches its 100 °C boiling point",
+            "Adding wet lime juice simply pushes trapped air pockets out from inside dry baking soda"
           ],
           "reasonIdx": 1,
           "model": "Leo is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.",
@@ -1317,8 +1322,9 @@
           "answerIdx": 0,
           "reasons": [
             "A fair test changes only one independent variable while keeping control variables constant",
-            "Changing more variables at once always makes conclusions stronger and faster",
-            "Starting volumes never affect how long water takes to evaporate"
+            "Starting water volumes never affect how fast a solar still can evaporate water",
+            "Repeating trials three times ruins average calculations across hot and cool trays",
+            "Testing a wide hot tray against a narrow cool tray saves time and still isolates the better tray"
           ],
           "reasonIdx": 0,
           "model": "Maya is right because a fair test changes only one independent variable at a time while holding control variables steady.",
@@ -1627,9 +1633,10 @@
           ],
           "answerIdx": 1,
           "reasons": [
-            "Particles themselves swell when heated from liquid into gas",
+            "Heating water at camp turns clear droplets into solid black driftwood ash",
             "State changes only alter particle speed and spacing, keeping the same particles",
-            "All changes above 100 °C are irreversible chemical reactions"
+            "All changes above 100 °C are irreversible chemical reactions",
+            "Individual particles themselves swell larger when heated from liquid into gas"
           ],
           "reasonIdx": 1,
           "model": "Leo is right because physical state changes only change particle speed and spacing without altering the particles themselves.",

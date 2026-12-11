@@ -61,6 +61,14 @@ chapters.forEach(ch => {
   if (!qs.some(q => q.sure)) {
     errors.push(`[${ch.id}] Needs at least one "How sure are you?" (sure: true) misconception item.`);
   }
+  qs.forEach(q => {
+    if (q.type === 'mcq' && (q.options || []).length !== 4) {
+      errors.push(`[${ch.id}:${q.id}] MCQ must have exactly 4 choices (found ${(q.options || []).length}).`);
+    }
+    if (q.type === 'reason' && (q.reasons || []).length !== 4) {
+      errors.push(`[${ch.id}:${q.id}] Reason question must have exactly 4 reason choices (found ${(q.reasons || []).length}).`);
+    }
+  });
   if ((ch.misconceptions || []).length < 1) {
     warnings.push(`[${ch.id}] Missing misconceptions list.`);
   }

@@ -104,8 +104,9 @@
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “I found a jar of baking soda! When I squeezed sour lime juice onto it at 24 °C, it fizzed immediately — even without fire. Let's measure how much dough rises!”
+            <strong>Classmate Maya:</strong> “Sam found baking soda from the ferry pantry! When we squeezed sour lime juice onto it at 24 °C, it fizzed immediately — even without fire. Let's measure how much dough rises for the class!”
           </div>
+          ${STR.widgets.keyWordsCardHTML(5, ['chemical reaction', 'carbon dioxide', 'independent variable', 'dependent variable', 'control variable'])}
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -115,9 +116,10 @@
             <p>Why do bubbles appear inside cold dough (24 °C) when baking soda meets sour lime juice?</p>
             <div class="q-opts">
               ${[
-                'The lime juice is secretly boiling at 24 °C.',
+                'Tiny sea salt crystals trapped in the spoon expand into chocolate blocks.',
                 'Baking soda and lime acid react chemically to produce a new gas (carbon dioxide).',
-                'Air hides inside the flour and jumps out when touched by any spoon.'
+                'The cool 24 °C lime juice is secretly reaching its 100 °C boiling point.',
+                'Dry air pockets trapped inside the flour simply float out whenever liquids wet the bowl.'
               ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c5p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c5PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Mix all four amounts (0, 1, 2, 3 spoons) and read the ruler yourself.</p>`}
@@ -168,6 +170,7 @@
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> When baking soda reacts with acid in lime juice, particles rearrange to produce <input type="text" id="c5KeyInp" value="${esc(st.keyGap)}" placeholder="type gas name..." style="width:155px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> gas bubbles, making an irreversible chemical change that lifts the bread.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page if you need the exact words or spelling.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c5KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! <strong>Carbon dioxide (CO₂)</strong> gas makes the bread rise.</div>`}
           </div>
 
@@ -371,9 +374,10 @@
         answers: ['Maya is right', 'Leo is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
-          'Bubbles can only appear when water reaches its boiling point',
+          'Cold lime juice always freezes solid powder into sweet white sugar crystals',
           'Two substances reacted at 24 °C to create a brand-new gas product',
-          'Acids always freeze solid powder into steam bubbles'
+          'Bubbles can only ever appear once liquid reaches its 100 °C boiling point',
+          'Adding wet lime juice simply pushes trapped air pockets out from inside dry baking soda'
         ],
         reasonIdx: 1,
         model: 'Leo is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.',

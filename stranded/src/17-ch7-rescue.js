@@ -81,8 +81,9 @@
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “I spotted a rescue boat on the horizon! Let's complete all 4 survival stations by classifying each chemistry skill we need for rescue.”
+            <strong>Classmate Maya:</strong> “Sam just spotted a coastguard rescue boat near the reef! Let's check off all 4 survival chemistry stations with our class before firing our final cliffside signal beacon!”
           </div>
+          ${STR.widgets.keyWordsCardHTML(7, ['particle theory', 'physical change', 'chemical change', 'reversible', 'irreversible'])}
 
           <div class="wood-panel">
             <div class="wood-head">
@@ -102,7 +103,8 @@
                     ${[
                       'Physical change (state change or separation — no new substance)',
                       'Preventing a chemical change (keeping reactants apart)',
-                      'Chemical change (reaction making new substances + energy)'
+                      'Chemical change (reaction making new substances + energy)',
+                      'Destroying particles completely (matter disappears into empty space)'
                     ].map((opt, oi) => `<button type="button" class="q-opt" data-c7ans="${oi}">${esc(opt)}</button>`).join('')}
                   </div>
                   <div id="c7StMsg" class="q-fb ${st.doneStations[s.id] ? 'good' : 'info'}">${st.doneStations[s.id] ? '✓ ' + esc(s.msg) : 'Choose an option to test this station!'}</div>
@@ -117,14 +119,15 @@
           <div class="sh-key-idea">
             <strong>Unit Synthesis Key Idea — Tap the completely true rule:</strong>
             <div class="q-opts" style="margin-top:8px;font-weight:500;font-size:.96rem">
-              ${[
+              ${WAB.core.shuffled([
+                'Physical changes only happen in solids like wax, while liquids and gases can never undergo physical changes.',
+                'Dissolving salt into seawater creates a brand-new liquid element that destroys all salt particles forever.',
                 'Physical changes keep the same particles and identity (melting, dissolving, evaporating), whereas chemical changes rearrange particles into new substances (burning, cooking, rusting, CO₂ fizzing).',
-                'Whenever heat is applied to any object, its particles swell bigger and permanently change into new substances.',
-                'Dissolving salt into seawater creates a brand-new liquid element that destroys all salt particles forever.'
-              ].map((txt, i) => {
+                'Heating an object only melts or swells each individual particle slightly larger without ever rearranging them.'
+              ].map((txt, i) => ({ txt, i })), 709).map(({ txt, i }) => {
                 const sel = st.keyChoice === i;
                 let cls = sel ? 'selected' : '';
-                if (st.keyLocked) cls = sel ? (i === 0 ? 'right' : 'wrong') : (i === 0 ? 'reveal-right' : '');
+                if (st.keyLocked) cls = sel ? (i === 2 ? 'right' : 'wrong') : (i === 2 ? 'reveal-right' : '');
                 return `<button type="button" class="q-opt ${cls}" data-c7key="${i}" ${st.keyLocked ? 'disabled' : ''}>${esc(txt)}</button>`;
               }).join('')}
             </div>
@@ -172,59 +175,83 @@
 
     renderActivity(host, api) {
       const store = api.store;
-      host.innerHTML = `<div id="c7LogHost"></div><div id="c7CerHost"></div><div id="c7ActNext"></div>`;
 
-      const checkDone = () => {
-        const s = store.get('scroll.c7_logbook', {});
-        const q = store.get('q.c7_log_q', {});
-        const cer = store.get(`literacy.cer.${CH7_CER.id}`, {});
-        if (s.keyLocked && q.locked && cer.markLocked && cer.critLocked && cer.writeLocked) {
-          store.set('progress.ch7.activityDone', true);
-          api.refreshProgress();
-          host.querySelector('#c7ActNext').innerHTML = `
-            <div class="sh-banner good">
-              <span>✓ Final Logbook & Open CER complete! Now fire the Rescue Signal Beacon!</span>
-              <button type="button" class="btn primary mini" id="c7ToBuild">Next: Light Signal Beacon →</button>
-            </div>`;
-          host.querySelector('#c7ToBuild').addEventListener('click', () => api.setStage('build'));
+      function drawActivity() {
+        if (!store.get('disc.ch7_log', false) && STR.scenes) {
+          host.innerHTML = `<div id="c7DiscHost"></div>`;
+          STR.scenes.renderDiscoveryBeat(host.querySelector('#c7DiscHost'), {
+            id: 'ch7_log',
+            store,
+            speaker: 'Classmate Maya',
+            sprite: 'maya_celebrating',
+            title: '📖 Class Field-Trip Logbook · Ready for Review',
+            message: '“Before we light the cliffside rescue beacon for our Grade 6 class, open our camp logbook so we can check all our chemistry evidence together!”',
+            detail: 'Click below to unlatch the waterproof class logbook and compare every physical and chemical change from our 7 days on the island.',
+            btnId: 'c7OpenLogBtn',
+            buttonLabel: '📖 Open our class camp logbook',
+            toastMsg: '📖 Class camp logbook opened!',
+            onOpened: drawActivity
+          });
+          return;
         }
-      };
 
-      STR.widgets.renderScrollReader('#c7LogHost', {
-        id: 'c7_logbook',
-        title: 'Final Island Logbook — Day 7 Summary',
-        intro: 'Read Maya\'s final logbook entry, tap the key sentence, and answer the review question.',
-        paragraphs: [
-          'Day 7: When I washed ashore, chocolate melted in the sun and seawater ruined my knife blade with rust. Using the Brass Particle Lens showed me that every solid, liquid, and gas is made of identical tiny particles simply moving at different speeds.',
-          'Our solar still proved that dissolving never destroys salt particles: water evaporates and condenses cleanly while salt stays behind in dry crystals. Meanwhile, our fire pit, clay oven, and lime-and-soda island bread proved that chemical reactions rearrange particles into permanent new products like ash, firm cooked egg proteins, and carbon dioxide gas.',
-          'Tonight I will seal my flare with cooled melted wax, keep my mirror dry, and ignite the cliffside beacon so the rescue ship spots our bright flame and smoke plume!'
-        ],
-        keyPrompt: 'explains the difference between physical separation in the still and chemical reactions in cooking and bread.',
-        sentences: [
-          'Using the Brass Particle Lens showed me that matter is made of moving particles.',
-          'Our solar still proved that dissolving never destroys salt particles: water evaporates and condenses cleanly while salt stays behind.',
-          'Chemical reactions rearrange particles into permanent new products like ash, firm cooked egg proteins, and carbon dioxide gas.'
-        ],
-        keyAnswer: 2,
-        keyWhy: 'Rearranging particles into permanent new products (ash, cooked proteins, CO₂) is the defining sign of a chemical reaction.',
-        question: {
-          id: 'c7_log_q',
-          type: 'mcq',
-          prompt: 'Which pair from Maya\'s logbook are BOTH reversible physical changes?',
-          options: [
-            'Melting wax for flares and evaporating/condensing fresh water',
-            'Cooking breakfast eggs and burning driftwood logs',
-            'Iron knife rusting in sea spray and baking clay hard in an oven',
-            'Mixing lime juice with baking soda and burning green leaves for smoke'
+        host.innerHTML = `<div id="c7LogHost"></div><div id="c7CerHost"></div><div id="c7ActNext"></div>`;
+
+        const checkDone = () => {
+          const s = store.get('scroll.c7_logbook', {});
+          const q = store.get('q.c7_log_q', {});
+          const cer = store.get(`literacy.cer.${CH7_CER.id}`, {});
+          if (s.keyLocked && q.locked && cer.markLocked && cer.critLocked && cer.writeLocked) {
+            store.set('progress.ch7.activityDone', true);
+            api.refreshProgress();
+            host.querySelector('#c7ActNext').innerHTML = `
+              <div class="sh-banner good">
+                <span>✓ Final Logbook & Open CER complete! Now fire the Rescue Signal Beacon!</span>
+                <button type="button" class="btn primary mini" id="c7ToBuild">Next: Light Signal Beacon →</button>
+              </div>`;
+            host.querySelector('#c7ToBuild').addEventListener('click', () => api.setStage('build'));
+          }
+        };
+
+        STR.widgets.renderScrollReader('#c7LogHost', {
+          id: 'c7_logbook',
+          title: 'Final Class Logbook — Day 7 Summary',
+          intro: 'Read our class\'s final logbook entry, tap the key sentence, and answer the review question.',
+          paragraphs: [
+            'Day 7: When our Grade 6 ferry washed ashore, chocolate melted in the sun and seawater ruined our utility knife with rust. Using the Brass Particle Lens showed our class that every solid, liquid, and gas is made of identical tiny particles simply moving at different speeds.',
+            'Our solar still proved that dissolving never destroys salt particles: water evaporates and condenses cleanly while salt stays behind in dry crystals. Unlike reversible melting and dissolving where particles stay the same, our fire pit, clay oven, and lime-and-soda island bread proved that chemical reactions rearrange particles into permanent new products like ash, firm cooked egg proteins, and carbon dioxide gas.',
+            'Tonight we will seal our signal flare with cooled melted wax, keep our mirror dry, and ignite the cliffside beacon so the coastguard boat spots our class!'
           ],
-          answer: 0,
-          model: 'Melting wax and evaporating/condensing water only change physical state without making new substances.',
-          feedback: 'Cooking, burning, rusting, firing clay, and acid+soda fizzing are all chemical changes; melting and evaporating/condensing are reversible physical changes.'
-        }
-      }, { store, onUpdate: checkDone });
+          keyPrompt: 'explains the difference between physical changes where particles stay the same and chemical reactions.',
+          sentences: [
+            'Tonight we will seal our signal flare with cooled melted wax, keep our mirror dry, and ignite the cliffside beacon so the coastguard boat spots our class!',
+            'Using the Brass Particle Lens showed our class that every solid, liquid, and gas is made of identical tiny particles simply moving at different speeds.',
+            'Our solar still proved that dissolving never destroys salt particles: water evaporates and condenses cleanly while salt stays behind in dry crystals.',
+            'Unlike reversible melting and dissolving where particles stay the same, our fire pit, clay oven, and lime-and-soda island bread proved that chemical reactions rearrange particles into permanent new products like ash, firm cooked egg proteins, and carbon dioxide gas.'
+          ],
+          keyAnswer: 3,
+          keyWhy: 'Rearranging particles into permanent new products (ash, cooked proteins, CO₂) is the defining sign of a chemical reaction.',
+          question: {
+            id: 'c7_log_q',
+            type: 'mcq',
+            prompt: 'Which pair from the class logbook are BOTH reversible physical changes?',
+            options: [
+              'Melting wax for flares and evaporating/condensing fresh water',
+              'Cooking breakfast eggs and burning driftwood logs',
+              'Iron knife rusting in sea spray and baking clay hard in an oven',
+              'Mixing lime juice with baking soda and burning green leaves for smoke'
+            ],
+            answer: 0,
+            model: 'Melting wax and evaporating/condensing water only change physical state without making new substances.',
+            feedback: 'Cooking, burning, rusting, firing clay, and acid+soda fizzing are all chemical changes; melting and evaporating/condensing are reversible physical changes.'
+          }
+        }, { store, onUpdate: checkDone });
 
-      WAB.literacy.renderCERBuilder('#c7CerHost', CH7_CER, { store, onUpdate: checkDone });
-      checkDone();
+        WAB.literacy.renderCERBuilder('#c7CerHost', CH7_CER, { store, onUpdate: checkDone });
+        checkDone();
+      }
+
+      drawActivity();
     },
 
     renderBuild(host, api) {
@@ -371,9 +398,10 @@
         answers: ['Maya is right', 'Leo is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
-          'Particles themselves swell when heated from liquid into gas',
+          'Heating water at camp turns clear droplets into solid black driftwood ash',
           'State changes only alter particle speed and spacing, keeping the same particles',
-          'All changes above 100 °C are irreversible chemical reactions'
+          'All changes above 100 °C are irreversible chemical reactions',
+          'Individual particles themselves swell larger when heated from liquid into gas'
         ],
         reasonIdx: 1,
         model: 'Leo is right because physical state changes only change particle speed and spacing without altering the particles themselves.',

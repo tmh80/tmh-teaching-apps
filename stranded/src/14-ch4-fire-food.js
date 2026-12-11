@@ -89,8 +89,9 @@
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya:</strong> “Wait — why did my iron knife turn orange near the wet rocks, and why won't a cooked egg turn runny again when cooled? Let's look for signs of <strong>chemical change</strong>!”
+            <strong>Classmate Maya:</strong> “Our class needs hot food and rust-free tools! Why did our ferry utility knife turn orange near the wet rocks, and why won't a cooked egg turn runny again when cooled? Let's investigate!”
           </div>
+          ${STR.widgets.keyWordsCardHTML(4, ['chemical change', 'reactant', 'product', 'combustion', 'rust'])}
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -100,9 +101,10 @@
             <p>Maya heats a raw egg to 85 °C until it turns firm and white, then lets it cool back to 22 °C. What will happen?</p>
             <div class="q-opts">
               ${[
-                'It will melt back into runny clear raw egg when cooled, just like wax.',
+                'It will turn into salty ocean water and evaporate away at 22 °C.',
+                'It will ignite into grey driftwood ash as soon as it cools back to 22 °C.',
                 'It will stay a firm cooked solid because heat caused an irreversible chemical change.',
-                'It will evaporate completely into invisible steam.'
+                'It will melt back into runny clear raw egg once it cools down, just like wax.'
               ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c4p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c4PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Test all three items on the bench below.</p>`}
@@ -167,6 +169,7 @@
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> Signs like a permanent colour change, smoke or gas bubbles, heat/light during burning (combustion), and flaky rust show a <input type="text" id="c4KeyInp" value="${esc(st.keyGap)}" placeholder="type key words..." style="width:160px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> because reactants rearrange into brand-new products.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page if you need the exact words or spelling.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c4KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Those clues signal a <strong>chemical change</strong>.</div>`}
           </div>
 
@@ -431,9 +434,10 @@
         answers: ['Maya is right', 'Leo is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
-          'Rust flakes off easily because it is ordinary dried sand',
+          'Sunshine on a beach is hot enough to melt solid iron tools',
           'Rust has different properties from iron and cannot wipe back into shiny metal',
-          'Sunshine on a beach is hot enough to melt iron tools'
+          'Rust flakes off easily because it is ordinary dried sand washed onto the blade',
+          'Salty sea air simply stains the outer layer of the silver iron darker without forming a new substance'
         ],
         reasonIdx: 1,
         model: 'Leo is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.',
