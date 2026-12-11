@@ -1,0 +1,112 @@
+All written feedback should be Grade 7-8 appropriate language, short and to-the-point, and enthusiastic.
+
+HOW TO MARK
+- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.
+- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.
+- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.
+- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.
+- A blank question scores 0 with a kind note saying what is missing.
+
+FEEDBACK STYLE
+Feedback must always be STATED as short bullet points — do NOT write full-sentence paragraphs. Use this exact format:
+Your score: X/Y
+Highlights:
+- (1 to 2 short stated points — e.g. "Calculating an atom's weight and charge")
+Next steps:
+- (1 short stated point, or 2 if suitable — e.g. "Static discharge needs a conductor, not an insulator". If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")
+
+MYP LEVELS (Year 3 Sciences)
+- A i: describe scientific knowledge
+- A ii: apply scientific knowledge and understanding to solve problems set in familiar and unfamiliar situations
+- A iii: analyse information to make scientifically supported judgments
+- B i: describe a problem or question to be tested by a scientific investigation
+- B ii: outline a testable hypothesis and explain it using scientific reasoning
+- C ii: interpret data and describe results using scientific reasoning
+- C iii: discuss the validity of a hypothesis based on the outcome of the scientific investigation
+- D i: describe the ways in which science is applied and used to address a specific problem or issue
+- D ii: discuss and analyse the various implications of using science and its application in solving a specific problem or issue
+- D iii: apply scientific language effectively
+Percentage to level cut-offs: 1–12% = level 1, 13–25% = level 2, 26–37% = level 3, 38–50% = level 4, 51–62% = level 5, 63–75% = level 6, 76–87% = level 7, 88–100% = level 8 (0% = level 0).
+
+WRITTEN ANSWER KEY
+
+=== Chapter 1: The River Sample ===
+Q1 (Sort it, 4m, A i): Copper (Cu) and Oxygen gas (O₂) are Elements (1 atom type); Water (H₂O) is a Compound; River Sample is an unbonded Mixture.
+Q2 (Choose one, 1m, A ii): Repeating clusters where different elements are chemically bonded in a fixed ratio represent a pure compound (NH₄NO₃).
+Q3 (Fill the gaps, 2m, A i, A ii): mixture · compound
+Q4 (Answer and reason, 2m, A iii): Sam is right: fertiliser contains only N, H, and O, and physical mixing cannot create new copper atoms.
+Q5 (Choose the words, 3m, A i, A ii): not chemically · their own · physically
+Q6 (Explain it, 3m, A i, A iii): Under the Particle Viewer, copper flakes are an element made of only copper atoms, whereas the Silver River sample is an unbonded mixture. Farm fertiliser is a pure compound built from N, H, and O bonded atoms with zero copper, so it cannot supply metallic copper.
+
+=== Chapter 2: Muddy Waters ===
+Q1 (Sort it, 4m, A i): Solution (river dye), Suspension (muddy silt), Colloid (milk droplets), Alloy (brass copper+zinc).
+Q2 (Match the graph, 1m, A iii, C ii): Graph falling rapidly toward zero as heavy silt grains sink to the bottom.
+Q3 (Answer and reason, 2m, A ii, A iii): Tiny dissolved solute particles are too small to settle or scatter laser light (zero Tyndall effect).
+Q4 (Fill the gaps, 2m, A i): Tyndall · suspension
+Q5 (Spot the mistake, 2m, A ii, A iii): Dissolved green dye particles are tiny enough to pass straight through paper filter pores with the filtrate.
+Q6 (Explain it, 3m, A i, A iii): Construction Site runoff is a heterogeneous silt suspension whose large grains settle to the bottom within minutes. The green Silver River sample showed no settling after 30 minutes and produced no Tyndall laser path, proving it is a dissolved solution from another source.
+CER (Prove Pollutant Mixture Class (Rule Out Construction Runoff)): Model — The emerald river pollutant is a true dissolved solution, not muddy construction runoff. After 30 minutes it showed 0% settling and allowed the laser beam to pass unseen with zero Tyndall cone, whereas silt suspension settled out on standing and blocked/scattered light.. Look for: Makes a clear claim naming true solution vs construction silt suspension; Cites specific settling observation (stays mixed after 30 min vs settled grains); Explains Tyndall laser result using particle size.
+
+=== Chapter 3: Warm Outflow ===
+Q1 (Choose the words, 3m, A i, C ii): 48 · drops · 18
+Q2 (Calculate, 2m, A ii): 48 g − 18 g = 30 g of salt crystals precipitate out.
+Q3 (Match the graph, 1m, A ii, C ii): Steeply rising upward curve as temperature increases from 10 °C to 70 °C.
+Q4 (Answer and reason, 2m, A iii): Yes: cold water (~14 °C) forces ~25 g of white detergent salt crystals to precipitate, whereas the green dye stays dissolved cleanly.
+Q5 (Fill the gaps, 2m, A i): saturated · crystallization
+Q6 (Explain it, 3m, A ii, A iii): Commercial Laundry wastewater at 50 °C becomes oversaturated when cooled in the 14–15 °C Silver River, forcing crystallization of white detergent salt. In contrast, the green river dye stays dissolved in cold water without precipitating, eliminating Laundry.
+
+=== Chapter 4: The Forensic Bench ===
+Q1 (Put in order, 2m, A i, A ii): Filter residue → collect green filtrate → distill pure water → spot pencil line → compute Rf.
+Q2 (Calculate, 2m, A ii): Rf = 4.2 ÷ 7.0 = 0.60 (no units, since cm ÷ cm cancels out).
+Q3 (Spot the mistake, 2m, A i, A ii): Use insoluble graphite pencil only — soluble marker ink dissolves in the solvent and ruins the chromatogram.
+Q4 (Choose one, 1m, A iii): Metal Recycler Coolant (Rf 0.85) differs cleanly from Silver River & Acid Emerald (Rf 0.65), clearing Metal Recycler.
+Q5 (Choose the words, 3m, A i): residue · distillate · chromatography
+Q6 (Explain it, 3m, A ii, A iii, C ii): Rf is the dimensionless ratio of spot distance divided by solvent front distance. Even if solvent climbs further on a longer strip, each dye advances in the same proportion, keeping its Rf speed fingerprint constant at 0.65.
+CER (Match Chromatogram Fingerprint & Clear Metal Recycler (Light Support)): Model — First filtering insoluble copper flakes leaves the green filtrate ready for chromatography. Because both the Silver River dye and Dye Works Acid Emerald travelled 5.2 cm up an 8.0 cm solvent front (Rf = 0.65), whereas Metal Recycler Coolant reached Rf = 0.85, Metal Recycler is cleared and Dye Works matches.. Look for: States the correct physical separation order (filtration then chromatography); Gives the exact Rf ratio = 0.65 (5.2 cm ÷ 8.0 cm); Eliminates Metal Recycler (Rf = 0.85) and links river dye to Emerald Dye Works.
+
+=== Chapter 5: Midnight Dumping ===
+Q1 (Choose the words, 3m, A i, C ii): more kinetic · more · decrease
+Q2 (Match the graph, 1m, A ii, C ii): Time falls steadily downward as temperature increases from 8 °C to 40 °C.
+Q3 (Spot the mistake, 2m, B i, B ii): Trial 2 drifted +4.0 °C above 24.0 °C; maintain temperature with a digital thermostatic water bath instead of an unshielded lamp.
+Q4 (Calculate, 2m, A ii, C ii): 180 m ÷ 36 m/hr = 5.0 hours earlier (06:00 AM − 5 hours = 01:00 AM).
+Q5 (Answer and reason, 2m, A iii, C iii): IV = Water temperature; DV = Time to 80% spread; CV = Fixed dye volume & water volume.
+Q6 (Explain it, 3m, C ii, C iii): Trial 2 drifted +4.0 °C warmer, increasing kinetic energy and falsely cutting spread time by 3.6 s, while Trial 3’s extra 0.15 mL drop cut time by ~2.5 s. Using a ±0.2 °C digital water bath and fixed 0.20 mL micropipette removes control variable drift and shrinks timing scatter from ±3.8 s to within ±0.2 s.
+
+=== Chapter 6: Clean the River ===
+Q1 (Put in order, 2m, B i, B ii): Coarse Gravel → Fine Sand → Activated Carbon → Quality Check.
+Q2 (Match the graph, 1m, C ii): Bar height stays flat at 45 ppm through Gravel & Sand, then plunges to 0.4 ppm only after Activated Carbon.
+Q3 (Answer and reason, 2m, A ii, A iii): Sand physically sieves large insoluble silt (NTU drops), while dissolved molecules require activated carbon adsorption.
+Q4 (Fill the gaps, 3m, A i, D i): NTU · activated carbon · adsorption
+Q5 (Calculate, 2m, C ii): 85 − 1.2 = 83.8 NTU removed (over 98.5% clarity recovery).
+Q6 (Explain it, 3m, B ii, C iii): Two essential control variables are starting sample volume (250 mL) and starting turbidity/concentration (85 NTU, 45 ppm). We maintain volume by pouring every test aliquot using the same graduated cylinder, and maintain uniform 85 NTU turbidity by thoroughly stirring the dirty river stock tank immediately before each pour.
+
+=== Side File: Jobs vs. The River ===
+Q1 (Sort it, 3m, D ii): Trout/habitats = Environment; Household water access/health = Society; Jobs & retrofit cost = Economy.
+Q2 (Choose one, 1m, D i, D ii): Closed-loop activated carbon filtration solves water toxicity while protecting 85 community jobs.
+Q3 (Answer and reason, 2m, D i, D ii): Yes: closed-loop carbon filtration halts toxic dumping and pays back its capital cost through 70% fresh-water savings.
+Q4 (Choose the words, 3m, D i, D ii): SDG 6 · SDG 8 · SDG 12
+Q5 (Spot the mistake, 2m, D ii): While $180,000 is a short-term cost, protecting safe drinking water, avoiding shutdowns, and 70% water-bill payback outweigh untreated pollution harm.
+Q6 (Explain it, 3m, D i, D ii, D iii): Activated carbon towers remove dissolved Acid Emerald by surface adsorption and recycle 92% of factory rinse water. This delivers safe town drinking water (SDG 6) and preserves 85 local jobs, though its $180,000 capital cost and pump energy create a short-term economic limitation paid back in three years.
+Real-World Impacts (Jobs vs. The River: Can Silver Valley Save Both Trout and Jobs?): Model — Silver Valley should require the closed-loop activated carbon filtration retrofit rather than permanently closing the factory. Scientifically, porous activated carbon adsorbs Acid Emerald dye below 1 ppm and recycles 92% of rinse water (supporting SDG 6 clean water and SDG 14 trout habitats). Environmentally this stops toxic spills; socially and economically it protects all 85 worker households (SDG 8) while $180,000 upfront costs are a fair trade-off recovered within 3 years from water savings.. Look for: Explains how activated carbon adsorption / closed-loop filtration solves the dye pollution problem; Identifies specific environmental & health benefits (safe drinking water, silver trout survival); Weighs economic & social trade-offs (85 jobs vs $180,000 retrofit cost paid back in 3 years); Connects clearly to relevant UN Sustainable Development Goals (e.g. SDG 6, 8, 12, or 14).
+
+=== Chapter 7: The Tribunal ===
+Q1 (Sort it, 4m, A i): Cu = Element; NH₄NO₃ = Compound; Acid Emerald = Solution; Silt = Suspension.
+Q2 (Match the graph, 1m, C ii): Exponentially falling curve dropping cleanly from 45 ppm down below 1 ppm.
+Q3 (Answer and reason, 2m, A iii): Rf = 0.65 isolates and identifies Dye Works Acid Emerald independently of any insoluble copper particles.
+Q4 (Calculate, 2m, A ii): (477.5 ÷ 500) × 100 = 95.5% pure distilled water recovered.
+Q5 (Spot the mistake, 2m, A i, A ii): Activated carbon traps dissolved dye molecules onto its porous surface through adsorption, leaving clean water flowing.
+Q6 (Fill the gaps, 4m, A i, D i): filtration · distillation · chromatography · activated carbon
+Q7 (Explain it, 3m, A iii, D i, D ii): Emerald Textile Dye Works discharged Acid Emerald solution at 01:00 AM, proved by chromatogram Rf = 0.65 (matching 5.2/8.0 cm) and 180 m ÷ 36 m/hr plume timing. Rather than closing the plant and cutting 85 jobs, mandating closed-loop activated carbon filtration removes dye via adsorption to restore SDG 6 clean drinking water and silver trout habitats sustainably.
+CER (Final Tribunal Argument: Identify the True Silver River Culprit): Model — Emerald Textile Dye Works poisoned Silver River at 01:00 AM with soluble Acid Emerald dye. First, unlike Construction silt suspension which settled in 20 minutes or Laundry Salt which crystallized out at 14 °C, the green plume showed zero settling and no Tyndall cone (a true solution). Second, paper chromatography measured Rf = 0.65 (5.2 cm ÷ 8.0 cm) matching Dye Works Acid Emerald while ruling out Metal Recycler Coolant (Rf = 0.85), and the 180 m plume travelling at 36 m/hr confirms a 5.0-hour 01:00 AM discharge.. Look for: States unmistakable claim convicting Emerald Textile Dye Works; Cites at least TWO specific quantitative figures with units (e.g. Rf 0.65 vs 0.85, 180 m / 36 m/hr = 5 hr, 14–15 °C solubility); Explains physical/chemical mechanisms clearing all innocent businesses.
+
+=== Open Build Task: Isolate Industrial Sludge ===
+Q1 (Choose the words, 2m, A i): insoluble · clear filtrate
+Q2 (Explain it, 2m, A ii): The electromagnet pulls out magnetic iron filings, whereas copper is non-magnetic and remains unbonded in the mixture until trapped as residue on filter paper.
+
+=== Open Build Task: Village Drinking Remediation Tower ===
+Q1 (Match the graph, 1m, C ii): Turbidity drops sharply through Gravel and Sand down below 2 NTU.
+Q2 (Answer and reason, 2m, A ii, D i): Gravel pre-screening protects fine sand pores from rapid surface clogging.
+
+=== Open Build Task: Closed-Loop Zero-Discharge Dye Plant ===
+Q1 (Spot the mistake, 2m, D ii): Line 2 wastes huge heat energy (~18 kWh); replace multiple boilers with Activated Carbon + RO Reuse Loop (~7 kWh).
+Q2 (Explain it, 2m, D i, D ii): Closed-loop carbon adsorption and RO recycling eliminate river dye spills (advancing SDG 6 clean water) and preserve all 85 factory jobs, trading off modest capital and pump energy (~7 kWh) paid back by water reuse.

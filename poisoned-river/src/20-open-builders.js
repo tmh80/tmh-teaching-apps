@@ -231,12 +231,18 @@
     const W = 460, H = 132;
     const boxes = mods.map((id, idx) => {
       const p = PARTS[id];
-      const w = Math.min(92, Math.floor(420 / Math.max(1, mods.length)) - 8);
+      const w = Math.min(116, Math.floor(424 / Math.max(1, mods.length)) - 8);
       const x = 16 + idx * (w + 10);
+      const words = (p?.name || id).split(' ');
+      const line1 = words[0] || '';
+      const line2 = words.slice(1, 3).join(' ');
+      const fg = (id === 'sand' || id === 'gravel') ? '#0f172a' : '#fff';
+      const sub = (id === 'sand' || id === 'gravel') ? '#334155' : '#e2e8f0';
       return `
-        <rect x="${x}" y="32" width="${w}" height="68" rx="7" fill="${p ? p.color : '#334155'}" stroke="#0f172a" stroke-width="2"/>
-        <text x="${x + w / 2}" y="64" text-anchor="middle" font-size="9.5" font-weight="bold" fill="${id === 'sand' || id === 'gravel' ? '#0f172a' : '#fff'}">${WAB.core.esc((p?.name || id).split(' ').slice(0, 2).join(' '))}</text>
-        <text x="${x + w / 2}" y="84" text-anchor="middle" font-size="8.5" fill="${id === 'sand' || id === 'gravel' ? '#334155' : '#e2e8f0'}">$${p?.cost || 0}</text>`;
+        <rect x="${x}" y="32" width="${w}" height="74" rx="7" fill="${p ? p.color : '#334155'}" stroke="#0f172a" stroke-width="2"/>
+        <text x="${x + w / 2}" y="54" text-anchor="middle" font-size="9.5" font-weight="bold" fill="${fg}">${WAB.core.esc(line1)}</text>
+        ${line2 ? `<text x="${x + w / 2}" y="68" text-anchor="middle" font-size="9" font-weight="bold" fill="${fg}">${WAB.core.esc(line2)}</text>` : ''}
+        <text x="${x + w / 2}" y="88" text-anchor="middle" font-size="8.5" fill="${sub}">$${p?.cost || 0}</text>`;
     }).join('');
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Open lab treatment chain diagram">
       <rect width="${W}" height="${H}" rx="8" fill="#0b1220"/>

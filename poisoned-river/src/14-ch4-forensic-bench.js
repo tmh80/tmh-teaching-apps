@@ -252,8 +252,11 @@
         const ry = baseY - rul * pxPerCm;
         ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(62, ry); ctx.lineTo(448, ry); ctx.stroke();
-        ctx.fillStyle = '#fecaca'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'right';
-        ctx.fillText(`Ruler: ${rul.toFixed(1)} cm`, 444, Math.max(16, ry - 4));
+        const badgeY = Math.max(24, ry - 18);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(280, badgeY, 92, 16);
+        ctx.fillStyle = '#fecaca'; ctx.font = 'bold 9.5px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`Ruler: ${rul.toFixed(1)} cm`, 326, badgeY + 11.5);
       }
       drawChrom(st.runPct, Number(st.rulerCm));
 
