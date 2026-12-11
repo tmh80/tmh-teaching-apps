@@ -126,7 +126,7 @@
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> Dissolving spreads solute particles evenly through a solvent without losing mass. Heating makes water <input type="text" id="c3KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> into gas, leaving salt behind, before cooling condenses pure fresh water droplets.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c3KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! Water evaporates as gas and condenses back to pure liquid.</div>`}
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c3KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Water evaporates as gas and condenses back to pure liquid.</div>`}
           </div>
 
           ${done ? `
@@ -224,14 +224,14 @@
         title: 'Washed-Up Survival Manual — Page 14: Desalination & Recycling',
         intro: 'Read how a solar still separates fresh water from dissolved salt, and how melting lets castaways recycle wax and plastics.',
         paragraphs: [
-          'A solar still cleans seawater using two reversible physical changes: evaporation and condensation. Sunlight warms salty water in a shallow pit so water particles escape into the air as pure water vapour, leaving heavier salt particles behind in salt pans.',
-          'When warm water vapour touches the underside of a cool plastic cover, the vapour cools and condenses into pure liquid drops. A small pebble placed in the middle tilts the cover so drops slide down into a clean catch cup.',
+          'A solar still cleans seawater using two reversible physical changes: evaporation and condensation. Sunlight warms salty water in a lined dark pit so water particles escape into the air as pure water vapour, leaving heavier salt particles behind in salt pans.',
+          'Build it in order: set a clean catch cup in the centre of the lined pit first, then pour seawater carefully around the outside of the cup, seal a clear plastic cover over the pit, and set a small pebble above the cup so condensed fresh water drops drip straight in.',
           'Solid scraps of wax or clean plastic can also be recycled without burning them: gently warm them until they melt, pour into a hollow mould, and wait for cooling to solidify them into useful candles or plugs.'
         ],
         keyPrompt: 'explains how the pure water vapour turns back into drinking droplets.',
         sentences: [
-          'Sunlight warms salty water in a shallow pit so water particles escape into the air.',
-          'When warm water vapour touches the underside of a cool plastic cover, the vapour cools and condenses into pure liquid drops.',
+          'Sunlight warms salty water in a lined dark pit so water particles escape into the air.',
+          'When warm water vapour touches the cool plastic cover, it condenses into fresh drops and drips down the pebble slope into the catch cup.',
           'Gently warm wax scraps until they melt and wait for cooling to solidify them.'
         ],
         keyAnswer: 1,
@@ -259,14 +259,14 @@
         last: 'Collect fresh water',
         steps: [
           'Dig a shallow pit in sunny sand and line it with a waterproof dark sheet.',
-          'Pour seawater into the lined pit around the outside edge.',
-          'Set an empty clean catch cup in the middle above the water level.',
+          'Set an empty clean catch cup in the middle of the lined pit.',
+          'Pour seawater carefully around the outside of the cup (keeping water out of the cup).',
           'Stretch a clear plastic cover tightly over the pit and seal the edges with rocks.',
           'Place one small pebble in the centre of the plastic cover directly above the cup.',
           'Leave in bright sun so water evaporates, condenses under the cover, and drips into the cup.'
         ],
-        model: 'Line dark pit → Pour seawater → Place catch cup → Seal clear cover → Add centre pebble → Collect condensed fresh drops.',
-        feedback: 'First build the dark pit and place the cup before sealing the cover and adding the pebble so drips fall straight into the cup.'
+        model: 'Line dark pit → Set catch cup in centre → Pour seawater around cup → Seal clear cover → Add centre pebble → Collect condensed fresh drops.',
+        feedback: 'Set the empty catch cup in the middle first, then pour seawater around it before sealing the cover and adding the pebble.'
       }, { store, onUpdate: updateDone });
 
       updateDone();
@@ -392,7 +392,7 @@
         type: 'mcq',
         dir: 'model-to-scenario',
         obj: ['Di', 'Aii'],
-        prompt: 'Islanders melt washed-up plastic bottle caps in a metal tin and pour them into a boat-plug mould. Why does this recycling method work?',
+        prompt: 'Islanders melt washed-up plastic bottle caps in a metal container and pour them into a boat-plug mould. Why does this recycling method work?',
         options: [
           'Melting is a physical change, so cooling turns the liquid back into solid plastic.',
           'Melting destroys the old plastic particles and invents brand-new wood particles.',

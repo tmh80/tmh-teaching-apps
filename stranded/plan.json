@@ -114,7 +114,7 @@
           "reasons": [
             "Heating always destroys old substances and makes new ones",
             "Melting only changes state, while burning forms new ash and smoke",
-            "Cooling any hot material puts its original particles back together"
+            "Cooling any hot material always turns it back into what it started as"
           ],
           "reasonIdx": 1,
           "model": "Leo is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).",
@@ -575,7 +575,7 @@
             "Di",
             "Aii"
           ],
-          "prompt": "Islanders melt washed-up plastic bottle caps in a metal tin and pour them into a boat-plug mould. Why does this recycling method work?",
+          "prompt": "Islanders melt washed-up plastic bottle caps in a metal container and pour them into a boat-plug mould. Why does this recycling method work?",
           "options": [
             "Melting is a physical change, so cooling turns the liquid back into solid plastic.",
             "Melting destroys the old plastic particles and invents brand-new wood particles.",
@@ -1332,7 +1332,7 @@
             "Ci",
             "Aii"
           ],
-          "prompt": "Use your calculator to calculate the mean volume evaporated across three repeat trials: <strong>26 mL</strong>, <strong>29 mL</strong>, and <strong>26 mL</strong>.",
+          "prompt": "Use your calculator to calculate the average (mean) volume evaporated across three repeat trials: <strong>26 mL</strong>, <strong>29 mL</strong>, and <strong>26 mL</strong>.",
           "answer": 27,
           "tol": 0.1,
           "units": [
@@ -1460,7 +1460,7 @@
           ],
           "items": [
             {
-              "text": "Melting wax scraps in a warm tin to make a new candle",
+              "text": "Melting wax scraps in a warm metal pot to make a new candle",
               "group": 0
             },
             {

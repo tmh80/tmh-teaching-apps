@@ -155,7 +155,7 @@
               <label>1. Egg heated above 65 °C — what permanent change did you see?
                 <input type="text" data-c4obs="egg" value="${esc(st.obs.egg)}" placeholder="e.g. turned solid white (new mesh)" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
-              <label>2. Driftwood at 220 °C — what clues show a chemical reaction happened?
+              <label>2. Driftwood at 220 °C (burning / combustion with oxygen) — what clues show a chemical reaction happened?
                 <input type="text" data-c4obs="wood" value="${esc(st.obs.wood)}" placeholder="e.g. ash, smoke gas, heat and light" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>3. Wet iron knife in sea air — how do you stop orange rust forming?
@@ -166,8 +166,8 @@
           </div>
 
           <div class="sh-key-idea">
-            <div><strong>Key Idea:</strong> Signs like a permanent colour change, smoke or gas bubbles, heat/light, and flaky rust show a <input type="text" id="c4KeyInp" value="${esc(st.keyGap)}" placeholder="type key words..." style="width:160px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> because reactants rearrange into brand-new products.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c4KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! Those clues signal a <strong>chemical change</strong>.</div>`}
+            <div><strong>Key Idea:</strong> Signs like a permanent colour change, smoke or gas bubbles, heat/light during burning (combustion), and flaky rust show a <input type="text" id="c4KeyInp" value="${esc(st.keyGap)}" placeholder="type key words..." style="width:160px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> because reactants rearrange into brand-new products.</div>
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c4KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Those clues signal a <strong>chemical change</strong>.</div>`}
           </div>
 
           ${done ? `
@@ -332,7 +332,7 @@
                 <label class="sh-card" style="margin:0"><strong>2. Fuel & Oxygen Setup:</strong>
                   <select id="c4bFuel" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose fuel setup --</option>
-                    <option value="dry_airflow" ${st.fuel === 'dry_airflow' ? 'selected' : ''}>Teepee of dry driftwood sticks with air gaps for oxygen</option>
+                    <option value="dry_airflow" ${st.fuel === 'dry_airflow' ? 'selected' : ''}>Cone-shaped stack (tent shape) of dry driftwood sticks with air gaps for oxygen</option>
                     <option value="wet_smother" ${st.fuel === 'wet_smother' ? 'selected' : ''}>Wet driftwood buried completely under sand (no oxygen)</option>
                   </select>
                 </label>

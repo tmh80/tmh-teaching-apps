@@ -417,7 +417,7 @@
 
       const fbHtml = st.locked && q.type !== 'explain' ? `
         <div class="q-fb ${st.earned === maxPts ? 'good' : 'bad'}">
-          <strong>${st.earned === maxPts ? 'Spot on!' : 'Not quite — check why:'}</strong> ${esc(q.feedback || q.model || '')}
+          <strong>${st.earned === maxPts ? 'Correct!' : 'Not quite — check why:'}</strong> ${esc(q.feedback || q.model || '')}
         </div>` : '';
 
       card.className = 'q-card' + (st.locked ? ' done' : '');
@@ -431,7 +431,7 @@
         ${inner}
         ${sureHtml}
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px">
-          <span style="font-size:.82rem;color:var(--muted)">${st.locked ? 'Answer locked.' : 'You get one go, so check your answer carefully before pressing Check.'}</span>
+          <span style="font-size:.82rem;color:var(--muted)">${st.locked ? 'Answer locked.' : 'You get one try, so check your answer carefully before pressing Check.'}</span>
           ${!st.locked ? `<button type="button" class="btn primary mini" id="qCheck-${q.id}">Check answer</button>` : (q.type === 'explain' ? `<button type="button" class="btn mini" id="qEdit-${q.id}">Edit my answer</button>` : '')}
         </div>
         ${fbHtml}`;

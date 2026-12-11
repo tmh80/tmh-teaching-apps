@@ -18,7 +18,7 @@
       prompt: 'How should Maya get clean drinking water from this seawater jug?',
       choices: [
         { label: 'Heat gently in the Solar Still (90–100 °C) so water evaporates and condenses on the cool lid.', ok: true, dW: 28, dF: 0, dE: -8, msg: 'Fresh water separated! Pure water evaporated and condensed while salt stayed behind.' },
-        { label: 'Drink the salty seawater straight from the jug to save time.', ok: false, dW: -16, dF: 0, dE: -5, msg: 'Oof! High salt pulls water out of your body cells. Always separate salt first!' },
+        { label: 'Drink the salty seawater straight from the jug to save time.', ok: false, dW: -16, dF: 0, dE: -5, msg: 'Warning: high salt pulls water out of your body cells. Always separate salt first!' },
         { label: 'Put the sealed plastic jug straight into 240 °C campfire flames.', ok: false, dW: -5, dF: 0, dE: -10, msg: 'Overheating plastic melts the bottle and spills the water!' }
       ]
     },
@@ -39,7 +39,7 @@
       prompt: 'You found scrap candle wax and dry sticks. How can you make a rainproof camp lantern?',
       choices: [
         { label: 'Melt wax at 60 °C and pour into a hollow mould to solidify around a wick (reversible physical change).', ok: true, dW: 0, dF: 0, dE: 22, msg: 'Warm lantern glow restored! Melting and cooling wax is a reversible physical change.' },
-        { label: 'Submerge the dry kindling in ocean water so it cools down.', ok: false, dW: 0, dF: 0, dE: -10, msg: 'Wet wood cannot catch a spark easily — keep fuel dry!' }
+        { label: 'Submerge the dry sticks in ocean water so they cool down.', ok: false, dW: 0, dF: 0, dE: -10, msg: 'Wet wood cannot catch a spark easily — keep fuel dry!' }
       ]
     },
     citrus: {
@@ -83,7 +83,7 @@
       ]
     },
     flour_soda: {
-      name: 'Flour & Baking Soda Tin',
+      name: 'Flour & Baking Soda Can',
       sprite: 'flour_soda',
       minCh: 5,
       prompt: 'Unlocked by Clay Oven! Make light, fluffy island bread.',
@@ -361,11 +361,11 @@
       title: 'Build a Rust-Free Tool Rack',
       minutes: 12,
       goal: 'Protect iron camp tools from reacting with saltwater and oxygen.',
-      brief: 'Inspect Iron Knife (Fe), turn Dry Shelter Protection ON, and verify zero iron particles turn into orange rust after running.',
+      brief: 'Choose Iron Knife in Air, turn Dry Shelter Shield ON, and press Run until zero iron particles turn into orange rust.',
       vocab: ['rust', 'iron', 'oxygen', 'chemical change'],
       rubric: [['Protects iron from water/salt', 2], ['Explains rusting as chemical reaction', 2]],
-      modelBuild: 'Iron Knife + Dry Shelter Protection ON + Salt Spray OFF → 0 rusted particles.',
-      exampleResults: 'Dry Shelter ON · Rust count: 0 after 60 simulation steps.',
+      modelBuild: 'Iron Knife in Air + Dry Shelter Shield ON + Run → 0 rusted particles.',
+      exampleResults: 'Dry Shelter Shield ON · Rust count: 0 after running simulation.',
       questions: [
         {
           id: 'wb_rust_q1',
@@ -380,9 +380,9 @@
       ],
       checkFn(cfg, st) {
         return [
-          { label: 'Inspecting Iron Knife', ok: cfg.sub === 'iron_rust' },
-          { label: 'Dry Shelter Protection ON', ok: !!cfg.dry },
-          { label: 'Zero rust particles formed', ok: (st.rustCount || 0) === 0 }
+          { label: 'Inspecting Iron Knife in Air', ok: cfg.sub === 'iron_rust' },
+          { label: 'Dry Shelter Shield ON', ok: !!cfg.dry },
+          { label: 'Zero rust particles after running', ok: !!st.hasRun && (st.rustCount || 0) === 0 }
         ];
       }
     },
@@ -391,10 +391,10 @@
       title: 'Make High-Rising Island Bread Mix',
       minutes: 15,
       goal: 'Trigger a room-temperature gas reaction between baking soda and lime juice.',
-      brief: 'Load Baking Soda + Lime Juice, trigger the reaction between 20–35 °C, and observe CO₂ gas bubbles lifting the mixture.',
+      brief: 'Load Baking Soda + Lime Juice, set temperature between 20–35 °C, press Run & Mix / React, and observe CO₂ gas bubbles lifting the mixture.',
       vocab: ['carbon dioxide', 'chemical reaction', 'gas', 'irreversible'],
       rubric: [['Triggers CO₂ gas reaction cleanly', 2], ['Explains why bubbles are not boiling', 2]],
-      modelBuild: 'Baking Soda + Lime Juice + Trigger Reaction at 24 °C → steady CO₂ gas bubbles without boiling.',
+      modelBuild: 'Baking Soda + Lime Juice + Run & Mix / React at room temperature (20–35 °C) → steady CO₂ gas bubbles without boiling.',
       exampleResults: 'Temp 24 °C · Reaction triggered: Yes · CO₂ bubbles rising.',
       questions: [
         {
@@ -402,32 +402,42 @@
           type: 'explain',
           obj: ['Aii', 'Aiii'],
           prompt: 'Explain how you know the bubbles in your bowl come from a chemical reaction rather than boiling.',
-          words: ['carbon dioxide', 'chemical reaction', '24 °C', 'boiling'],
+          words: ['carbon dioxide', 'chemical reaction', 'room temperature', 'boiling'],
           minWords: 10,
-          model: 'The mixture is only at 24 °C (far below boiling), so the bubbles are brand-new carbon dioxide gas produced by a chemical reaction.',
-          checklist: ['Notes low temperature below boiling', 'Identifies CO₂ gas from chemical reaction']
+          model: 'The mixture is only at room temperature (far below boiling), so the bubbles are brand-new carbon dioxide gas produced by a chemical reaction.',
+          checklist: ['Notes low room temperature below boiling', 'Identifies CO₂ gas from chemical reaction']
         }
       ],
       checkFn(cfg, st) {
         return [
           { label: 'Substance is Baking Soda + Lime Juice', ok: cfg.sub === 'baking_soda_acid' },
           { label: 'Mixed / reaction triggered', ok: !!st.reacted },
-          { label: 'Temperature below boiling (< 95 °C)', ok: cfg.temp < 95 }
+          { label: 'Temperature in room range (20–35 °C)', ok: cfg.temp >= 20 && cfg.temp <= 35 }
         ];
       }
     }
   ];
 
   function getBuildSections() {
-    return BUILD_TASKS.map(t => ({
-      id: t.id,
-      title: `Open Build Task: ${t.title}`,
-      minutes: t.minutes,
-      goal: t.goal,
-      vocab: t.vocab,
-      steps: ['Build apparatus', 'Pass live checks', 'Answer build question'],
-      questions: t.questions
-    }));
+    const { esc } = WAB.core;
+    return BUILD_TASKS.map(t => {
+      const checks = t.checkFn({}, {});
+      return {
+        id: t.id,
+        title: `Open Build Task: ${t.title}`,
+        minutes: t.minutes,
+        goal: t.goal,
+        vocab: t.vocab,
+        steps: ['Build apparatus', 'Pass live checks', 'Answer build question'],
+        questions: t.questions,
+        extraBlocks: [{
+          title: `Build Task Snapshot & Live Checks (${t.title})`,
+          studentHTML: `<p>${esc(t.brief)}</p><ul>${checks.map(c => `<li>☐ ${esc(c.label)}</li>`).join('')}</ul>`,
+          blankHTML: `<p>${esc(t.brief)}</p><div style="height:140px;border:1.5px dashed #889;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#666">Draw or paste your particle build screenshot here</div><ul>${checks.map(c => `<li>☐ ${esc(c.label)}</li>`).join('')}</ul>`,
+          keyHTML: `<div style="color:var(--good)"><strong>Model Build:</strong> ${esc(t.modelBuild)}<br><strong>Example Results:</strong> ${esc(t.exampleResults)}</div>`
+        }]
+      };
+    });
   }
 
   function renderWorkbench(host, ctx) {
@@ -526,8 +536,9 @@
       });
       onCleanup && onCleanup(() => engine && engine.destroy());
 
+      let hasRun = false;
       function updateLiveChecks() {
-        const st = engine ? engine.getState() : {};
+        const st = engine ? { ...engine.getState(), hasRun } : { hasRun };
         const checks = task.checkFn(wbCfg, st);
         const h = host.querySelector('#wbChecksHost');
         if (h) h.innerHTML = checks.map(c => `<span class="sh-pill ${c.ok ? 'done' : 'todo'}">${c.ok ? '✓' : '○'} ${esc(c.label)}</span>`).join('');
@@ -550,12 +561,13 @@
       host.querySelector('#wbCondChk').addEventListener('change', e => { wbCfg.condenser = e.target.checked; store.set('workbench.cfg', wbCfg); engine.setCondenser(wbCfg.condenser); updateLiveChecks(); });
       host.querySelector('#wbDryChk').addEventListener('change', e => { wbCfg.dry = e.target.checked; store.set('workbench.cfg', wbCfg); engine.setDry(wbCfg.dry); updateLiveChecks(); });
       host.querySelector('#wbRunStep').addEventListener('click', () => {
+        hasRun = true;
         if (wbCfg.sub === 'baking_soda_acid') engine.triggerReaction();
         for (let i = 0; i < 140; i++) engine.step(0.05);
         updateLiveChecks();
         toast('Workbench run updated!', 'good');
       });
-      host.querySelector('#wbResetBtn').addEventListener('click', () => { engine.reset(); updateLiveChecks(); });
+      host.querySelector('#wbResetBtn').addEventListener('click', () => { hasRun = false; engine.reset(); updateLiveChecks(); });
       host.querySelector('#wbSheetBtn').addEventListener('click', () => openBuildSheet(task, 'student'));
     }
     draw();

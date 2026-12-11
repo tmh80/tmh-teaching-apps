@@ -226,21 +226,21 @@
         xLabel: 'Heating time (min)',
         yLabel: 'Temperature (°C)',
         xTicks: ['0', '2', '4', '6', '8', '10'],
-        yTicks: ['-10', '0', '50', '100', '120'],
-        points: [[0, 0.0], [0.15, 0.12], [0.35, 0.12], [0.55, 0.52], [0.70, 0.85], [0.88, 0.85], [1.0, 0.98]],
-        alt: 'Heating curve of water showing flat plateaus at 0 °C and 100 °C'
+        yTicks: ['-20', '0', '20', '40', '60', '80', '100', '120'],
+        points: [[0, 10 / 140], [0.2, 20 / 140], [0.4, 20 / 140], [0.6, 72 / 140], [0.8, 120 / 140], [1.0, 120 / 140]],
+        alt: 'Heating curve of water showing flat plateaus at 0 °C (melting point) and 100 °C (boiling point)'
       });
 
       host.innerHTML = `
         <div class="wood-panel">
           <div class="wood-head"><span>📈 Skill Activity: Reading a Heating Curve</span></div>
           <div class="wood-body">
-            <p>Maya heated a cup of crushed ice over steady embers and measured the temperature every 2 minutes.</p>
+            <p>Maya heated a cup of crushed ice over steady embers and measured the temperature every 2 minutes. Notice the flat temperature plateaus at the <strong>melting point</strong> (0 °C) and <strong>boiling point</strong> (100 °C)!</p>
             <div class="bench-grid">
               <div>
                 <div class="sh-data-table-wrap">
                   <table class="sh-data-table">
-                    <caption>Heating pure water from ice to steam</caption>
+                    <caption>Heating pure water from ice to steam (melting point 0 °C, boiling point 100 °C)</caption>
                     <thead><tr><th>Time (min)</th><th>Temp (°C)</th><th>What Maya saw</th></tr></thead>
                     <tbody>
                       <tr><td>0</td><td>-10</td><td>Solid ice</td></tr>
@@ -271,7 +271,7 @@
           picks: [
             [['−10 °C', '0 °C', '100 °C'], 1],
             [['freezing', 'melting', 'boiling'], 2],
-            [['making particles swell bigger', 'separating particles into steam', 'destroying water molecules'], 1]
+            [['making particles swell bigger', 'separating particles into steam', 'destroying water particles'], 1]
           ],
           model: '0 °C; boiling; separating particles into steam.',
           feedback: 'Flat plateaus happen at the melting point (0 °C) and boiling point (100 °C) because heat energy breaks attractions between particles instead of raising temperature.'

@@ -347,8 +347,8 @@
       return [
         li(e.type, 'Graph type chosen'),
         li(e.title, 'Graph has a title'),
-        li(e.xl, g.type === 'bar' ? 'x-axis has a label' : 'x-axis label includes units in brackets e.g. (min)'),
-        li(e.yl, 'y-axis label includes units in brackets e.g. (°C)'),
+        li(e.xl, g.type === 'bar' ? 'x-axis has a label' : 'x-axis label includes units in parentheses ( ) e.g. (min)'),
+        li(e.yl, 'y-axis label includes units in parentheses ( ) e.g. (°C)'),
         li(e.valid && e.fits && e.total > 0, 'All data fits on the axes'),
         li(e.total > 0 && e.placed === e.total, `All data plotted (${e.placed} of ${e.total})`),
         li(e.total > 0 && e.accurate === e.total, 'Every point/bar is accurate (green ring)')

@@ -477,7 +477,7 @@ body.journal-open .sh-main { margin-right: 0; }
 .gm-checklist li.no { color: var(--muted); }
 
 @media print {
-  body { background: #fff !important; color: #111 !important; }
+  html, body { background: #fff !important; color: #111 !important; }
   body[data-ws="1"] > *:not(.ws-overlay) { display: none !important; }
   .ws-overlay { position: static; background: #fff; padding: 0; overflow: visible; }
   .ws-bar, .sh-calc-fab, .sh-toast, .sh-gloss-pop, .no-print { display: none !important; }
@@ -776,6 +776,13 @@ html[data-theme="dark"] .sh-pill.todo {
 .q-card, .q-card *, .parchment-box, .lit-textarea, .sh-data-table, .sh-key-idea, .sh-speech,
 .ws-sheet, .ws-sheet * {
   font-family: var(--f-body);
+}
+html[data-theme="dark"] .ws-sheet,
+html[data-theme="dark"] .ws-sheet .sh-data-table,
+html[data-theme="dark"] .ws-sheet .sh-data-table td {
+  background: #fff !important;
+  color: #111 !important;
+  border-color: #ccd !important;
 }
 .sh-data-table td, input[type="number"], .sh-calc-disp {
   font-family: var(--f-num);
@@ -2222,7 +2229,7 @@ window.__WAB_TEST_MODE = true;
 
       const fbHtml = st.locked && q.type !== 'explain' ? `
         <div class="q-fb ${st.earned === maxPts ? 'good' : 'bad'}">
-          <strong>${st.earned === maxPts ? 'Spot on!' : 'Not quite — check why:'}</strong> ${esc(q.feedback || q.model || '')}
+          <strong>${st.earned === maxPts ? 'Correct!' : 'Not quite — check why:'}</strong> ${esc(q.feedback || q.model || '')}
         </div>` : '';
 
       card.className = 'q-card' + (st.locked ? ' done' : '');
@@ -2236,7 +2243,7 @@ window.__WAB_TEST_MODE = true;
         ${inner}
         ${sureHtml}
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px">
-          <span style="font-size:.82rem;color:var(--muted)">${st.locked ? 'Answer locked.' : 'You get one go, so check your answer carefully before pressing Check.'}</span>
+          <span style="font-size:.82rem;color:var(--muted)">${st.locked ? 'Answer locked.' : 'You get one try, so check your answer carefully before pressing Check.'}</span>
           ${!st.locked ? `<button type="button" class="btn primary mini" id="qCheck-${q.id}">Check answer</button>` : (q.type === 'explain' ? `<button type="button" class="btn mini" id="qEdit-${q.id}">Edit my answer</button>` : '')}
         </div>
         ${fbHtml}`;
@@ -2508,7 +2515,7 @@ window.__WAB_TEST_MODE = true;
             </ul>
           </div>` : `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <span style="font-size:.84rem;color:var(--muted)">You get one go — check every sentence carefully before pressing Check.</span>
+            <span style="font-size:.84rem;color:var(--muted)">You get one try — check every sentence carefully before pressing Check.</span>
             <button type="button" class="btn primary mini" id="litCheckMark">Check my marking</button>
           </div>`}
       `;
@@ -2601,7 +2608,7 @@ window.__WAB_TEST_MODE = true;
                 </button>`;
               }).join('')}
             </div>
-            ${state.critLocked ? `<div class="q-fb ${state.critChoice === cfg.critique.strongIdx ? 'good' : 'bad'}"><strong>${state.critChoice === cfg.critique.strongIdx ? 'Good eye!' : 'Look closely:'}</strong> ${esc(cfg.critique.why)}</div>`
+            ${state.critLocked ? `<div class="q-fb ${state.critChoice === cfg.critique.strongIdx ? 'good' : 'bad'}"><strong>${state.critChoice === cfg.critique.strongIdx ? 'Nice catch!' : 'Look closely:'}</strong> ${esc(cfg.critique.why)}</div>`
               : `<button type="button" class="btn primary mini" id="cerCritCheck">Check choice</button>`}
           </div>` : ''}
 
@@ -2658,9 +2665,9 @@ window.__WAB_TEST_MODE = true;
         markTitle: cfg.markTitle || 'Take apart a sample CER paragraph',
         markInstruction: cfg.markInstruction || 'Pick a label below, then tap each sentence to show its job.',
         labels: cfg.labels || [
-          { id: 'claim', name: 'Answers the question', revealName: 'Claim', bg: 'var(--hl-claim)', border: 'var(--hl-claim-b)' },
-          { id: 'evidence', name: 'Gives the numbers', revealName: 'Evidence', bg: 'var(--hl-ev)', border: 'var(--hl-ev-b)' },
-          { id: 'reasoning', name: 'Explains why', revealName: 'Reasoning', bg: 'var(--hl-reas)', border: 'var(--hl-reas-b)' }
+          { id: 'claim', name: 'Claim — answers the question', revealName: 'Claim', bg: 'var(--hl-claim)', border: 'var(--hl-claim-b)' },
+          { id: 'evidence', name: 'Evidence — data or observations', revealName: 'Evidence', bg: 'var(--hl-ev)', border: 'var(--hl-ev-b)' },
+          { id: 'reasoning', name: 'Reasoning — explains why', revealName: 'Reasoning', bg: 'var(--hl-reas)', border: 'var(--hl-reas-b)' }
         ],
         sentences: cfg.sentences,
         keyIdeaAfter: cfg.keyIdeaAfter || 'Claim, Evidence, Reasoning — Say it, show it, explain it.'
@@ -3052,10 +3059,11 @@ window.__WAB_TEST_MODE = true;
         body = `<div style="margin:4px 0">
           ${initPerm.map((origIdx, li) => `<div><strong>${String.fromCharCode(65 + li)}.</strong> ${esc(steps[origIdx])}</div>`).join('')}
           <div style="margin-top:6px"><strong>Order:</strong> ${steps.map((_, pos) => {
+            const ord = ['1st', '2nd', '3rd'][pos] || `${pos + 1}th`;
             const val = mode === 'blank' ? '___'
               : mode === 'key' ? `<strong style="color:var(--good)">${letterOf(pos)}</strong>`
               : `<span class="ws-blue">${stuPerm ? letterOf(stuPerm[pos]) : '___'}</span>`;
-            return `${pos + 1}st: ${val}`;
+            return `${ord}: ${val}`;
           }).join(' &nbsp; ')}</div>
         </div>`;
       } else if (q.type === 'reason') {
@@ -3582,7 +3590,7 @@ window.__WAB_TEST_MODE = true;
       legend: [['#f1f5f9', 'Baking soda'], ['#84cc16', 'Lime acid'], ['#38bdf8', 'CO₂ gas bubble']],
       describe(T, st) {
         if (st.reacted) return { phase: 'Fizzing Reaction (CO₂ Gas)', change: 'Chemical · Irreversible', note: 'Particles rearranged into new substances and rising carbon dioxide gas bubbles!' };
-        return { phase: 'Unmixed Reactants', change: 'Ready to mix', note: 'Mix or warm the baking soda and lime juice to trigger a chemical change.' };
+        return { phase: 'Unmixed Reactants', change: 'Ready to mix', note: 'Press Mix / React to mix the baking soda and lime juice and trigger a chemical change.' };
       }
     },
     iron_rust: {
@@ -4533,8 +4541,8 @@ window.__WAB_TEST_MODE = true;
       return [
         li(e.type, 'Graph type chosen'),
         li(e.title, 'Graph has a title'),
-        li(e.xl, g.type === 'bar' ? 'x-axis has a label' : 'x-axis label includes units in brackets e.g. (min)'),
-        li(e.yl, 'y-axis label includes units in brackets e.g. (°C)'),
+        li(e.xl, g.type === 'bar' ? 'x-axis has a label' : 'x-axis label includes units in parentheses ( ) e.g. (min)'),
+        li(e.yl, 'y-axis label includes units in parentheses ( ) e.g. (°C)'),
         li(e.valid && e.fits && e.total > 0, 'All data fits on the axes'),
         li(e.total > 0 && e.placed === e.total, `All data plotted (${e.placed} of ${e.total})`),
         li(e.total > 0 && e.accurate === e.total, 'Every point/bar is accurate (green ring)')
@@ -5272,10 +5280,13 @@ window.__WAB_TEST_MODE = true;
     'particle theory': 'The scientific model explaining that all matter is made of tiny moving particles with spaces between them.',
     'vibrate': 'To shake back and forth in place, like particles locked inside a solid.',
     'melt': 'When a solid warms up enough for its particles to break out of fixed rows and slide as a liquid.',
+    'melting point': 'The exact temperature at which a solid melts into a liquid (0 °C for pure water ice).',
     'freeze': 'When a liquid cools down so its particles slow down and lock back into a solid.',
     'evaporate': 'When particles at the surface of a liquid escape into the air as a gas.',
     'condense': 'When a gas cools down and turns back into liquid droplets on a cooler surface.',
     'boil': 'When a liquid is hot enough that gas bubbles form right through the whole liquid (100 °C for pure water).',
+    'boiling point': 'The exact temperature at which bubbles boil throughout a liquid (100 °C for pure water).',
+    'mean': 'Another word for average: add up all your repeat trial measurements and divide by how many trials you ran.',
     'heating curve': 'A temperature-versus-time graph showing how a substance warms up and stays flat during melting or boiling.',
     'plateau': 'A flat horizontal section on a heating curve where heat energy breaks bonds between particles instead of raising temperature.',
     'heat energy': 'Thermal energy added to or removed from matter that changes how fast its particles move.',
@@ -5649,13 +5660,13 @@ window.__WAB_TEST_MODE = true;
           ${bank ? `<div class="q-words">${cfg.words.map(w => `<span class="q-wchip">${esc(w)}</span>`).join('')}</div>` : `<p style="font-size:.86rem;color:var(--muted)"><em>Challenge: write your full prediction from your own science ideas (no word bank!).</em></p>`}
           <div style="display:grid;gap:8px;margin:10px 0">
             <label><strong>If</strong> (what you change — independent variable):
-              <input type="text" data-hf="ifPart" value="${esc(st.ifPart)}" placeholder="e.g. I increase the dish surface area..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+              <input type="text" data-hf="ifPart" value="${esc(st.ifPart)}" placeholder="${bank ? 'e.g. I increase the dish surface area...' : 'Write what you will change...'}" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
             </label>
             <label><strong>then</strong> (what happens to what you measure — dependent variable):
-              <input type="text" data-hf="thenPart" value="${esc(st.thenPart)}" placeholder="e.g. more water will evaporate in 5 minutes..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+              <input type="text" data-hf="thenPart" value="${esc(st.thenPart)}" placeholder="${bank ? 'e.g. more water will evaporate in 10 minutes...' : 'Write what will happen to your measurement...'}" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
             </label>
             <label><strong>because</strong> (science rule using particles):
-              <textarea data-hf="becausePart" class="lit-textarea" style="min-height:72px;margin-top:3px" placeholder="e.g. more surface water particles are exposed to the air and can escape...">${esc(st.becausePart)}</textarea>
+              <textarea data-hf="becausePart" class="lit-textarea" style="min-height:72px;margin-top:3px" placeholder="${bank ? 'e.g. more surface water particles are exposed to the air and can escape...' : 'Explain your prediction using particle ideas...'}">${esc(st.becausePart)}</textarea>
             </label>
           </div>
           <button type="button" class="btn primary mini" id="hypCheck">Check & compare my prediction</button>
@@ -5786,7 +5797,7 @@ window.__WAB_TEST_MODE = true;
           </div>
           <p>${esc(cfg.prompt)}</p>
           <div class="q-words">${(cfg.words || ['control variable', 'fair test', 'accurate', 'repeat']).map(w => `<span class="q-wchip">${esc(w)}</span>`).join('')}</div>
-          <label style="display:block;margin-top:8px"><strong>1. One limitation (what made this test tricky or less accurate):</strong>
+          <label style="display:block;margin-top:8px"><strong>1. One limitation (what made this test harder or less accurate):</strong>
             <textarea data-ev="limitation" class="lit-textarea" style="min-height:70px;margin-top:4px" placeholder="e.g. A sudden sea breeze blew over some dishes faster than others...">${esc(st.limitation)}</textarea>
           </label>
           <label style="display:block;margin-top:8px"><strong>2. One improvement (how to fix it next time):</strong>
@@ -5851,6 +5862,7 @@ window.__WAB_TEST_MODE = true;
             <input type="number" id="lensTempNum" min="-20" max="220" value="22" style="width:74px;padding:4px 6px;border:1.5px solid var(--line);border-radius:7px">
           </div>
           <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn primary mini" id="lensMixBtn" style="display:none">⚗️ Mix / React</button>
             <button type="button" class="btn mini" id="lensPauseBtn">⏸ Pause</button>
             <button type="button" class="btn mini" id="lensResetBtn">↻ Reset</button>
           </div>
@@ -5863,6 +5875,7 @@ window.__WAB_TEST_MODE = true;
     const cv = lensLayer.querySelector('#lensCanvas');
     const rEl = lensLayer.querySelector('#lensTempRange');
     const nEl = lensLayer.querySelector('#lensTempNum');
+    const mixBtn = lensLayer.querySelector('#lensMixBtn');
     const noteEl = lensLayer.querySelector('#lensNote');
 
     function syncControls(st) {
@@ -5870,6 +5883,7 @@ window.__WAB_TEST_MODE = true;
       rEl.min = sp.minTemp; rEl.max = sp.maxTemp;
       nEl.min = sp.minTemp; nEl.max = sp.maxTemp;
       rEl.value = st.temp; nEl.value = st.temp;
+      if (mixBtn) mixBtn.style.display = st.substance === 'baking_soda_acid' ? 'inline-flex' : 'none';
       noteEl.textContent = st.description?.note || '';
     }
 
@@ -5882,6 +5896,10 @@ window.__WAB_TEST_MODE = true;
 
     lensLayer.querySelector('#lensSubSel').addEventListener('change', e => {
       lensEngine.setSubstance(e.target.value);
+      syncControls(lensEngine.getState());
+    });
+    mixBtn?.addEventListener('click', () => {
+      lensEngine.triggerReaction();
       syncControls(lensEngine.getState());
     });
     rEl.addEventListener('input', () => {
@@ -6049,10 +6067,11 @@ window.__WAB_TEST_MODE = true;
                   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
                     <button type="button" class="btn mini ${cond === 'shade' ? 'primary' : ''}" data-c1cond="shade">🌴 Cool Shade (20 °C)</button>
                     <button type="button" class="btn mini ${cond === 'sun' ? 'primary' : ''}" data-c1cond="sun">☀️ Hot Beach Sun (38 °C)</button>
-                    <button type="button" class="btn mini ${cond === 'sparks' ? 'primary' : ''}" data-c1cond="sparks">🔥 Fire Sparks (220 °C)</button>
+                    ${item === 'chocolate' ? `<button type="button" class="btn mini" disabled title="Use Sun or Shade for chocolate">🔥 Fire Sparks (not needed for chocolate)</button>`
+                      : `<button type="button" class="btn mini ${cond === 'sparks' ? 'primary' : ''}" data-c1cond="sparks">🔥 Fire Sparks (220 °C)</button>`}
                   </div>
                   <button type="button" class="btn primary" id="c1RunTest">▶ Test Item & Save to Journal</button>
-                  <div id="c1TestResult" class="q-fb info" style="margin-top:10px">Pick an item and condition, then press <strong>Test Item</strong>.</div>
+                  <div id="c1TestResult" class="q-fb info" style="margin-top:10px">Test <strong>Chocolate</strong> (Shade vs Sun), <strong>Seawater</strong> (220 °C Sparks), and <strong>Driftwood</strong> (220 °C Sparks), then press <strong>Test Item</strong>.</div>
                 </div>
                 <div>
                   <canvas id="c1BenchCanvas" class="bench-canvas" width="440" height="280"></canvas>
@@ -6083,7 +6102,7 @@ window.__WAB_TEST_MODE = true;
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> A <strong>physical change</strong> (like melting or evaporating) changes how matter looks or flows without making a new substance, so it is often <strong>reversible</strong>. A <strong>chemical change</strong> (like burning) makes new substances and is <input type="text" id="c1KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}>.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c1KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! Chemical changes are <strong>irreversible</strong>.</div>`}
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c1KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Chemical changes are <strong>irreversible</strong>.</div>`}
           </div>
 
           ${done ? `
@@ -6111,6 +6130,7 @@ window.__WAB_TEST_MODE = true;
         host.querySelectorAll('[data-c1cond]').forEach(b => b.addEventListener('click', () => { cond = b.dataset.c1cond; renderBench(); }));
 
         host.querySelector('#c1RunTest')?.addEventListener('click', () => {
+          const wasDone = done;
           const temp = cond === 'shade' ? 20 : cond === 'sun' ? 38 : (item === 'seawater' ? 105 : 220);
           engine.setSubstance(subMap[item], temp);
           for (let i = 0; i < 40; i++) engine.step(0.04);
@@ -6119,17 +6139,23 @@ window.__WAB_TEST_MODE = true;
 
           let msg = '';
           if (item === 'chocolate') {
-            msg = cond === 'shade' ? 'In cool 20 °C shade, chocolate stays a solid bar.' : cond === 'sun' ? 'At 38 °C in the sun, chocolate melts into a thick liquid — and cooling it in shade turns it solid again (reversible!).' : 'Over 220 °C sparks, chocolate overheats and chars!';
+            msg = cond === 'shade' ? 'In cool 20 °C shade, chocolate stays a solid bar.' : 'At 38 °C in the sun, chocolate melts into a thick liquid — and cooling it in shade turns it solid again (reversible!).';
           } else if (item === 'seawater') {
-            msg = cond === 'sparks' ? 'Boiling seawater turns water into steam gas, leaving solid white salt crystals behind.' : 'At 20–38 °C seawater stays a liquid mixture; warm sun slowly evaporates surface water.';
+            msg = cond === 'sparks' ? 'Boiling seawater turns water into steam gas, leaving solid white salt crystals behind.' : 'At 20–38 °C seawater stays a liquid mixture; try Fire Sparks (105 °C) to separate salt!';
           } else {
-            msg = cond === 'sparks' ? 'At 220 °C, driftwood burns into grey ash, smoke, and heat — an irreversible chemical change!' : 'In shade or warm sun, driftwood stays a solid log.';
+            msg = cond === 'sparks' ? 'At 220 °C, driftwood burns into grey ash, smoke, and heat — an irreversible chemical change!' : 'In shade or warm sun, driftwood stays a solid log. Try Fire Sparks (220 °C)!';
           }
-          host.querySelector('#c1TestResult').textContent = msg;
           api.recordRun(`Ch 1 Test: ${item} (${temp} °C)`, msg, [`Item: ${item}`, `Temp: ${temp} °C`]);
-          api.refreshProgress();
-          if (st.tested.chocolate && st.tested.seawater && st.tested.wood) {
-            host.querySelector('.wood-head span:last-child').textContent = 'Tested: 3 of 3 ✓';
+          const nowDone = st.predictLocked && st.tested.chocolate && st.tested.seawater && st.tested.wood && st.obsChecked && st.keyLocked;
+          if (!wasDone && nowDone) {
+            renderBench();
+          } else {
+            host.querySelector('#c1TestResult').textContent = msg;
+            api.refreshProgress();
+            if (st.tested.chocolate && st.tested.seawater && st.tested.wood) {
+              const badge = host.querySelector('.wood-head span:last-child');
+              if (badge) badge.textContent = 'Tested: 3 of 3 ✓';
+            }
           }
         });
 
@@ -6354,7 +6380,7 @@ window.__WAB_TEST_MODE = true;
         reasons: [
           'Heating always destroys old substances and makes new ones',
           'Melting only changes state, while burning forms new ash and smoke',
-          'Cooling any hot material puts its original particles back together'
+          'Cooling any hot material always turns it back into what it started as'
         ],
         reasonIdx: 1,
         model: 'Leo is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).',
@@ -6627,21 +6653,21 @@ window.__WAB_TEST_MODE = true;
         xLabel: 'Heating time (min)',
         yLabel: 'Temperature (°C)',
         xTicks: ['0', '2', '4', '6', '8', '10'],
-        yTicks: ['-10', '0', '50', '100', '120'],
-        points: [[0, 0.0], [0.15, 0.12], [0.35, 0.12], [0.55, 0.52], [0.70, 0.85], [0.88, 0.85], [1.0, 0.98]],
-        alt: 'Heating curve of water showing flat plateaus at 0 °C and 100 °C'
+        yTicks: ['-20', '0', '20', '40', '60', '80', '100', '120'],
+        points: [[0, 10 / 140], [0.2, 20 / 140], [0.4, 20 / 140], [0.6, 72 / 140], [0.8, 120 / 140], [1.0, 120 / 140]],
+        alt: 'Heating curve of water showing flat plateaus at 0 °C (melting point) and 100 °C (boiling point)'
       });
 
       host.innerHTML = `
         <div class="wood-panel">
           <div class="wood-head"><span>📈 Skill Activity: Reading a Heating Curve</span></div>
           <div class="wood-body">
-            <p>Maya heated a cup of crushed ice over steady embers and measured the temperature every 2 minutes.</p>
+            <p>Maya heated a cup of crushed ice over steady embers and measured the temperature every 2 minutes. Notice the flat temperature plateaus at the <strong>melting point</strong> (0 °C) and <strong>boiling point</strong> (100 °C)!</p>
             <div class="bench-grid">
               <div>
                 <div class="sh-data-table-wrap">
                   <table class="sh-data-table">
-                    <caption>Heating pure water from ice to steam</caption>
+                    <caption>Heating pure water from ice to steam (melting point 0 °C, boiling point 100 °C)</caption>
                     <thead><tr><th>Time (min)</th><th>Temp (°C)</th><th>What Maya saw</th></tr></thead>
                     <tbody>
                       <tr><td>0</td><td>-10</td><td>Solid ice</td></tr>
@@ -6672,7 +6698,7 @@ window.__WAB_TEST_MODE = true;
           picks: [
             [['−10 °C', '0 °C', '100 °C'], 1],
             [['freezing', 'melting', 'boiling'], 2],
-            [['making particles swell bigger', 'separating particles into steam', 'destroying water molecules'], 1]
+            [['making particles swell bigger', 'separating particles into steam', 'destroying water particles'], 1]
           ],
           model: '0 °C; boiling; separating particles into steam.',
           feedback: 'Flat plateaus happen at the melting point (0 °C) and boiling point (100 °C) because heat energy breaks attractions between particles instead of raising temperature.'
@@ -7026,7 +7052,7 @@ window.__WAB_TEST_MODE = true;
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> Dissolving spreads solute particles evenly through a solvent without losing mass. Heating makes water <input type="text" id="c3KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> into gas, leaving salt behind, before cooling condenses pure fresh water droplets.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c3KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! Water evaporates as gas and condenses back to pure liquid.</div>`}
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c3KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Water evaporates as gas and condenses back to pure liquid.</div>`}
           </div>
 
           ${done ? `
@@ -7124,14 +7150,14 @@ window.__WAB_TEST_MODE = true;
         title: 'Washed-Up Survival Manual — Page 14: Desalination & Recycling',
         intro: 'Read how a solar still separates fresh water from dissolved salt, and how melting lets castaways recycle wax and plastics.',
         paragraphs: [
-          'A solar still cleans seawater using two reversible physical changes: evaporation and condensation. Sunlight warms salty water in a shallow pit so water particles escape into the air as pure water vapour, leaving heavier salt particles behind in salt pans.',
-          'When warm water vapour touches the underside of a cool plastic cover, the vapour cools and condenses into pure liquid drops. A small pebble placed in the middle tilts the cover so drops slide down into a clean catch cup.',
+          'A solar still cleans seawater using two reversible physical changes: evaporation and condensation. Sunlight warms salty water in a lined dark pit so water particles escape into the air as pure water vapour, leaving heavier salt particles behind in salt pans.',
+          'Build it in order: set a clean catch cup in the centre of the lined pit first, then pour seawater carefully around the outside of the cup, seal a clear plastic cover over the pit, and set a small pebble above the cup so condensed fresh water drops drip straight in.',
           'Solid scraps of wax or clean plastic can also be recycled without burning them: gently warm them until they melt, pour into a hollow mould, and wait for cooling to solidify them into useful candles or plugs.'
         ],
         keyPrompt: 'explains how the pure water vapour turns back into drinking droplets.',
         sentences: [
-          'Sunlight warms salty water in a shallow pit so water particles escape into the air.',
-          'When warm water vapour touches the underside of a cool plastic cover, the vapour cools and condenses into pure liquid drops.',
+          'Sunlight warms salty water in a lined dark pit so water particles escape into the air.',
+          'When warm water vapour touches the cool plastic cover, it condenses into fresh drops and drips down the pebble slope into the catch cup.',
           'Gently warm wax scraps until they melt and wait for cooling to solidify them.'
         ],
         keyAnswer: 1,
@@ -7159,14 +7185,14 @@ window.__WAB_TEST_MODE = true;
         last: 'Collect fresh water',
         steps: [
           'Dig a shallow pit in sunny sand and line it with a waterproof dark sheet.',
-          'Pour seawater into the lined pit around the outside edge.',
-          'Set an empty clean catch cup in the middle above the water level.',
+          'Set an empty clean catch cup in the middle of the lined pit.',
+          'Pour seawater carefully around the outside of the cup (keeping water out of the cup).',
           'Stretch a clear plastic cover tightly over the pit and seal the edges with rocks.',
           'Place one small pebble in the centre of the plastic cover directly above the cup.',
           'Leave in bright sun so water evaporates, condenses under the cover, and drips into the cup.'
         ],
-        model: 'Line dark pit → Pour seawater → Place catch cup → Seal clear cover → Add centre pebble → Collect condensed fresh drops.',
-        feedback: 'First build the dark pit and place the cup before sealing the cover and adding the pebble so drips fall straight into the cup.'
+        model: 'Line dark pit → Set catch cup in centre → Pour seawater around cup → Seal clear cover → Add centre pebble → Collect condensed fresh drops.',
+        feedback: 'Set the empty catch cup in the middle first, then pour seawater around it before sealing the cover and adding the pebble.'
       }, { store, onUpdate: updateDone });
 
       updateDone();
@@ -7292,7 +7318,7 @@ window.__WAB_TEST_MODE = true;
         type: 'mcq',
         dir: 'model-to-scenario',
         obj: ['Di', 'Aii'],
-        prompt: 'Islanders melt washed-up plastic bottle caps in a metal tin and pour them into a boat-plug mould. Why does this recycling method work?',
+        prompt: 'Islanders melt washed-up plastic bottle caps in a metal container and pour them into a boat-plug mould. Why does this recycling method work?',
         options: [
           'Melting is a physical change, so cooling turns the liquid back into solid plastic.',
           'Melting destroys the old plastic particles and invents brand-new wood particles.',
@@ -7514,7 +7540,7 @@ window.__WAB_TEST_MODE = true;
               <label>1. Egg heated above 65 °C — what permanent change did you see?
                 <input type="text" data-c4obs="egg" value="${esc(st.obs.egg)}" placeholder="e.g. turned solid white (new mesh)" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
-              <label>2. Driftwood at 220 °C — what clues show a chemical reaction happened?
+              <label>2. Driftwood at 220 °C (burning / combustion with oxygen) — what clues show a chemical reaction happened?
                 <input type="text" data-c4obs="wood" value="${esc(st.obs.wood)}" placeholder="e.g. ash, smoke gas, heat and light" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>3. Wet iron knife in sea air — how do you stop orange rust forming?
@@ -7525,8 +7551,8 @@ window.__WAB_TEST_MODE = true;
           </div>
 
           <div class="sh-key-idea">
-            <div><strong>Key Idea:</strong> Signs like a permanent colour change, smoke or gas bubbles, heat/light, and flaky rust show a <input type="text" id="c4KeyInp" value="${esc(st.keyGap)}" placeholder="type key words..." style="width:160px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> because reactants rearrange into brand-new products.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c4KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! Those clues signal a <strong>chemical change</strong>.</div>`}
+            <div><strong>Key Idea:</strong> Signs like a permanent colour change, smoke or gas bubbles, heat/light during burning (combustion), and flaky rust show a <input type="text" id="c4KeyInp" value="${esc(st.keyGap)}" placeholder="type key words..." style="width:160px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> because reactants rearrange into brand-new products.</div>
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c4KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Those clues signal a <strong>chemical change</strong>.</div>`}
           </div>
 
           ${done ? `
@@ -7691,7 +7717,7 @@ window.__WAB_TEST_MODE = true;
                 <label class="sh-card" style="margin:0"><strong>2. Fuel & Oxygen Setup:</strong>
                   <select id="c4bFuel" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose fuel setup --</option>
-                    <option value="dry_airflow" ${st.fuel === 'dry_airflow' ? 'selected' : ''}>Teepee of dry driftwood sticks with air gaps for oxygen</option>
+                    <option value="dry_airflow" ${st.fuel === 'dry_airflow' ? 'selected' : ''}>Cone-shaped stack (tent shape) of dry driftwood sticks with air gaps for oxygen</option>
                     <option value="wet_smother" ${st.fuel === 'wet_smother' ? 'selected' : ''}>Wet driftwood buried completely under sand (no oxygen)</option>
                   </select>
                 </label>
@@ -8024,7 +8050,7 @@ window.__WAB_TEST_MODE = true;
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> When baking soda reacts with acid in lime juice, particles rearrange to produce <input type="text" id="c5KeyInp" value="${esc(st.keyGap)}" placeholder="type gas name..." style="width:155px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> gas bubbles, making an irreversible chemical change that lifts the bread.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c5KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! <strong>Carbon dioxide (CO₂)</strong> gas makes the bread rise.</div>`}
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c5KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! <strong>Carbon dioxide (CO₂)</strong> gas makes the bread rise.</div>`}
           </div>
 
           ${done ? `
@@ -8142,7 +8168,7 @@ window.__WAB_TEST_MODE = true;
                 <label class="sh-card" style="margin:0"><strong>1. Dome Material:</strong>
                   <select id="c5bWall" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose wall material --</option>
-                    <option value="clay_sand" ${st.wall === 'clay_sand' ? 'selected' : ''}>Wet riverbank clay mixed with sand (moulds smoothly, hardens in fire)</option>
+                    <option value="clay_sand" ${st.wall === 'clay_sand' ? 'selected' : ''}>Wet riverbank clay mixed with sand (shapes smoothly, hardens in fire)</option>
                     <option value="dry_sand" ${st.wall === 'dry_sand' ? 'selected' : ''}>Loose dry beach sand (crumbles apart with no binding)</option>
                   </select>
                 </label>
@@ -8153,9 +8179,9 @@ window.__WAB_TEST_MODE = true;
                     <option value="sealed" ${st.vent === 'sealed' ? 'selected' : ''}>Completely sealed dome (blocks oxygen so fire goes out)</option>
                   </select>
                 </label>
-                <label class="sh-card" style="margin:0"><strong>3. Curing the Clay Dome:</strong>
+                <label class="sh-card" style="margin:0"><strong>3. Hardening (Firing) the Clay Dome:</strong>
                   <select id="c5bFire" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose curing step --</option>
+                    <option value="">-- choose hardening step --</option>
                     <option value="fire_hard" ${st.fire === 'fire_hard' ? 'selected' : ''}>Bake dome hot so clay changes irreversibly into waterproof brick, then bake dough</option>
                     <option value="stay_mud" ${st.fire === 'stay_mud' ? 'selected' : ''}>Bake bread inside wet unbaked mud so steam turns walls to soup</option>
                   </select>
@@ -8345,10 +8371,11 @@ window.__WAB_TEST_MODE = true;
     const W = 130, H = 190, y0 = 170, hMax = 135;
     const fillH = Math.max(2, Math.min(hMax, (ml / 60) * hMax));
     let marks = '';
-    for (let v = 0; v <= 60; v += 10) {
+    for (let v = 0; v <= 60; v += 5) {
       const y = y0 - (v / 60) * hMax;
-      marks += `<line x1="42" y1="${y}" x2="${v % 20 === 0 ? 64 : 55}" y2="${y}" stroke="#1e2420" stroke-width="${v % 20 === 0 ? 2 : 1}"/>`;
-      if (v % 20 === 0) marks += `<text x="37" y="${y + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#1e2420">${v}</text>`;
+      const major = v % 10 === 0;
+      marks += `<line x1="42" y1="${y}" x2="${v % 20 === 0 ? 64 : major ? 57 : 50}" y2="${y}" stroke="#1e2420" stroke-width="${v % 20 === 0 ? 2 : major ? 1.4 : 0.9}"/>`;
+      if (v % 10 === 0) marks += `<text x="37" y="${y + 4}" text-anchor="end" font-size="${v % 20 === 0 ? 11 : 9}" font-weight="${v % 20 === 0 ? 700 : 400}" fill="#1e2420">${v}</text>`;
     }
     return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:130px;background:#fffaf0;border:1.5px solid var(--line);border-radius:10px" aria-label="Graduated cylinder reading">
       <text x="16" y="16" font-size="10" font-weight="700" fill="#246f8c">mL</text>
@@ -8449,7 +8476,7 @@ window.__WAB_TEST_MODE = true;
                   <strong>✅ Test B (Fair — only 1 variable changed!)</strong>
                   <p style="font-size:.9rem;margin:6px 0">Tray 1: <strong>Narrow (30 cm²)</strong> + <strong>45 °C</strong><br>Tray 2: <strong>Wide (90 cm²)</strong> + <strong>45 °C</strong></p>
                   <button type="button" class="btn mini primary" id="c6RunFixed">▶ Run Fair Test</button>
-                  ${st.ranFixed ? `<div class="q-fb good" style="margin-top:8px">Tray 1 evaporated <strong>14 mL</strong>; Tray 2 evaporated <strong>42 mL</strong>. Since both stayed at 45 °C, surface area definitely caused the difference!</div>` : ''}
+                  ${st.ranFixed ? `<div class="q-fb good" style="margin-top:8px">Tray 1 evaporated <strong>14 mL</strong> (evaporation rate = 1.4 mL/min); Tray 2 evaporated <strong>42 mL</strong> (4.2 mL/min). Since both stayed at 45 °C, surface area caused the higher evaporation rate!</div>` : ''}
                 </div>
               </div>
             </div>
@@ -8477,8 +8504,8 @@ window.__WAB_TEST_MODE = true;
           </div>
 
           <div class="sh-key-idea">
-            <div><strong>Key Idea:</strong> In a fair test, change only <input type="text" id="c6KeyInp" value="${esc(st.keyGap)}" placeholder="number..." style="width:90px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> independent variable at a time, keep all control variables steady, and repeat 3 trials to calculate a reliable average.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c6KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! Change only <strong>one</strong> variable at a time.</div>`}
+            <div><strong>Key Idea:</strong> When measuring <strong>evaporation rate</strong> (mL evaporated per minute), a fair test changes only <input type="text" id="c6KeyInp" value="${esc(st.keyGap)}" placeholder="number..." style="width:90px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> independent variable at a time, keeps all control variables steady, and repeats 3 trials to calculate a reliable average.</div>
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c6KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Change only <strong>one</strong> variable at a time.</div>`}
           </div>
 
           ${done ? `
@@ -8527,7 +8554,7 @@ window.__WAB_TEST_MODE = true;
           cols: [iv.xCol, 'Average evaporated (mL)'],
           rows: iv.groups.map((g, gi) => {
             const avg = parseNum(trialTbl[gi]?.avg);
-            return [g.val, !isNaN(avg) ? String(avg) : String(g.base)];
+            return [g.val, trialTbl.checked && !isNaN(avg) ? String(avg) : ''];
           }),
           defaultType: 'scatter'
         };
@@ -8565,7 +8592,7 @@ window.__WAB_TEST_MODE = true;
                 </div>
                 <div class="sh-data-table-wrap">
                   <table class="sh-data-table">
-                    <thead><tr><th>${esc(iv.xCol)}</th><th>T1 (mL)</th><th>T2 (mL)</th><th>T3 (mL)</th><th>Mean (mL)</th></tr></thead>
+                    <thead><tr><th>${esc(iv.xCol)}</th><th>T1 (mL)</th><th>T2 (mL)</th><th>T3 (mL)</th><th>Average / Mean (mL)</th></tr></thead>
                     <tbody>
                       ${iv.groups.map((g, gi) => {
                         const row = trialTbl[gi] || {};
@@ -8587,7 +8614,7 @@ window.__WAB_TEST_MODE = true;
                   const k = `${ivKey}_${simSt.curGroup}_${simSt.curTrial}`;
                   const v = simSt.run[k];
                   return v != null
-                    ? `<div><strong>Group: ${esc(iv.groups[simSt.curGroup].name)} · Trial ${simSt.curTrial + 1}</strong><div style="margin-top:8px">${cylinderSVG(v)}</div><div style="font-size:.86rem;color:var(--muted);margin-top:4px">Read the water meniscus level (mL)</div></div>`
+                    ? `<div><strong>Group: ${esc(iv.groups[simSt.curGroup].name)} · Trial ${simSt.curTrial + 1}</strong><div style="margin-top:8px">${cylinderSVG(v)}</div><div style="font-size:.86rem;color:var(--muted);margin-top:4px">Read the water level (mL)</div></div>`
                     : `<div style="padding:32px 12px;border:1.5px dashed var(--line);border-radius:10px;color:var(--muted)">Press <strong>▶ Run Trial</strong> to collect 10 minutes of water in the cylinder.</div>`;
                 })()}
               </div>
@@ -8646,13 +8673,17 @@ window.__WAB_TEST_MODE = true;
 
       STR.widgets.renderEvaluationCard('#c6EvalHost', {
         id: 'ch6_still_eval',
-        prompt: 'Identify one practical limitation from the Still Trial (for example, shifting island wind or reading meniscus steps) and suggest one concrete improvement.',
+        prompt: 'Identify one practical limitation from the Still Trial (for example, shifting island wind or reading cylinder lines) and suggest one concrete improvement.',
         words: ['control variable', 'fair test', 'accurate', 'wind', 'repeat'],
         model: 'Limitation: Island breeze gusts blew faster across some dishes than others during the 10-minute wait. Improvement: Put cardboard windshields around all three dishes so air speed stays a steady control variable.'
       }, { store, onUpdate: checkAllDone });
 
       host.querySelectorAll('[data-c6iv]').forEach(b => b.addEventListener('click', () => {
-        store.set('ch6.iv', b.dataset.c6iv);
+        if (b.dataset.c6iv !== ivKey) {
+          store.set('ch6.iv', b.dataset.c6iv);
+          store.set('ch6.trials', { 0: { t1: '', t2: '', t3: '', avg: '' }, 1: { t1: '', t2: '', t3: '', avg: '' }, 2: { t1: '', t2: '', t3: '', avg: '' }, checked: false });
+          store.set('ch6.graph', null);
+        }
         api.setStage('activity');
       }));
       host.querySelectorAll('[data-c6g]').forEach(b => b.addEventListener('click', () => {
@@ -8685,7 +8716,7 @@ window.__WAB_TEST_MODE = true;
           }
           const expectedAvg = (t1 + t2 + t3) / 3;
           if (!near(avg, expectedAvg, 0.3)) {
-            toast(`Check your average maths for ${g.name}: (${t1} + ${t2} + ${t3}) ÷ 3 = ${expectedAvg.toFixed(1)} mL.`, 'bad'); return;
+            toast(`Check your average calculation for ${g.name}: (${t1} + ${t2} + ${t3}) ÷ 3 = ${expectedAvg.toFixed(1)} mL.`, 'bad'); return;
           }
         }
         trialTbl.checked = true;
@@ -8823,7 +8854,7 @@ window.__WAB_TEST_MODE = true;
         type: 'num',
         dir: 'data-to-text',
         obj: ['Ci', 'Aii'],
-        prompt: 'Use your calculator to calculate the mean volume evaporated across three repeat trials: <strong>26 mL</strong>, <strong>29 mL</strong>, and <strong>26 mL</strong>.',
+        prompt: 'Use your calculator to calculate the average (mean) volume evaporated across three repeat trials: <strong>26 mL</strong>, <strong>29 mL</strong>, and <strong>26 mL</strong>.',
         answer: 27,
         tol: 0.1,
         units: ['mL', 'cm²', '°C'],
@@ -9023,7 +9054,7 @@ window.__WAB_TEST_MODE = true;
                 return `<button type="button" class="q-opt ${cls}" data-c7key="${i}" ${st.keyLocked ? 'disabled' : ''}>${esc(txt)}</button>`;
               }).join('')}
             </div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c7KeyBtn">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! You connected the whole Grade 6 matter unit.</div>`}
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c7KeyBtn">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! You connected the whole Grade 6 matter unit.</div>`}
           </div>
 
           ${done ? `
@@ -9165,6 +9196,12 @@ window.__WAB_TEST_MODE = true;
                 </label>
               </div>
               <button type="button" class="btn primary" id="c7BuildBtn">🚨 Light Rescue Signal Beacon!</button>
+              ${st.built ? `
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                  <span class="sh-pill ${bOk ? 'done' : 'bad'}">${bOk ? '✓' : '✗'} High stone cliff platform</span>
+                  <span class="sh-pill ${fOk ? 'done' : 'bad'}">${fOk ? '✓' : '✗'} Dry vented fuel</span>
+                  <span class="sh-pill ${sOk ? 'done' : 'bad'}">${sOk ? '✓' : '✗'} Green smoke topper</span>
+                </div>` : ''}
               ${allOk ? `
                 <div class="sh-banner good" style="margin-top:12px">
                   <div style="display:flex;align-items:center;gap:12px">
@@ -9220,7 +9257,7 @@ window.__WAB_TEST_MODE = true;
         prompt: 'Sort all four island processes from Chapters 1–7 into Physical Change or Chemical Change:',
         groups: ['Physical change', 'Chemical change'],
         items: [
-          { text: 'Melting wax scraps in a warm tin to make a new candle', group: 0 },
+          { text: 'Melting wax scraps in a warm metal pot to make a new candle', group: 0 },
           { text: 'Evaporating seawater in a salt pan to leave solid salt', group: 0 },
           { text: 'Iron knife reacting with saltwater and oxygen into orange rust', group: 1 },
           { text: 'Baking soda reacting with lime juice to produce CO₂ bubbles', group: 1 }
@@ -9364,7 +9401,7 @@ window.__WAB_TEST_MODE = true;
       prompt: 'How should Maya get clean drinking water from this seawater jug?',
       choices: [
         { label: 'Heat gently in the Solar Still (90–100 °C) so water evaporates and condenses on the cool lid.', ok: true, dW: 28, dF: 0, dE: -8, msg: 'Fresh water separated! Pure water evaporated and condensed while salt stayed behind.' },
-        { label: 'Drink the salty seawater straight from the jug to save time.', ok: false, dW: -16, dF: 0, dE: -5, msg: 'Oof! High salt pulls water out of your body cells. Always separate salt first!' },
+        { label: 'Drink the salty seawater straight from the jug to save time.', ok: false, dW: -16, dF: 0, dE: -5, msg: 'Warning: high salt pulls water out of your body cells. Always separate salt first!' },
         { label: 'Put the sealed plastic jug straight into 240 °C campfire flames.', ok: false, dW: -5, dF: 0, dE: -10, msg: 'Overheating plastic melts the bottle and spills the water!' }
       ]
     },
@@ -9385,7 +9422,7 @@ window.__WAB_TEST_MODE = true;
       prompt: 'You found scrap candle wax and dry sticks. How can you make a rainproof camp lantern?',
       choices: [
         { label: 'Melt wax at 60 °C and pour into a hollow mould to solidify around a wick (reversible physical change).', ok: true, dW: 0, dF: 0, dE: 22, msg: 'Warm lantern glow restored! Melting and cooling wax is a reversible physical change.' },
-        { label: 'Submerge the dry kindling in ocean water so it cools down.', ok: false, dW: 0, dF: 0, dE: -10, msg: 'Wet wood cannot catch a spark easily — keep fuel dry!' }
+        { label: 'Submerge the dry sticks in ocean water so they cool down.', ok: false, dW: 0, dF: 0, dE: -10, msg: 'Wet wood cannot catch a spark easily — keep fuel dry!' }
       ]
     },
     citrus: {
@@ -9429,7 +9466,7 @@ window.__WAB_TEST_MODE = true;
       ]
     },
     flour_soda: {
-      name: 'Flour & Baking Soda Tin',
+      name: 'Flour & Baking Soda Can',
       sprite: 'flour_soda',
       minCh: 5,
       prompt: 'Unlocked by Clay Oven! Make light, fluffy island bread.',
@@ -9707,11 +9744,11 @@ window.__WAB_TEST_MODE = true;
       title: 'Build a Rust-Free Tool Rack',
       minutes: 12,
       goal: 'Protect iron camp tools from reacting with saltwater and oxygen.',
-      brief: 'Inspect Iron Knife (Fe), turn Dry Shelter Protection ON, and verify zero iron particles turn into orange rust after running.',
+      brief: 'Choose Iron Knife in Air, turn Dry Shelter Shield ON, and press Run until zero iron particles turn into orange rust.',
       vocab: ['rust', 'iron', 'oxygen', 'chemical change'],
       rubric: [['Protects iron from water/salt', 2], ['Explains rusting as chemical reaction', 2]],
-      modelBuild: 'Iron Knife + Dry Shelter Protection ON + Salt Spray OFF → 0 rusted particles.',
-      exampleResults: 'Dry Shelter ON · Rust count: 0 after 60 simulation steps.',
+      modelBuild: 'Iron Knife in Air + Dry Shelter Shield ON + Run → 0 rusted particles.',
+      exampleResults: 'Dry Shelter Shield ON · Rust count: 0 after running simulation.',
       questions: [
         {
           id: 'wb_rust_q1',
@@ -9726,9 +9763,9 @@ window.__WAB_TEST_MODE = true;
       ],
       checkFn(cfg, st) {
         return [
-          { label: 'Inspecting Iron Knife', ok: cfg.sub === 'iron_rust' },
-          { label: 'Dry Shelter Protection ON', ok: !!cfg.dry },
-          { label: 'Zero rust particles formed', ok: (st.rustCount || 0) === 0 }
+          { label: 'Inspecting Iron Knife in Air', ok: cfg.sub === 'iron_rust' },
+          { label: 'Dry Shelter Shield ON', ok: !!cfg.dry },
+          { label: 'Zero rust particles after running', ok: !!st.hasRun && (st.rustCount || 0) === 0 }
         ];
       }
     },
@@ -9737,10 +9774,10 @@ window.__WAB_TEST_MODE = true;
       title: 'Make High-Rising Island Bread Mix',
       minutes: 15,
       goal: 'Trigger a room-temperature gas reaction between baking soda and lime juice.',
-      brief: 'Load Baking Soda + Lime Juice, trigger the reaction between 20–35 °C, and observe CO₂ gas bubbles lifting the mixture.',
+      brief: 'Load Baking Soda + Lime Juice, set temperature between 20–35 °C, press Run & Mix / React, and observe CO₂ gas bubbles lifting the mixture.',
       vocab: ['carbon dioxide', 'chemical reaction', 'gas', 'irreversible'],
       rubric: [['Triggers CO₂ gas reaction cleanly', 2], ['Explains why bubbles are not boiling', 2]],
-      modelBuild: 'Baking Soda + Lime Juice + Trigger Reaction at 24 °C → steady CO₂ gas bubbles without boiling.',
+      modelBuild: 'Baking Soda + Lime Juice + Run & Mix / React at room temperature (20–35 °C) → steady CO₂ gas bubbles without boiling.',
       exampleResults: 'Temp 24 °C · Reaction triggered: Yes · CO₂ bubbles rising.',
       questions: [
         {
@@ -9748,32 +9785,42 @@ window.__WAB_TEST_MODE = true;
           type: 'explain',
           obj: ['Aii', 'Aiii'],
           prompt: 'Explain how you know the bubbles in your bowl come from a chemical reaction rather than boiling.',
-          words: ['carbon dioxide', 'chemical reaction', '24 °C', 'boiling'],
+          words: ['carbon dioxide', 'chemical reaction', 'room temperature', 'boiling'],
           minWords: 10,
-          model: 'The mixture is only at 24 °C (far below boiling), so the bubbles are brand-new carbon dioxide gas produced by a chemical reaction.',
-          checklist: ['Notes low temperature below boiling', 'Identifies CO₂ gas from chemical reaction']
+          model: 'The mixture is only at room temperature (far below boiling), so the bubbles are brand-new carbon dioxide gas produced by a chemical reaction.',
+          checklist: ['Notes low room temperature below boiling', 'Identifies CO₂ gas from chemical reaction']
         }
       ],
       checkFn(cfg, st) {
         return [
           { label: 'Substance is Baking Soda + Lime Juice', ok: cfg.sub === 'baking_soda_acid' },
           { label: 'Mixed / reaction triggered', ok: !!st.reacted },
-          { label: 'Temperature below boiling (< 95 °C)', ok: cfg.temp < 95 }
+          { label: 'Temperature in room range (20–35 °C)', ok: cfg.temp >= 20 && cfg.temp <= 35 }
         ];
       }
     }
   ];
 
   function getBuildSections() {
-    return BUILD_TASKS.map(t => ({
-      id: t.id,
-      title: `Open Build Task: ${t.title}`,
-      minutes: t.minutes,
-      goal: t.goal,
-      vocab: t.vocab,
-      steps: ['Build apparatus', 'Pass live checks', 'Answer build question'],
-      questions: t.questions
-    }));
+    const { esc } = WAB.core;
+    return BUILD_TASKS.map(t => {
+      const checks = t.checkFn({}, {});
+      return {
+        id: t.id,
+        title: `Open Build Task: ${t.title}`,
+        minutes: t.minutes,
+        goal: t.goal,
+        vocab: t.vocab,
+        steps: ['Build apparatus', 'Pass live checks', 'Answer build question'],
+        questions: t.questions,
+        extraBlocks: [{
+          title: `Build Task Snapshot & Live Checks (${t.title})`,
+          studentHTML: `<p>${esc(t.brief)}</p><ul>${checks.map(c => `<li>☐ ${esc(c.label)}</li>`).join('')}</ul>`,
+          blankHTML: `<p>${esc(t.brief)}</p><div style="height:140px;border:1.5px dashed #889;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#666">Draw or paste your particle build screenshot here</div><ul>${checks.map(c => `<li>☐ ${esc(c.label)}</li>`).join('')}</ul>`,
+          keyHTML: `<div style="color:var(--good)"><strong>Model Build:</strong> ${esc(t.modelBuild)}<br><strong>Example Results:</strong> ${esc(t.exampleResults)}</div>`
+        }]
+      };
+    });
   }
 
   function renderWorkbench(host, ctx) {
@@ -9872,8 +9919,9 @@ window.__WAB_TEST_MODE = true;
       });
       onCleanup && onCleanup(() => engine && engine.destroy());
 
+      let hasRun = false;
       function updateLiveChecks() {
-        const st = engine ? engine.getState() : {};
+        const st = engine ? { ...engine.getState(), hasRun } : { hasRun };
         const checks = task.checkFn(wbCfg, st);
         const h = host.querySelector('#wbChecksHost');
         if (h) h.innerHTML = checks.map(c => `<span class="sh-pill ${c.ok ? 'done' : 'todo'}">${c.ok ? '✓' : '○'} ${esc(c.label)}</span>`).join('');
@@ -9896,12 +9944,13 @@ window.__WAB_TEST_MODE = true;
       host.querySelector('#wbCondChk').addEventListener('change', e => { wbCfg.condenser = e.target.checked; store.set('workbench.cfg', wbCfg); engine.setCondenser(wbCfg.condenser); updateLiveChecks(); });
       host.querySelector('#wbDryChk').addEventListener('change', e => { wbCfg.dry = e.target.checked; store.set('workbench.cfg', wbCfg); engine.setDry(wbCfg.dry); updateLiveChecks(); });
       host.querySelector('#wbRunStep').addEventListener('click', () => {
+        hasRun = true;
         if (wbCfg.sub === 'baking_soda_acid') engine.triggerReaction();
         for (let i = 0; i < 140; i++) engine.step(0.05);
         updateLiveChecks();
         toast('Workbench run updated!', 'good');
       });
-      host.querySelector('#wbResetBtn').addEventListener('click', () => { engine.reset(); updateLiveChecks(); });
+      host.querySelector('#wbResetBtn').addEventListener('click', () => { hasRun = false; engine.reset(); updateLiveChecks(); });
       host.querySelector('#wbSheetBtn').addEventListener('click', () => openBuildSheet(task, 'student'));
     }
     draw();
@@ -10505,10 +10554,12 @@ window.__WAB_TEST_MODE = true;
           WAB.worksheet.openWorksheet({
             mode,
             user: identity.getUser(),
-            appTitle: 'Stranded — Grade 6 Chemistry',
+            appTitle: 'Stranded — Camp Chemistry Workbench',
             sectionTitle: sec.title,
+            steps: (sec.steps || []).map(l => ({ label: l, done: false })),
             questions: sec.questions || [],
             cerItems: sec.cerItems || [],
+            extraBlocks: sec.extraBlocks || [],
             store,
             qPrefix: 'q'
           });
@@ -10545,6 +10596,24 @@ window.__WAB_TEST_MODE = true;
       openWorksheet: (chNum, mode) => {
         const ch = STR.registry.getChapter(chNum);
         if (ch) openChapterWorksheet(ch, mode || 'student');
+      },
+      openSectionWorksheet: (secId, mode) => {
+        const sec = STR.registry.getSections().find(s => s.id === secId);
+        if (!sec) return;
+        const ch = sec.num ? STR.registry.getChapter(sec.num) : null;
+        if (ch) { openChapterWorksheet(ch, mode || 'blank'); return; }
+        WAB.worksheet.openWorksheet({
+          mode: mode || 'blank',
+          user: identity.getUser(),
+          appTitle: 'Stranded — Camp Chemistry Workbench',
+          sectionTitle: sec.title,
+          steps: (sec.steps || []).map(l => ({ label: l, done: false })),
+          questions: sec.questions || [],
+          cerItems: sec.cerItems || [],
+          extraBlocks: sec.extraBlocks || [],
+          store,
+          qPrefix: 'q'
+        });
       },
       getState: () => ({ activeView, activeChNum, activeStage, unlocked: getUnlockedMap(), user: identity.getUser() })
     };

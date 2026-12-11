@@ -128,7 +128,7 @@
                 return `<button type="button" class="q-opt ${cls}" data-c7key="${i}" ${st.keyLocked ? 'disabled' : ''}>${esc(txt)}</button>`;
               }).join('')}
             </div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c7KeyBtn">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! You connected the whole Grade 6 matter unit.</div>`}
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c7KeyBtn">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! You connected the whole Grade 6 matter unit.</div>`}
           </div>
 
           ${done ? `
@@ -270,6 +270,12 @@
                 </label>
               </div>
               <button type="button" class="btn primary" id="c7BuildBtn">🚨 Light Rescue Signal Beacon!</button>
+              ${st.built ? `
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                  <span class="sh-pill ${bOk ? 'done' : 'bad'}">${bOk ? '✓' : '✗'} High stone cliff platform</span>
+                  <span class="sh-pill ${fOk ? 'done' : 'bad'}">${fOk ? '✓' : '✗'} Dry vented fuel</span>
+                  <span class="sh-pill ${sOk ? 'done' : 'bad'}">${sOk ? '✓' : '✗'} Green smoke topper</span>
+                </div>` : ''}
               ${allOk ? `
                 <div class="sh-banner good" style="margin-top:12px">
                   <div style="display:flex;align-items:center;gap:12px">
@@ -325,7 +331,7 @@
         prompt: 'Sort all four island processes from Chapters 1–7 into Physical Change or Chemical Change:',
         groups: ['Physical change', 'Chemical change'],
         items: [
-          { text: 'Melting wax scraps in a warm tin to make a new candle', group: 0 },
+          { text: 'Melting wax scraps in a warm metal pot to make a new candle', group: 0 },
           { text: 'Evaporating seawater in a salt pan to leave solid salt', group: 0 },
           { text: 'Iron knife reacting with saltwater and oxygen into orange rust', group: 1 },
           { text: 'Baking soda reacting with lime juice to produce CO₂ bubbles', group: 1 }

@@ -548,10 +548,12 @@
           WAB.worksheet.openWorksheet({
             mode,
             user: identity.getUser(),
-            appTitle: 'Stranded — Grade 6 Chemistry',
+            appTitle: 'Stranded — Camp Chemistry Workbench',
             sectionTitle: sec.title,
+            steps: (sec.steps || []).map(l => ({ label: l, done: false })),
             questions: sec.questions || [],
             cerItems: sec.cerItems || [],
+            extraBlocks: sec.extraBlocks || [],
             store,
             qPrefix: 'q'
           });
@@ -588,6 +590,24 @@
       openWorksheet: (chNum, mode) => {
         const ch = STR.registry.getChapter(chNum);
         if (ch) openChapterWorksheet(ch, mode || 'student');
+      },
+      openSectionWorksheet: (secId, mode) => {
+        const sec = STR.registry.getSections().find(s => s.id === secId);
+        if (!sec) return;
+        const ch = sec.num ? STR.registry.getChapter(sec.num) : null;
+        if (ch) { openChapterWorksheet(ch, mode || 'blank'); return; }
+        WAB.worksheet.openWorksheet({
+          mode: mode || 'blank',
+          user: identity.getUser(),
+          appTitle: 'Stranded — Camp Chemistry Workbench',
+          sectionTitle: sec.title,
+          steps: (sec.steps || []).map(l => ({ label: l, done: false })),
+          questions: sec.questions || [],
+          cerItems: sec.cerItems || [],
+          extraBlocks: sec.extraBlocks || [],
+          store,
+          qPrefix: 'q'
+        });
       },
       getState: () => ({ activeView, activeChNum, activeStage, unlocked: getUnlockedMap(), user: identity.getUser() })
     };

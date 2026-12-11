@@ -168,7 +168,7 @@
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> When baking soda reacts with acid in lime juice, particles rearrange to produce <input type="text" id="c5KeyInp" value="${esc(st.keyGap)}" placeholder="type gas name..." style="width:155px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> gas bubbles, making an irreversible chemical change that lifts the bread.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c5KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! <strong>Carbon dioxide (CO₂)</strong> gas makes the bread rise.</div>`}
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c5KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! <strong>Carbon dioxide (CO₂)</strong> gas makes the bread rise.</div>`}
           </div>
 
           ${done ? `
@@ -286,7 +286,7 @@
                 <label class="sh-card" style="margin:0"><strong>1. Dome Material:</strong>
                   <select id="c5bWall" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose wall material --</option>
-                    <option value="clay_sand" ${st.wall === 'clay_sand' ? 'selected' : ''}>Wet riverbank clay mixed with sand (moulds smoothly, hardens in fire)</option>
+                    <option value="clay_sand" ${st.wall === 'clay_sand' ? 'selected' : ''}>Wet riverbank clay mixed with sand (shapes smoothly, hardens in fire)</option>
                     <option value="dry_sand" ${st.wall === 'dry_sand' ? 'selected' : ''}>Loose dry beach sand (crumbles apart with no binding)</option>
                   </select>
                 </label>
@@ -297,9 +297,9 @@
                     <option value="sealed" ${st.vent === 'sealed' ? 'selected' : ''}>Completely sealed dome (blocks oxygen so fire goes out)</option>
                   </select>
                 </label>
-                <label class="sh-card" style="margin:0"><strong>3. Curing the Clay Dome:</strong>
+                <label class="sh-card" style="margin:0"><strong>3. Hardening (Firing) the Clay Dome:</strong>
                   <select id="c5bFire" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose curing step --</option>
+                    <option value="">-- choose hardening step --</option>
                     <option value="fire_hard" ${st.fire === 'fire_hard' ? 'selected' : ''}>Bake dome hot so clay changes irreversibly into waterproof brick, then bake dough</option>
                     <option value="stay_mud" ${st.fire === 'stay_mud' ? 'selected' : ''}>Bake bread inside wet unbaked mud so steam turns walls to soup</option>
                   </select>

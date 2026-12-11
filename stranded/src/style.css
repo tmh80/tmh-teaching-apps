@@ -289,6 +289,13 @@ html[data-theme="dark"] .sh-pill.todo {
 .ws-sheet, .ws-sheet * {
   font-family: var(--f-body);
 }
+html[data-theme="dark"] .ws-sheet,
+html[data-theme="dark"] .ws-sheet .sh-data-table,
+html[data-theme="dark"] .ws-sheet .sh-data-table td {
+  background: #fff !important;
+  color: #111 !important;
+  border-color: #ccd !important;
+}
 .sh-data-table td, input[type="number"], .sh-calc-disp {
   font-family: var(--f-num);
 }

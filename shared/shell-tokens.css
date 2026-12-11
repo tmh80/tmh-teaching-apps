@@ -470,7 +470,7 @@ body.journal-open .sh-main { margin-right: 0; }
 .gm-checklist li.no { color: var(--muted); }
 
 @media print {
-  body { background: #fff !important; color: #111 !important; }
+  html, body { background: #fff !important; color: #111 !important; }
   body[data-ws="1"] > *:not(.ws-overlay) { display: none !important; }
   .ws-overlay { position: static; background: #fff; padding: 0; overflow: visible; }
   .ws-bar, .sh-calc-fab, .sh-toast, .sh-gloss-pop, .no-print { display: none !important; }

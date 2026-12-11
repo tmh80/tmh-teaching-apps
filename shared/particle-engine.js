@@ -91,7 +91,7 @@
       legend: [['#f1f5f9', 'Baking soda'], ['#84cc16', 'Lime acid'], ['#38bdf8', 'CO₂ gas bubble']],
       describe(T, st) {
         if (st.reacted) return { phase: 'Fizzing Reaction (CO₂ Gas)', change: 'Chemical · Irreversible', note: 'Particles rearranged into new substances and rising carbon dioxide gas bubbles!' };
-        return { phase: 'Unmixed Reactants', change: 'Ready to mix', note: 'Mix or warm the baking soda and lime juice to trigger a chemical change.' };
+        return { phase: 'Unmixed Reactants', change: 'Ready to mix', note: 'Press Mix / React to mix the baking soda and lime juice and trigger a chemical change.' };
       }
     },
     iron_rust: {

@@ -477,7 +477,7 @@ body.journal-open .sh-main { margin-right: 0; }
 .gm-checklist li.no { color: var(--muted); }
 
 @media print {
-  body { background: #fff !important; color: #111 !important; }
+  html, body { background: #fff !important; color: #111 !important; }
   body[data-ws="1"] > *:not(.ws-overlay) { display: none !important; }
   .ws-overlay { position: static; background: #fff; padding: 0; overflow: visible; }
   .ws-bar, .sh-calc-fab, .sh-toast, .sh-gloss-pop, .no-print { display: none !important; }
@@ -1915,7 +1915,7 @@ body.journal-open .sh-main { margin-right: 0; }
 
       const fbHtml = st.locked && q.type !== 'explain' ? `
         <div class="q-fb ${st.earned === maxPts ? 'good' : 'bad'}">
-          <strong>${st.earned === maxPts ? 'Spot on!' : 'Not quite — check why:'}</strong> ${esc(q.feedback || q.model || '')}
+          <strong>${st.earned === maxPts ? 'Correct!' : 'Not quite — check why:'}</strong> ${esc(q.feedback || q.model || '')}
         </div>` : '';
 
       card.className = 'q-card' + (st.locked ? ' done' : '');
@@ -1929,7 +1929,7 @@ body.journal-open .sh-main { margin-right: 0; }
         ${inner}
         ${sureHtml}
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px">
-          <span style="font-size:.82rem;color:var(--muted)">${st.locked ? 'Answer locked.' : 'You get one go, so check your answer carefully before pressing Check.'}</span>
+          <span style="font-size:.82rem;color:var(--muted)">${st.locked ? 'Answer locked.' : 'You get one try, so check your answer carefully before pressing Check.'}</span>
           ${!st.locked ? `<button type="button" class="btn primary mini" id="qCheck-${q.id}">Check answer</button>` : (q.type === 'explain' ? `<button type="button" class="btn mini" id="qEdit-${q.id}">Edit my answer</button>` : '')}
         </div>
         ${fbHtml}`;
@@ -2201,7 +2201,7 @@ body.journal-open .sh-main { margin-right: 0; }
             </ul>
           </div>` : `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <span style="font-size:.84rem;color:var(--muted)">You get one go — check every sentence carefully before pressing Check.</span>
+            <span style="font-size:.84rem;color:var(--muted)">You get one try — check every sentence carefully before pressing Check.</span>
             <button type="button" class="btn primary mini" id="litCheckMark">Check my marking</button>
           </div>`}
       `;
@@ -2294,7 +2294,7 @@ body.journal-open .sh-main { margin-right: 0; }
                 </button>`;
               }).join('')}
             </div>
-            ${state.critLocked ? `<div class="q-fb ${state.critChoice === cfg.critique.strongIdx ? 'good' : 'bad'}"><strong>${state.critChoice === cfg.critique.strongIdx ? 'Good eye!' : 'Look closely:'}</strong> ${esc(cfg.critique.why)}</div>`
+            ${state.critLocked ? `<div class="q-fb ${state.critChoice === cfg.critique.strongIdx ? 'good' : 'bad'}"><strong>${state.critChoice === cfg.critique.strongIdx ? 'Nice catch!' : 'Look closely:'}</strong> ${esc(cfg.critique.why)}</div>`
               : `<button type="button" class="btn primary mini" id="cerCritCheck">Check choice</button>`}
           </div>` : ''}
 
@@ -2351,9 +2351,9 @@ body.journal-open .sh-main { margin-right: 0; }
         markTitle: cfg.markTitle || 'Take apart a sample CER paragraph',
         markInstruction: cfg.markInstruction || 'Pick a label below, then tap each sentence to show its job.',
         labels: cfg.labels || [
-          { id: 'claim', name: 'Answers the question', revealName: 'Claim', bg: 'var(--hl-claim)', border: 'var(--hl-claim-b)' },
-          { id: 'evidence', name: 'Gives the numbers', revealName: 'Evidence', bg: 'var(--hl-ev)', border: 'var(--hl-ev-b)' },
-          { id: 'reasoning', name: 'Explains why', revealName: 'Reasoning', bg: 'var(--hl-reas)', border: 'var(--hl-reas-b)' }
+          { id: 'claim', name: 'Claim — answers the question', revealName: 'Claim', bg: 'var(--hl-claim)', border: 'var(--hl-claim-b)' },
+          { id: 'evidence', name: 'Evidence — data or observations', revealName: 'Evidence', bg: 'var(--hl-ev)', border: 'var(--hl-ev-b)' },
+          { id: 'reasoning', name: 'Reasoning — explains why', revealName: 'Reasoning', bg: 'var(--hl-reas)', border: 'var(--hl-reas-b)' }
         ],
         sentences: cfg.sentences,
         keyIdeaAfter: cfg.keyIdeaAfter || 'Claim, Evidence, Reasoning — Say it, show it, explain it.'
@@ -2745,10 +2745,11 @@ body.journal-open .sh-main { margin-right: 0; }
         body = `<div style="margin:4px 0">
           ${initPerm.map((origIdx, li) => `<div><strong>${String.fromCharCode(65 + li)}.</strong> ${esc(steps[origIdx])}</div>`).join('')}
           <div style="margin-top:6px"><strong>Order:</strong> ${steps.map((_, pos) => {
+            const ord = ['1st', '2nd', '3rd'][pos] || `${pos + 1}th`;
             const val = mode === 'blank' ? '___'
               : mode === 'key' ? `<strong style="color:var(--good)">${letterOf(pos)}</strong>`
               : `<span class="ws-blue">${stuPerm ? letterOf(stuPerm[pos]) : '___'}</span>`;
-            return `${pos + 1}st: ${val}`;
+            return `${ord}: ${val}`;
           }).join(' &nbsp; ')}</div>
         </div>`;
       } else if (q.type === 'reason') {

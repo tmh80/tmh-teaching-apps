@@ -89,7 +89,7 @@
             </ul>
           </div>` : `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <span style="font-size:.84rem;color:var(--muted)">You get one go — check every sentence carefully before pressing Check.</span>
+            <span style="font-size:.84rem;color:var(--muted)">You get one try — check every sentence carefully before pressing Check.</span>
             <button type="button" class="btn primary mini" id="litCheckMark">Check my marking</button>
           </div>`}
       `;
@@ -182,7 +182,7 @@
                 </button>`;
               }).join('')}
             </div>
-            ${state.critLocked ? `<div class="q-fb ${state.critChoice === cfg.critique.strongIdx ? 'good' : 'bad'}"><strong>${state.critChoice === cfg.critique.strongIdx ? 'Good eye!' : 'Look closely:'}</strong> ${esc(cfg.critique.why)}</div>`
+            ${state.critLocked ? `<div class="q-fb ${state.critChoice === cfg.critique.strongIdx ? 'good' : 'bad'}"><strong>${state.critChoice === cfg.critique.strongIdx ? 'Nice catch!' : 'Look closely:'}</strong> ${esc(cfg.critique.why)}</div>`
               : `<button type="button" class="btn primary mini" id="cerCritCheck">Check choice</button>`}
           </div>` : ''}
 
@@ -239,9 +239,9 @@
         markTitle: cfg.markTitle || 'Take apart a sample CER paragraph',
         markInstruction: cfg.markInstruction || 'Pick a label below, then tap each sentence to show its job.',
         labels: cfg.labels || [
-          { id: 'claim', name: 'Answers the question', revealName: 'Claim', bg: 'var(--hl-claim)', border: 'var(--hl-claim-b)' },
-          { id: 'evidence', name: 'Gives the numbers', revealName: 'Evidence', bg: 'var(--hl-ev)', border: 'var(--hl-ev-b)' },
-          { id: 'reasoning', name: 'Explains why', revealName: 'Reasoning', bg: 'var(--hl-reas)', border: 'var(--hl-reas-b)' }
+          { id: 'claim', name: 'Claim — answers the question', revealName: 'Claim', bg: 'var(--hl-claim)', border: 'var(--hl-claim-b)' },
+          { id: 'evidence', name: 'Evidence — data or observations', revealName: 'Evidence', bg: 'var(--hl-ev)', border: 'var(--hl-ev-b)' },
+          { id: 'reasoning', name: 'Reasoning — explains why', revealName: 'Reasoning', bg: 'var(--hl-reas)', border: 'var(--hl-reas-b)' }
         ],
         sentences: cfg.sentences,
         keyIdeaAfter: cfg.keyIdeaAfter || 'Claim, Evidence, Reasoning — Say it, show it, explain it.'

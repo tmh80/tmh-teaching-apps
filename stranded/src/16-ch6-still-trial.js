@@ -33,10 +33,11 @@
     const W = 130, H = 190, y0 = 170, hMax = 135;
     const fillH = Math.max(2, Math.min(hMax, (ml / 60) * hMax));
     let marks = '';
-    for (let v = 0; v <= 60; v += 10) {
+    for (let v = 0; v <= 60; v += 5) {
       const y = y0 - (v / 60) * hMax;
-      marks += `<line x1="42" y1="${y}" x2="${v % 20 === 0 ? 64 : 55}" y2="${y}" stroke="#1e2420" stroke-width="${v % 20 === 0 ? 2 : 1}"/>`;
-      if (v % 20 === 0) marks += `<text x="37" y="${y + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#1e2420">${v}</text>`;
+      const major = v % 10 === 0;
+      marks += `<line x1="42" y1="${y}" x2="${v % 20 === 0 ? 64 : major ? 57 : 50}" y2="${y}" stroke="#1e2420" stroke-width="${v % 20 === 0 ? 2 : major ? 1.4 : 0.9}"/>`;
+      if (v % 10 === 0) marks += `<text x="37" y="${y + 4}" text-anchor="end" font-size="${v % 20 === 0 ? 11 : 9}" font-weight="${v % 20 === 0 ? 700 : 400}" fill="#1e2420">${v}</text>`;
     }
     return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:130px;background:#fffaf0;border:1.5px solid var(--line);border-radius:10px" aria-label="Graduated cylinder reading">
       <text x="16" y="16" font-size="10" font-weight="700" fill="#246f8c">mL</text>
@@ -137,7 +138,7 @@
                   <strong>✅ Test B (Fair — only 1 variable changed!)</strong>
                   <p style="font-size:.9rem;margin:6px 0">Tray 1: <strong>Narrow (30 cm²)</strong> + <strong>45 °C</strong><br>Tray 2: <strong>Wide (90 cm²)</strong> + <strong>45 °C</strong></p>
                   <button type="button" class="btn mini primary" id="c6RunFixed">▶ Run Fair Test</button>
-                  ${st.ranFixed ? `<div class="q-fb good" style="margin-top:8px">Tray 1 evaporated <strong>14 mL</strong>; Tray 2 evaporated <strong>42 mL</strong>. Since both stayed at 45 °C, surface area definitely caused the difference!</div>` : ''}
+                  ${st.ranFixed ? `<div class="q-fb good" style="margin-top:8px">Tray 1 evaporated <strong>14 mL</strong> (evaporation rate = 1.4 mL/min); Tray 2 evaporated <strong>42 mL</strong> (4.2 mL/min). Since both stayed at 45 °C, surface area caused the higher evaporation rate!</div>` : ''}
                 </div>
               </div>
             </div>
@@ -165,8 +166,8 @@
           </div>
 
           <div class="sh-key-idea">
-            <div><strong>Key Idea:</strong> In a fair test, change only <input type="text" id="c6KeyInp" value="${esc(st.keyGap)}" placeholder="number..." style="width:90px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> independent variable at a time, keep all control variables steady, and repeat 3 trials to calculate a reliable average.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c6KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! Change only <strong>one</strong> variable at a time.</div>`}
+            <div><strong>Key Idea:</strong> When measuring <strong>evaporation rate</strong> (mL evaporated per minute), a fair test changes only <input type="text" id="c6KeyInp" value="${esc(st.keyGap)}" placeholder="number..." style="width:90px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> independent variable at a time, keeps all control variables steady, and repeats 3 trials to calculate a reliable average.</div>
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c6KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Change only <strong>one</strong> variable at a time.</div>`}
           </div>
 
           ${done ? `
@@ -215,7 +216,7 @@
           cols: [iv.xCol, 'Average evaporated (mL)'],
           rows: iv.groups.map((g, gi) => {
             const avg = parseNum(trialTbl[gi]?.avg);
-            return [g.val, !isNaN(avg) ? String(avg) : String(g.base)];
+            return [g.val, trialTbl.checked && !isNaN(avg) ? String(avg) : ''];
           }),
           defaultType: 'scatter'
         };
@@ -253,7 +254,7 @@
                 </div>
                 <div class="sh-data-table-wrap">
                   <table class="sh-data-table">
-                    <thead><tr><th>${esc(iv.xCol)}</th><th>T1 (mL)</th><th>T2 (mL)</th><th>T3 (mL)</th><th>Mean (mL)</th></tr></thead>
+                    <thead><tr><th>${esc(iv.xCol)}</th><th>T1 (mL)</th><th>T2 (mL)</th><th>T3 (mL)</th><th>Average / Mean (mL)</th></tr></thead>
                     <tbody>
                       ${iv.groups.map((g, gi) => {
                         const row = trialTbl[gi] || {};
@@ -275,7 +276,7 @@
                   const k = `${ivKey}_${simSt.curGroup}_${simSt.curTrial}`;
                   const v = simSt.run[k];
                   return v != null
-                    ? `<div><strong>Group: ${esc(iv.groups[simSt.curGroup].name)} · Trial ${simSt.curTrial + 1}</strong><div style="margin-top:8px">${cylinderSVG(v)}</div><div style="font-size:.86rem;color:var(--muted);margin-top:4px">Read the water meniscus level (mL)</div></div>`
+                    ? `<div><strong>Group: ${esc(iv.groups[simSt.curGroup].name)} · Trial ${simSt.curTrial + 1}</strong><div style="margin-top:8px">${cylinderSVG(v)}</div><div style="font-size:.86rem;color:var(--muted);margin-top:4px">Read the water level (mL)</div></div>`
                     : `<div style="padding:32px 12px;border:1.5px dashed var(--line);border-radius:10px;color:var(--muted)">Press <strong>▶ Run Trial</strong> to collect 10 minutes of water in the cylinder.</div>`;
                 })()}
               </div>
@@ -334,13 +335,17 @@
 
       STR.widgets.renderEvaluationCard('#c6EvalHost', {
         id: 'ch6_still_eval',
-        prompt: 'Identify one practical limitation from the Still Trial (for example, shifting island wind or reading meniscus steps) and suggest one concrete improvement.',
+        prompt: 'Identify one practical limitation from the Still Trial (for example, shifting island wind or reading cylinder lines) and suggest one concrete improvement.',
         words: ['control variable', 'fair test', 'accurate', 'wind', 'repeat'],
         model: 'Limitation: Island breeze gusts blew faster across some dishes than others during the 10-minute wait. Improvement: Put cardboard windshields around all three dishes so air speed stays a steady control variable.'
       }, { store, onUpdate: checkAllDone });
 
       host.querySelectorAll('[data-c6iv]').forEach(b => b.addEventListener('click', () => {
-        store.set('ch6.iv', b.dataset.c6iv);
+        if (b.dataset.c6iv !== ivKey) {
+          store.set('ch6.iv', b.dataset.c6iv);
+          store.set('ch6.trials', { 0: { t1: '', t2: '', t3: '', avg: '' }, 1: { t1: '', t2: '', t3: '', avg: '' }, 2: { t1: '', t2: '', t3: '', avg: '' }, checked: false });
+          store.set('ch6.graph', null);
+        }
         api.setStage('activity');
       }));
       host.querySelectorAll('[data-c6g]').forEach(b => b.addEventListener('click', () => {
@@ -373,7 +378,7 @@
           }
           const expectedAvg = (t1 + t2 + t3) / 3;
           if (!near(avg, expectedAvg, 0.3)) {
-            toast(`Check your average maths for ${g.name}: (${t1} + ${t2} + ${t3}) ÷ 3 = ${expectedAvg.toFixed(1)} mL.`, 'bad'); return;
+            toast(`Check your average calculation for ${g.name}: (${t1} + ${t2} + ${t3}) ÷ 3 = ${expectedAvg.toFixed(1)} mL.`, 'bad'); return;
           }
         }
         trialTbl.checked = true;
@@ -511,7 +516,7 @@
         type: 'num',
         dir: 'data-to-text',
         obj: ['Ci', 'Aii'],
-        prompt: 'Use your calculator to calculate the mean volume evaporated across three repeat trials: <strong>26 mL</strong>, <strong>29 mL</strong>, and <strong>26 mL</strong>.',
+        prompt: 'Use your calculator to calculate the average (mean) volume evaporated across three repeat trials: <strong>26 mL</strong>, <strong>29 mL</strong>, and <strong>26 mL</strong>.',
         answer: 27,
         tol: 0.1,
         units: ['mL', 'cm²', '°C'],

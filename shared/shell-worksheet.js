@@ -112,10 +112,11 @@
         body = `<div style="margin:4px 0">
           ${initPerm.map((origIdx, li) => `<div><strong>${String.fromCharCode(65 + li)}.</strong> ${esc(steps[origIdx])}</div>`).join('')}
           <div style="margin-top:6px"><strong>Order:</strong> ${steps.map((_, pos) => {
+            const ord = ['1st', '2nd', '3rd'][pos] || `${pos + 1}th`;
             const val = mode === 'blank' ? '___'
               : mode === 'key' ? `<strong style="color:var(--good)">${letterOf(pos)}</strong>`
               : `<span class="ws-blue">${stuPerm ? letterOf(stuPerm[pos]) : '___'}</span>`;
-            return `${pos + 1}st: ${val}`;
+            return `${ord}: ${val}`;
           }).join(' &nbsp; ')}</div>
         </div>`;
       } else if (q.type === 'reason') {

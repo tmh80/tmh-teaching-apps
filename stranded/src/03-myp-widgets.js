@@ -99,13 +99,13 @@
           ${bank ? `<div class="q-words">${cfg.words.map(w => `<span class="q-wchip">${esc(w)}</span>`).join('')}</div>` : `<p style="font-size:.86rem;color:var(--muted)"><em>Challenge: write your full prediction from your own science ideas (no word bank!).</em></p>`}
           <div style="display:grid;gap:8px;margin:10px 0">
             <label><strong>If</strong> (what you change — independent variable):
-              <input type="text" data-hf="ifPart" value="${esc(st.ifPart)}" placeholder="e.g. I increase the dish surface area..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+              <input type="text" data-hf="ifPart" value="${esc(st.ifPart)}" placeholder="${bank ? 'e.g. I increase the dish surface area...' : 'Write what you will change...'}" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
             </label>
             <label><strong>then</strong> (what happens to what you measure — dependent variable):
-              <input type="text" data-hf="thenPart" value="${esc(st.thenPart)}" placeholder="e.g. more water will evaporate in 5 minutes..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+              <input type="text" data-hf="thenPart" value="${esc(st.thenPart)}" placeholder="${bank ? 'e.g. more water will evaporate in 10 minutes...' : 'Write what will happen to your measurement...'}" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
             </label>
             <label><strong>because</strong> (science rule using particles):
-              <textarea data-hf="becausePart" class="lit-textarea" style="min-height:72px;margin-top:3px" placeholder="e.g. more surface water particles are exposed to the air and can escape...">${esc(st.becausePart)}</textarea>
+              <textarea data-hf="becausePart" class="lit-textarea" style="min-height:72px;margin-top:3px" placeholder="${bank ? 'e.g. more surface water particles are exposed to the air and can escape...' : 'Explain your prediction using particle ideas...'}">${esc(st.becausePart)}</textarea>
             </label>
           </div>
           <button type="button" class="btn primary mini" id="hypCheck">Check & compare my prediction</button>
@@ -236,7 +236,7 @@
           </div>
           <p>${esc(cfg.prompt)}</p>
           <div class="q-words">${(cfg.words || ['control variable', 'fair test', 'accurate', 'repeat']).map(w => `<span class="q-wchip">${esc(w)}</span>`).join('')}</div>
-          <label style="display:block;margin-top:8px"><strong>1. One limitation (what made this test tricky or less accurate):</strong>
+          <label style="display:block;margin-top:8px"><strong>1. One limitation (what made this test harder or less accurate):</strong>
             <textarea data-ev="limitation" class="lit-textarea" style="min-height:70px;margin-top:4px" placeholder="e.g. A sudden sea breeze blew over some dishes faster than others...">${esc(st.limitation)}</textarea>
           </label>
           <label style="display:block;margin-top:8px"><strong>2. One improvement (how to fix it next time):</strong>
@@ -301,6 +301,7 @@
             <input type="number" id="lensTempNum" min="-20" max="220" value="22" style="width:74px;padding:4px 6px;border:1.5px solid var(--line);border-radius:7px">
           </div>
           <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn primary mini" id="lensMixBtn" style="display:none">⚗️ Mix / React</button>
             <button type="button" class="btn mini" id="lensPauseBtn">⏸ Pause</button>
             <button type="button" class="btn mini" id="lensResetBtn">↻ Reset</button>
           </div>
@@ -313,6 +314,7 @@
     const cv = lensLayer.querySelector('#lensCanvas');
     const rEl = lensLayer.querySelector('#lensTempRange');
     const nEl = lensLayer.querySelector('#lensTempNum');
+    const mixBtn = lensLayer.querySelector('#lensMixBtn');
     const noteEl = lensLayer.querySelector('#lensNote');
 
     function syncControls(st) {
@@ -320,6 +322,7 @@
       rEl.min = sp.minTemp; rEl.max = sp.maxTemp;
       nEl.min = sp.minTemp; nEl.max = sp.maxTemp;
       rEl.value = st.temp; nEl.value = st.temp;
+      if (mixBtn) mixBtn.style.display = st.substance === 'baking_soda_acid' ? 'inline-flex' : 'none';
       noteEl.textContent = st.description?.note || '';
     }
 
@@ -332,6 +335,10 @@
 
     lensLayer.querySelector('#lensSubSel').addEventListener('change', e => {
       lensEngine.setSubstance(e.target.value);
+      syncControls(lensEngine.getState());
+    });
+    mixBtn?.addEventListener('click', () => {
+      lensEngine.triggerReaction();
       syncControls(lensEngine.getState());
     });
     rEl.addEventListener('input', () => {

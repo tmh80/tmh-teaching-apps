@@ -85,10 +85,11 @@
                   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
                     <button type="button" class="btn mini ${cond === 'shade' ? 'primary' : ''}" data-c1cond="shade">🌴 Cool Shade (20 °C)</button>
                     <button type="button" class="btn mini ${cond === 'sun' ? 'primary' : ''}" data-c1cond="sun">☀️ Hot Beach Sun (38 °C)</button>
-                    <button type="button" class="btn mini ${cond === 'sparks' ? 'primary' : ''}" data-c1cond="sparks">🔥 Fire Sparks (220 °C)</button>
+                    ${item === 'chocolate' ? `<button type="button" class="btn mini" disabled title="Use Sun or Shade for chocolate">🔥 Fire Sparks (not needed for chocolate)</button>`
+                      : `<button type="button" class="btn mini ${cond === 'sparks' ? 'primary' : ''}" data-c1cond="sparks">🔥 Fire Sparks (220 °C)</button>`}
                   </div>
                   <button type="button" class="btn primary" id="c1RunTest">▶ Test Item & Save to Journal</button>
-                  <div id="c1TestResult" class="q-fb info" style="margin-top:10px">Pick an item and condition, then press <strong>Test Item</strong>.</div>
+                  <div id="c1TestResult" class="q-fb info" style="margin-top:10px">Test <strong>Chocolate</strong> (Shade vs Sun), <strong>Seawater</strong> (220 °C Sparks), and <strong>Driftwood</strong> (220 °C Sparks), then press <strong>Test Item</strong>.</div>
                 </div>
                 <div>
                   <canvas id="c1BenchCanvas" class="bench-canvas" width="440" height="280"></canvas>
@@ -119,7 +120,7 @@
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> A <strong>physical change</strong> (like melting or evaporating) changes how matter looks or flows without making a new substance, so it is often <strong>reversible</strong>. A <strong>chemical change</strong> (like burning) makes new substances and is <input type="text" id="c1KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}>.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c1KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Spot on! Chemical changes are <strong>irreversible</strong>.</div>`}
+            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c1KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Chemical changes are <strong>irreversible</strong>.</div>`}
           </div>
 
           ${done ? `
@@ -147,6 +148,7 @@
         host.querySelectorAll('[data-c1cond]').forEach(b => b.addEventListener('click', () => { cond = b.dataset.c1cond; renderBench(); }));
 
         host.querySelector('#c1RunTest')?.addEventListener('click', () => {
+          const wasDone = done;
           const temp = cond === 'shade' ? 20 : cond === 'sun' ? 38 : (item === 'seawater' ? 105 : 220);
           engine.setSubstance(subMap[item], temp);
           for (let i = 0; i < 40; i++) engine.step(0.04);
@@ -155,17 +157,23 @@
 
           let msg = '';
           if (item === 'chocolate') {
-            msg = cond === 'shade' ? 'In cool 20 °C shade, chocolate stays a solid bar.' : cond === 'sun' ? 'At 38 °C in the sun, chocolate melts into a thick liquid — and cooling it in shade turns it solid again (reversible!).' : 'Over 220 °C sparks, chocolate overheats and chars!';
+            msg = cond === 'shade' ? 'In cool 20 °C shade, chocolate stays a solid bar.' : 'At 38 °C in the sun, chocolate melts into a thick liquid — and cooling it in shade turns it solid again (reversible!).';
           } else if (item === 'seawater') {
-            msg = cond === 'sparks' ? 'Boiling seawater turns water into steam gas, leaving solid white salt crystals behind.' : 'At 20–38 °C seawater stays a liquid mixture; warm sun slowly evaporates surface water.';
+            msg = cond === 'sparks' ? 'Boiling seawater turns water into steam gas, leaving solid white salt crystals behind.' : 'At 20–38 °C seawater stays a liquid mixture; try Fire Sparks (105 °C) to separate salt!';
           } else {
-            msg = cond === 'sparks' ? 'At 220 °C, driftwood burns into grey ash, smoke, and heat — an irreversible chemical change!' : 'In shade or warm sun, driftwood stays a solid log.';
+            msg = cond === 'sparks' ? 'At 220 °C, driftwood burns into grey ash, smoke, and heat — an irreversible chemical change!' : 'In shade or warm sun, driftwood stays a solid log. Try Fire Sparks (220 °C)!';
           }
-          host.querySelector('#c1TestResult').textContent = msg;
           api.recordRun(`Ch 1 Test: ${item} (${temp} °C)`, msg, [`Item: ${item}`, `Temp: ${temp} °C`]);
-          api.refreshProgress();
-          if (st.tested.chocolate && st.tested.seawater && st.tested.wood) {
-            host.querySelector('.wood-head span:last-child').textContent = 'Tested: 3 of 3 ✓';
+          const nowDone = st.predictLocked && st.tested.chocolate && st.tested.seawater && st.tested.wood && st.obsChecked && st.keyLocked;
+          if (!wasDone && nowDone) {
+            renderBench();
+          } else {
+            host.querySelector('#c1TestResult').textContent = msg;
+            api.refreshProgress();
+            if (st.tested.chocolate && st.tested.seawater && st.tested.wood) {
+              const badge = host.querySelector('.wood-head span:last-child');
+              if (badge) badge.textContent = 'Tested: 3 of 3 ✓';
+            }
           }
         });
 
@@ -390,7 +398,7 @@
         reasons: [
           'Heating always destroys old substances and makes new ones',
           'Melting only changes state, while burning forms new ash and smoke',
-          'Cooling any hot material puts its original particles back together'
+          'Cooling any hot material always turns it back into what it started as'
         ],
         reasonIdx: 1,
         model: 'Leo is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).',
