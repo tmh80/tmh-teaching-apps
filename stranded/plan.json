@@ -973,6 +973,212 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ch5_island_bread",
+      "title": "Chapter 5: Island Bread",
+      "questions": [
+        {
+          "id": "c5_q1",
+          "type": "pick",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Aii"
+          ],
+          "prompt": "Choose the best scientific terms to explain what happened inside Maya's bread bowl:",
+          "text": "Fizzing bubbles at room temperature prove a {0} happened between baking soda and lime acid. The gas inside the bubbles is {1}, and baking the risen bread creates an {2} change.",
+          "picks": [
+            [
+              [
+                "physical change",
+                "chemical reaction",
+                "melting change"
+              ],
+              1
+            ],
+            [
+              [
+                "oxygen",
+                "carbon dioxide",
+                "liquid water"
+              ],
+              1
+            ],
+            [
+              [
+                "reversible",
+                "irreversible",
+                "evaporating"
+              ],
+              1
+            ]
+          ],
+          "model": "chemical reaction; carbon dioxide; irreversible.",
+          "feedback": "Baking soda + acid produces carbon dioxide gas in an irreversible chemical reaction."
+        },
+        {
+          "id": "c5_q2",
+          "type": "reason",
+          "sure": true,
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Aii",
+            "Aiii"
+          ],
+          "prompt": "<strong>Who is right?</strong> At 24 °C (cool room temperature), Maya pours lime juice onto baking soda and lots of bubbles rush upward.",
+          "voices": [
+            {
+              "name": "Maya",
+              "say": "Any time you see bubbles in a cup, the liquid must be boiling at 100 °C."
+            },
+            {
+              "name": "Leo",
+              "say": "Those bubbles are carbon dioxide gas formed by a chemical reaction, not boiling."
+            },
+            {
+              "name": "Sam",
+              "say": "Solid baking soda simply melted into clear liquid droplets."
+            }
+          ],
+          "answers": [
+            "Maya is right",
+            "Leo is right",
+            "Sam is right"
+          ],
+          "answerIdx": 1,
+          "reasons": [
+            "Bubbles can only appear when water reaches its boiling point",
+            "Two substances reacted at 24 °C to create a brand-new gas product",
+            "Acids always freeze solid powder into steam bubbles"
+          ],
+          "reasonIdx": 1,
+          "model": "Leo is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.",
+          "feedback": "Boiling requires reaching a liquid's boiling point (100 °C for water), whereas acid + baking soda produces CO₂ gas chemically at cool temperatures."
+        },
+        {
+          "id": "c5_q3",
+          "type": "mcq",
+          "dir": "method-to-variables",
+          "obj": [
+            "Bi"
+          ],
+          "prompt": "Look at the island baker's data table below. Which pair correctly names the Independent Variable (IV) and Dependent Variable (DV)?",
+          "dataTable": {
+            "title": "Island Bread Rising Test (all loaves used 120 g flour and 30 mL lime juice)",
+            "cols": [
+              "Baking soda (spoons)",
+              "Oven temp (°C)",
+              "Loaf height (cm)"
+            ],
+            "rows": [
+              [
+                "0",
+                "180",
+                "2.4"
+              ],
+              [
+                "1",
+                "180",
+                "4.6"
+              ],
+              [
+                "2",
+                "180",
+                "6.8"
+              ],
+              [
+                "3",
+                "180",
+                "7.4"
+              ]
+            ]
+          },
+          "options": [
+            "IV: Baking soda (spoons) · DV: Loaf height (cm)",
+            "IV: Loaf height (cm) · DV: Oven temperature (°C)",
+            "IV: Flour mass (120 g) · DV: Lime juice volume (30 mL)",
+            "IV: Oven temperature (180 °C) · DV: Baking soda (spoons)"
+          ],
+          "answer": 0,
+          "model": "IV: Baking soda (spoons) · DV: Loaf height (cm).",
+          "feedback": "Baking soda was deliberately changed across batches (IV) and loaf height was measured (DV); flour, lime juice, and oven temperature stayed constant."
+        },
+        {
+          "id": "c5_q4",
+          "type": "fix",
+          "dir": "question-to-method",
+          "obj": [
+            "Bi",
+            "Bii"
+          ],
+          "prompt": "<strong>Spot the mistake:</strong> A student wrote a method to test whether more baking soda makes bread rise taller. Tap the unfair step and fix it.",
+          "lines": [
+            "Measure 120 g of flour into three bowls and preheat the clay oven to 180 °C.",
+            "Bowl 1 gets 1 spoon baking soda + 15 mL lime juice; Bowl 2 gets 2 spoons + 60 mL lime juice.",
+            "Bake all loaves for 20 minutes and measure their height in cm."
+          ],
+          "wrongLine": 1,
+          "acceptFix": [
+            "same",
+            "30",
+            "equal",
+            "control",
+            "keep"
+          ],
+          "model": "Line 2 should keep the lime juice volume the same (e.g. 30 mL) in every bowl so it is a fair control variable.",
+          "feedback": "Changing both baking soda AND lime juice at the same time ruins the fair test — only one IV should change."
+        },
+        {
+          "id": "c5_q5",
+          "type": "num",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Ci",
+            "Aii"
+          ],
+          "prompt": "Use your calculator (bottom-right) to find the average loaf height across three trials with 2 spoons of baking soda: <strong>6.6 cm</strong>, <strong>6.9 cm</strong>, and <strong>6.9 cm</strong>.",
+          "answer": 6.8,
+          "tol": 0.05,
+          "units": [
+            "cm",
+            "g",
+            "mL"
+          ],
+          "answerUnit": "cm",
+          "clue": "Add 6.6 + 6.9 + 6.9, then divide the total by 3.",
+          "model": "(6.6 + 6.9 + 6.9) ÷ 3 = 20.4 ÷ 3 = 6.8 cm.",
+          "feedback": "Adding the three heights gives 20.4 cm, and dividing by 3 gives an average of 6.8 cm."
+        },
+        {
+          "id": "c5_q6",
+          "type": "explain",
+          "dir": "question-to-method",
+          "obj": [
+            "Ai",
+            "Bi",
+            "Aiii"
+          ],
+          "prompt": "Explain why bread rises when baking soda and lime juice are mixed, and state two control variables you must keep the same when testing different amounts of baking soda.",
+          "words": [
+            "carbon dioxide",
+            "gas",
+            "chemical reaction",
+            "irreversible",
+            "control variable"
+          ],
+          "starters": [
+            "Bread rises because…",
+            "To keep the test fair, two control variables I must keep the same are…"
+          ],
+          "minWords": 14,
+          "model": "Bread rises because baking soda and lime juice acid undergo an irreversible chemical reaction that produces carbon dioxide gas bubbles, pushing the dough upward. To keep the test fair, control variables such as lime juice volume (30 mL), flour mass (120 g), and oven temperature (180 °C) must stay the same.",
+          "checklist": [
+            "Names carbon dioxide gas produced by a chemical reaction making dough rise",
+            "Identifies the change as irreversible",
+            "Names two valid control variables (e.g. lime juice volume, flour mass, oven temperature)"
+          ]
+        }
+      ]
     }
   ]
 }
