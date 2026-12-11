@@ -1,0 +1,31 @@
+{
+  "title": "Case File: The Poisoned River — Grade 7/8 Chemistry",
+  "outFile": "Case-File-Poisoned-River-offline.html",
+  "modules": [
+    "core",
+    "flow",
+    "tools",
+    "scaffolding",
+    "questions",
+    "literacy",
+    "worksheet",
+    "teacher",
+    "particles",
+    "graphMaker"
+  ],
+  "css": ["src/style.css"],
+  "body": "src/body.html",
+  "js": [
+    "src/00-noir-art.js",
+    "src/01-glossary.js",
+    "src/02-river-map.js",
+    "src/03-forensic-widgets.js",
+    "src/04-briefings-blueprints.js",
+    "src/11-ch1-river-sample.js",
+    "src/12-ch2-muddy-waters.js",
+    "src/13-ch3-warm-outflow.js",
+    "src/14-ch4-forensic-bench.js",
+    "src/25-chapters-registry.js",
+    "src/30-app.js"
+  ]
+}

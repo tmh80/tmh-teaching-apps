@@ -1,0 +1,969 @@
+{
+  "sections": [
+    {
+      "id": "ch1",
+      "title": "Chapter 1: The River Sample",
+      "questions": [
+        {
+          "id": "c1_q1",
+          "type": "sort",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Sort each material tested in Chapter 1 into Pure Element, Pure Compound, or Mixture.",
+          "groups": [
+            "Pure Element",
+            "Pure Compound",
+            "Mixture"
+          ],
+          "items": [
+            {
+              "text": "Metallic copper flakes (Cu atoms only)",
+              "group": 0
+            },
+            {
+              "text": "Oxygen gas molecules (O₂ — bonded identical atoms)",
+              "group": 0
+            },
+            {
+              "text": "Pure distilled water (H₂O — 2H bonded to 1O)",
+              "group": 1
+            },
+            {
+              "text": "Silver River sample (water + copper specks + green dye)",
+              "group": 2
+            }
+          ],
+          "model": "Copper (Cu) and Oxygen gas (O₂) are Elements (1 atom type); Water (H₂O) is a Compound; River Sample is an unbonded Mixture.",
+          "feedback": "An element contains only one atom kind even when two identical atoms bond (O₂). Different atoms chemically bonded make a compound (H₂O); unbonded substances together form a mixture."
+        },
+        {
+          "id": "c1_q2",
+          "type": "mcq",
+          "dir": "model-to-scenario",
+          "obj": [
+            "Aii"
+          ],
+          "sure": true,
+          "prompt": "Which particle diagram description correctly matches pure farm fertiliser (NH₄NO₃) rather than a mixture?",
+          "options": [
+            "Unbonded nitrogen atoms mixed loosely next to loose green dye particles",
+            "Repeating clusters where nitrogen, hydrogen, and oxygen atoms are chemically bonded in one fixed ratio",
+            "Identical single orange copper atoms packed tightly in rows with no other elements present",
+            "Random blobs of soil grains floating alongside unbonded gas bubbles in muddy river water"
+          ],
+          "answer": 1,
+          "model": "Repeating clusters where different elements are chemically bonded in a fixed ratio represent a pure compound (NH₄NO₃).",
+          "feedback": "Compounds have 2+ different elements chemically bonded into identical repeating units. Unbonded particles form a mixture; one atom type alone forms an element."
+        },
+        {
+          "id": "c1_q3",
+          "type": "gap",
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Ai",
+            "Aii"
+          ],
+          "prompt": "Complete the forensic particle summary from the river lab.",
+          "text": "Because copper flakes, water molecules, and green dye sit together without chemical bonds, the Silver River sample is a {0}. Farm fertiliser particles are different elements bonded in a fixed ratio, making fertiliser a pure {1}.",
+          "gaps": [
+            {
+              "accept": [
+                "mixture"
+              ],
+              "placeholder": "type class of matter"
+            },
+            {
+              "accept": [
+                "compound"
+              ],
+              "placeholder": "type pure class"
+            }
+          ],
+          "model": "mixture · compound",
+          "feedback": "Substances combined without chemical bonds form a mixture; different elements bonded chemically in a fixed ratio form a compound."
+        },
+        {
+          "id": "c1_q4",
+          "type": "reason",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Aiii"
+          ],
+          "prompt": "Debate at the Lab Bench: Does finding pure metallic copper flakes eliminate Harlan Greaves (The Farm) as the sole source?",
+          "voices": [
+            {
+              "name": "Sam",
+              "say": "Yes — farm fertiliser is an ionic compound of nitrogen, hydrogen, and oxygen; it contains zero metallic copper atoms."
+            },
+            {
+              "name": "Zoe",
+              "say": "No — nitrogen and oxygen molecules inside fertiliser break apart in cold river water to create brand-new copper metal."
+            }
+          ],
+          "answers": [
+            "Zoe is right: cold river water turns fertiliser directly into copper atoms",
+            "Sam is right: farm fertiliser contains no copper elements to supply Cu flakes"
+          ],
+          "answerIdx": 1,
+          "reasons": [
+            "Dissolving fertiliser in water creates brand-new metallic elements that were not originally present",
+            "Physical mixing does not change one element into another; copper atoms must come from a copper source",
+            "Compounds contain only metallic atoms stacked in rigid solid lattices like copper strips",
+            "Pure water molecules react with plastic buckets overnight to release solid copper crystals"
+          ],
+          "reasonIdx": 1,
+          "model": "Sam is right: fertiliser contains only N, H, and O, and physical mixing cannot create new copper atoms.",
+          "feedback": "Elements cannot be manufactured out of different elements by dissolving in river water — the copper specks must come from another facility."
+        },
+        {
+          "id": "c1_q5",
+          "type": "pick",
+          "dir": "model-to-scenario",
+          "obj": [
+            "Ai",
+            "Aii"
+          ],
+          "prompt": "Choose the exact words explaining why physical tests work on river samples.",
+          "text": "In a mixture, parts are {0} bonded together, so their particles keep {1} properties and can be separated {2}.",
+          "picks": [
+            {
+              "options": [
+                "not chemically",
+                "permanently"
+              ],
+              "answer": 0
+            },
+            {
+              "options": [
+                "identical",
+                "their own"
+              ],
+              "answer": 1
+            },
+            {
+              "options": [
+                "physically",
+                "only by burning"
+              ],
+              "answer": 0
+            }
+          ],
+          "model": "not chemically · their own · physically",
+          "feedback": "Because substances in a mixture are not chemically bonded, each keeps its original properties and can be separated by physical methods."
+        },
+        {
+          "id": "c1_q6",
+          "type": "explain",
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Ai",
+            "Aiii"
+          ],
+          "prompt": "Explain to Dr. Vance why inspecting the river water under the Particle Viewer allows you to clear The Farm of releasing metallic copper specks.",
+          "words": [
+            "element",
+            "compound",
+            "mixture",
+            "bonded",
+            "atom"
+          ],
+          "minWords": 12,
+          "checklist": [
+            "Distinguishes an element (copper, 1 atom type) from a compound (bonded fertiliser units) or mixture",
+            "States that river sample particles sit together without chemical bonding",
+            "Concludes fertiliser lacks copper atoms, clearing The Farm of the metallic copper trace"
+          ],
+          "model": "Under the Particle Viewer, copper flakes are an element made of only copper atoms, whereas the Silver River sample is an unbonded mixture. Farm fertiliser is a pure compound built from N, H, and O bonded atoms with zero copper, so it cannot supply metallic copper.",
+          "feedback": "Strong explanations link the visual particle evidence (Cu atoms vs bonded NH₄NO₃ compound vs unbonded mixture) directly to eliminating The Farm."
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "title": "Chapter 2: Muddy Waters",
+      "questions": [
+        {
+          "id": "c2_q1",
+          "type": "sort",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Classify each mixture from the Tyndall & Settling Lab.",
+          "groups": [
+            "Solution",
+            "Suspension",
+            "Colloid",
+            "Alloy"
+          ],
+          "items": [
+            {
+              "text": "Green river dye completely dissolved; passes laser unseen",
+              "group": 0
+            },
+            {
+              "text": "Construction silt runoff that settles to a mud layer in 20 minutes",
+              "group": 1
+            },
+            {
+              "text": "Milk droplets that stay floating forever and light up a laser cone",
+              "group": 2
+            },
+            {
+              "text": "Brass pump valve melted from copper and zinc metals",
+              "group": 3
+            }
+          ],
+          "model": "Solution (river dye), Suspension (muddy silt), Colloid (milk droplets), Alloy (brass copper+zinc).",
+          "feedback": "particle size decides: tiny <1 nm particles dissolve (solution), large >1000 nm settle (suspension), medium 1–1000 nm float and scatter light (colloid)."
+        },
+        {
+          "id": "c2_q2",
+          "type": "graph-pick",
+          "dir": "text-to-data",
+          "obj": [
+            "Aiii",
+            "Cii"
+          ],
+          "prompt": "Suspended silt concentration is measured near the surface every 5 minutes (0 → 30 min) without stirring. Which graph matches a Construction Silt Suspension settling to the bottom?",
+          "axes": {
+            "xLabel": "Time Standing (min)",
+            "yLabel": "Top Silt (%)",
+            "xTicks": [
+              "0",
+              "15",
+              "30"
+            ],
+            "yTicks": [
+              "0",
+              "50",
+              "100"
+            ]
+          },
+          "graphs": [
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.9
+                ],
+                [
+                  0.25,
+                  0.55
+                ],
+                [
+                  0.5,
+                  0.22
+                ],
+                [
+                  0.75,
+                  0.1
+                ],
+                [
+                  1,
+                  0.08
+                ]
+              ]
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.85
+                ],
+                [
+                  0.25,
+                  0.85
+                ],
+                [
+                  0.5,
+                  0.85
+                ],
+                [
+                  0.75,
+                  0.85
+                ],
+                [
+                  1,
+                  0.85
+                ]
+              ]
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.1
+                ],
+                [
+                  0.33,
+                  0.35
+                ],
+                [
+                  0.66,
+                  0.65
+                ],
+                [
+                  1,
+                  0.9
+                ]
+              ]
+            },
+            {
+              "kind": "bar",
+              "points": [
+                {
+                  "label": "0m",
+                  "y": 0.4
+                },
+                {
+                  "label": "15m",
+                  "y": 0.85
+                },
+                {
+                  "label": "30m",
+                  "y": 0.45
+                }
+              ]
+            }
+          ],
+          "answer": 0,
+          "model": "Graph falling rapidly toward zero as heavy silt grains sink to the bottom.",
+          "feedback": "In a suspension, suspended surface concentration drops rapidly over time as gravity pulls large insoluble grains down into sediment."
+        },
+        {
+          "id": "c2_q3",
+          "type": "reason",
+          "dir": "data-to-text",
+          "obj": [
+            "Aii",
+            "Aiii"
+          ],
+          "sure": true,
+          "dataTable": {
+            "cols": [
+              "Test Vial",
+              "Settling after 30 min",
+              "Tyndall Laser Path"
+            ],
+            "rows": [
+              [
+                "Silver River Green Sample",
+                "None (stays uniform)",
+                "Unseen (no scatter cone)"
+              ],
+              [
+                "Construction Silt Runoff",
+                "Heavy brown bottom layer",
+                "Strong scatter before settling"
+              ],
+              [
+                "Milk-Water Colloid",
+                "None (stays cloudy)",
+                "Bright glowing laser cone"
+              ]
+            ]
+          },
+          "prompt": "Inspect the lab data table above. Why is the Silver River Green Sample classified as a solution instead of a colloid or suspension?",
+          "answers": [
+            "It shows zero settling and produces no visible Tyndall laser path",
+            "Its bright Tyndall laser path glows intensely across the jar forever"
+          ],
+          "answerIdx": 0,
+          "reasons": [
+            "Dissolved solute ions are far too small to block gravity or scatter a laser beam",
+            "Heavy mud grains reflect bright yellow laser cones while sinking slowly downward",
+            "Brass metal alloys melt at room temperature to form green glowing beams",
+            "All liquids that hold green colour automatically count as cloudy colloids"
+          ],
+          "reasonIdx": 0,
+          "model": "Tiny dissolved solute particles are too small to settle or scatter laser light (zero Tyndall effect).",
+          "feedback": "Solutions pass the Tyndall laser test cleanly without scattering and never settle — whereas colloids scatter a glowing beam."
+        },
+        {
+          "id": "c2_q4",
+          "type": "gap",
+          "dir": "model-to-scenario",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Fill in the key separation & light rule Dr. Vance used to test Sample Vial #2.",
+          "text": "Shining a laser reveals a visible glowing cone inside a colloid — known as the {0} effect. Because excavation mud grains are large and insoluble, gravity pulls them to the beaker bottom, proving mud runoff is a {1}.",
+          "gaps": [
+            {
+              "accept": [
+                "tyndall"
+              ],
+              "placeholder": "optical effect name"
+            },
+            {
+              "accept": [
+                "suspension"
+              ],
+              "placeholder": "mixture class"
+            }
+          ],
+          "model": "Tyndall · suspension",
+          "feedback": "Tyndall scattering detects medium colloid droplets; settling sediment identifies a coarse suspension."
+        },
+        {
+          "id": "c2_q5",
+          "type": "fix",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Aii",
+            "Aiii"
+          ],
+          "prompt": "Spot the error in trainee Jordan’s notebook line about filtering river samples, then correct it.",
+          "lines": [
+            "Line 1: Coarse mud in the construction sample sits on top of filter paper as residue.",
+            "Line 2: Dissolved green dye molecules in a solution are also trapped on top of paper filters.",
+            "Line 3: Clear water filtrate drips safely into the conical flask below."
+          ],
+          "wrongLine": 1,
+          "acceptFix": [
+            "pass",
+            "through",
+            "tiny",
+            "dissolve",
+            "filtrate"
+          ],
+          "model": "Dissolved green dye particles are tiny enough to pass straight through paper filter pores with the filtrate.",
+          "feedback": "Line 2 is wrong: dissolved solute molecules in a solution pass straight through ordinary filter paper — only larger undissolved solids stay trapped!"
+        },
+        {
+          "id": "c2_q6",
+          "type": "explain",
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Ai",
+            "Aiii"
+          ],
+          "prompt": "Write a concise argument clearing Marcus Cole (Construction Site) of causing the glowing emerald plume.",
+          "words": [
+            "solution",
+            "suspension",
+            "Tyndall",
+            "settle",
+            "silt"
+          ],
+          "minWords": 12,
+          "checklist": [
+            "States that Construction runoff is a muddy suspension whose grains settle out",
+            "States that the emerald pollutant is a true solution with zero settling",
+            "Cites the negative Tyndall beam test as proof clearing Construction Site"
+          ],
+          "model": "Construction Site runoff is a heterogeneous silt suspension whose large grains settle to the bottom within minutes. The green Silver River sample showed no settling after 30 minutes and produced no Tyndall laser path, proving it is a dissolved solution from another source.",
+          "feedback": "Great work pairing settling data + Tyndall optics to scientifically clear Construction Site!"
+        }
+      ]
+    },
+    {
+      "id": "ch3",
+      "title": "Chapter 3: Warm Outflow",
+      "questions": [
+        {
+          "id": "c3_q1",
+          "type": "pick",
+          "dir": "data-to-text",
+          "obj": [
+            "Ai",
+            "Cii"
+          ],
+          "dataTable": {
+            "cols": [
+              "Temperature (°C)",
+              "Laundry Salt (g / 100 g H₂O)",
+              "Green Dye (g / 100 g H₂O)"
+            ],
+            "rows": [
+              [
+                "10",
+                "14",
+                "28"
+              ],
+              [
+                "15",
+                "18",
+                "29"
+              ],
+              [
+                "30",
+                "30",
+                "33"
+              ],
+              [
+                "50",
+                "48",
+                "38"
+              ],
+              [
+                "70",
+                "74",
+                "44"
+              ]
+            ]
+          },
+          "prompt": "Read the Solubility Data Table above for warm factory discharge cooling down.",
+          "text": "At 50 °C, 100 g of water holds up to {0} g of Laundry Salt. When cooled to 15 °C, its maximum solubility {1} to {2} g, forcing extra crystals to precipitate.",
+          "picks": [
+            {
+              "options": [
+                "18",
+                "30",
+                "48"
+              ],
+              "answer": 2
+            },
+            {
+              "options": [
+                "drops",
+                "doubles",
+                "stays steady"
+              ],
+              "answer": 0
+            },
+            {
+              "options": [
+                "18",
+                "48",
+                "74"
+              ],
+              "answer": 0
+            }
+          ],
+          "model": "48 · drops · 18",
+          "feedback": "Warm water holds far more Laundry Salt (48 g at 50 °C) than cold river water (18 g at 15 °C)."
+        },
+        {
+          "id": "c3_q2",
+          "type": "num",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Aii"
+          ],
+          "dataTable": {
+            "cols": [
+              "Temperature (°C)",
+              "Laundry Salt (g / 100 g H₂O)",
+              "Green Dye (g / 100 g H₂O)"
+            ],
+            "rows": [
+              [
+                "10",
+                "14",
+                "28"
+              ],
+              [
+                "15",
+                "18",
+                "29"
+              ],
+              [
+                "30",
+                "30",
+                "33"
+              ],
+              [
+                "50",
+                "48",
+                "38"
+              ],
+              [
+                "70",
+                "74",
+                "44"
+              ]
+            ]
+          },
+          "prompt": "Laundry Tank Sample A holds 48 g of Laundry Salt dissolved in 100 g of 50 °C water. How many grams of solid salt crystals precipitate when cooled to Silver River temperature (15 °C)?",
+          "clue": "Subtract the 15 °C solubility limit (18 g) from the 48 g already dissolved in the 50 °C water.",
+          "answer": 30,
+          "tol": 0.5,
+          "unit": "g",
+          "units": [
+            "g",
+            "°C",
+            "mL"
+          ],
+          "answerUnit": "g",
+          "model": "48 g − 18 g = 30 g of salt crystals precipitate out.",
+          "feedback": "At 15 °C water can hold at most 18 g, so 48 − 18 = 30 g must crystallize into solid sediment!"
+        },
+        {
+          "id": "c3_q3",
+          "type": "graph-pick",
+          "dir": "text-to-data",
+          "obj": [
+            "Aii",
+            "Cii"
+          ],
+          "prompt": "Crystal Laundry Salt solubility rises STEEPLY with temperature (14 g → 74 g), whereas solid Calcium Sulfate slightly DECREASES in hot water. Which graph matches Crystal Laundry Salt?",
+          "axes": {
+            "xLabel": "Temperature (°C)",
+            "yLabel": "Solubility (g/100g)",
+            "xTicks": [
+              "10",
+              "40",
+              "70"
+            ],
+            "yTicks": [
+              "0",
+              "40",
+              "80"
+            ]
+          },
+          "graphs": [
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.18
+                ],
+                [
+                  0.33,
+                  0.35
+                ],
+                [
+                  0.66,
+                  0.62
+                ],
+                [
+                  1,
+                  0.92
+                ]
+              ]
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.88
+                ],
+                [
+                  0.33,
+                  0.68
+                ],
+                [
+                  0.66,
+                  0.44
+                ],
+                [
+                  1,
+                  0.22
+                ]
+              ]
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.5
+                ],
+                [
+                  0.33,
+                  0.5
+                ],
+                [
+                  0.66,
+                  0.5
+                ],
+                [
+                  1,
+                  0.5
+                ]
+              ]
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.15
+                ],
+                [
+                  0.33,
+                  0.85
+                ],
+                [
+                  0.66,
+                  0.85
+                ],
+                [
+                  1,
+                  0.15
+                ]
+              ]
+            }
+          ],
+          "answer": 0,
+          "model": "Steeply rising upward curve as temperature increases from 10 °C to 70 °C.",
+          "feedback": "Heating increases kinetic collisions and opens room for more dissolved Laundry Salt particles, curving sharply upward."
+        },
+        {
+          "id": "c3_q4",
+          "type": "reason",
+          "dir": "model-to-scenario",
+          "obj": [
+            "Aiii"
+          ],
+          "sure": true,
+          "prompt": "Commercial Laundry discharges warm 50 °C wastewater holding 42 g/100g salt, while river samples at 14 °C stayed clear emerald liquid with zero white crystals. Does this rule out Laundry Salt?",
+          "answers": [
+            "No: cooling a warm saturated salt solution forces water to evaporate instantaneously",
+            "Yes: Laundry Salt exceeds saturation at 14 °C and crystallizes out, unlike emerald dye"
+          ],
+          "answerIdx": 1,
+          "reasons": [
+            "Crystals formed below solubility curves only appear when solutions remain saturated in hot sun",
+            "At 14 °C Laundry Salt drops to ~17 g limit, forcing 25 g of visible crystals — yet Silver River had none",
+            "Green dye boils out of river water immediately whenever chilled to cold temperatures",
+            "Salts become infinitely more soluble when cooled inside icy water reservoirs"
+          ],
+          "reasonIdx": 1,
+          "model": "Yes: cold water (~14 °C) forces ~25 g of white detergent salt crystals to precipitate, whereas the green dye stays dissolved cleanly.",
+          "feedback": "Green River Dye stays unsaturated at 14 °C (28+ g limit), whereas warm Laundry Salt precipitates visible white crystals!"
+        },
+        {
+          "id": "c3_q5",
+          "type": "gap",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Complete the particle-curve principle learned in Chapter 3.",
+          "text": "A solution holding the exact maximum solute at a given temperature is {0}. Cooling that solution lowers its solubility, causing solid particles to reform in a process called {1}.",
+          "gaps": [
+            {
+              "accept": [
+                "saturated"
+              ],
+              "placeholder": "state of capacity"
+            },
+            {
+              "accept": [
+                "crystallization",
+                "crystallisation",
+                "precipitation"
+              ],
+              "placeholder": "crystal separation term"
+            }
+          ],
+          "model": "saturated · crystallization",
+          "feedback": "Points ON the solubility line are saturated; cooling past the line produces crystallization."
+        },
+        {
+          "id": "c3_q6",
+          "type": "explain",
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Aii",
+            "Aiii"
+          ],
+          "prompt": "Explain to Dr. Vance why Vera Lin (Commercial Laundry) is cleared based on solubility curve cooling behaviour.",
+          "words": [
+            "solubility",
+            "saturated",
+            "temperature",
+            "crystallization",
+            "dissolved"
+          ],
+          "minWords": 12,
+          "checklist": [
+            "Explains that Laundry Salt solubility drops sharply when cooled from 50 °C to 15 °C",
+            "Notes excess salt forces visible crystallization in cold river water",
+            "Contrasts with Emerald Dye staying dissolved in cold river water without crystals"
+          ],
+          "model": "Commercial Laundry wastewater at 50 °C becomes oversaturated when cooled in the 14–15 °C Silver River, forcing crystallization of white detergent salt. In contrast, the green river dye stays dissolved in cold water without precipitating, eliminating Laundry.",
+          "feedback": "Well reasoned — connecting steep temperature-solubility drop to missing crystals cleanly eliminates Laundry."
+        }
+      ]
+    },
+    {
+      "id": "ch4",
+      "title": "Chapter 4: The Forensic Bench",
+      "questions": [
+        {
+          "id": "c4_q1",
+          "type": "order",
+          "dir": "question-to-method",
+          "obj": [
+            "Ai",
+            "Aii"
+          ],
+          "prompt": "Put these separation steps in order to isolate copper specks, pure distilled water, and clean dye spots from a Silver River sample.",
+          "steps": [
+            "Use filtration to trap insoluble copper flakes as residue on filter paper.",
+            "Collect the clear green filtrate solution in a clean beaker.",
+            "Heat part of the filtrate using distillation to condense pure distilled water.",
+            "Spot remaining concentrated filtrate onto a pencil baseline for chromatography.",
+            "Divide spot height by solvent front height to calculate the dye’s Rf value."
+          ],
+          "model": "Filter residue → collect green filtrate → distill pure water → spot pencil line → compute Rf.",
+          "feedback": "Always remove insoluble solids first (filtration) before recovering pure water (distillation) or measuring soluble pigment Rf!"
+        },
+        {
+          "id": "c4_q2",
+          "type": "num",
+          "dir": "method-to-variables",
+          "obj": [
+            "Aii"
+          ],
+          "prompt": "On a repeat chromatogram, a solvent front moved 7.0 cm above the baseline while an unknown emerald spot stopped at 4.2 cm. Calculate its Rf value.",
+          "clue": "Use Rf = d_spot ÷ d_solvent (use your top-right Calculator if needed).",
+          "answer": 0.6,
+          "tol": 0.02,
+          "model": "Rf = 4.2 ÷ 7.0 = 0.60 (no units, since cm ÷ cm cancels out).",
+          "feedback": "Rf is always spot distance divided by solvent front distance: 4.2 ÷ 7.0 = 0.60."
+        },
+        {
+          "id": "c4_q3",
+          "type": "fix",
+          "dir": "question-to-method",
+          "obj": [
+            "Ai",
+            "Aii"
+          ],
+          "prompt": "Spot the mistake in rookie analyst Sam’s chromatography set-up notes, then fix it.",
+          "lines": [
+            "Line 1: Draw the starting line near the bottom of filter paper using grey graphite pencil.",
+            "Line 2: Trace the baseline with thick black soluble marker ink so it shows clearly.",
+            "Line 3: Keep the solvent level below the baseline so spots do not wash directly into the beaker."
+          ],
+          "wrongLine": 1,
+          "acceptFix": [
+            "pencil",
+            "graphite",
+            "insoluble",
+            "not ink",
+            "remove marker"
+          ],
+          "model": "Use insoluble graphite pencil only — soluble marker ink dissolves in the solvent and ruins the chromatogram.",
+          "feedback": "Line 2 breaks chromatography: marker ink dissolves and travels upward with the dyes, mixing up every Rf band!"
+        },
+        {
+          "id": "c4_q4",
+          "type": "mcq",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Aiii"
+          ],
+          "sure": true,
+          "dataTable": {
+            "cols": [
+              "Chromatography Lane",
+              "Spot Distance (cm)",
+              "Solvent Front (cm)",
+              "Rf Value"
+            ],
+            "rows": [
+              [
+                "Silver River Toxin",
+                "5.2",
+                "8.0",
+                "0.65"
+              ],
+              [
+                "Farm Nitrate Dye (control)",
+                "2.4",
+                "8.0",
+                "0.30"
+              ],
+              [
+                "Metal Recycler Coolant",
+                "6.8",
+                "8.0",
+                "0.85"
+              ],
+              [
+                "Dye Works Acid Emerald",
+                "5.2",
+                "8.0",
+                "0.65"
+              ]
+            ]
+          },
+          "prompt": "Based on the Rf Data Table, what does chromatography prove about Metal Recycler Coolant vs Emerald Dye Works?",
+          "options": [
+            "Coolant and river dye travelled identical Rf values, proving Metal Recycler is the polluter",
+            "Coolant reached Rf 0.85 while River Toxin matched Dye Works Acid Emerald at Rf 0.65, eliminating Recycler",
+            "Chromatography only works on magnetic steel rods and never separates soluble liquid dyes",
+            "Solvent front always stops at 8.0 cm only when toxic pollutants are filtered using magnets"
+          ],
+          "answer": 1,
+          "model": "Metal Recycler Coolant (Rf 0.85) differs cleanly from Silver River & Acid Emerald (Rf 0.65), clearing Metal Recycler.",
+          "feedback": "Matching Rf values in identical solvent prove same pigment: 0.65 matches Dye Works Acid Emerald, clearing Recycler (0.85)!"
+        },
+        {
+          "id": "c4_q5",
+          "type": "pick",
+          "dir": "method-to-variables",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Choose the right term for each physical separation output.",
+          "text": "During filtration, insoluble copper specks remain trapped as {0}, while pure liquid collected from condensation during distillation is the {1}. Separating soluble pigments by differential speed along wet paper is {2}.",
+          "picks": [
+            {
+              "options": [
+                "filtrate",
+                "residue"
+              ],
+              "answer": 1
+            },
+            {
+              "options": [
+                "distillate",
+                "solvent front"
+              ],
+              "answer": 0
+            },
+            {
+              "options": [
+                "magnetism",
+                "chromatography"
+              ],
+              "answer": 1
+            }
+          ],
+          "model": "residue · distillate · chromatography",
+          "feedback": "Trapped solid = residue; condensed pure liquid = distillate; separated pigments = chromatography."
+        },
+        {
+          "id": "c4_q6",
+          "type": "explain",
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Aii",
+            "Aiii",
+            "Cii"
+          ],
+          "prompt": "Explain why matching Rf = 0.65 works reliably even if one strip ran 10 cm and another strip ran 8 cm.",
+          "words": [
+            "Rf",
+            "ratio",
+            "solvent front",
+            "distance",
+            "speed"
+          ],
+          "minWords": 12,
+          "checklist": [
+            "States Rf is the ratio spot distance ÷ solvent front distance",
+            "Explains both distances grow proportionally on longer paper strips",
+            "Concludes the same pigment keeps the same constant Rf between 0 and 1"
+          ],
+          "model": "Rf is the dimensionless ratio of spot distance divided by solvent front distance. Even if solvent climbs further on a longer strip, each dye advances in the same proportion, keeping its Rf speed fingerprint constant at 0.65.",
+          "feedback": "Exact scientific reasoning: proportions cancel strip length differences!"
+        }
+      ]
+    }
+  ]
+}
