@@ -1,0 +1,663 @@
+/* ==========================================================================
+   WAB Science Shared Shell — Unified Particle Engine
+   Supports Grade 6 (Stranded: states, phase changes, dissolving, reactions)
+   and Grade 7/8 (Poisoned River: elements, compounds, mixtures, diffusion).
+   Exposes window.WAB.particles
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const WAB = global.WAB = global.WAB || {};
+
+  const SUBSTANCES = {
+    water: {
+      name: 'Fresh Water (H₂O)',
+      kind: 'physical',
+      meltTemp: 0,
+      boilTemp: 100,
+      minTemp: -20,
+      maxTemp: 130,
+      defaultTemp: 22,
+      legend: [['#3a9bdc', 'Water particle (H₂O)']],
+      describe(T) {
+        if (T < 0) return { phase: 'Solid (Ice)', change: 'Physical · Reversible', note: 'Water particles sit in a neat grid and vibrate in place.' };
+        if (T < 100) return { phase: 'Liquid (Water)', change: 'Physical · Reversible', note: 'Water particles stay close together and slide past one another.' };
+        return { phase: 'Gas (Steam)', change: 'Physical · Reversible', note: 'Water particles move fast and spread far apart to fill the space.' };
+      }
+    },
+    chocolate: {
+      name: 'Chocolate Bar',
+      kind: 'physical',
+      meltTemp: 34,
+      boilTemp: 999,
+      minTemp: 10,
+      maxTemp: 80,
+      defaultTemp: 20,
+      legend: [['#6b3b23', 'Chocolate particle']],
+      describe(T) {
+        if (T < 34) return { phase: 'Solid Chocolate', change: 'Physical · Reversible', note: 'Particles are locked tightly in a solid block and vibrate gently.' };
+        return { phase: 'Melted Chocolate (Liquid)', change: 'Physical · Reversible', note: 'Heat made the particles slide past each other. Cooling turns it solid again!' };
+      }
+    },
+    wax: {
+      name: 'Candle Wax',
+      kind: 'physical',
+      meltTemp: 55,
+      boilTemp: 999,
+      minTemp: 15,
+      maxTemp: 95,
+      defaultTemp: 22,
+      legend: [['#e5c86b', 'Wax particle']],
+      describe(T) {
+        if (T < 55) return { phase: 'Solid Wax', change: 'Physical · Reversible', note: 'Wax particles stay locked in shape inside the mould.' };
+        return { phase: 'Melted Wax (Liquid)', change: 'Physical · Reversible', note: 'Wax flows into a new shape and hardens again when cooled.' };
+      }
+    },
+    seawater: {
+      name: 'Seawater (Water + Salt)',
+      kind: 'mixture',
+      meltTemp: 0,
+      boilTemp: 100,
+      minTemp: 10,
+      maxTemp: 120,
+      defaultTemp: 24,
+      legend: [['#3a9bdc', 'Water particle'], ['#f3f7fa', 'Salt particle']],
+      describe(T, st) {
+        if (st.waterLeft <= 2) return { phase: 'Dry Salt Crystals', change: 'Physical Separation', note: 'Water evaporated away, leaving the solid salt particles behind!' };
+        if (T >= 75) return { phase: 'Evaporating Solution', change: 'Physical · Separates mixture', note: 'Water particles escape as gas while heavier salt particles stay behind.' };
+        return { phase: 'Salt Solution (Liquid)', change: 'Physical Mixture', note: 'Salt particles spread evenly between moving water particles — still there!' };
+      }
+    },
+    sugar: {
+      name: 'Sugar Crystals',
+      kind: 'chemical_heat',
+      meltTemp: 160,
+      charTemp: 185,
+      minTemp: 20,
+      maxTemp: 220,
+      defaultTemp: 25,
+      legend: [['#f4f4f6', 'Sugar particle'], ['#24201f', 'Black carbon'], ['#9ca3af', 'Smoke/gas']],
+      describe(T, st) {
+        if (st.burned || T >= 185) return { phase: 'Charred Sugar (Carbon + Gas)', change: 'Chemical · Irreversible', note: 'Too much heat broke sugar down into black carbon and smoke. Cannot un-burn!' };
+        if (T >= 160) return { phase: 'Melted Sugar Syrup', change: 'Physical · Reversible', note: 'Sugar melted into a liquid syrup, though it is close to burning.' };
+        return { phase: 'Solid Sugar Crystals', change: 'Physical', note: 'Neat crystal rows of sugar particles vibrating in place.' };
+      }
+    },
+    baking_soda_acid: {
+      name: 'Baking Soda + Lime Juice',
+      kind: 'chemical',
+      minTemp: 15,
+      maxTemp: 180,
+      defaultTemp: 24,
+      legend: [['#f1f5f9', 'Baking soda'], ['#84cc16', 'Lime acid'], ['#38bdf8', 'CO₂ gas bubble']],
+      describe(T, st) {
+        if (st.reacted) return { phase: 'Fizzing Reaction (CO₂ Gas)', change: 'Chemical · Irreversible', note: 'Particles rearranged into new substances and rising carbon dioxide gas bubbles!' };
+        return { phase: 'Unmixed Reactants', change: 'Ready to mix', note: 'Mix or warm the baking soda and lime juice to trigger a chemical change.' };
+      }
+    },
+    iron_rust: {
+      name: 'Iron Knife in Air',
+      kind: 'chemical',
+      minTemp: 15,
+      maxTemp: 60,
+      defaultTemp: 25,
+      legend: [['#94a3b8', 'Iron (Fe)'], ['#ef4444', 'Oxygen (O₂)'], ['#d97706', 'Rust (Iron oxide)']],
+      describe(T, st) {
+        if (st.dry) return { phase: 'Dry Shiny Iron', change: 'Protected (No rust)', note: 'Without water/saltwater, iron particles stay intact and shiny.' };
+        if (st.rustCount > 4) return { phase: 'Rusting Iron Tool', change: 'Chemical · Irreversible', note: 'Iron + oxygen + saltwater formed flaky orange rust (a new substance).' };
+        return { phase: 'Wet Iron Exposed to Sea Spray', change: 'Rusting starting...', note: 'Oxygen and saltwater slowly react with the surface iron particles.' };
+      }
+    },
+    wood_fire: {
+      name: 'Dry Driftwood & Oxygen',
+      kind: 'chemical_heat',
+      charTemp: 180,
+      minTemp: 20,
+      maxTemp: 300,
+      defaultTemp: 25,
+      legend: [['#8b5a2b', 'Wood particles'], ['#ef4444', 'Oxygen (O₂)'], ['#6b7280', 'Ash & smoke']],
+      describe(T, st) {
+        if (st.burned || T >= 180) return { phase: 'Burning → Ash + Smoke', change: 'Chemical · Irreversible', note: 'Wood reacts with oxygen to form ash, smoke, heat, and light.' };
+        return { phase: 'Solid Dry Driftwood', change: 'Before ignition', note: 'Wood particles vibrate in place until heated to ignition temperature.' };
+      }
+    },
+    cooking_egg: {
+      name: 'Raw Egg Proteins',
+      kind: 'chemical_heat',
+      charTemp: 65,
+      minTemp: 15,
+      maxTemp: 120,
+      defaultTemp: 22,
+      legend: [['#facc15', 'Protein chain'], ['#fef3c7', 'Cooked solid mesh']],
+      describe(T, st) {
+        if (st.burned || T >= 65) return { phase: 'Cooked Solid Egg', change: 'Chemical · Irreversible', note: 'Heat uncoiled protein particles and locked them into a solid mesh — cannot uncook!' };
+        return { phase: 'Raw Liquid Egg', change: 'Liquid before cooking', note: 'Folded protein particles drift freely through watery liquid.' };
+      }
+    },
+    dye_diffusion: {
+      name: 'Pollutant Diffusion (Water)',
+      kind: 'diffusion',
+      minTemp: 5,
+      maxTemp: 80,
+      defaultTemp: 20,
+      legend: [['#3a9bdc', 'Water particle'], ['#22c55e', 'Dye / pollutant']],
+      describe(T) {
+        const speed = T >= 45 ? 'rapidly' : T >= 22 ? 'steadily' : 'slowly';
+        return { phase: 'Spreading Solution', change: 'Physical Mixing', note: `Dye particles spread ${speed} through collisions with moving water particles.` };
+      }
+    }
+  };
+
+  function create(canvas, opts = {}) {
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width || 460;
+    const H = canvas.height || 300;
+    const pad = { l: 24, r: 24, t: 54, b: 44 };
+    const box = { x: pad.l, y: pad.t, w: W - pad.l - pad.r, h: H - pad.t - pad.b };
+
+    let subId = opts.substance || 'water';
+    let temp = opts.temp != null ? opts.temp : (SUBSTANCES[subId]?.defaultTemp ?? 22);
+    let paused = !!opts.paused;
+    let condenser = !!opts.condenser;
+    let dry = !!opts.dry;
+    let burned = false;
+    let reacted = false;
+    let freshDrops = 0;
+    let saltRecovered = 0;
+    let theme = opts.theme || 'brass-lens';
+    let onChange = opts.onChange || (() => {});
+    let particles = [];
+    let gases = [];
+    let rafId = null;
+    let lastTime = performance.now();
+    let destroyed = false;
+
+    function initParticles() {
+      burned = false;
+      reacted = false;
+      freshDrops = 0;
+      saltRecovered = 0;
+      particles = [];
+      gases = [];
+      const cols = 8, rows = 5;
+      const sx = box.w * 0.66 / (cols - 1 || 1);
+      const x0 = box.x + box.w * 0.17;
+      const yBottom = box.y + box.h - 14;
+
+      if (subId === 'seawater') {
+        for (let i = 0; i < 34; i++) {
+          particles.push({
+            kind: 'water', r: 7,
+            x: box.x + 24 + Math.random() * (box.w - 48),
+            y: box.y + box.h * 0.48 + Math.random() * (box.h * 0.44),
+            vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 60,
+            evap: false
+          });
+        }
+        for (let i = 0; i < 12; i++) {
+          particles.push({
+            kind: 'salt', r: 6.5,
+            x: box.x + 30 + Math.random() * (box.w - 60),
+            y: box.y + box.h * 0.54 + Math.random() * (box.h * 0.38),
+            vx: (Math.random() - 0.5) * 40, vy: (Math.random() - 0.5) * 40,
+            settled: false
+          });
+        }
+      } else if (subId === 'baking_soda_acid') {
+        for (let i = 0; i < 16; i++) {
+          particles.push({
+            kind: 'soda', r: 7.5,
+            x: box.x + 40 + (i % 8) * ((box.w - 80) / 7),
+            y: yBottom - Math.floor(i / 8) * 16,
+            hx: box.x + 40 + (i % 8) * ((box.w - 80) / 7),
+            hy: yBottom - Math.floor(i / 8) * 16,
+            vx: 0, vy: 0
+          });
+        }
+        for (let i = 0; i < 16; i++) {
+          particles.push({
+            kind: 'acid', r: 6.5,
+            x: box.x + 32 + Math.random() * (box.w - 64),
+            y: box.y + box.h * 0.38 + Math.random() * (box.h * 0.35),
+            vx: (Math.random() - 0.5) * 55, vy: (Math.random() - 0.5) * 55
+          });
+        }
+      } else if (subId === 'iron_rust') {
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 10; c++) {
+            const hx = box.x + 48 + c * ((box.w - 96) / 9);
+            const hy = yBottom - r * 17;
+            particles.push({ kind: 'iron', r: 8, x: hx, y: hy, hx, hy, vx: 0, vy: 0, rusted: false, topRow: r === 2 });
+          }
+        }
+        for (let i = 0; i < 10; i++) {
+          particles.push({
+            kind: 'oxygen', r: 5.5,
+            x: box.x + 20 + Math.random() * (box.w - 40),
+            y: box.y + 20 + Math.random() * (box.h * 0.55),
+            vx: (Math.random() - 0.5) * 90, vy: (Math.random() - 0.5) * 90
+          });
+        }
+      } else if (subId === 'dye_diffusion') {
+        for (let i = 0; i < 32; i++) {
+          particles.push({
+            kind: 'water', r: 6.5,
+            x: box.x + 20 + Math.random() * (box.w - 40),
+            y: box.y + 20 + Math.random() * (box.h - 40),
+            vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.5) * 70
+          });
+        }
+        for (let i = 0; i < 14; i++) {
+          particles.push({
+            kind: 'dye', r: 7,
+            x: box.x + 26 + Math.random() * 44,
+            y: box.y + box.h * 0.4 + Math.random() * 44,
+            vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30
+          });
+        }
+      } else {
+        let idx = 0;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const hx = x0 + c * sx + (r % 2 ? sx * 0.35 : 0);
+            const hy = yBottom - r * 17;
+            particles.push({
+              kind: subId,
+              r: subId === 'chocolate' || subId === 'wood_fire' ? 8.5 : 7.2,
+              x: hx, y: hy, hx, hy,
+              vx: (Math.random() - 0.5) * 40,
+              vy: (Math.random() - 0.5) * 40,
+              phaseOffset: idx * 0.65
+            });
+            idx++;
+          }
+        }
+        if (subId === 'wood_fire') {
+          for (let i = 0; i < 8; i++) {
+            particles.push({
+              kind: 'oxygen', r: 5.5,
+              x: box.x + 24 + Math.random() * (box.w - 48),
+              y: box.y + 24 + Math.random() * (box.h * 0.45),
+              vx: (Math.random() - 0.5) * 110, vy: (Math.random() - 0.5) * 110
+            });
+          }
+        }
+      }
+    }
+
+    function step(dt) {
+      dt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+      const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+      const heatFactor = Math.max(0.25, (temp + 30) / 55);
+
+      if (subId === 'sugar' && temp >= 185) burned = true;
+      if (subId === 'wood_fire' && temp >= 180) burned = true;
+      if (subId === 'cooking_egg' && temp >= 65) burned = true;
+
+      if (subId === 'seawater') {
+        const waters = particles.filter(p => p.kind === 'water');
+        const salts = particles.filter(p => p.kind === 'salt');
+        waters.forEach(p => {
+          if (p.evap) {
+            p.x += p.vx * dt * 1.4;
+            p.y += (p.vy - 38) * dt;
+            if (p.x < box.x + 12 || p.x > box.x + box.w - 12) p.vx *= -1;
+            if (p.y < box.y + 12) {
+              if (condenser) {
+                freshDrops++;
+                p.y = box.y + 16;
+                p.x = box.x + box.w - 30;
+                p.collected = true;
+              } else {
+                p.gone = true;
+              }
+            }
+          } else {
+            p.vx += (Math.random() - 0.5) * 140 * heatFactor * dt;
+            p.vy += (Math.random() - 0.5) * 140 * heatFactor * dt;
+            const maxS = 55 * heatFactor;
+            p.vx = Math.max(-maxS, Math.min(maxS, p.vx));
+            p.vy = Math.max(-maxS, Math.min(maxS, p.vy));
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.x < box.x + 14) { p.x = box.x + 14; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 14) { p.x = box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
+            const topLiq = box.y + box.h * 0.45;
+            if (p.y < topLiq) {
+              if (temp >= 70 && Math.random() < (temp >= 100 ? 0.09 : 0.025)) {
+                p.evap = true;
+                p.vy = -55 - Math.random() * 40;
+              } else {
+                p.y = topLiq; p.vy = Math.abs(p.vy);
+              }
+            }
+            if (p.y > box.y + box.h - 10) { p.y = box.y + box.h - 10; p.vy = -Math.abs(p.vy); }
+          }
+        });
+        particles = particles.filter(p => !p.gone && !p.collected);
+        const activeWater = particles.filter(p => p.kind === 'water' && !p.evap).length;
+        saltRecovered = activeWater <= 4 ? salts.length : Math.max(0, Math.round((1 - activeWater / 34) * salts.length));
+        salts.forEach((s, i) => {
+          if (activeWater <= 6) {
+            const tx = box.x + 56 + (i % 6) * 24;
+            const ty = box.y + box.h - 12 - Math.floor(i / 6) * 15;
+            s.x += (tx - s.x) * 4 * dt;
+            s.y += (ty - s.y) * 4 * dt;
+          } else {
+            s.x += (Math.random() - 0.5) * 45 * heatFactor * dt;
+            s.y += (Math.random() - 0.5) * 45 * heatFactor * dt;
+            s.x = Math.max(box.x + 16, Math.min(box.x + box.w - 16, s.x));
+            s.y = Math.max(box.y + box.h * 0.48, Math.min(box.y + box.h - 12, s.y));
+          }
+        });
+      } else if (subId === 'baking_soda_acid') {
+        particles.forEach(p => {
+          if (p.kind === 'acid') {
+            p.x += p.vx * heatFactor * dt;
+            p.y += p.vy * heatFactor * dt;
+            if (p.x < box.x + 14 || p.x > box.x + box.w - 14) p.vx *= -1;
+            if (p.y < box.y + box.h * 0.35 || p.y > box.y + box.h - 14) p.vy *= -1;
+            p.x = Math.max(box.x + 14, Math.min(box.x + box.w - 14, p.x));
+            p.y = Math.max(box.y + box.h * 0.35, Math.min(box.y + box.h - 14, p.y));
+          } else {
+            p.x = p.hx + (Math.random() - 0.5) * (reacted ? 4 : 1.5);
+            p.y = p.hy + (Math.random() - 0.5) * (reacted ? 4 : 1.5);
+          }
+        });
+        if (reacted && gases.length < 28 && Math.random() < 0.35 * heatFactor) {
+          gases.push({
+            x: box.x + 30 + Math.random() * (box.w - 60),
+            y: box.y + box.h - 24,
+            vy: -55 - Math.random() * 55,
+            vx: (Math.random() - 0.5) * 28,
+            r: 5 + Math.random() * 3,
+            color: '#38bdf8'
+          });
+        }
+        gases.forEach(g => { g.x += g.vx * dt; g.y += g.vy * dt; });
+        gases = gases.filter(g => g.y > box.y + 8);
+      } else if (subId === 'iron_rust') {
+        const irons = particles.filter(p => p.kind === 'iron');
+        particles.forEach(p => {
+          if (p.kind === 'oxygen') {
+            p.x += p.vx * heatFactor * dt;
+            p.y += p.vy * heatFactor * dt;
+            if (p.x < box.x + 12 || p.x > box.x + box.w - 12) p.vx *= -1;
+            if (p.y < box.y + 12 || p.y > box.y + box.h - 28) p.vy *= -1;
+            if (!dry && p.y > box.y + box.h - 62) {
+              const target = irons.find(fe => !fe.rusted && Math.hypot(fe.x - p.x, fe.y - p.y) < 34);
+              if (target && Math.random() < 0.25) target.rusted = true;
+            }
+          } else {
+            p.x = p.hx + (Math.random() - 0.5) * 1.6;
+            p.y = p.hy + (Math.random() - 0.5) * 1.6;
+          }
+        });
+      } else if (subId === 'dye_diffusion') {
+        const spd = 0.5 + (temp / 25);
+        particles.forEach(p => {
+          p.x += p.vx * spd * dt;
+          p.y += p.vy * spd * dt;
+          if (p.x < box.x + 12) { p.x = box.x + 12; p.vx = Math.abs(p.vx); }
+          if (p.x > box.x + box.w - 12) { p.x = box.x + box.w - 12; p.vx = -Math.abs(p.vx); }
+          if (p.y < box.y + 12) { p.y = box.y + 12; p.vy = Math.abs(p.vy); }
+          if (p.y > box.y + box.h - 12) { p.y = box.y + box.h - 12; p.vy = -Math.abs(p.vy); }
+        });
+      } else {
+        const meltT = spec.meltTemp ?? 999;
+        const boilT = spec.boilTemp ?? 999;
+        const isCharred = (subId === 'sugar' || subId === 'wood_fire' || subId === 'cooking_egg') && burned;
+        const isGas = !isCharred && temp >= boilT;
+        const isLiquid = !isCharred && !isGas && temp >= meltT;
+
+        particles.forEach(p => {
+          if (p.kind === 'oxygen') {
+            p.x += p.vx * heatFactor * dt;
+            p.y += p.vy * heatFactor * dt;
+            if (p.x < box.x + 12 || p.x > box.x + box.w - 12) p.vx *= -1;
+            if (p.y < box.y + 12 || p.y > box.y + box.h - 16) p.vy *= -1;
+            return;
+          }
+          if (isCharred) {
+            const j = subId === 'wood_fire' && temp >= 180 ? 4 : 1.5;
+            p.x = p.hx + (Math.random() - 0.5) * j;
+            p.y = p.hy + (Math.random() - 0.5) * j;
+          } else if (isGas) {
+            const gSpd = 120 * heatFactor;
+            if (Math.hypot(p.vx, p.vy) < 40) {
+              p.vx = (Math.random() - 0.5) * gSpd * 2;
+              p.vy = (Math.random() - 0.5) * gSpd * 2;
+            }
+            p.x += p.vx * dt * 1.4;
+            p.y += p.vy * dt * 1.4;
+            if (p.x < box.x + 12) { p.x = box.x + 12; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 12) { p.x = box.x + box.w - 12; p.vx = -Math.abs(p.vx); }
+            if (p.y < box.y + 12) { p.y = box.y + 12; p.vy = Math.abs(p.vy); }
+            if (p.y > box.y + box.h - 12) { p.y = box.y + box.h - 12; p.vy = -Math.abs(p.vy); }
+          } else if (isLiquid) {
+            p.vx += (Math.random() - 0.5) * 180 * heatFactor * dt;
+            p.vy += (Math.random() - 0.5) * 180 * heatFactor * dt;
+            const maxL = 68 * heatFactor;
+            p.vx = Math.max(-maxL, Math.min(maxL, p.vx));
+            p.vy = Math.max(-maxL, Math.min(maxL, p.vy));
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            const topLiq = box.y + box.h * 0.46;
+            if (p.x < box.x + 14) { p.x = box.x + 14; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 14) { p.x = box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
+            if (p.y < topLiq) { p.y = topLiq; p.vy = Math.abs(p.vy); }
+            if (p.y > box.y + box.h - 10) { p.y = box.y + box.h - 10; p.vy = -Math.abs(p.vy); }
+          } else {
+            const vib = 1.2 + Math.max(0, (temp + 20) / 35);
+            p.x = p.hx + (Math.random() - 0.5) * vib;
+            p.y = p.hy + (Math.random() - 0.5) * vib;
+          }
+        });
+
+        if (isCharred && (subId === 'sugar' || subId === 'wood_fire') && gases.length < 22 && Math.random() < 0.25) {
+          gases.push({
+            x: box.x + 50 + Math.random() * (box.w - 100),
+            y: box.y + box.h - 42,
+            vy: -42 - Math.random() * 40,
+            vx: (Math.random() - 0.5) * 26,
+            r: 5 + Math.random() * 4,
+            color: subId === 'wood_fire' ? '#fb923c' : '#9ca3af'
+          });
+        }
+        gases.forEach(g => { g.x += g.vx * dt; g.y += g.vy * dt; });
+        gases = gases.filter(g => g.y > box.y + 8);
+      }
+    }
+
+    function draw() {
+      const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+      const stInfo = getState();
+      const desc = spec.describe(temp, stInfo);
+
+      // Background
+      ctx.fillStyle = theme === 'noir-lab' ? '#0b1520' : '#132632';
+      ctx.fillRect(0, 0, W, H);
+
+      // Vessel / Lens interior
+      ctx.save();
+      ctx.fillStyle = '#193242';
+      ctx.strokeStyle = theme === 'brass-lens' ? '#d4a64a' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(box.x, box.y, box.w, box.h, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.clip();
+
+      // Liquid background tint if liquid / solution
+      if (subId === 'seawater' || subId === 'dye_diffusion' || (spec.meltTemp != null && temp >= spec.meltTemp && temp < (spec.boilTemp || 999) && !burned)) {
+        ctx.fillStyle = subId === 'chocolate' ? 'rgba(107, 59, 35, 0.28)'
+          : subId === 'wax' ? 'rgba(229, 200, 107, 0.22)'
+          : subId === 'sugar' ? 'rgba(217, 119, 6, 0.25)'
+          : 'rgba(56, 189, 248, 0.14)';
+        ctx.fillRect(box.x, box.y + box.h * 0.44, box.w, box.h * 0.56);
+      }
+
+      // Optional condenser lid for Solar Still
+      if (subId === 'seawater' && condenser) {
+        ctx.strokeStyle = '#93c5fd';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(box.x, box.y + 26);
+        ctx.lineTo(box.x + box.w * 0.55, box.y + 8);
+        ctx.lineTo(box.x + box.w, box.y + 34);
+        ctx.stroke();
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.fillText(`Cool lid · Fresh drops: ${freshDrops}`, box.x + 12, box.y + 24);
+      }
+
+      // Heating flame bar at vessel bottom when hot
+      if (temp >= 55) {
+        const glow = Math.min(0.85, (temp - 40) / 140);
+        const grad = ctx.createLinearGradient(0, box.y + box.h - 14, 0, box.y + box.h);
+        grad.addColorStop(0, 'rgba(249,115,22,0)');
+        grad.addColorStop(1, `rgba(249,115,22,${glow})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(box.x, box.y + box.h - 18, box.w, 18);
+      }
+
+      // Draw rising gas/smoke particles
+      gases.forEach(g => {
+        ctx.fillStyle = g.color;
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw main particles
+      particles.forEach(p => {
+        let fill = '#3a9bdc';
+        let stroke = '#0c4a6e';
+        if (p.kind === 'salt') { fill = '#f8fafc'; stroke = '#94a3b8'; }
+        else if (p.kind === 'chocolate') { fill = '#7c4527'; stroke = '#3f1e0e'; }
+        else if (p.kind === 'wax') { fill = '#facc15'; stroke = '#854d0e'; }
+        else if (p.kind === 'sugar') {
+          fill = burned ? '#1c1917' : temp >= 160 ? '#f59e0b' : '#f8fafc';
+          stroke = burned ? '#57534e' : '#94a3b8';
+        } else if (p.kind === 'soda') { fill = reacted ? '#cbd5e1' : '#f8fafc'; stroke = '#64748b'; }
+        else if (p.kind === 'acid') { fill = '#84cc16'; stroke = '#3f6212'; }
+        else if (p.kind === 'iron') { fill = p.rusted ? '#d97706' : '#94a3b8'; stroke = p.rusted ? '#78350f' : '#475569'; }
+        else if (p.kind === 'oxygen') { fill = '#ef4444'; stroke = '#7f1d1d'; }
+        else if (p.kind === 'wood_fire') { fill = burned ? '#9ca3af' : '#92400e'; stroke = '#451a03'; }
+        else if (p.kind === 'cooking_egg') { fill = burned ? '#fef3c7' : '#facc15'; stroke = burned ? '#d97706' : '#a16207'; }
+        else if (p.kind === 'dye') { fill = '#22c55e'; stroke = '#14532d'; }
+
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle bond mesh on cooked egg
+        if (subId === 'cooking_egg' && burned) {
+          ctx.strokeStyle = 'rgba(254, 243, 199, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.hx + 16, p.hy - 8);
+          ctx.stroke();
+        }
+      });
+
+      ctx.restore();
+
+      // Clamped Top HUD Bar
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 14px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(spec.name, 16, 22);
+
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = 'bold 14px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${Math.round(temp)} °C`, W - 16, 22);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${desc.phase} · ${desc.change}`, 16, 40);
+
+      // Clamped Bottom Legend
+      let lx = 16;
+      ctx.font = '12px system-ui, sans-serif';
+      (spec.legend || []).forEach(([col, lbl]) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(lx + 6, H - 18, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(lbl, lx + 15, H - 14);
+        lx += Math.min(160, ctx.measureText(lbl).width + 32);
+      });
+    }
+
+    function loop(now) {
+      if (destroyed) return;
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+      if (!paused) step(dt);
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function getState() {
+      const waterLeft = particles.filter(p => p.kind === 'water' && !p.evap).length;
+      const rustCount = particles.filter(p => p.kind === 'iron' && p.rusted).length;
+      const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+      const st = {
+        substance: subId,
+        temp: Math.round(temp),
+        paused,
+        burned,
+        reacted,
+        dry,
+        condenser,
+        waterLeft,
+        freshDrops,
+        saltRecovered,
+        rustCount
+      };
+      st.description = spec.describe(temp, st);
+      return st;
+    }
+
+    initParticles();
+    draw();
+    rafId = requestAnimationFrame(loop);
+
+    return {
+      setSubstance(id, newTemp) {
+        if (!SUBSTANCES[id]) return;
+        subId = id;
+        temp = newTemp != null ? newTemp : SUBSTANCES[id].defaultTemp;
+        initParticles();
+        draw();
+        onChange(getState());
+      },
+      setTemp(t) {
+        const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+        temp = Math.max(spec.minTemp, Math.min(spec.maxTemp, Number(t) || 0));
+        onChange(getState());
+      },
+      setPaused(p) { paused = !!p; draw(); onChange(getState()); },
+      setCondenser(c) { condenser = !!c; draw(); onChange(getState()); },
+      setDry(d) { dry = !!d; initParticles(); draw(); onChange(getState()); },
+      triggerReaction() { reacted = true; onChange(getState()); },
+      step(dt) { step(dt || 0.05); draw(); onChange(getState()); },
+      reset() { initParticles(); draw(); onChange(getState()); },
+      getState,
+      toDataURL() { draw(); return canvas.toDataURL('image/png'); },
+      destroy() { destroyed = true; if (rafId) cancelAnimationFrame(rafId); }
+    };
+  }
+
+  WAB.particles = { SUBSTANCES, create };
+})(window);

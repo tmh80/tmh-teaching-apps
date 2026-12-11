@@ -25,7 +25,26 @@
     ['kilograms', 'kilogram', 'kg'],
     ['grams', 'gram', 'g'],
     ['volts', 'volt', 'v'],
-    ['amps', 'amperes', 'ampere', 'a']
+    ['amps', 'amperes', 'ampere', 'a'],
+    ['solid', 'solids'],
+    ['liquid', 'liquids'],
+    ['gas', 'gases'],
+    ['vapour', 'vapor', 'steam', 'water vapour', 'water vapor'],
+    ['reversible', 'physical', 'physical change'],
+    ['irreversible', 'chemical', 'chemical change'],
+    ['melt', 'melts', 'melting'],
+    ['freeze', 'freezes', 'freezing', 'solidify', 'solidifies', 'solidifying'],
+    ['evaporate', 'evaporates', 'evaporation'],
+    ['condense', 'condenses', 'condensation'],
+    ['dissolve', 'dissolves', 'dissolving'],
+    ['react', 'reacts', 'reacting', 'reaction'],
+    ['carbon dioxide', 'co2'],
+    ['rust', 'rusts', 'rusting', 'iron oxide'],
+    ['minutes', 'minute', 'min', 'mins'],
+    ['degrees celsius', 'celsius', 'c', '°c'],
+    ['millilitres', 'milliliters', 'ml'],
+    ['vibrate', 'vibrates', 'vibrating', 'jiggle', 'shake'],
+    ['speed up', 'faster', 'move faster', 'quicker']
   ];
 
   function normWord(s) {
@@ -163,6 +182,27 @@
     </div>`;
   }
 
+  function normPick(p) {
+    return Array.isArray(p) ? { options: p[0], answer: p[1] } : p;
+  }
+  function resolveSortGroup(item, groups) {
+    if (typeof item.group === 'number') return item.group;
+    return groups.indexOf(item.group);
+  }
+  function getInitialOrder(q, seed = 101) {
+    const list = q.steps || q.items || [];
+    const perm = WAB.core.shuffled(list.map((_, i) => i), seed + String(q.id || '').length * 31);
+    if (perm.length >= 2 && perm.every((v, i) => v === i)) {
+      [perm[0], perm[1]] = [perm[1], perm[0]];
+    }
+    return perm;
+  }
+  function isOneAdjacentSwap(perm) {
+    const diffs = [];
+    for (let i = 0; i < perm.length; i++) if (perm[i] !== i) diffs.push(i);
+    return diffs.length === 2 && diffs[1] === diffs[0] + 1 && perm[diffs[0]] === diffs[1] && perm[diffs[1]] === diffs[0];
+  }
+
   /* ---- Render a single interactive question card (one-go lock) ---- */
   function renderQuestionCard(q, opts) {
     const { esc, shuffled, parseNum, near } = WAB.core;
@@ -208,6 +248,22 @@
             <strong>${String.fromCharCode(65 + idx)}.</strong> <span>${esc(o)}</span>
           </button>`;
         }).join('')}</div>`;
+      } else if (q.type === 'tick') {
+        const picked = Array.isArray(st.val) ? st.val : [];
+        const rightSet = new Set(q.answers || []);
+        const order = shuffled((q.options || []).map((o, i) => ({ o, i })), seed + q.id.length * 19);
+        inner = `<div class="q-opts">${order.map(({ o, i }) => {
+          const sel = picked.includes(i);
+          let cls = sel ? 'selected' : '';
+          if (st.locked) {
+            if (sel && rightSet.has(i)) cls = 'right';
+            else if (sel && !rightSet.has(i)) cls = 'wrong';
+            else if (!sel && rightSet.has(i)) cls = 'reveal-right';
+          }
+          return `<button type="button" class="q-opt ${cls}" data-tickopt="${i}" ${st.locked ? 'disabled' : ''}>
+            <strong>${sel ? '☑' : '☐'}</strong> <span>${esc(o)}</span>
+          </button>`;
+        }).join('')}</div>`;
       } else if (q.type === 'graph-pick') {
         const order = shuffled(q.graphs.map((g, i) => ({ g, i })), seed + q.id.length * 29);
         inner = `<div class="q-graph-grid">${order.map(({ g, i }, idx) => {
@@ -237,6 +293,58 @@
           html = html.replace(`{${i}}`, inp);
         });
         inner = `<p style="line-height:2.1">${html}</p>`;
+      } else if (q.type === 'pick') {
+        const picks = (q.picks || []).map(normPick);
+        const vals = Array.isArray(st.val) ? st.val : picks.map(() => '');
+        let html = esc(q.text);
+        picks.forEach((pk, i) => {
+          const v = vals[i] === '' || vals[i] == null ? '' : Number(vals[i]);
+          const ok = st.locked && v === pk.answer;
+          const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+          const tag = st.locked && !ok ? ` <span style="color:var(--good);font-weight:700">→ ${esc(pk.options[pk.answer])}</span>` : '';
+          const sel = `<select class="q-pick-sel ${cls}" data-pick="${i}" ${st.locked ? 'disabled' : ''}>
+            <option value="">-- choose --</option>
+            ${pk.options.map((o, oi) => `<option value="${oi}" ${v === oi ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+          </select>${tag}`;
+          html = html.replace(`{${i}}`, sel);
+        });
+        inner = `<p style="line-height:2.2">${html}</p>`;
+      } else if (q.type === 'sort') {
+        const groups = q.groups || [];
+        const items = q.items || [];
+        const vals = Array.isArray(st.val) ? st.val : items.map(() => null);
+        const order = shuffled(items.map((it, i) => ({ it, i })), seed + q.id.length * 13);
+        inner = `<div class="q-sort-list">${order.map(({ it, i }) => {
+          const picked = vals[i];
+          const expected = resolveSortGroup(it, groups);
+          const ok = st.locked && picked === expected;
+          const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+          return `<div class="q-sort-item ${cls}">
+            <span>${esc(it.text)}</span>
+            <div class="q-sort-btns">
+              ${groups.map((grp, gi) => `<button type="button" class="btn mini ${picked === gi ? 'primary' : ''}" data-sort-item="${i}" data-sort-grp="${gi}" ${st.locked ? 'disabled' : ''}>${esc(grp)}</button>`).join('')}
+              ${st.locked && !ok ? `<span class="sh-pill done">→ ${esc(groups[expected])}</span>` : ''}
+            </div>
+          </div>`;
+        }).join('')}</div>`;
+      } else if (q.type === 'order') {
+        const steps = q.steps || q.items || [];
+        const perm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : getInitialOrder(q, seed);
+        if (!Array.isArray(st.val) || st.val.length !== steps.length) st.val = perm.slice();
+        inner = `
+          ${q.first ? `<div style="font-size:.82rem;color:var(--muted);margin-bottom:4px"><strong>First:</strong> ${esc(q.first)}</div>` : ''}
+          <div class="q-order-list">${perm.map((origIdx, pos) => {
+            const ok = st.locked && origIdx === pos;
+            const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+            return `<div class="q-order-card ${cls}">
+              <div><strong>${pos + 1}.</strong> ${esc(steps[origIdx])} ${st.locked && !ok ? `<span class="sh-pill done" style="margin-left:6px">→ Step ${origIdx + 1}</span>` : ''}</div>
+              ${!st.locked ? `<div class="q-order-btns">
+                <button type="button" class="btn mini" data-ord-up="${pos}" ${pos === 0 ? 'disabled' : ''} aria-label="Move up">▲</button>
+                <button type="button" class="btn mini" data-ord-dn="${pos}" ${pos === perm.length - 1 ? 'disabled' : ''} aria-label="Move down">▼</button>
+              </div>` : ''}
+            </div>`;
+          }).join('')}</div>
+          ${q.last ? `<div style="font-size:.82rem;color:var(--muted);margin-top:4px"><strong>Last:</strong> ${esc(q.last)}</div>` : ''}`;
       } else if (q.type === 'reason') {
         const v = st.val || { a: null, r: null };
         const aOrder = shuffled(q.answers.map((o, i) => ({ o, i })), seed + 11);
@@ -330,10 +438,38 @@
 
       // Wire events
       card.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => saveState({ val: Number(b.dataset.opt) })));
+      card.querySelectorAll('[data-tickopt]').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.dataset.tickopt);
+        const cur = new Set(Array.isArray(st.val) ? st.val : []);
+        if (cur.has(idx)) cur.delete(idx); else cur.add(idx);
+        saveState({ val: [...cur] });
+      }));
       card.querySelectorAll('[data-gap]').forEach(inp => inp.addEventListener('input', () => {
         const vals = Array.isArray(st.val) ? st.val.slice() : q.gaps.map(() => '');
         vals[Number(inp.dataset.gap)] = inp.value;
         st.val = vals; store.set(key, st);
+      }));
+      card.querySelectorAll('[data-pick]').forEach(sel => sel.addEventListener('change', () => {
+        const picks = (q.picks || []).map(normPick);
+        const vals = Array.isArray(st.val) ? st.val.slice() : picks.map(() => '');
+        vals[Number(sel.dataset.pick)] = sel.value === '' ? '' : Number(sel.value);
+        st.val = vals; store.set(key, st);
+      }));
+      card.querySelectorAll('[data-sort-item]').forEach(b => b.addEventListener('click', () => {
+        const items = q.items || [];
+        const vals = Array.isArray(st.val) ? st.val.slice() : items.map(() => null);
+        vals[Number(b.dataset.sortItem)] = Number(b.dataset.sortGrp);
+        saveState({ val: vals });
+      }));
+      card.querySelectorAll('[data-ord-up]').forEach(b => b.addEventListener('click', () => {
+        const pos = Number(b.dataset.ordUp);
+        const perm = st.val.slice();
+        if (pos > 0) { [perm[pos - 1], perm[pos]] = [perm[pos], perm[pos - 1]]; saveState({ val: perm }); }
+      }));
+      card.querySelectorAll('[data-ord-dn]').forEach(b => b.addEventListener('click', () => {
+        const pos = Number(b.dataset.ordDn);
+        const perm = st.val.slice();
+        if (pos < perm.length - 1) { [perm[pos + 1], perm[pos]] = [perm[pos], perm[pos + 1]]; saveState({ val: perm }); }
       }));
       card.querySelectorAll('[data-ra]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), a: Number(b.dataset.ra) } })));
       card.querySelectorAll('[data-rr]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), r: Number(b.dataset.rr) } })));
@@ -365,10 +501,34 @@
         if (q.type === 'mcq' || q.type === 'graph-pick') {
           if (st.val == null) { WAB.core.toast('Choose an option first.'); return; }
           earned = st.val === q.answer ? 1 : 0;
+        } else if (q.type === 'tick') {
+          const picked = Array.isArray(st.val) ? st.val : [];
+          if (!picked.length) { WAB.core.toast('Tick at least one box first.'); return; }
+          const right = new Set(q.answers || []);
+          const pSet = new Set(picked);
+          let mistakes = 0;
+          right.forEach(r => { if (!pSet.has(r)) mistakes++; });
+          pSet.forEach(p => { if (!right.has(p)) mistakes++; });
+          earned = Math.max(0, 2 - mistakes);
         } else if (q.type === 'gap') {
           const vals = Array.isArray(st.val) ? st.val : [];
           if (!vals.some(v => v && v.trim())) { WAB.core.toast('Type at least one word first.'); return; }
           q.gaps.forEach((g, i) => { if (matchSynonym(vals[i], g.accept)) earned++; });
+        } else if (q.type === 'pick') {
+          const picks = (q.picks || []).map(normPick);
+          const vals = Array.isArray(st.val) ? st.val : [];
+          if (picks.some((_, i) => vals[i] === '' || vals[i] == null)) { WAB.core.toast('Choose a word in every drop-down first.'); return; }
+          picks.forEach((pk, i) => { if (Number(vals[i]) === pk.answer) earned++; });
+        } else if (q.type === 'sort') {
+          const items = q.items || [];
+          const vals = Array.isArray(st.val) ? st.val : [];
+          if (items.some((_, i) => vals[i] == null)) { WAB.core.toast('Sort every item before pressing Check.'); return; }
+          items.forEach((it, i) => { if (vals[i] === resolveSortGroup(it, q.groups || [])) earned++; });
+        } else if (q.type === 'order') {
+          const perm = Array.isArray(st.val) ? st.val : getInitialOrder(q, seed);
+          if (perm.every((v, i) => v === i)) earned = 2;
+          else if (isOneAdjacentSwap(perm)) earned = 1;
+          else earned = 0;
         } else if (q.type === 'reason') {
           if (!st.val || st.val.a == null || st.val.r == null) { WAB.core.toast('Pick both an answer and a reason.'); return; }
           if (st.val.a === q.answerIdx) earned++;
@@ -444,7 +604,7 @@
   }
 
   WAB.questions = {
-    SYNONYM_GROUPS, normWord, expandSynonyms, matchSynonym,
+    SYNONYM_GROUPS, normWord, expandSynonyms, matchSynonym, normPick, resolveSortGroup, getInitialOrder,
     renderMiniGraphSVG, renderDataTableHTML, QLABEL, qMarks, renderQuestionCard,
     TWO_WAY_PAIRS, validateQuestionPlan
   };

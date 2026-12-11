@@ -420,12 +420,68 @@ body.journal-open .sh-main { margin-right: 0; }
 }
 .ws-page-break { break-before: page; page-break-before: always; border-top: 2px dashed #ccc; padding-top: 16px; margin-top: 20px; }
 
+/* ---- New Question Types (pick, sort, order) ---- */
+.q-pick-sel {
+  display: inline-block; padding: 3px 8px; margin: 0 3px;
+  border: 1.5px solid var(--accent); border-radius: 7px;
+  background: var(--panel); color: var(--ink); font-weight: 600;
+}
+.q-pick-sel.right { border-color: var(--good); background: var(--good-soft); }
+.q-pick-sel.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-sort-list { display: grid; gap: 8px; margin: 10px 0; }
+.q-sort-item {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel);
+}
+.q-sort-item.right { border-color: var(--good); background: var(--good-soft); }
+.q-sort-item.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-sort-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.q-order-list { display: grid; gap: 8px; margin: 10px 0; }
+.q-order-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel);
+}
+.q-order-card.right { border-color: var(--good); background: var(--good-soft); }
+.q-order-card.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-order-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+/* ---- Shared Graph Maker ---- */
+.gm-wrap { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 860px) {
+  .gm-wrap { grid-template-columns: 1fr; }
+  .gm-right { order: -1; }
+}
+.gm-step { background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.gm-step h4 { margin: 0 0 6px; font-size: .94rem; color: var(--accent-dark); }
+.gm-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gm-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.gm-inp { width: 100%; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); font-size: .9rem; }
+.gm-canvas-box { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 6px; }
+.gm-canvas { width: 100%; height: auto; display: block; border-radius: 6px; cursor: crosshair; touch-action: none; background: #fff; }
+.gm-tray { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; min-height: 34px; }
+.gm-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+  border-radius: 999px; background: #1f5f8b; color: #fff; font-weight: 700; font-size: .84rem;
+  cursor: grab; touch-action: none; user-select: none; border: 2px solid #0d4a63;
+}
+.gm-chip.cat { background: #c97316; border-color: #8a4906; }
+.gm-chip.placed { opacity: .6; background: var(--good); border-color: var(--good); }
+.gm-chip.selected { box-shadow: 0 0 0 3px var(--hazard); }
+.gm-ghost {
+  position: fixed; z-index: 400; pointer-events: none; transform: translate(-50%, -50%);
+  padding: 5px 11px; border-radius: 999px; background: #1f5f8b; color: #fff;
+  font-weight: 700; font-size: .86rem; box-shadow: var(--shadow);
+}
+.gm-checklist { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: .88rem; }
+.gm-checklist li.yes { color: var(--good); font-weight: 600; }
+.gm-checklist li.no { color: var(--muted); }
+
 @media print {
-  body { background: #fff !important; }
+  body { background: #fff !important; color: #111 !important; }
   body[data-ws="1"] > *:not(.ws-overlay) { display: none !important; }
   .ws-overlay { position: static; background: #fff; padding: 0; overflow: visible; }
   .ws-bar, .sh-calc-fab, .sh-toast, .sh-gloss-pop, .no-print { display: none !important; }
-  .ws-sheet { box-shadow: none; padding: 0; max-width: none; zoom: var(--ws-zoom, 1); }
+  .ws-sheet { box-shadow: none; padding: 0; max-width: none; zoom: var(--ws-zoom, 1); background: #fff !important; color: #111 !important; }
   .ws-page-break { border-top: 0; margin-top: 0; padding-top: 0; }
   .sh-gloss { border-bottom: 0; font-weight: inherit; }
 }
@@ -1468,7 +1524,26 @@ window.__WAB_TEST_MODE = true;
     ['kilograms', 'kilogram', 'kg'],
     ['grams', 'gram', 'g'],
     ['volts', 'volt', 'v'],
-    ['amps', 'amperes', 'ampere', 'a']
+    ['amps', 'amperes', 'ampere', 'a'],
+    ['solid', 'solids'],
+    ['liquid', 'liquids'],
+    ['gas', 'gases'],
+    ['vapour', 'vapor', 'steam', 'water vapour', 'water vapor'],
+    ['reversible', 'physical', 'physical change'],
+    ['irreversible', 'chemical', 'chemical change'],
+    ['melt', 'melts', 'melting'],
+    ['freeze', 'freezes', 'freezing', 'solidify', 'solidifies', 'solidifying'],
+    ['evaporate', 'evaporates', 'evaporation'],
+    ['condense', 'condenses', 'condensation'],
+    ['dissolve', 'dissolves', 'dissolving'],
+    ['react', 'reacts', 'reacting', 'reaction'],
+    ['carbon dioxide', 'co2'],
+    ['rust', 'rusts', 'rusting', 'iron oxide'],
+    ['minutes', 'minute', 'min', 'mins'],
+    ['degrees celsius', 'celsius', 'c', '°c'],
+    ['millilitres', 'milliliters', 'ml'],
+    ['vibrate', 'vibrates', 'vibrating', 'jiggle', 'shake'],
+    ['speed up', 'faster', 'move faster', 'quicker']
   ];
 
   function normWord(s) {
@@ -1606,6 +1681,27 @@ window.__WAB_TEST_MODE = true;
     </div>`;
   }
 
+  function normPick(p) {
+    return Array.isArray(p) ? { options: p[0], answer: p[1] } : p;
+  }
+  function resolveSortGroup(item, groups) {
+    if (typeof item.group === 'number') return item.group;
+    return groups.indexOf(item.group);
+  }
+  function getInitialOrder(q, seed = 101) {
+    const list = q.steps || q.items || [];
+    const perm = WAB.core.shuffled(list.map((_, i) => i), seed + String(q.id || '').length * 31);
+    if (perm.length >= 2 && perm.every((v, i) => v === i)) {
+      [perm[0], perm[1]] = [perm[1], perm[0]];
+    }
+    return perm;
+  }
+  function isOneAdjacentSwap(perm) {
+    const diffs = [];
+    for (let i = 0; i < perm.length; i++) if (perm[i] !== i) diffs.push(i);
+    return diffs.length === 2 && diffs[1] === diffs[0] + 1 && perm[diffs[0]] === diffs[1] && perm[diffs[1]] === diffs[0];
+  }
+
   /* ---- Render a single interactive question card (one-go lock) ---- */
   function renderQuestionCard(q, opts) {
     const { esc, shuffled, parseNum, near } = WAB.core;
@@ -1651,6 +1747,22 @@ window.__WAB_TEST_MODE = true;
             <strong>${String.fromCharCode(65 + idx)}.</strong> <span>${esc(o)}</span>
           </button>`;
         }).join('')}</div>`;
+      } else if (q.type === 'tick') {
+        const picked = Array.isArray(st.val) ? st.val : [];
+        const rightSet = new Set(q.answers || []);
+        const order = shuffled((q.options || []).map((o, i) => ({ o, i })), seed + q.id.length * 19);
+        inner = `<div class="q-opts">${order.map(({ o, i }) => {
+          const sel = picked.includes(i);
+          let cls = sel ? 'selected' : '';
+          if (st.locked) {
+            if (sel && rightSet.has(i)) cls = 'right';
+            else if (sel && !rightSet.has(i)) cls = 'wrong';
+            else if (!sel && rightSet.has(i)) cls = 'reveal-right';
+          }
+          return `<button type="button" class="q-opt ${cls}" data-tickopt="${i}" ${st.locked ? 'disabled' : ''}>
+            <strong>${sel ? '☑' : '☐'}</strong> <span>${esc(o)}</span>
+          </button>`;
+        }).join('')}</div>`;
       } else if (q.type === 'graph-pick') {
         const order = shuffled(q.graphs.map((g, i) => ({ g, i })), seed + q.id.length * 29);
         inner = `<div class="q-graph-grid">${order.map(({ g, i }, idx) => {
@@ -1680,6 +1792,58 @@ window.__WAB_TEST_MODE = true;
           html = html.replace(`{${i}}`, inp);
         });
         inner = `<p style="line-height:2.1">${html}</p>`;
+      } else if (q.type === 'pick') {
+        const picks = (q.picks || []).map(normPick);
+        const vals = Array.isArray(st.val) ? st.val : picks.map(() => '');
+        let html = esc(q.text);
+        picks.forEach((pk, i) => {
+          const v = vals[i] === '' || vals[i] == null ? '' : Number(vals[i]);
+          const ok = st.locked && v === pk.answer;
+          const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+          const tag = st.locked && !ok ? ` <span style="color:var(--good);font-weight:700">→ ${esc(pk.options[pk.answer])}</span>` : '';
+          const sel = `<select class="q-pick-sel ${cls}" data-pick="${i}" ${st.locked ? 'disabled' : ''}>
+            <option value="">-- choose --</option>
+            ${pk.options.map((o, oi) => `<option value="${oi}" ${v === oi ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+          </select>${tag}`;
+          html = html.replace(`{${i}}`, sel);
+        });
+        inner = `<p style="line-height:2.2">${html}</p>`;
+      } else if (q.type === 'sort') {
+        const groups = q.groups || [];
+        const items = q.items || [];
+        const vals = Array.isArray(st.val) ? st.val : items.map(() => null);
+        const order = shuffled(items.map((it, i) => ({ it, i })), seed + q.id.length * 13);
+        inner = `<div class="q-sort-list">${order.map(({ it, i }) => {
+          const picked = vals[i];
+          const expected = resolveSortGroup(it, groups);
+          const ok = st.locked && picked === expected;
+          const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+          return `<div class="q-sort-item ${cls}">
+            <span>${esc(it.text)}</span>
+            <div class="q-sort-btns">
+              ${groups.map((grp, gi) => `<button type="button" class="btn mini ${picked === gi ? 'primary' : ''}" data-sort-item="${i}" data-sort-grp="${gi}" ${st.locked ? 'disabled' : ''}>${esc(grp)}</button>`).join('')}
+              ${st.locked && !ok ? `<span class="sh-pill done">→ ${esc(groups[expected])}</span>` : ''}
+            </div>
+          </div>`;
+        }).join('')}</div>`;
+      } else if (q.type === 'order') {
+        const steps = q.steps || q.items || [];
+        const perm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : getInitialOrder(q, seed);
+        if (!Array.isArray(st.val) || st.val.length !== steps.length) st.val = perm.slice();
+        inner = `
+          ${q.first ? `<div style="font-size:.82rem;color:var(--muted);margin-bottom:4px"><strong>First:</strong> ${esc(q.first)}</div>` : ''}
+          <div class="q-order-list">${perm.map((origIdx, pos) => {
+            const ok = st.locked && origIdx === pos;
+            const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+            return `<div class="q-order-card ${cls}">
+              <div><strong>${pos + 1}.</strong> ${esc(steps[origIdx])} ${st.locked && !ok ? `<span class="sh-pill done" style="margin-left:6px">→ Step ${origIdx + 1}</span>` : ''}</div>
+              ${!st.locked ? `<div class="q-order-btns">
+                <button type="button" class="btn mini" data-ord-up="${pos}" ${pos === 0 ? 'disabled' : ''} aria-label="Move up">▲</button>
+                <button type="button" class="btn mini" data-ord-dn="${pos}" ${pos === perm.length - 1 ? 'disabled' : ''} aria-label="Move down">▼</button>
+              </div>` : ''}
+            </div>`;
+          }).join('')}</div>
+          ${q.last ? `<div style="font-size:.82rem;color:var(--muted);margin-top:4px"><strong>Last:</strong> ${esc(q.last)}</div>` : ''}`;
       } else if (q.type === 'reason') {
         const v = st.val || { a: null, r: null };
         const aOrder = shuffled(q.answers.map((o, i) => ({ o, i })), seed + 11);
@@ -1773,10 +1937,38 @@ window.__WAB_TEST_MODE = true;
 
       // Wire events
       card.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => saveState({ val: Number(b.dataset.opt) })));
+      card.querySelectorAll('[data-tickopt]').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.dataset.tickopt);
+        const cur = new Set(Array.isArray(st.val) ? st.val : []);
+        if (cur.has(idx)) cur.delete(idx); else cur.add(idx);
+        saveState({ val: [...cur] });
+      }));
       card.querySelectorAll('[data-gap]').forEach(inp => inp.addEventListener('input', () => {
         const vals = Array.isArray(st.val) ? st.val.slice() : q.gaps.map(() => '');
         vals[Number(inp.dataset.gap)] = inp.value;
         st.val = vals; store.set(key, st);
+      }));
+      card.querySelectorAll('[data-pick]').forEach(sel => sel.addEventListener('change', () => {
+        const picks = (q.picks || []).map(normPick);
+        const vals = Array.isArray(st.val) ? st.val.slice() : picks.map(() => '');
+        vals[Number(sel.dataset.pick)] = sel.value === '' ? '' : Number(sel.value);
+        st.val = vals; store.set(key, st);
+      }));
+      card.querySelectorAll('[data-sort-item]').forEach(b => b.addEventListener('click', () => {
+        const items = q.items || [];
+        const vals = Array.isArray(st.val) ? st.val.slice() : items.map(() => null);
+        vals[Number(b.dataset.sortItem)] = Number(b.dataset.sortGrp);
+        saveState({ val: vals });
+      }));
+      card.querySelectorAll('[data-ord-up]').forEach(b => b.addEventListener('click', () => {
+        const pos = Number(b.dataset.ordUp);
+        const perm = st.val.slice();
+        if (pos > 0) { [perm[pos - 1], perm[pos]] = [perm[pos], perm[pos - 1]]; saveState({ val: perm }); }
+      }));
+      card.querySelectorAll('[data-ord-dn]').forEach(b => b.addEventListener('click', () => {
+        const pos = Number(b.dataset.ordDn);
+        const perm = st.val.slice();
+        if (pos < perm.length - 1) { [perm[pos + 1], perm[pos]] = [perm[pos], perm[pos + 1]]; saveState({ val: perm }); }
       }));
       card.querySelectorAll('[data-ra]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), a: Number(b.dataset.ra) } })));
       card.querySelectorAll('[data-rr]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), r: Number(b.dataset.rr) } })));
@@ -1808,10 +2000,34 @@ window.__WAB_TEST_MODE = true;
         if (q.type === 'mcq' || q.type === 'graph-pick') {
           if (st.val == null) { WAB.core.toast('Choose an option first.'); return; }
           earned = st.val === q.answer ? 1 : 0;
+        } else if (q.type === 'tick') {
+          const picked = Array.isArray(st.val) ? st.val : [];
+          if (!picked.length) { WAB.core.toast('Tick at least one box first.'); return; }
+          const right = new Set(q.answers || []);
+          const pSet = new Set(picked);
+          let mistakes = 0;
+          right.forEach(r => { if (!pSet.has(r)) mistakes++; });
+          pSet.forEach(p => { if (!right.has(p)) mistakes++; });
+          earned = Math.max(0, 2 - mistakes);
         } else if (q.type === 'gap') {
           const vals = Array.isArray(st.val) ? st.val : [];
           if (!vals.some(v => v && v.trim())) { WAB.core.toast('Type at least one word first.'); return; }
           q.gaps.forEach((g, i) => { if (matchSynonym(vals[i], g.accept)) earned++; });
+        } else if (q.type === 'pick') {
+          const picks = (q.picks || []).map(normPick);
+          const vals = Array.isArray(st.val) ? st.val : [];
+          if (picks.some((_, i) => vals[i] === '' || vals[i] == null)) { WAB.core.toast('Choose a word in every drop-down first.'); return; }
+          picks.forEach((pk, i) => { if (Number(vals[i]) === pk.answer) earned++; });
+        } else if (q.type === 'sort') {
+          const items = q.items || [];
+          const vals = Array.isArray(st.val) ? st.val : [];
+          if (items.some((_, i) => vals[i] == null)) { WAB.core.toast('Sort every item before pressing Check.'); return; }
+          items.forEach((it, i) => { if (vals[i] === resolveSortGroup(it, q.groups || [])) earned++; });
+        } else if (q.type === 'order') {
+          const perm = Array.isArray(st.val) ? st.val : getInitialOrder(q, seed);
+          if (perm.every((v, i) => v === i)) earned = 2;
+          else if (isOneAdjacentSwap(perm)) earned = 1;
+          else earned = 0;
         } else if (q.type === 'reason') {
           if (!st.val || st.val.a == null || st.val.r == null) { WAB.core.toast('Pick both an answer and a reason.'); return; }
           if (st.val.a === q.answerIdx) earned++;
@@ -1887,7 +2103,7 @@ window.__WAB_TEST_MODE = true;
   }
 
   WAB.questions = {
-    SYNONYM_GROUPS, normWord, expandSynonyms, matchSynonym,
+    SYNONYM_GROUPS, normWord, expandSynonyms, matchSynonym, normPick, resolveSortGroup, getInitialOrder,
     renderMiniGraphSVG, renderDataTableHTML, QLABEL, qMarks, renderQuestionCard,
     TWO_WAY_PAIRS, validateQuestionPlan
   };
@@ -2452,6 +2668,7 @@ window.__WAB_TEST_MODE = true;
 
     let earnedTotal = 0, availTotal = 0;
     const certainWrong = [];
+    const extraBlocks = opts.extraBlocks || []; // [{ title, studentHTML, blankHTML, keyHTML }]
 
     const qBlocks = questions.map((q, idx) => {
       const st = store ? store.get(`${qPrefix}.${q.id}`, {}) : {};
@@ -2473,11 +2690,14 @@ window.__WAB_TEST_MODE = true;
             ${WAB.questions.renderMiniGraphSVG(g, q.axes)}
           </div>`;
         }).join('')}</div>`;
-      } else if (q.type === 'mcq') {
-        const order = WAB.core.shuffled(q.options.map((o, i) => ({ o, i })), 101 + q.id.length * 17);
+      } else if (q.type === 'mcq' || q.type === 'tick') {
+        const seedMult = q.type === 'tick' ? 19 : 17;
+        const order = WAB.core.shuffled((q.options || []).map((o, i) => ({ o, i })), 101 + q.id.length * seedMult);
+        const stuArr = Array.isArray(st.val) ? st.val : [];
+        const keySet = new Set(q.answers || []);
         body = `<ul style="list-style:none;padding:0;margin:4px 0">${order.map(({ o, i }, oi) => {
-          const picked = mode === 'student' && st.val === i;
-          const isKey = mode === 'key' && i === q.answer;
+          const picked = mode === 'student' && (q.type === 'tick' ? stuArr.includes(i) : st.val === i);
+          const isKey = mode === 'key' && (q.type === 'tick' ? keySet.has(i) : i === q.answer);
           return `<li style="margin:3px 0">${picked ? '<span class="ws-blue">☑</span>' : isKey ? '<strong style="color:var(--good)">☑</strong>' : '☐'} <strong>${String.fromCharCode(65 + oi)}.</strong> <span class="${picked ? 'ws-blue' : ''}">${esc(o)}</span></li>`;
         }).join('')}</ul>`;
       } else if (q.type === 'gap') {
@@ -2490,6 +2710,75 @@ window.__WAB_TEST_MODE = true;
           html = html.replace(`{${gi}}`, rep);
         });
         body = `<p>${html}</p>`;
+      } else if (q.type === 'pick') {
+        const picks = (q.picks || []).map(WAB.questions.normPick);
+        const vals = Array.isArray(st.val) ? st.val : [];
+        let html = esc(q.text);
+        picks.forEach((pk, pi) => {
+          const rep = mode === 'blank'
+            ? `<strong>(${pk.options.map(esc).join(' / ')})</strong>`
+            : mode === 'key'
+            ? `<strong style="color:var(--good)">${esc(pk.options[pk.answer])}</strong>`
+            : `<span class="ws-blue">${esc(vals[pi] !== '' && vals[pi] != null ? pk.options[Number(vals[pi])] : '_____')}</span>`;
+          html = html.replace(`{${pi}}`, rep);
+        });
+        body = `<p>${html}</p>`;
+      } else if (q.type === 'sort') {
+        const groups = q.groups || [];
+        const items = q.items || [];
+        const vals = Array.isArray(st.val) ? st.val : [];
+        const order = WAB.core.shuffled(items.map((it, i) => ({ it, i })), 101 + q.id.length * 13);
+        body = `<table style="width:100%;border-collapse:collapse;font-size:.86rem;margin:6px 0">
+          <thead><tr style="background:#eef3f5"><th style="text-align:left;padding:5px 7px;border:1px solid #ccd">Item</th>${groups.map(g => `<th style="text-align:center;padding:5px 7px;border:1px solid #ccd">${esc(g)}</th>`).join('')}</tr></thead>
+          <tbody>${order.map(({ it, i }) => {
+            const exp = WAB.questions.resolveSortGroup(it, groups);
+            return `<tr><td style="padding:5px 7px;border:1px solid #ccd">${esc(it.text)}</td>${groups.map((_, gi) => {
+              const mark = mode === 'student' && vals[i] === gi ? '<span class="ws-blue">✓</span>'
+                : mode === 'key' && exp === gi ? '<strong style="color:var(--good)">✓</strong>' : '☐';
+              return `<td style="text-align:center;padding:5px 7px;border:1px solid #ccd">${mark}</td>`;
+            }).join('')}</tr>`;
+          }).join('')}</tbody></table>`;
+      } else if (q.type === 'order') {
+        const steps = q.steps || q.items || [];
+        const initPerm = WAB.questions.getInitialOrder(q, 101);
+        const letterOf = origIdx => String.fromCharCode(65 + initPerm.indexOf(origIdx));
+        const stuPerm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : null;
+        body = `<div style="margin:4px 0">
+          ${initPerm.map((origIdx, li) => `<div><strong>${String.fromCharCode(65 + li)}.</strong> ${esc(steps[origIdx])}</div>`).join('')}
+          <div style="margin-top:6px"><strong>Order:</strong> ${steps.map((_, pos) => {
+            const val = mode === 'blank' ? '___'
+              : mode === 'key' ? `<strong style="color:var(--good)">${letterOf(pos)}</strong>`
+              : `<span class="ws-blue">${stuPerm ? letterOf(stuPerm[pos]) : '___'}</span>`;
+            return `${pos + 1}st: ${val}`;
+          }).join(' &nbsp; ')}</div>
+        </div>`;
+      } else if (q.type === 'reason') {
+        const v = st.val || {};
+        const aOrder = WAB.core.shuffled(q.answers.map((o, i) => ({ o, i })), 101 + 11);
+        const rOrder = WAB.core.shuffled(q.reasons.map((o, i) => ({ o, i })), 101 + 23);
+        body = `${q.voices ? `<div style="font-size:.86rem;margin:4px 0">${q.voices.map(vc => `<div><strong>${esc(vc.name)}:</strong> “${esc(vc.say)}”</div>`).join('')}</div>` : ''}
+          <div style="margin:4px 0"><strong>Answer:</strong> ${aOrder.map(({ o, i }, ai) => {
+            const picked = mode === 'student' && v.a === i;
+            const isKey = mode === 'key' && i === q.answerIdx;
+            return `<span style="margin-right:10px">${picked ? '<span class="ws-blue">☑</span>' : isKey ? '<strong style="color:var(--good)">☑</strong>' : '☐'} ${String.fromCharCode(65 + ai)}. <span class="${picked ? 'ws-blue' : ''}">${esc(o)}</span></span>`;
+          }).join('')}</div>
+          <div style="margin:4px 0"><strong>Reason:</strong> ${rOrder.map(({ o, i }, ri) => {
+            const picked = mode === 'student' && v.r === i;
+            const isKey = mode === 'key' && i === q.reasonIdx;
+            return `<div>${picked ? '<span class="ws-blue">☑</span>' : isKey ? '<strong style="color:var(--good)">☑</strong>' : '☐'} ${ri + 1}. <span class="${picked ? 'ws-blue' : ''}">${esc(o)}</span></div>`;
+          }).join('')}</div>`;
+      } else if (q.type === 'fix') {
+        const v = st.val || {};
+        body = `<div style="margin:4px 0">${q.lines.map((ln, i) => `<div><strong>Line ${i + 1}:</strong> ${esc(ln)}</div>`).join('')}</div>
+          <div style="margin-top:6px">Mistake in line: ${
+            mode === 'blank' ? '_____'
+            : mode === 'key' ? `<strong style="color:var(--good)">Line ${q.wrongLine + 1}</strong>`
+            : `<span class="ws-blue">${v.line != null ? 'Line ' + (v.line + 1) : '_____'}</span>`
+          } · Fix: ${
+            mode === 'blank' ? '____________________________________'
+            : mode === 'key' ? `<strong style="color:var(--good)">${esc(q.model || '')}</strong>`
+            : `<span class="ws-blue">${esc(v.fix || '(blank)')}</span>`
+          }</div>`;
       } else if (q.type === 'num') {
         const ans = mode === 'blank' ? '<div class="ws-blank-lines"></div>'
           : mode === 'key' ? `<strong style="color:var(--good)">${esc(q.answer)} ${esc(q.answerUnit || q.unit || '')}</strong> — ${esc(q.model || q.feedback || '')}`
@@ -2508,13 +2797,18 @@ window.__WAB_TEST_MODE = true;
       }
 
       const strandNote = mode === 'key' && Array.isArray(q.obj) && q.obj.length
-        ? ` <span style="font-size:.78rem;color:#666">[MYP: ${q.obj.join(', ')}]</span>` : '';
+        ? ` <span style="font-size:.78rem;color:#666">[Year 1 Criteria: ${q.obj.join(', ')}]</span>` : '';
 
       return `<div class="ws-block">
         <div style="font-weight:700;margin-bottom:4px">Q${idx + 1}. ${q.prompt} <span style="font-weight:400;color:#555">(${maxPts} ${maxPts === 1 ? 'mark' : 'marks'})</span>${strandNote}</div>
         ${WAB.questions.renderDataTableHTML(q.dataTable)}
         ${body}
       </div>`;
+    }).join('');
+
+    const extraHTML = extraBlocks.map(b => {
+      const html = mode === 'blank' ? (b.blankHTML || '') : mode === 'key' ? (b.keyHTML || '') : (b.studentHTML || '');
+      return html ? `<div class="ws-block">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}${html}</div>` : '';
     }).join('');
 
     const cerBlocks = cerItems.map(c => {
@@ -2550,7 +2844,7 @@ window.__WAB_TEST_MODE = true;
     const feedbackPage = mode === 'student' ? `
       <div class="ws-page-break">
         <h2>Feedback Summary</h2>
-        <p><strong>Auto-marked score so far:</strong> <span class="ws-blue">${earnedTotal} of ${availTotal}</span> (Explain, CER, and Article paragraphs are marked by your teacher / Toddle).</p>
+        <p><strong>Auto-marked score so far:</strong> <span class="ws-blue">${earnedTotal} of ${availTotal}</span> (Explain, CER, and Investigation sections are marked by your teacher / Toddle).</p>
         ${certainWrong.length ? `<p style="color:var(--bad)"><strong>Certain but wrong (worth revisiting):</strong> ${esc(certainWrong.join(', '))}</p>` : ''}
         <table style="width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px">
           <thead><tr style="background:#eef3f5"><th style="text-align:left;padding:6px;border:1px solid #ccd">Question</th><th style="text-align:left;padding:6px;border:1px solid #ccd">Status</th><th style="text-align:left;padding:6px;border:1px solid #ccd">Points</th></tr></thead>
@@ -2588,6 +2882,7 @@ window.__WAB_TEST_MODE = true;
         ${mode === 'student' ? `<p style="font-size:.84rem;color:#445;margin:-6px 0 12px"><em>Everything printed in <span class="ws-blue">blue</span> was added by the student in the sim.</em></p>` : ''}
         ${stepsHTML}
         ${qBlocks}
+        ${extraHTML}
         ${cerBlocks}
         ${artBlocks}
         ${feedbackPage}
@@ -2747,9 +3042,14 @@ window.__WAB_TEST_MODE = true;
     lines.push('- (1 short stated point, or 2 if suitable — e.g. "Static discharge needs a conductor, not an insulator". If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")');
 
     if (strands.length) {
-      lines.push('', isG6 ? 'MYP BANDS (Year 1 — report bands only, never numbers or /8)' : 'MYP LEVELS (Year 3 Sciences)');
+      lines.push('', isG6 ? 'GRADE 6 ACHIEVEMENT BANDS (Beginning, Developing, Proficient, Mastering — report bands only, never numeric scores out of eight)' : 'MYP LEVELS (Year 3 Sciences)');
       strands.forEach(s => lines.push(`- ${strandLabel(s)}: ${dict[s]}`));
-      if (!isG6) {
+      if (isG6 && cfg.bandRubric) {
+        lines.push('Band descriptors:');
+        ['Beginning', 'Developing', 'Proficient', 'Mastering'].forEach(b => {
+          if (cfg.bandRubric[b]) lines.push(`  • ${b}: ${cfg.bandRubric[b]}`);
+        });
+      } else if (!isG6) {
         lines.push('Percentage to level cut-offs: ' + levelTableText() + ' (0% = level 0).');
       }
     }
@@ -2765,7 +3065,7 @@ window.__WAB_TEST_MODE = true;
         lines.push(`CER (${c.title || 'Paragraph'}): Model — ${c.model}. Look for: ${(c.checklist || []).join('; ')}.`);
       });
       (sec.articleItems || []).forEach(a => {
-        lines.push(`Criterion D Article (${a.title}): Model — ${a.model}. Look for: ${(a.checklist || []).join('; ')}.`);
+        lines.push(`Real-World Impacts (${a.title}): Model — ${a.model}. Look for: ${(a.checklist || []).join('; ')}.`);
       });
     });
 
@@ -2800,7 +3100,13 @@ window.__WAB_TEST_MODE = true;
           <h2>👩‍🏫 For teachers: set classwork or homework</h2>
           <p style="color:var(--muted)">Pick the sections you want to assign, then copy the prompt into Toddle's AI task maker and the locked feedback text into Toddle's AI feedback box.</p>
 
-          <h3>1. Choose sections</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <h3 style="margin:0">1. Choose sections</h3>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn mini" id="tpSelAll">Select all</button>
+              <button type="button" class="btn mini" id="tpSelNone">Clear</button>
+            </div>
+          </div>
           <div style="display:grid;gap:6px;margin:8px 0 14px">
             ${sections.map(s => `
               <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--chip);border-radius:8px;cursor:pointer">
@@ -2812,7 +3118,7 @@ window.__WAB_TEST_MODE = true;
 
           <h3>2. Details</h3>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0 14px">
-            <label>Class<br><input id="tpCls" type="text" value="${esc(cls)}" placeholder="e.g. 7A" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px"></label>
+            <label>Class<br><input id="tpCls" type="text" value="${esc(cls)}" placeholder="e.g. 6A" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px"></label>
             <label>Where<br>
               <select id="tpWhere" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
                 ${['In class', 'At home', 'Both'].map(w => `<option ${where === w ? 'selected' : ''}>${w}</option>`).join('')}
@@ -2820,6 +3126,16 @@ window.__WAB_TEST_MODE = true;
             </label>
             <label>Optional note to students<br><input id="tpNote" type="text" value="${esc(note)}" placeholder="e.g. Finish before Friday" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px"></label>
           </div>
+
+          ${cfg.bandRubric ? `
+            <h3>Grade 6 Achievement Bands</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0 14px">
+              ${['Beginning', 'Developing', 'Proficient', 'Mastering'].map(b => cfg.bandRubric[b] ? `
+                <div style="padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--chip)">
+                  <strong>${esc(b)}</strong>
+                  <p style="margin:4px 0 0;font-size:.86rem;color:var(--muted)">${esc(cfg.bandRubric[b])}</p>
+                </div>` : '').join('')}
+            </div>` : ''}
 
           <h3>3. Copy into Toddle's AI task maker</h3>
           <textarea readonly rows="8" id="tpPrompt" class="lit-textarea" style="font-family:var(--f-num);font-size:.82rem">${esc(promptTxt)}</textarea>
@@ -2842,6 +3158,8 @@ window.__WAB_TEST_MODE = true;
           </div>
         </div>`;
 
+      el.querySelector('#tpSelAll')?.addEventListener('click', () => { selected = new Set(sections.map(s => s.id)); draw(); });
+      el.querySelector('#tpSelNone')?.addEventListener('click', () => { selected = new Set(); draw(); });
       el.querySelectorAll('[data-tsec]').forEach(cb => cb.addEventListener('change', () => {
         if (cb.checked) selected.add(cb.dataset.tsec); else selected.delete(cb.dataset.tsec);
         draw();

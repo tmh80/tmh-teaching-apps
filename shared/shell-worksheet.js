@@ -34,6 +34,7 @@
 
     let earnedTotal = 0, availTotal = 0;
     const certainWrong = [];
+    const extraBlocks = opts.extraBlocks || []; // [{ title, studentHTML, blankHTML, keyHTML }]
 
     const qBlocks = questions.map((q, idx) => {
       const st = store ? store.get(`${qPrefix}.${q.id}`, {}) : {};
@@ -55,11 +56,14 @@
             ${WAB.questions.renderMiniGraphSVG(g, q.axes)}
           </div>`;
         }).join('')}</div>`;
-      } else if (q.type === 'mcq') {
-        const order = WAB.core.shuffled(q.options.map((o, i) => ({ o, i })), 101 + q.id.length * 17);
+      } else if (q.type === 'mcq' || q.type === 'tick') {
+        const seedMult = q.type === 'tick' ? 19 : 17;
+        const order = WAB.core.shuffled((q.options || []).map((o, i) => ({ o, i })), 101 + q.id.length * seedMult);
+        const stuArr = Array.isArray(st.val) ? st.val : [];
+        const keySet = new Set(q.answers || []);
         body = `<ul style="list-style:none;padding:0;margin:4px 0">${order.map(({ o, i }, oi) => {
-          const picked = mode === 'student' && st.val === i;
-          const isKey = mode === 'key' && i === q.answer;
+          const picked = mode === 'student' && (q.type === 'tick' ? stuArr.includes(i) : st.val === i);
+          const isKey = mode === 'key' && (q.type === 'tick' ? keySet.has(i) : i === q.answer);
           return `<li style="margin:3px 0">${picked ? '<span class="ws-blue">☑</span>' : isKey ? '<strong style="color:var(--good)">☑</strong>' : '☐'} <strong>${String.fromCharCode(65 + oi)}.</strong> <span class="${picked ? 'ws-blue' : ''}">${esc(o)}</span></li>`;
         }).join('')}</ul>`;
       } else if (q.type === 'gap') {
@@ -72,6 +76,75 @@
           html = html.replace(`{${gi}}`, rep);
         });
         body = `<p>${html}</p>`;
+      } else if (q.type === 'pick') {
+        const picks = (q.picks || []).map(WAB.questions.normPick);
+        const vals = Array.isArray(st.val) ? st.val : [];
+        let html = esc(q.text);
+        picks.forEach((pk, pi) => {
+          const rep = mode === 'blank'
+            ? `<strong>(${pk.options.map(esc).join(' / ')})</strong>`
+            : mode === 'key'
+            ? `<strong style="color:var(--good)">${esc(pk.options[pk.answer])}</strong>`
+            : `<span class="ws-blue">${esc(vals[pi] !== '' && vals[pi] != null ? pk.options[Number(vals[pi])] : '_____')}</span>`;
+          html = html.replace(`{${pi}}`, rep);
+        });
+        body = `<p>${html}</p>`;
+      } else if (q.type === 'sort') {
+        const groups = q.groups || [];
+        const items = q.items || [];
+        const vals = Array.isArray(st.val) ? st.val : [];
+        const order = WAB.core.shuffled(items.map((it, i) => ({ it, i })), 101 + q.id.length * 13);
+        body = `<table style="width:100%;border-collapse:collapse;font-size:.86rem;margin:6px 0">
+          <thead><tr style="background:#eef3f5"><th style="text-align:left;padding:5px 7px;border:1px solid #ccd">Item</th>${groups.map(g => `<th style="text-align:center;padding:5px 7px;border:1px solid #ccd">${esc(g)}</th>`).join('')}</tr></thead>
+          <tbody>${order.map(({ it, i }) => {
+            const exp = WAB.questions.resolveSortGroup(it, groups);
+            return `<tr><td style="padding:5px 7px;border:1px solid #ccd">${esc(it.text)}</td>${groups.map((_, gi) => {
+              const mark = mode === 'student' && vals[i] === gi ? '<span class="ws-blue">✓</span>'
+                : mode === 'key' && exp === gi ? '<strong style="color:var(--good)">✓</strong>' : '☐';
+              return `<td style="text-align:center;padding:5px 7px;border:1px solid #ccd">${mark}</td>`;
+            }).join('')}</tr>`;
+          }).join('')}</tbody></table>`;
+      } else if (q.type === 'order') {
+        const steps = q.steps || q.items || [];
+        const initPerm = WAB.questions.getInitialOrder(q, 101);
+        const letterOf = origIdx => String.fromCharCode(65 + initPerm.indexOf(origIdx));
+        const stuPerm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : null;
+        body = `<div style="margin:4px 0">
+          ${initPerm.map((origIdx, li) => `<div><strong>${String.fromCharCode(65 + li)}.</strong> ${esc(steps[origIdx])}</div>`).join('')}
+          <div style="margin-top:6px"><strong>Order:</strong> ${steps.map((_, pos) => {
+            const val = mode === 'blank' ? '___'
+              : mode === 'key' ? `<strong style="color:var(--good)">${letterOf(pos)}</strong>`
+              : `<span class="ws-blue">${stuPerm ? letterOf(stuPerm[pos]) : '___'}</span>`;
+            return `${pos + 1}st: ${val}`;
+          }).join(' &nbsp; ')}</div>
+        </div>`;
+      } else if (q.type === 'reason') {
+        const v = st.val || {};
+        const aOrder = WAB.core.shuffled(q.answers.map((o, i) => ({ o, i })), 101 + 11);
+        const rOrder = WAB.core.shuffled(q.reasons.map((o, i) => ({ o, i })), 101 + 23);
+        body = `${q.voices ? `<div style="font-size:.86rem;margin:4px 0">${q.voices.map(vc => `<div><strong>${esc(vc.name)}:</strong> “${esc(vc.say)}”</div>`).join('')}</div>` : ''}
+          <div style="margin:4px 0"><strong>Answer:</strong> ${aOrder.map(({ o, i }, ai) => {
+            const picked = mode === 'student' && v.a === i;
+            const isKey = mode === 'key' && i === q.answerIdx;
+            return `<span style="margin-right:10px">${picked ? '<span class="ws-blue">☑</span>' : isKey ? '<strong style="color:var(--good)">☑</strong>' : '☐'} ${String.fromCharCode(65 + ai)}. <span class="${picked ? 'ws-blue' : ''}">${esc(o)}</span></span>`;
+          }).join('')}</div>
+          <div style="margin:4px 0"><strong>Reason:</strong> ${rOrder.map(({ o, i }, ri) => {
+            const picked = mode === 'student' && v.r === i;
+            const isKey = mode === 'key' && i === q.reasonIdx;
+            return `<div>${picked ? '<span class="ws-blue">☑</span>' : isKey ? '<strong style="color:var(--good)">☑</strong>' : '☐'} ${ri + 1}. <span class="${picked ? 'ws-blue' : ''}">${esc(o)}</span></div>`;
+          }).join('')}</div>`;
+      } else if (q.type === 'fix') {
+        const v = st.val || {};
+        body = `<div style="margin:4px 0">${q.lines.map((ln, i) => `<div><strong>Line ${i + 1}:</strong> ${esc(ln)}</div>`).join('')}</div>
+          <div style="margin-top:6px">Mistake in line: ${
+            mode === 'blank' ? '_____'
+            : mode === 'key' ? `<strong style="color:var(--good)">Line ${q.wrongLine + 1}</strong>`
+            : `<span class="ws-blue">${v.line != null ? 'Line ' + (v.line + 1) : '_____'}</span>`
+          } · Fix: ${
+            mode === 'blank' ? '____________________________________'
+            : mode === 'key' ? `<strong style="color:var(--good)">${esc(q.model || '')}</strong>`
+            : `<span class="ws-blue">${esc(v.fix || '(blank)')}</span>`
+          }</div>`;
       } else if (q.type === 'num') {
         const ans = mode === 'blank' ? '<div class="ws-blank-lines"></div>'
           : mode === 'key' ? `<strong style="color:var(--good)">${esc(q.answer)} ${esc(q.answerUnit || q.unit || '')}</strong> — ${esc(q.model || q.feedback || '')}`
@@ -90,13 +163,18 @@
       }
 
       const strandNote = mode === 'key' && Array.isArray(q.obj) && q.obj.length
-        ? ` <span style="font-size:.78rem;color:#666">[MYP: ${q.obj.join(', ')}]</span>` : '';
+        ? ` <span style="font-size:.78rem;color:#666">[Year 1 Criteria: ${q.obj.join(', ')}]</span>` : '';
 
       return `<div class="ws-block">
         <div style="font-weight:700;margin-bottom:4px">Q${idx + 1}. ${q.prompt} <span style="font-weight:400;color:#555">(${maxPts} ${maxPts === 1 ? 'mark' : 'marks'})</span>${strandNote}</div>
         ${WAB.questions.renderDataTableHTML(q.dataTable)}
         ${body}
       </div>`;
+    }).join('');
+
+    const extraHTML = extraBlocks.map(b => {
+      const html = mode === 'blank' ? (b.blankHTML || '') : mode === 'key' ? (b.keyHTML || '') : (b.studentHTML || '');
+      return html ? `<div class="ws-block">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}${html}</div>` : '';
     }).join('');
 
     const cerBlocks = cerItems.map(c => {
@@ -132,7 +210,7 @@
     const feedbackPage = mode === 'student' ? `
       <div class="ws-page-break">
         <h2>Feedback Summary</h2>
-        <p><strong>Auto-marked score so far:</strong> <span class="ws-blue">${earnedTotal} of ${availTotal}</span> (Explain, CER, and Article paragraphs are marked by your teacher / Toddle).</p>
+        <p><strong>Auto-marked score so far:</strong> <span class="ws-blue">${earnedTotal} of ${availTotal}</span> (Explain, CER, and Investigation sections are marked by your teacher / Toddle).</p>
         ${certainWrong.length ? `<p style="color:var(--bad)"><strong>Certain but wrong (worth revisiting):</strong> ${esc(certainWrong.join(', '))}</p>` : ''}
         <table style="width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px">
           <thead><tr style="background:#eef3f5"><th style="text-align:left;padding:6px;border:1px solid #ccd">Question</th><th style="text-align:left;padding:6px;border:1px solid #ccd">Status</th><th style="text-align:left;padding:6px;border:1px solid #ccd">Points</th></tr></thead>
@@ -170,6 +248,7 @@
         ${mode === 'student' ? `<p style="font-size:.84rem;color:#445;margin:-6px 0 12px"><em>Everything printed in <span class="ws-blue">blue</span> was added by the student in the sim.</em></p>` : ''}
         ${stepsHTML}
         ${qBlocks}
+        ${extraHTML}
         ${cerBlocks}
         ${artBlocks}
         ${feedbackPage}

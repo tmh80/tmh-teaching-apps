@@ -119,9 +119,14 @@
     lines.push('- (1 short stated point, or 2 if suitable — e.g. "Static discharge needs a conductor, not an insulator". If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")');
 
     if (strands.length) {
-      lines.push('', isG6 ? 'MYP BANDS (Year 1 — report bands only, never numbers or /8)' : 'MYP LEVELS (Year 3 Sciences)');
+      lines.push('', isG6 ? 'GRADE 6 ACHIEVEMENT BANDS (Beginning, Developing, Proficient, Mastering — report bands only, never numeric scores out of eight)' : 'MYP LEVELS (Year 3 Sciences)');
       strands.forEach(s => lines.push(`- ${strandLabel(s)}: ${dict[s]}`));
-      if (!isG6) {
+      if (isG6 && cfg.bandRubric) {
+        lines.push('Band descriptors:');
+        ['Beginning', 'Developing', 'Proficient', 'Mastering'].forEach(b => {
+          if (cfg.bandRubric[b]) lines.push(`  • ${b}: ${cfg.bandRubric[b]}`);
+        });
+      } else if (!isG6) {
         lines.push('Percentage to level cut-offs: ' + levelTableText() + ' (0% = level 0).');
       }
     }
@@ -137,7 +142,7 @@
         lines.push(`CER (${c.title || 'Paragraph'}): Model — ${c.model}. Look for: ${(c.checklist || []).join('; ')}.`);
       });
       (sec.articleItems || []).forEach(a => {
-        lines.push(`Criterion D Article (${a.title}): Model — ${a.model}. Look for: ${(a.checklist || []).join('; ')}.`);
+        lines.push(`Real-World Impacts (${a.title}): Model — ${a.model}. Look for: ${(a.checklist || []).join('; ')}.`);
       });
     });
 
@@ -172,7 +177,13 @@
           <h2>👩‍🏫 For teachers: set classwork or homework</h2>
           <p style="color:var(--muted)">Pick the sections you want to assign, then copy the prompt into Toddle's AI task maker and the locked feedback text into Toddle's AI feedback box.</p>
 
-          <h3>1. Choose sections</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <h3 style="margin:0">1. Choose sections</h3>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn mini" id="tpSelAll">Select all</button>
+              <button type="button" class="btn mini" id="tpSelNone">Clear</button>
+            </div>
+          </div>
           <div style="display:grid;gap:6px;margin:8px 0 14px">
             ${sections.map(s => `
               <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--chip);border-radius:8px;cursor:pointer">
@@ -184,7 +195,7 @@
 
           <h3>2. Details</h3>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0 14px">
-            <label>Class<br><input id="tpCls" type="text" value="${esc(cls)}" placeholder="e.g. 7A" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px"></label>
+            <label>Class<br><input id="tpCls" type="text" value="${esc(cls)}" placeholder="e.g. 6A" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px"></label>
             <label>Where<br>
               <select id="tpWhere" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
                 ${['In class', 'At home', 'Both'].map(w => `<option ${where === w ? 'selected' : ''}>${w}</option>`).join('')}
@@ -192,6 +203,16 @@
             </label>
             <label>Optional note to students<br><input id="tpNote" type="text" value="${esc(note)}" placeholder="e.g. Finish before Friday" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px"></label>
           </div>
+
+          ${cfg.bandRubric ? `
+            <h3>Grade 6 Achievement Bands</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0 14px">
+              ${['Beginning', 'Developing', 'Proficient', 'Mastering'].map(b => cfg.bandRubric[b] ? `
+                <div style="padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--chip)">
+                  <strong>${esc(b)}</strong>
+                  <p style="margin:4px 0 0;font-size:.86rem;color:var(--muted)">${esc(cfg.bandRubric[b])}</p>
+                </div>` : '').join('')}
+            </div>` : ''}
 
           <h3>3. Copy into Toddle's AI task maker</h3>
           <textarea readonly rows="8" id="tpPrompt" class="lit-textarea" style="font-family:var(--f-num);font-size:.82rem">${esc(promptTxt)}</textarea>
@@ -214,6 +235,8 @@
           </div>
         </div>`;
 
+      el.querySelector('#tpSelAll')?.addEventListener('click', () => { selected = new Set(sections.map(s => s.id)); draw(); });
+      el.querySelector('#tpSelNone')?.addEventListener('click', () => { selected = new Set(); draw(); });
       el.querySelectorAll('[data-tsec]').forEach(cb => cb.addEventListener('change', () => {
         if (cb.checked) selected.add(cb.dataset.tsec); else selected.delete(cb.dataset.tsec);
         draw();

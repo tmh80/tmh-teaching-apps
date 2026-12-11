@@ -22,7 +22,9 @@ const MODULE_FILES = {
   literacy: 'shell-literacy.js',
   worksheet: 'shell-worksheet.js',
   teacher: 'shell-teacher.js',
-  tableGraph: 'table-graph-maker.js'
+  tableGraph: 'table-graph-maker.js',
+  particles: 'particle-engine.js',
+  graphMaker: 'shell-graph-maker.js'
 };
 
 function checkSyntax(filePath) {
