@@ -1,0 +1,24 @@
+<div id="strandedApp">
+  <header class="sh-topbar str-topbar no-print">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn mini" id="navHomeBtn" aria-label="Back to Island Map">🏝️ <strong>Stranded</strong></button>
+      <span id="whoSlot"></span>
+    </div>
+    <div class="sh-top-actions">
+      <button type="button" class="btn mini" id="topLensBtn">🔍 Particle Lens</button>
+      <button type="button" class="btn mini" id="topJournalBtn">📓 Journal</button>
+      <button type="button" class="btn mini" id="topSavePdfBtn">📄 Save my work</button>
+      <button type="button" class="btn mini" id="topBackupBtn">💾 Backup</button>
+      <button type="button" class="btn mini" id="topThemeBtn">🌙 Dusk</button>
+    </div>
+  </header>
+
+  <div class="sh-layout">
+    <main class="sh-main" id="mainRoot">
+      <div id="appContent"></div>
+    </main>
+  </div>
+
+  <!-- Hidden file input for Backup restore -->
+  <input type="file" id="backupFileInp" accept=".json,application/json" hidden>
+</div>

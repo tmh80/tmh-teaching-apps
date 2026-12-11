@@ -1,0 +1,26 @@
+{
+  "title": "Stranded — Grade 6 Chemistry",
+  "outFile": "Stranded-offline.html",
+  "modules": [
+    "core",
+    "flow",
+    "tools",
+    "scaffolding",
+    "questions",
+    "literacy",
+    "worksheet",
+    "teacher",
+    "particles",
+    "graphMaker"
+  ],
+  "css": ["src/style.css"],
+  "body": "src/body.html",
+  "js": [
+    "src/00-sprites.js",
+    "src/01-glossary.js",
+    "src/02-camp-canvas.js",
+    "src/03-myp-widgets.js",
+    "src/25-chapters-registry.js",
+    "src/30-app.js"
+  ]
+}
