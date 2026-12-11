@@ -1402,7 +1402,7 @@ window.__WAB_TEST_MODE = true;
         ? 'Highest band: Mastering (extra challenge)'
         : 'Highest band: ' + lv.capG6Band;
     }
-    return 'Highest MYP level: ' + lv.capMYPLabel;
+    return 'Highest level: ' + lv.capMYPLabel;
   }
 
   function applyCap(levelId, rawMYPLevel) {
@@ -1543,7 +1543,31 @@ window.__WAB_TEST_MODE = true;
     ['degrees celsius', 'celsius', 'c', '°c'],
     ['millilitres', 'milliliters', 'ml'],
     ['vibrate', 'vibrates', 'vibrating', 'jiggle', 'shake'],
-    ['speed up', 'faster', 'move faster', 'quicker']
+    ['speed up', 'faster', 'move faster', 'quicker'],
+    ['element', 'elements', 'pure element'],
+    ['compound', 'compounds', 'pure compound'],
+    ['mixture', 'mixtures', 'impure', 'impure mixture'],
+    ['solution', 'solutions', 'homogeneous', 'homogeneous mixture', 'dissolved solution'],
+    ['suspension', 'suspensions', 'heterogeneous'],
+    ['colloid', 'colloids', 'tyndall', 'tyndall effect'],
+    ['alloy', 'alloys', 'brass'],
+    ['solute', 'solutes', 'dissolved solid'],
+    ['solvent', 'solvents'],
+    ['saturated', 'saturation'],
+    ['unsaturated'],
+    ['crystallization', 'crystallisation', 'crystallize', 'crystallise', 'crystals', 'precipitate'],
+    ['filtration', 'filter', 'filtering'],
+    ['filtrate'],
+    ['residue'],
+    ['distillation', 'distil', 'distill'],
+    ['distillate'],
+    ['chromatography', 'chromatogram'],
+    ['retention factor', 'rf', 'rf value'],
+    ['magnetism', 'magnetic'],
+    ['diffusion', 'diffuse', 'diffuses', 'diffusing'],
+    ['turbidity', 'ntu', 'cloudiness'],
+    ['soluble', 'dissolves'],
+    ['insoluble', 'does not dissolve']
   ];
 
   function normWord(s) {
@@ -2458,7 +2482,7 @@ window.__WAB_TEST_MODE = true;
         <div class="lit-strip">
           <span class="lit-step ${taggedList.length ? 'done' : 'on'}">1. Read the question & article</span>
           <span class="lit-step ${state.checked ? 'done' : taggedList.length ? 'on' : ''}">2. Tag Science & Impact Factors</span>
-          <span class="lit-step ${state.writeLocked ? 'done' : state.checked ? 'on' : ''}">3. Write your Criterion D response</span>
+          <span class="lit-step ${state.writeLocked ? 'done' : state.checked ? 'on' : ''}">3. Write your real-world impacts response</span>
         </div>
 
         <div class="sh-card">
@@ -2653,6 +2677,7 @@ window.__WAB_TEST_MODE = true;
     }
 
     const appTitle = opts.appTitle || 'Science Lab';
+    const gradeMode = opts.gradeMode || 'G6';
     const sectionTitle = opts.sectionTitle || 'Worksheet';
     const levelText = opts.levelText || '';
     const stepsDone = opts.steps || []; // [{ label, done }]
@@ -2797,8 +2822,9 @@ window.__WAB_TEST_MODE = true;
           : `<div class="ws-blue">${stuTxt || '(Not answered yet)'}</div>`;
       }
 
+      const strandPrefix = gradeMode === 'G78' ? 'MYP Year 3' : 'Year 1 Criteria';
       const strandNote = mode === 'key' && Array.isArray(q.obj) && q.obj.length
-        ? ` <span style="font-size:.78rem;color:#666">[Year 1 Criteria: ${q.obj.join(', ')}]</span>` : '';
+        ? ` <span style="font-size:.78rem;color:#666">[${strandPrefix}: ${q.obj.join(', ')}]</span>` : '';
 
       return `<div class="ws-block">
         <div style="font-weight:700;margin-bottom:4px">Q${idx + 1}. ${q.prompt} <span style="font-weight:400;color:#555">(${maxPts} ${maxPts === 1 ? 'mark' : 'marks'})</span>${strandNote}</div>

@@ -345,7 +345,7 @@
         <div class="lit-strip">
           <span class="lit-step ${taggedList.length ? 'done' : 'on'}">1. Read the question & article</span>
           <span class="lit-step ${state.checked ? 'done' : taggedList.length ? 'on' : ''}">2. Tag Science & Impact Factors</span>
-          <span class="lit-step ${state.writeLocked ? 'done' : state.checked ? 'on' : ''}">3. Write your Criterion D response</span>
+          <span class="lit-step ${state.writeLocked ? 'done' : state.checked ? 'on' : ''}">3. Write your real-world impacts response</span>
         </div>
 
         <div class="sh-card">

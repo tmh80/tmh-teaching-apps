@@ -44,7 +44,31 @@
     ['degrees celsius', 'celsius', 'c', '°c'],
     ['millilitres', 'milliliters', 'ml'],
     ['vibrate', 'vibrates', 'vibrating', 'jiggle', 'shake'],
-    ['speed up', 'faster', 'move faster', 'quicker']
+    ['speed up', 'faster', 'move faster', 'quicker'],
+    ['element', 'elements', 'pure element'],
+    ['compound', 'compounds', 'pure compound'],
+    ['mixture', 'mixtures', 'impure', 'impure mixture'],
+    ['solution', 'solutions', 'homogeneous', 'homogeneous mixture', 'dissolved solution'],
+    ['suspension', 'suspensions', 'heterogeneous'],
+    ['colloid', 'colloids', 'tyndall', 'tyndall effect'],
+    ['alloy', 'alloys', 'brass'],
+    ['solute', 'solutes', 'dissolved solid'],
+    ['solvent', 'solvents'],
+    ['saturated', 'saturation'],
+    ['unsaturated'],
+    ['crystallization', 'crystallisation', 'crystallize', 'crystallise', 'crystals', 'precipitate'],
+    ['filtration', 'filter', 'filtering'],
+    ['filtrate'],
+    ['residue'],
+    ['distillation', 'distil', 'distill'],
+    ['distillate'],
+    ['chromatography', 'chromatogram'],
+    ['retention factor', 'rf', 'rf value'],
+    ['magnetism', 'magnetic'],
+    ['diffusion', 'diffuse', 'diffuses', 'diffusing'],
+    ['turbidity', 'ntu', 'cloudiness'],
+    ['soluble', 'dissolves'],
+    ['insoluble', 'does not dissolve']
   ];
 
   function normWord(s) {

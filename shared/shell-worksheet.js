@@ -19,6 +19,7 @@
     }
 
     const appTitle = opts.appTitle || 'Science Lab';
+    const gradeMode = opts.gradeMode || 'G6';
     const sectionTitle = opts.sectionTitle || 'Worksheet';
     const levelText = opts.levelText || '';
     const stepsDone = opts.steps || []; // [{ label, done }]
@@ -163,8 +164,9 @@
           : `<div class="ws-blue">${stuTxt || '(Not answered yet)'}</div>`;
       }
 
+      const strandPrefix = gradeMode === 'G78' ? 'MYP Year 3' : 'Year 1 Criteria';
       const strandNote = mode === 'key' && Array.isArray(q.obj) && q.obj.length
-        ? ` <span style="font-size:.78rem;color:#666">[Year 1 Criteria: ${q.obj.join(', ')}]</span>` : '';
+        ? ` <span style="font-size:.78rem;color:#666">[${strandPrefix}: ${q.obj.join(', ')}]</span>` : '';
 
       return `<div class="ws-block">
         <div style="font-weight:700;margin-bottom:4px">Q${idx + 1}. ${q.prompt} <span style="font-weight:400;color:#555">(${maxPts} ${maxPts === 1 ? 'mark' : 'marks'})</span>${strandNote}</div>

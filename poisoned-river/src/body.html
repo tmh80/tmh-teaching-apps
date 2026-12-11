@@ -1,0 +1,23 @@
+<div id="riverApp">
+  <header class="sh-topbar noir-topbar no-print">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn mini" id="navHomeBtn" aria-label="Back to Case HQ">🕵️ <strong>Case File: Poisoned River</strong></button>
+      <span id="whoSlot"></span>
+    </div>
+    <div class="sh-top-actions">
+      <button type="button" class="btn mini" id="topLensBtn">🔬 Particle Viewer</button>
+      <button type="button" class="btn mini" id="topJournalBtn">📓 Case Journal</button>
+      <button type="button" class="btn mini" id="topSavePdfBtn">📄 Save my work</button>
+      <button type="button" class="btn mini" id="topBackupBtn">💾 Backup</button>
+      <button type="button" class="btn mini" id="topThemeBtn">🌧️ Noir</button>
+    </div>
+  </header>
+
+  <div class="sh-layout">
+    <main class="sh-main" id="mainRoot">
+      <div id="appContent"></div>
+    </main>
+  </div>
+
+  <input type="file" id="backupFileInp" accept=".json,application/json" hidden>
+</div>

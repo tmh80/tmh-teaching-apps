@@ -1,0 +1,2921 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case File: The Poisoned River — Noir Art Bible & Model Sheet</title>
+<style>
+/* ==========================================================================
+   WAB Science Shared Shell — Design Tokens, Core Layout, Pop-ups & Print CSS
+   Self-contained, offline-ready, responsive (desktop / iPad / phone).
+   ========================================================================== */
+:root {
+  --bg: #eef2f4;
+  --panel: #fcfdfd;
+  --ink: #13212a;
+  --muted: #526570;
+  --line: #cbd7dc;
+  --chip: #ebf1f4;
+  --accent: #1f5f8b;
+  --accent-soft: #d7e6f1;
+  --accent-dark: #16476a;
+  --hazard: #d99416;
+  --hazard-soft: #fbf0d3;
+  --good: #217a47;
+  --good-soft: #d9f2e4;
+  --bad: #b4412d;
+  --bad-soft: #f9ded8;
+  --purple: #6f42b0;
+  --purple-soft: #ebe2f8;
+  --teal: #117a6b;
+  --teal-soft: #d5f0eb;
+  --student-blue: #1554a6;
+  --shadow: 0 6px 24px rgba(19, 33, 42, .12);
+  --radius: 12px;
+  --f-display: "Saira Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Literacy & Factor highlight colours */
+  --hl-claim: #dbeafe; --hl-claim-b: #2563eb;
+  --hl-ev: #dcfce7;    --hl-ev-b: #16a34a;
+  --hl-reas: #f3e8ff;  --hl-reas-b: #7c3aed;
+  --hl-prob: #fee2e2;  --hl-prob-b: #dc2626;
+  --hl-sci: #e0f2fe;   --hl-sci-b: #0284c7;
+  --hl-sol: #dcfce7;   --hl-sol-b: #15803d;
+  --hl-env: #d1fae5;   --hl-env-b: #059669;
+  --hl-soc: #fef3c7;   --hl-soc-b: #d97706;
+  --hl-eco: #e0e7ff;   --hl-eco-b: #4f46e5;
+  --hl-sdg: #fce7f3;   --hl-sdg-b: #db2777;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 16px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0 0 .5em; line-height: 1.25; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.12rem; }
+p { margin: 0 0 .75em; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; border: 1.5px solid var(--line);
+  background: var(--panel); color: var(--ink); font-weight: 600;
+  cursor: pointer; transition: transform .08s, background .12s, border-color .12s;
+  text-decoration: none; line-height: 1.2;
+}
+.btn:hover:not(:disabled) { background: var(--chip); border-color: var(--accent); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .48; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+.btn.good { background: var(--good); border-color: var(--good); color: #fff; }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn.soft { background: var(--accent-soft); border-color: transparent; color: var(--accent-dark); }
+.btn.mini { padding: 5px 10px; font-size: .88rem; border-radius: 7px; }
+
+/* ---- Top Bar ---- */
+.sh-topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 16px; background: var(--panel); border-bottom: 1.5px solid var(--line);
+}
+.sh-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+.sh-who {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; background: var(--chip);
+  border: 1px solid var(--line); font-size: .88rem; font-weight: 600;
+}
+.sh-who.teacher { background: var(--purple-soft); border-color: var(--purple); color: var(--purple); }
+.sh-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ---- Main Shell Layout (Journal pushes aside on >= 1180px) ---- */
+.sh-layout { display: flex; min-height: calc(100vh - 58px); }
+.sh-main { flex: 1; min-width: 0; max-width: 1120px; margin: 0 auto; padding: 18px 18px 96px; }
+body.journal-open .sh-main { margin-right: 0; }
+@media (min-width: 1180px) {
+  body.journal-open .sh-layout { padding-right: 400px; }
+}
+
+/* ---- Progress ("On this page") Bar & Pills ---- */
+.sh-progress-bar {
+  position: sticky; top: 58px; z-index: 30;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 14px; margin-bottom: 16px;
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
+}
+.sh-progress-count { font-weight: 700; font-size: .92rem; margin-right: 6px; }
+.sh-pchip {
+  padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--chip); font-size: .84rem; font-weight: 600; cursor: pointer;
+}
+.sh-pchip.done { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.sh-pchip.todo { background: var(--hazard-soft); border-color: var(--hazard); color: #7a4f00; }
+
+.sh-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; font-size: .8rem; font-weight: 700;
+}
+.sh-pill.done { background: var(--good-soft); color: var(--good); }
+.sh-pill.todo { background: var(--hazard-soft); color: #7a4f00; }
+.sh-pill.info { background: var(--accent-soft); color: var(--accent-dark); }
+.sh-pill.bad { background: var(--bad-soft); color: var(--bad); }
+
+/* ---- Cards & Key Ideas ---- */
+.sh-card {
+  background: var(--panel); border: 1.5px solid var(--line);
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px;
+}
+.sh-card.is-done { border-color: var(--good); }
+.sh-card.is-missing { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+
+.sh-key-idea {
+  font-size: 1.15rem; font-weight: 700; line-height: 1.4;
+  background: var(--accent-soft); border-left: 5px solid var(--accent);
+  padding: 14px 16px; border-radius: 10px; margin: 12px 0;
+}
+.sh-speech {
+  font-size: 1.08rem; background: #fffdf5; border: 2px solid var(--hazard);
+  border-radius: 14px; padding: 14px 16px; margin: 12px 0;
+}
+.sh-banner {
+  padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.sh-banner.good { background: var(--good-soft); border: 1.5px solid var(--good); color: #164e2e; }
+.sh-banner.warn { background: var(--hazard-soft); border: 1.5px solid var(--hazard); color: #6e4500; }
+
+/* ---- Modals & Draggable Non-Blocking Pop-ups ---- */
+.sh-modal-bg {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(15, 25, 32, .56);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.sh-modal {
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: 16px;
+  max-width: 520px; width: 100%; max-height: 90vh; overflow: auto;
+  box-shadow: var(--shadow); padding: 20px 22px;
+}
+
+.sh-float-layer {
+  position: fixed; inset: 0; z-index: 120; pointer-events: none;
+}
+.sh-float-box {
+  pointer-events: auto; position: fixed; right: 20px; bottom: 72px;
+  width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 90px);
+  background: var(--panel); border: 2px solid var(--accent); border-radius: 14px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden;
+}
+.sh-float-box.placed { right: auto; bottom: auto; }
+.sh-float-box.dragging { user-select: none; box-shadow: 0 12px 32px rgba(0, 0, 0, .24); }
+.sh-drag-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; background: var(--accent); color: #fff; font-weight: 700;
+  cursor: grab; touch-action: none;
+}
+.sh-float-box.dragging .sh-drag-head { cursor: grabbing; }
+.sh-grip { opacity: .85; margin-right: 4px; font-weight: 900; }
+.sh-float-body { padding: 14px; overflow: auto; }
+
+/* ---- Side-Panel Journal ---- */
+.sh-journal {
+  position: fixed; top: 58px; right: 0; bottom: 0; width: min(400px, 100vw); z-index: 80;
+  background: var(--panel); border-left: 2px solid var(--line);
+  box-shadow: -6px 0 24px rgba(0, 0, 0, .1);
+  display: flex; flex-direction: column;
+}
+.sh-j-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; border-bottom: 1.5px solid var(--line); background: var(--chip);
+}
+.sh-j-tabs { display: flex; border-bottom: 1.5px solid var(--line); background: var(--panel); }
+.sh-j-tabs button {
+  flex: 1; padding: 9px 6px; border: 0; background: transparent; cursor: pointer;
+  font-weight: 700; font-size: .88rem; border-bottom: 3px solid transparent;
+}
+.sh-j-tabs button.on { border-bottom-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.sh-j-body { flex: 1; overflow: auto; padding: 14px; }
+
+/* ---- Floating Calculator ---- */
+.sh-calc-fab {
+  position: fixed; right: 18px; bottom: 18px; z-index: 150;
+  box-shadow: var(--shadow); border-radius: 999px; padding: 10px 16px;
+}
+@media (min-width: 1180px) {
+  body.journal-open .sh-calc-fab { right: 418px; }
+}
+@media (max-width: 600px) {
+  .sh-calc-fab .sh-calc-label { display: none; }
+}
+.sh-calc-box { width: 290px; }
+.sh-calc-disp {
+  background: #102029; color: #f1f7fa; border-radius: 9px; padding: 10px 12px;
+  text-align: right; font-family: var(--f-num); margin-bottom: 10px;
+}
+.sh-calc-prev { font-size: .78rem; color: #9ab3c0; min-height: 1.1em; }
+.sh-calc-val { font-size: 1.45rem; font-weight: 700; word-break: break-all; }
+.sh-calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sh-calc-grid button {
+  padding: 10px 0; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--chip); font-weight: 700; font-family: var(--f-num); cursor: pointer;
+}
+.sh-calc-grid button.op { background: var(--accent-soft); color: var(--accent-dark); }
+.sh-calc-grid button.eq { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ---- Glossary ---- */
+.sh-gloss {
+  border-bottom: 2px dotted var(--accent); cursor: help; font-weight: 600;
+}
+.sh-gloss-pop {
+  position: fixed; z-index: 250; max-width: 300px;
+  background: #13212a; color: #fff; padding: 10px 12px; border-radius: 10px;
+  font-size: .9rem; box-shadow: var(--shadow);
+}
+.sh-gloss-pop strong { display: block; color: #8fd3ff; margin-bottom: 3px; }
+
+/* ---- Toast ---- */
+.sh-toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(20px);
+  z-index: 300; opacity: 0; pointer-events: none;
+  background: #13212a; color: #fff; padding: 10px 16px; border-radius: 999px;
+  font-weight: 600; font-size: .92rem; transition: opacity .18s, transform .18s;
+  max-width: min(92vw, 480px); text-align: center;
+}
+.sh-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.sh-toast.good { background: var(--good); }
+.sh-toast.bad { background: var(--bad); }
+
+/* ---- Challenge Level Picker (Opt-in Scaffolding) ---- */
+.sh-lv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+.sh-lv-card {
+  border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  background: var(--panel); cursor: pointer; text-align: left;
+  transition: transform .1s, border-color .15s;
+}
+.sh-lv-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.sh-lv-card.selected { box-shadow: 0 0 0 3px var(--accent-soft); }
+.sh-lv-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 999px; color: #fff; font-weight: 700; font-size: .82rem;
+}
+
+/* ---- Questions & Graph-Pick ---- */
+.sh-data-table-wrap { margin: 10px 0 12px; overflow-x: auto; }
+.sh-data-table {
+  width: 100%; max-width: 460px; border-collapse: collapse;
+  background: #fff; font-size: .92rem; border-radius: 8px; overflow: hidden;
+}
+.sh-data-table caption {
+  text-align: left; font-weight: 700; font-size: .88rem; color: var(--muted);
+  margin-bottom: 5px;
+}
+.sh-data-table th, .sh-data-table td {
+  padding: 7px 11px; border: 1px solid var(--line); text-align: left;
+}
+.sh-data-table th { background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; }
+.sh-data-table td { font-family: var(--f-num); }
+
+.q-card {
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 14px;
+}
+.q-card.done { border-color: var(--good); }
+.q-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.q-type { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.q-opts { display: grid; gap: 8px; margin: 10px 0; }
+.q-opt {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+  border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel);
+  cursor: pointer; text-align: left; width: 100%;
+}
+.q-opt.selected { border-color: var(--accent); background: var(--accent-soft); }
+.q-opt.right { border-color: var(--good); background: var(--good-soft); }
+.q-opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-opt.reveal-right { border: 2px dashed var(--good); }
+
+.q-graph-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0;
+}
+@media (max-width: 620px) { .q-graph-grid { grid-template-columns: 1fr; } }
+.q-graph-opt {
+  border: 2px solid var(--line); border-radius: 10px; padding: 8px; background: #fff;
+  cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px;
+}
+.q-graph-opt.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.q-graph-opt.right { border-color: var(--good); background: var(--good-soft); }
+.q-graph-opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-graph-opt.reveal-right { border: 2px dashed var(--good); }
+.q-graph-opt svg { width: 100%; height: auto; display: block; background: #fff; border-radius: 6px; }
+
+.q-words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.q-wchip {
+  padding: 4px 10px; border-radius: 999px; font-size: .84rem; font-weight: 600;
+  background: var(--chip); border: 1px solid var(--line); cursor: pointer;
+}
+.q-wchip.used { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+
+.q-sure {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 10px 0; padding: 8px 10px; background: var(--chip); border-radius: 9px; font-size: .88rem;
+}
+.q-sure button { padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; }
+.q-sure button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.q-fb { margin-top: 10px; padding: 10px 12px; border-radius: 9px; font-size: .94rem; }
+.q-fb.good { background: var(--good-soft); border-left: 4px solid var(--good); }
+.q-fb.bad { background: var(--bad-soft); border-left: 4px solid var(--bad); }
+.q-fb.info { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+
+/* ---- Literacy Skill Builder (CER + Criterion D Articles) ---- */
+.lit-strip {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.lit-step {
+  padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem;
+  background: var(--chip); color: var(--muted); border: 1.5px solid var(--line);
+}
+.lit-step.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.lit-step.done { background: var(--good-soft); color: var(--good); border-color: var(--good); }
+
+.lit-palette { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+.lit-brush {
+  padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line);
+  background: var(--panel); font-weight: 700; font-size: .88rem; cursor: pointer;
+}
+.lit-brush.on { box-shadow: 0 0 0 3px rgba(31, 95, 139, .25); transform: translateY(-1px); }
+
+.lit-sent {
+  display: inline; padding: 2px 5px; border-radius: 5px; cursor: pointer;
+  line-height: 1.85; transition: background .12s;
+  border-bottom: 2px solid transparent;
+}
+.lit-sent:hover { background: var(--chip); }
+.lit-sent[data-tag="claim"] { background: var(--hl-claim); border-bottom-color: var(--hl-claim-b); }
+.lit-sent[data-tag="evidence"] { background: var(--hl-ev); border-bottom-color: var(--hl-ev-b); }
+.lit-sent[data-tag="reasoning"] { background: var(--hl-reas); border-bottom-color: var(--hl-reas-b); }
+.lit-sent[data-tag="problem"] { background: var(--hl-prob); border-bottom-color: var(--hl-prob-b); }
+.lit-sent[data-tag="science"] { background: var(--hl-sci); border-bottom-color: var(--hl-sci-b); }
+.lit-sent[data-tag="solution"] { background: var(--hl-sol); border-bottom-color: var(--hl-sol-b); }
+.lit-sent[data-tag="environment"] { background: var(--hl-env); border-bottom-color: var(--hl-env-b); }
+.lit-sent[data-tag="society"] { background: var(--hl-soc); border-bottom-color: var(--hl-soc-b); }
+.lit-sent[data-tag="economy"] { background: var(--hl-eco); border-bottom-color: var(--hl-eco-b); }
+.lit-sent[data-tag="sdg"] { background: var(--hl-sdg); border-bottom-color: var(--hl-sdg-b); }
+
+.lit-tag-badge {
+  display: inline-block; font-size: .72rem; font-weight: 800; padding: 1px 6px;
+  border-radius: 999px; margin-left: 4px; vertical-align: middle; background: rgba(0, 0, 0, .08);
+}
+.lit-split { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; align-items: start; }
+@media (max-width: 860px) { .lit-split { grid-template-columns: 1fr; } }
+
+.lit-board {
+  background: var(--chip); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px;
+}
+.lit-sdg-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 8px; font-size: .82rem; font-weight: 700;
+  color: #fff; margin: 2px 4px 2px 0;
+}
+.lit-textarea {
+  width: 100%; min-height: 120px; padding: 10px 12px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: #fff; resize: vertical; line-height: 1.5;
+}
+.lit-starters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+
+/* ---- Worksheet Viewer & Print ---- */
+.ws-overlay {
+  position: fixed; inset: 0; z-index: 260; background: #dfe5e8; overflow: auto; padding: 18px;
+}
+.ws-bar {
+  position: sticky; top: 0; z-index: 5; max-width: 794px; margin: 0 auto 14px;
+  background: #13212a; color: #fff; padding: 10px 14px; border-radius: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.ws-sheet {
+  background: #fff; color: #111; max-width: 794px; margin: 0 auto;
+  padding: 24px 28px; border-radius: 8px; box-shadow: var(--shadow);
+  zoom: var(--ws-zoom, 1);
+}
+.ws-header {
+  border-bottom: 3px solid var(--accent); padding-bottom: 10px; margin-bottom: 14px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+}
+.ws-blue { color: var(--student-blue); font-weight: 600; }
+.ws-block { break-inside: avoid; margin-bottom: 14px; }
+.ws-sheet h2, .ws-sheet h3 { break-after: avoid; }
+.ws-steps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 14px; font-size: .9rem; }
+.ws-blank-lines {
+  border-bottom: 1px solid #889; height: 26px; margin-bottom: 4px;
+}
+.ws-page-break { break-before: page; page-break-before: always; border-top: 2px dashed #ccc; padding-top: 16px; margin-top: 20px; }
+
+/* ---- New Question Types (pick, sort, order) ---- */
+.q-pick-sel {
+  display: inline-block; padding: 3px 8px; margin: 0 3px;
+  border: 1.5px solid var(--accent); border-radius: 7px;
+  background: var(--panel); color: var(--ink); font-weight: 600;
+}
+.q-pick-sel.right { border-color: var(--good); background: var(--good-soft); }
+.q-pick-sel.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-sort-list { display: grid; gap: 8px; margin: 10px 0; }
+.q-sort-item {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel);
+}
+.q-sort-item.right { border-color: var(--good); background: var(--good-soft); }
+.q-sort-item.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-sort-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.q-order-list { display: grid; gap: 8px; margin: 10px 0; }
+.q-order-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel);
+}
+.q-order-card.right { border-color: var(--good); background: var(--good-soft); }
+.q-order-card.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-order-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+/* ---- Shared Graph Maker ---- */
+.gm-wrap { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 860px) {
+  .gm-wrap { grid-template-columns: 1fr; }
+  .gm-right { order: -1; }
+}
+.gm-step { background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.gm-step h4 { margin: 0 0 6px; font-size: .94rem; color: var(--accent-dark); }
+.gm-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gm-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.gm-inp { width: 100%; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); font-size: .9rem; }
+.gm-canvas-box { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 6px; }
+.gm-canvas { width: 100%; height: auto; display: block; border-radius: 6px; cursor: crosshair; touch-action: none; background: #fff; }
+.gm-tray { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; min-height: 34px; }
+.gm-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+  border-radius: 999px; background: #1f5f8b; color: #fff; font-weight: 700; font-size: .84rem;
+  cursor: grab; touch-action: none; user-select: none; border: 2px solid #0d4a63;
+}
+.gm-chip.cat { background: #c97316; border-color: #8a4906; }
+.gm-chip.placed { opacity: .6; background: var(--good); border-color: var(--good); }
+.gm-chip.selected { box-shadow: 0 0 0 3px var(--hazard); }
+.gm-ghost {
+  position: fixed; z-index: 400; pointer-events: none; transform: translate(-50%, -50%);
+  padding: 5px 11px; border-radius: 999px; background: #1f5f8b; color: #fff;
+  font-weight: 700; font-size: .86rem; box-shadow: var(--shadow);
+}
+.gm-checklist { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: .88rem; }
+.gm-checklist li.yes { color: var(--good); font-weight: 600; }
+.gm-checklist li.no { color: var(--muted); }
+
+@media print {
+  html, body { background: #fff !important; color: #111 !important; }
+  body[data-ws="1"] > *:not(.ws-overlay) { display: none !important; }
+  .ws-overlay { position: static; background: #fff; padding: 0; overflow: visible; }
+  .ws-bar, .sh-calc-fab, .sh-toast, .sh-gloss-pop, .no-print { display: none !important; }
+  .ws-sheet { box-shadow: none; padding: 0; max-width: none; zoom: var(--ws-zoom, 1); background: #fff !important; color: #111 !important; }
+  .ws-page-break { border-top: 0; margin-top: 0; padding-top: 0; }
+  .sh-gloss { border-bottom: 0; font-weight: inherit; }
+}
+
+/* ==========================================================================
+   Case File: The Poisoned River — Grade 7/8 Chemistry (Matter & Mixtures)
+   Art Direction: Noir Graphic Novel + Clean Lab Readability
+   Supports Daylight Lab (light) and Midnight Noir (noir) themes.
+   Universal Readability Rule: all passages, questions, data tables, and writing
+   zones strictly use clean sans-serif (--f-body) with high contrast.
+   ========================================================================== */
+:root {
+  --bg: #eef2f7;
+  --panel: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #cbd5e1;
+  --chip: #e2e8f0;
+  --accent: #0891b2;
+  --accent-soft: #cffafe;
+  --accent-dark: #0e7490;
+  --noir-frame: #0f172a;
+  --noir-frame-2: #1e293b;
+  --toxic: #16a34a;
+  --toxic-soft: #dcfce7;
+  --amber: #d97706;
+  --amber-soft: #fef3c7;
+  --cyan: #0891b2;
+  --cyan-soft: #cffafe;
+  --hazard: #d97706;
+  --hazard-soft: #fef3c7;
+  --good: #15803d;
+  --good-soft: #dcfce7;
+  --bad: #dc2626;
+  --bad-soft: #fee2e2;
+  --newsprint: #faf7ef;
+  --newsprint-edge: #c7bfa8;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="noir"] {
+  --bg: #0b1120;
+  --panel: #131c2e;
+  --ink: #e2e8f0;
+  --muted: #94a3b8;
+  --line: #293548;
+  --chip: #1b263b;
+  --accent: #06b6d4;
+  --accent-soft: #102d42;
+  --accent-dark: #67e8f9;
+  --noir-frame: #070b14;
+  --noir-frame-2: #111827;
+  --toxic: #22c55e;
+  --toxic-soft: #113322;
+  --amber: #f59e0b;
+  --amber-soft: #382509;
+  --cyan: #06b6d4;
+  --cyan-soft: #0d2b3a;
+  --hazard: #f59e0b;
+  --hazard-soft: #382509;
+  --good: #4ade80;
+  --good-soft: #123320;
+  --bad: #f87171;
+  --bad-soft: #3f1818;
+  --newsprint: #f5f0e2;
+  --newsprint-edge: #78716c;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+}
+
+/* Midnight Noir legibility guarantees across shared UI */
+html[data-theme="noir"] .sh-data-table,
+html[data-theme="noir"] .sh-data-table td,
+html[data-theme="noir"] .lit-textarea,
+html[data-theme="noir"] input[type="text"],
+html[data-theme="noir"] input[type="number"],
+html[data-theme="noir"] input[type="password"],
+html[data-theme="noir"] input[type="search"],
+html[data-theme="noir"] select,
+html[data-theme="noir"] textarea {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: var(--line);
+}
+html[data-theme="noir"] .lit-sent,
+html[data-theme="noir"] .q-graph-opt,
+html[data-theme="noir"] .q-graph-opt svg,
+html[data-theme="noir"] [style*="background:#fff"],
+html[data-theme="noir"] [style*="background: #fff"] {
+  color: #13212a !important;
+}
+html[data-theme="noir"] .sh-speech {
+  background: #172338;
+  color: #e2e8f0;
+}
+html[data-theme="noir"] .sh-key-idea {
+  background: #0f2c3a;
+  color: #e0f7ff;
+}
+html[data-theme="noir"] .sh-banner.good {
+  background: #123320;
+  color: #86efac;
+  border-color: #22c55e;
+}
+html[data-theme="noir"] .bp-box,
+html[data-theme="noir"] .vance-svg-wrap {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+/* ---- Noir Top Bar ---- */
+.noir-topbar {
+  background: linear-gradient(135deg, var(--noir-frame) 0%, var(--noir-frame-2) 100%);
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(135deg, var(--noir-frame) 0%, var(--noir-frame-2) 100%);
+  background-size: 8px 8px, 100% 100%;
+  border-bottom: 3px solid var(--cyan);
+  color: #f8fafc;
+}
+.noir-topbar .sh-who {
+  background: rgba(6, 182, 212, 0.14);
+  border-color: rgba(6, 182, 212, 0.45);
+  color: #f8fafc;
+}
+.noir-topbar .btn.mini {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #475569;
+}
+.noir-topbar .btn.mini:hover:not(:disabled) {
+  background: #0e7490;
+  border-color: #67e8f9;
+}
+
+/* ---- Inked Noir Panels & Halftone Headers ---- */
+.noir-panel {
+  background: var(--panel);
+  border: 2.5px solid #0f172a;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+html[data-theme="noir"] .noir-panel {
+  border-color: #334155;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+}
+.noir-head {
+  background-color: #0f172a;
+  background-image: radial-gradient(rgba(6, 182, 212, 0.16) 1px, transparent 1px);
+  background-size: 7px 7px;
+  color: #f8fafc;
+  padding: 10px 16px;
+  font-weight: 800;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 2px solid var(--cyan);
+}
+.noir-body {
+  padding: 16px 18px;
+}
+
+/* ---- Animated Noir Comic Cutscene & Strip ---- */
+.comic-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.comic-panel {
+  background: #0b1120;
+  border: 3px solid #020617;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 3px 3px 0 rgba(15, 23, 42, 0.3);
+}
+.comic-panel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.comic-cap {
+  background: #fefce8;
+  color: #0f172a;
+  padding: 8px 10px;
+  font-size: .88rem;
+  line-height: 1.4;
+  border-top: 2px solid #020617;
+}
+.riv-intro-modal {
+  max-width: 720px;
+  width: min(720px, 95vw);
+  border: 3px solid #020617;
+}
+.riv-intro-stage {
+  border: 2.5px solid #0f172a;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0b1120;
+}
+.riv-intro-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---- Silver River Map & Suspect Evidence Board ---- */
+.river-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+@media (max-width: 900px) {
+  .river-hero-grid { grid-template-columns: 1fr; }
+}
+.river-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  border: 2.5px solid #0f172a;
+  background: #0b1220;
+  cursor: pointer;
+}
+.suspect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.suspect-card {
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--chip);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+.suspect-card.cleared {
+  border-color: var(--cyan);
+  background: var(--cyan-soft);
+}
+.suspect-card.culprit {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.suspect-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.suspect-port {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 2px solid #0f172a;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #0f172a;
+}
+.suspect-port svg { width: 100%; height: 100%; display: block; }
+.stamp-badge {
+  display: inline-block;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1.5px solid currentColor;
+  width: fit-content;
+}
+.stamp-active { color: var(--amber); background: var(--amber-soft); }
+.stamp-cleared { color: var(--cyan); background: #fff; }
+html[data-theme="noir"] .stamp-cleared { background: #0f172a; color: #67e8f9; }
+.stamp-culprit { color: #dc2626; background: #fff; }
+html[data-theme="noir"] .stamp-culprit { background: #3f1818; color: #fca5a5; }
+
+/* ---- Newsprint Silver River Gazette ---- */
+.gazette-box {
+  background: var(--newsprint);
+  color: #1a1d21;
+  border: 2.5px solid var(--newsprint-edge);
+  border-radius: 10px;
+  padding: 16px 20px;
+  box-shadow: inset 0 0 24px rgba(100, 80, 40, 0.08);
+  margin: 10px 0;
+}
+.gazette-masthead {
+  border-top: 3px double #1a1d21;
+  border-bottom: 3px double #1a1d21;
+  padding: 6px 0;
+  margin-bottom: 10px;
+  text-align: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 900;
+  font-size: 1.18rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #111827;
+}
+.gazette-meta {
+  font-size: .82rem;
+  color: #4b5563;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+/* ---- Chapter Cards Grid ---- */
+.ch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.ch-card {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform .1s, border-color .12s;
+}
+.ch-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+.ch-card.done { border-color: var(--good); }
+
+/* ---- Stage Tabs ---- */
+.stage-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+@media (max-width: 700px) {
+  .stage-tabs { grid-template-columns: repeat(2, 1fr); }
+}
+.stage-tab {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.stage-tab.on { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+.stage-tab.done { border-color: var(--good); }
+
+/* ---- Lab Arena Two-Column Layout ---- */
+.lab-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .lab-split { grid-template-columns: 1fr; }
+}
+.lab-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
+  border: 2px solid #0f172a;
+  background: #0b1220;
+}
+
+/* ---- Dr. Vance Interactive Briefing Card ---- */
+.vance-lesson {
+  background: var(--panel);
+  border: 2.5px solid var(--cyan-soft);
+  border-color: var(--cyan);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.vance-head {
+  background: linear-gradient(135deg, #0f172a 0%, #0e7490 100%);
+  color: #f8fafc;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.vance-body { padding: 14px 16px; }
+.vance-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.vance-tab {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: var(--chip);
+  font-weight: 700;
+  font-size: .88rem;
+  cursor: pointer;
+}
+.vance-tab.on { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+.vance-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(250px, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+@media (max-width: 820px) {
+  .vance-grid { grid-template-columns: 1fr; }
+}
+.vance-svg-wrap {
+  background: #ffffff;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+}
+.vance-svg-wrap svg { width: 100%; height: auto; display: block; }
+
+.part-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 12px;
+  font-weight: 800;
+  color: var(--cyan);
+  font-size: .95rem;
+}
+html[data-theme="noir"] .part-divider { color: #67e8f9; }
+.part-divider::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--line);
+}
+.auto-log-note {
+  font-size: .84rem;
+  color: var(--muted);
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: var(--chip);
+  border-radius: 8px;
+  border-left: 3px solid var(--cyan);
+}
+
+/* ---- Reference Blueprint Box ---- */
+.bp-box {
+  background: #ffffff;
+  border: 2px solid var(--cyan);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.bp-box svg { width: 100%; max-height: 215px; height: auto; display: block; }
+.bp-cap {
+  font-size: .85rem;
+  font-weight: 700;
+  color: #0e7490;
+  margin-bottom: 6px;
+}
+
+/* ---- Hypothesis Checklist & Drift Log Table ---- */
+.hyp-checklist {
+  background: var(--chip);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+}
+.hyp-check-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  cursor: pointer;
+  font-size: .92rem;
+}
+
+/* ---- Floating Particle Viewer & Open Lab Builders ---- */
+.pv-fab-modal {
+  position: fixed;
+  right: 24px;
+  top: 76px;
+  z-index: 185;
+  width: min(460px, 94vw);
+  background: var(--panel);
+  border: 3px solid var(--cyan);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 12px 14px;
+}
+.build-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.build-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: .84rem;
+  font-weight: 700;
+  border: 1.5px solid var(--line);
+  background: var(--chip);
+  color: var(--muted);
+}
+.build-chip.pass {
+  background: var(--good-soft);
+  border-color: var(--good);
+  color: var(--good);
+}
+.river-svg-shot {
+  max-width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  margin: 6px 0;
+}
+
+@media print {
+  .pv-fab-modal, .riv-intro-modal, .no-print { display: none !important; }
+  .ws-sheet, .ws-sheet * {
+    color: #111 !important;
+    background: transparent !important;
+  }
+  .ws-sheet .ws-blue { color: var(--student-blue) !important; }
+  .ws-sheet [style*="color:var(--good)"] { color: #15803d !important; }
+  .ws-sheet [style*="color:var(--bad)"] { color: #dc2626 !important; }
+}
+
+.ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ms-tile {
+  background: var(--chip); border: 2px solid var(--line); border-radius: 10px;
+  padding: 10px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+</style>
+</head>
+<body>
+<header class="sh-topbar noir-topbar">
+  <div class="sh-brand">🕵️ Case File: The Poisoned River — Art Bible (Phase 1)</div>
+  <div class="sh-top-actions">
+    <button type="button" class="btn mini" id="msThemeBtn">🌧️ Midnight Noir Mode</button>
+  </div>
+</header>
+
+<main class="sh-main">
+  <section class="noir-panel">
+    <div class="noir-head"><span>1. Inked Noir Portraits & 5 Upstream Suspects</span><span>G7/8 Chemistry</span></div>
+    <div class="noir-body">
+      <div class="ms-grid" id="msPortraits"></div>
+    </div>
+  </section>
+
+  <section class="noir-panel">
+    <div class="noir-head">
+      <span>2. Interactive Silver River Crime Map & States</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn mini" id="msRiverToxBtn">☣️ Active Investigation</button>
+        <button type="button" class="btn mini" id="msRiverCleanBtn">💧 Case Closed (Restored)</button>
+      </div>
+    </div>
+    <div class="noir-body">
+      <canvas id="msRiverCanvas" class="river-canvas" width="580" height="265"></canvas>
+    </div>
+  </section>
+
+  <section class="noir-panel">
+    <div class="noir-head"><span>3. Newsprint Gazette, Cold-Cyan Particle Engine & Clean Sans-Serif Table</span></div>
+    <div class="noir-body" style="display:grid;gap:14px">
+      <div class="gazette-box">
+        <div class="gazette-masthead">SILVER RIVER GAZETTE · MIDNIGHT EDITION</div>
+        <div class="gazette-meta">Universal Readability Rule: Clean Sans-Serif Body Text on Off-White Newsprint</div>
+        <p style="margin:0">Laboratory water monitors detected an emerald pollutant plume entering Silver River after midnight. Dr. Elena Vance confirmed traces of unbonded copper specks alongside a green dissolved solute that passes straight through gravel filtration.</p>
+      </div>
+
+      <div class="lab-split">
+        <div>
+          <canvas id="msPartCanvas" class="lab-canvas" width="460" height="290"></canvas>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+            <button type="button" class="btn mini" data-psub="pure_element_cu">Pure Element (Cu)</button>
+            <button type="button" class="btn mini" data-psub="pure_compound_h2o">Compound (H₂O)</button>
+            <button type="button" class="btn mini primary" data-psub="river_mixture">River Mixture</button>
+            <button type="button" class="btn mini" data-psub="colloid_tyndall">Colloid (Tyndall)</button>
+          </div>
+        </div>
+        <div class="sh-data-table-wrap">
+          <table class="sh-data-table">
+            <thead><tr><th>Sample Vial</th><th>Settling (30 min)</th><th>Tyndall Beam</th></tr></thead>
+            <tbody>
+              <tr><td>Silver River Dye</td><td>None (stays mixed)</td><td>No cone visible</td></tr>
+              <tr><td>Construction Silt</td><td>Settles to bottom</td><td>Blocks / scatters</td></tr>
+              <tr><td>Milk-Water Colloid</td><td>Never settles</td><td>Bright cone visible</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="noir-panel">
+    <div class="noir-head"><span>4. Benchmark Scene — Rainy River Opening Comic Strip</span></div>
+    <div class="noir-body">
+      <div class="comic-strip" id="msComicStrip"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ==========================================================================
+   WAB Science Shared Shell — Core Utilities, Storage, Dragging & Identity Gate
+   Exposes window.WAB.core
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const WAB = global.WAB = global.WAB || {};
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = t => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const plain = h => {
+    const d = document.createElement('div');
+    d.innerHTML = String(h || '');
+    return d.textContent.replace(/\s+/g, ' ').trim();
+  };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fmt = (v, dp = 1) => {
+    if (v == null || isNaN(v)) return '–';
+    const r = Math.round(v * Math.pow(10, dp)) / Math.pow(10, dp);
+    const s = Math.abs(r) >= 10000 ? r.toLocaleString('en-GB', { maximumFractionDigits: dp }) : String(r);
+    return s === '-0' ? '0' : s;
+  };
+  const parseNum = s => {
+    if (s == null) return NaN;
+    const clean = String(s).trim().replace(/,/g, '').replace(/\s/g, '');
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(clean)) return NaN;
+    return parseFloat(clean);
+  };
+  const near = (a, b, tol) => Math.abs(a - b) <= (tol == null ? Math.max(0.05, Math.abs(b) * 0.01) : tol);
+  const slugFile = s => String(s || 'worksheet').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
+  const RMOTION = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+
+  function rng(seed) {
+    let a = (seed | 0) || 1;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffled(arr, seed) {
+    const r = rng(seed), a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /* ---- Toast ---- */
+  let toastTimer = null;
+  function toast(msg, kind = '') {
+    let el = $('#shToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'shToast';
+      el.className = 'sh-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.innerHTML = msg;
+    el.className = 'sh-toast show ' + kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'sh-toast'; }, 3200);
+  }
+
+  /* ---- Safe localStorage store + JSON backup/restore ---- */
+  function createStore(storageKey) {
+    let data = (() => {
+      try { return JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; }
+      catch (e) { return {}; }
+    })();
+    function save() {
+      try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch (e) {}
+    }
+    function get(path, dflt) {
+      if (!path) return data;
+      let o = data;
+      for (const k of path.split('.')) {
+        if (o == null || !(k in o)) return dflt;
+        o = o[k];
+      }
+      return o;
+    }
+    function set(path, val) {
+      const ks = path.split('.');
+      let o = data;
+      for (let i = 0; i < ks.length - 1; i++) {
+        if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {};
+        o = o[ks[i]];
+      }
+      o[ks[ks.length - 1]] = val;
+      save();
+    }
+    function del(path) {
+      const ks = path.split('.');
+      let o = data;
+      for (let i = 0; i < ks.length - 1; i++) {
+        if (!o[ks[i]]) return;
+        o = o[ks[i]];
+      }
+      delete o[ks[ks.length - 1]];
+      save();
+    }
+    function exportJSON(filename) {
+      const blob = new Blob([JSON.stringify({ appKey: storageKey, savedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = slugFile(filename || (storageKey + '-progress')) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Progress file saved.', 'good');
+    }
+    function importJSON(file, onLoaded) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || typeof parsed.data !== 'object') throw new Error('Invalid file');
+          data = parsed.data;
+          save();
+          toast('Progress loaded!', 'good');
+          if (onLoaded) onLoaded(data);
+        } catch (e) {
+          toast('Could not read that save file.', 'bad');
+        }
+      };
+      reader.readAsText(file);
+    }
+    return { get, set, del, save, raw: () => data, exportJSON, importJSON };
+  }
+
+  /* ---- Draggable Pop-ups (pointer events: mouse, pen, touch) ---- */
+  const DRAGPOS = {};
+  function dragClamp(box, x, y, handle) {
+    const w = box.offsetWidth, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const hh = handle ? Math.min(box.offsetHeight, handle.getBoundingClientRect().bottom - box.getBoundingClientRect().top) : 52;
+    return { x: clamp(x, 8, Math.max(8, vw - w - 8)), y: clamp(y, 8, Math.max(8, vh - hh - 8)) };
+  }
+  function dragPlace(box, key, handleSel) {
+    const p = DRAGPOS[key];
+    if (!p) { box.classList.remove('placed'); box.style.left = box.style.top = box.style.width = ''; return; }
+    const op = box.offsetParent, pr = op ? op.getBoundingClientRect() : { left: 0, top: 0 };
+    box.classList.add('placed'); box.style.width = p.w + 'px';
+    const c = dragClamp(box, p.x + pr.left, p.y + pr.top, box.querySelector(handleSel));
+    box.style.left = (c.x - pr.left) + 'px'; box.style.top = (c.y - pr.top) + 'px';
+  }
+  function makeDraggable(box, handleSel, key) {
+    if (!box || box.dataset.drag) return;
+    box.dataset.drag = '1';
+    let d = null;
+    box.addEventListener('pointerdown', e => {
+      const hd = e.target.closest(handleSel);
+      if (!hd || !box.contains(hd) || e.button > 0 || e.target.closest('button, a, input, select, textarea, summary')) return;
+      const r = box.getBoundingClientRect(), op = box.offsetParent, pr = op ? op.getBoundingClientRect() : { left: 0, top: 0 };
+      d = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, hd };
+      box.classList.add('placed', 'dragging');
+      box.style.width = r.width + 'px';
+      box.style.left = (r.left - pr.left) + 'px';
+      box.style.top = (r.top - pr.top) + 'px';
+      try { box.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    box.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const op = box.offsetParent, pr = op ? op.getBoundingClientRect() : { left: 0, top: 0 };
+      const c = dragClamp(box, e.clientX - d.dx, e.clientY - d.dy, d.hd);
+      box.style.left = (c.x - pr.left) + 'px';
+      box.style.top = (c.y - pr.top) + 'px';
+      DRAGPOS[key] = { x: c.x - pr.left, y: c.y - pr.top, w: box.offsetWidth };
+    });
+    const end = e => {
+      if (!d || e.pointerId !== d.id) return;
+      d = null; box.classList.remove('dragging');
+      try { box.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointercancel', end);
+    window.addEventListener('resize', () => { if (DRAGPOS[key] && !box.hidden) dragPlace(box, key, handleSel); });
+  }
+
+  /* ---- Name & Class Gate + Teacher Mode (plain divs, no <form>) ---- */
+  function initIdentityGate(opts) {
+    const store = opts.store;
+    const appTitle = opts.appTitle || 'Science Lab';
+    const teacherCode = String(opts.teacherCode || appTitle.split(/\s+/)[0]).toUpperCase();
+    const onReady = opts.onReady || (() => {});
+    const onChange = opts.onChange || (() => {});
+
+    const getUser = () => store.get('user', { name: '', cls: '', teacher: false });
+    const isTeacher = () => !!getUser().teacher;
+    const hasAccess = () => {
+      const u = getUser();
+      return !!(u.teacher || (u.name && u.name.trim() && u.cls && u.cls.trim()));
+    };
+
+    let bg = null;
+    function renderGate(allowClose) {
+      if (bg) bg.remove();
+      const u = getUser();
+      bg = document.createElement('div');
+      bg.className = 'sh-modal-bg';
+      bg.id = 'shGateBg';
+      bg.innerHTML = `
+        <div class="sh-modal" role="dialog" aria-modal="true" aria-labelledby="shGateTitle">
+          <h2 id="shGateTitle">Welcome to ${esc(appTitle)}</h2>
+          <p style="color:var(--muted)">Type your name and class so your progress saves on this device and prints on your worksheet.</p>
+          <div style="display:grid;gap:10px;margin:14px 0">
+            <label><strong>Your name</strong><br>
+              <input id="shGateName" type="text" value="${esc(u.name || '')}" placeholder="e.g. Alex Chen" style="width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:4px">
+            </label>
+            <label><strong>Your class</strong><br>
+              <input id="shGateCls" type="text" value="${esc(u.cls || '')}" placeholder="e.g. 7A or 6B" style="width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:4px">
+            </label>
+          </div>
+          <div id="shGateErr" style="color:var(--bad);font-weight:700;font-size:.9rem;margin-bottom:8px" hidden></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center">
+            <button type="button" class="btn primary" id="shGateGo">Start →</button>
+            <button type="button" class="btn mini" id="shGateTeachToggle">🔒 I'm a teacher</button>
+          </div>
+          <div id="shGateTeachBox" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)" hidden>
+            <label><strong>Teacher code</strong><br>
+              <input id="shGateCode" type="password" placeholder="Enter teacher code" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:4px">
+            </label>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <button type="button" class="btn soft" id="shGateCodeGo">Unlock teacher mode</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(bg);
+
+      const errEl = $('#shGateErr', bg);
+      const showErr = m => { errEl.textContent = m; errEl.hidden = false; };
+      const submitStudent = () => {
+        const name = $('#shGateName', bg).value.trim();
+        const cls = $('#shGateCls', bg).value.trim();
+        if (!name || !cls) { showErr('Please type both your name and your class to get started.'); return; }
+        store.set('user', { name, cls, teacher: false });
+        bg.remove(); bg = null;
+        onChange(getUser()); onReady(getUser());
+      };
+      const submitTeacher = () => {
+        const code = $('#shGateCode', bg).value.trim().toUpperCase();
+        if (code !== teacherCode) { showErr('That teacher code is not right. Try again.'); return; }
+        const cur = getUser();
+        store.set('user', { name: cur.name || 'Teacher', cls: cur.cls || 'Staff', teacher: true });
+        bg.remove(); bg = null;
+        toast('Teacher mode unlocked — all sections and keys open.', 'good');
+        onChange(getUser()); onReady(getUser());
+      };
+
+      $('#shGateGo', bg).addEventListener('click', submitStudent);
+      $('#shGateTeachToggle', bg).addEventListener('click', () => {
+        const tb = $('#shGateTeachBox', bg);
+        tb.hidden = !tb.hidden;
+        if (!tb.hidden) $('#shGateCode', bg).focus();
+      });
+      $('#shGateCodeGo', bg).addEventListener('click', submitTeacher);
+      $('#shGateName', bg).addEventListener('keydown', e => { if (e.key === 'Enter') $('#shGateCls', bg).focus(); });
+      $('#shGateCls', bg).addEventListener('keydown', e => { if (e.key === 'Enter') submitStudent(); });
+      $('#shGateCode', bg).addEventListener('keydown', e => { if (e.key === 'Enter') submitTeacher(); });
+
+      // Rule: nobody gets in without a name or teacher code — clicking outside or Escape keeps them on the gate if not unlocked
+      bg.addEventListener('click', e => {
+        if (e.target === bg) {
+          if (allowClose && hasAccess()) { bg.remove(); bg = null; }
+          else showErr('Please enter your name and class (or the teacher code) to continue.');
+        }
+      });
+      const onEsc = e => {
+        if (e.key === 'Escape' && bg) {
+          if (allowClose && hasAccess()) { bg.remove(); bg = null; document.removeEventListener('keydown', onEsc); }
+          else showErr('Please enter your name and class (or the teacher code) to continue.');
+        }
+      };
+      document.addEventListener('keydown', onEsc);
+      setTimeout(() => $('#shGateName', bg)?.focus(), 20);
+    }
+
+    function renderWhoChip(container) {
+      const u = getUser();
+      const el = typeof container === 'string' ? $(container) : container;
+      if (!el) return;
+      if (u.teacher) {
+        el.innerHTML = `<span class="sh-who teacher">👩‍🏫 Teacher mode <button type="button" class="btn mini" id="shSwitchStu">Switch to student</button> <button type="button" class="btn mini" id="shLockTeach">Lock</button></span>`;
+        $('#shSwitchStu', el)?.addEventListener('click', () => {
+          store.set('user', { name: u.name === 'Teacher' ? '' : u.name, cls: u.cls === 'Staff' ? '' : u.cls, teacher: false });
+          renderGate(false);
+        });
+        $('#shLockTeach', el)?.addEventListener('click', () => {
+          store.set('user', { name: '', cls: '', teacher: false });
+          toast('Teacher mode locked.');
+          renderGate(false);
+        });
+      } else {
+        el.innerHTML = `<span class="sh-who">👤 ${esc(u.name || 'Student')} · ${esc(u.cls || '—')} <button type="button" class="btn mini" id="shChangeWho">Change</button></span>`;
+        $('#shChangeWho', el)?.addEventListener('click', () => renderGate(true));
+      }
+    }
+
+    if (!hasAccess()) renderGate(false);
+    else onReady(getUser());
+
+    return { getUser, isTeacher, hasAccess, teacherCode, openGate: () => renderGate(true), renderWhoChip };
+  }
+
+  WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, toast, createStore, makeDraggable, dragPlace, initIdentityGate };
+})(window);
+
+
+/* ==========================================================================
+   WAB Science Shared Shell — Unified Particle Engine
+   Supports Grade 6 (Stranded: states, phase changes, dissolving, reactions)
+   and Grade 7/8 (Poisoned River: elements, compounds, mixtures, diffusion).
+   Exposes window.WAB.particles
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const WAB = global.WAB = global.WAB || {};
+
+  const SUBSTANCES = {
+    water: {
+      name: 'Fresh Water (H₂O)',
+      kind: 'physical',
+      meltTemp: 0,
+      boilTemp: 100,
+      minTemp: -20,
+      maxTemp: 130,
+      defaultTemp: 22,
+      legend: [['#3a9bdc', 'Water particle (H₂O)']],
+      describe(T) {
+        if (T < 0) return { phase: 'Solid (Ice)', change: 'Physical · Reversible', note: 'Water particles sit in a neat grid and vibrate gently in place.' };
+        if (T < 75) return { phase: 'Liquid (Water)', change: 'Physical · Reversible', note: 'Water particles stay close together and slide smoothly past one another.' };
+        if (T < 100) return { phase: 'Hot Liquid (Evaporating)', change: 'Physical · Reversible', note: 'Particles move faster; the fastest surface particles escape upward as water vapour.' };
+        return { phase: 'Boiling → Gas (Steam)', change: 'Physical · Reversible', note: 'Particles have enough energy to separate smoothly and spread across the whole space.' };
+      }
+    },
+    chocolate: {
+      name: 'Chocolate Bar',
+      kind: 'physical',
+      meltTemp: 34,
+      boilTemp: 999,
+      minTemp: 10,
+      maxTemp: 80,
+      defaultTemp: 20,
+      legend: [['#6b3b23', 'Chocolate particle']],
+      describe(T) {
+        if (T < 34) return { phase: 'Solid Chocolate', change: 'Physical · Reversible', note: 'Particles are locked tightly in a solid block and vibrate gently.' };
+        return { phase: 'Melted Chocolate (Liquid)', change: 'Physical · Reversible', note: 'Heat made the particles slide past each other. Cooling turns it solid again!' };
+      }
+    },
+    wax: {
+      name: 'Candle Wax',
+      kind: 'physical',
+      meltTemp: 55,
+      boilTemp: 999,
+      minTemp: 15,
+      maxTemp: 95,
+      defaultTemp: 22,
+      legend: [['#e5c86b', 'Wax particle']],
+      describe(T) {
+        if (T < 55) return { phase: 'Solid Wax', change: 'Physical · Reversible', note: 'Wax particles stay locked in shape inside the mould.' };
+        return { phase: 'Melted Wax (Liquid)', change: 'Physical · Reversible', note: 'Wax flows into a new shape and hardens again when cooled.' };
+      }
+    },
+    seawater: {
+      name: 'Seawater (Water + Salt)',
+      kind: 'mixture',
+      meltTemp: 0,
+      boilTemp: 100,
+      minTemp: 10,
+      maxTemp: 120,
+      defaultTemp: 24,
+      legend: [['#3a9bdc', 'Water particle'], ['#f3f7fa', 'Salt particle']],
+      describe(T, st) {
+        if (st.waterLeft <= 2) return { phase: 'Dry Salt Crystals', change: 'Physical Separation', note: 'Water evaporated away, leaving the solid salt particles behind!' };
+        if (T >= 75) return { phase: 'Evaporating Solution', change: 'Physical · Separates mixture', note: 'Water particles escape as gas while heavier salt particles stay behind.' };
+        return { phase: 'Salt Solution (Liquid)', change: 'Physical Mixture', note: 'Salt particles spread evenly between moving water particles — still there!' };
+      }
+    },
+    sugar: {
+      name: 'Sugar Crystals',
+      kind: 'chemical_heat',
+      meltTemp: 160,
+      charTemp: 185,
+      minTemp: 20,
+      maxTemp: 220,
+      defaultTemp: 25,
+      legend: [['#f4f4f6', 'Sugar particle'], ['#24201f', 'Black carbon'], ['#9ca3af', 'Smoke/gas']],
+      describe(T, st) {
+        if (st.burned || T >= 185) return { phase: 'Charred Sugar (Carbon + Gas)', change: 'Chemical · Irreversible', note: 'Too much heat broke sugar down into black carbon and smoke. Cannot un-burn!' };
+        if (T >= 160) return { phase: 'Melted Sugar Syrup', change: 'Physical · Reversible', note: 'Sugar melted into a liquid syrup, though it is close to burning.' };
+        return { phase: 'Solid Sugar Crystals', change: 'Physical', note: 'Neat crystal rows of sugar particles vibrating in place.' };
+      }
+    },
+    baking_soda_acid: {
+      name: 'Baking Soda + Lime Juice',
+      kind: 'chemical',
+      minTemp: 15,
+      maxTemp: 180,
+      defaultTemp: 24,
+      legend: [['#f1f5f9', 'Baking soda'], ['#84cc16', 'Lime acid'], ['#38bdf8', 'CO₂ gas bubble']],
+      describe(T, st) {
+        if (st.reacted) return { phase: 'Fizzing Reaction (CO₂ Gas)', change: 'Chemical · Irreversible', note: 'Particles rearranged into new substances and rising carbon dioxide gas bubbles!' };
+        return { phase: 'Unmixed Reactants', change: 'Ready to mix', note: 'Press Mix / React to mix the baking soda and lime juice and trigger a chemical change.' };
+      }
+    },
+    iron_rust: {
+      name: 'Iron Knife in Air',
+      kind: 'chemical',
+      minTemp: 15,
+      maxTemp: 60,
+      defaultTemp: 25,
+      legend: [['#94a3b8', 'Iron (Fe)'], ['#ef4444', 'Oxygen (O₂)'], ['#d97706', 'Rust (Iron oxide)']],
+      describe(T, st) {
+        if (st.dry) return { phase: 'Dry Shiny Iron', change: 'Protected (No rust)', note: 'Without water/saltwater, iron particles stay intact and shiny.' };
+        if (st.rustCount > 4) return { phase: 'Rusting Iron Tool', change: 'Chemical · Irreversible', note: 'Iron + oxygen + saltwater formed flaky orange rust (a new substance).' };
+        return { phase: 'Wet Iron Exposed to Sea Spray', change: 'Rusting starting...', note: 'Oxygen and saltwater slowly react with the surface iron particles.' };
+      }
+    },
+    wood_fire: {
+      name: 'Dry Driftwood & Oxygen',
+      kind: 'chemical_heat',
+      charTemp: 180,
+      minTemp: 20,
+      maxTemp: 300,
+      defaultTemp: 25,
+      legend: [['#8b5a2b', 'Wood particles'], ['#ef4444', 'Oxygen (O₂)'], ['#6b7280', 'Ash & smoke']],
+      describe(T, st) {
+        if (st.burned || T >= 180) return { phase: 'Burning → Ash + Smoke', change: 'Chemical · Irreversible', note: 'Wood reacts with oxygen to form ash, smoke, heat, and light.' };
+        return { phase: 'Solid Dry Driftwood', change: 'Before ignition', note: 'Wood particles vibrate in place until heated to ignition temperature.' };
+      }
+    },
+    cooking_egg: {
+      name: 'Raw Egg Proteins',
+      kind: 'chemical_heat',
+      charTemp: 65,
+      minTemp: 15,
+      maxTemp: 120,
+      defaultTemp: 22,
+      legend: [['#facc15', 'Protein chain'], ['#fef3c7', 'Cooked solid mesh']],
+      describe(T, st) {
+        if (st.burned || T >= 65) return { phase: 'Cooked Solid Egg', change: 'Chemical · Irreversible', note: 'Heat uncoiled protein particles and locked them into a solid mesh — cannot uncook!' };
+        return { phase: 'Raw Liquid Egg', change: 'Liquid before cooking', note: 'Folded protein particles drift freely through watery liquid.' };
+      }
+    },
+    dye_diffusion: {
+      name: 'Pollutant Diffusion (Water)',
+      kind: 'diffusion',
+      minTemp: 5,
+      maxTemp: 80,
+      defaultTemp: 20,
+      legend: [['#3a9bdc', 'Water particle'], ['#22c55e', 'Dye / pollutant']],
+      describe(T) {
+        const speed = T >= 45 ? 'rapidly' : T >= 22 ? 'steadily' : 'slowly';
+        return { phase: 'Spreading Solution', change: 'Physical Mixing', note: `Dye particles spread ${speed} through collisions with moving water particles.` };
+      }
+    },
+    pure_element_cu: {
+      name: 'Copper Metal Flakes (Cu)',
+      kind: 'g78_element',
+      minTemp: 15,
+      maxTemp: 100,
+      defaultTemp: 20,
+      legend: [['#ea580c', 'Copper atom (Cu)']],
+      describe() {
+        return { phase: 'Pure Element (Solid Lattice)', change: '1 type of atom only', note: 'Every particle is the exact same copper atom packed in a fixed metallic lattice.' };
+      }
+    },
+    pure_element_o2: {
+      name: 'Oxygen Gas (O₂)',
+      kind: 'g78_diatomic',
+      minTemp: 5,
+      maxTemp: 80,
+      defaultTemp: 20,
+      legend: [['#ef4444', 'Bonded O₂ molecule (same atom type)']],
+      describe() {
+        return { phase: 'Pure Element (Gas Molecules)', change: '1 type of atom (bonded pairs)', note: 'Each molecule has two identical oxygen atoms chemically joined together — still one element!' };
+      }
+    },
+    pure_compound_h2o: {
+      name: 'Pure Distilled Water (H₂O)',
+      kind: 'g78_compound_h2o',
+      minTemp: 5,
+      maxTemp: 90,
+      defaultTemp: 20,
+      legend: [['#ef4444', 'Oxygen'], ['#e2e8f0', 'Hydrogen (bonded H₂O)']],
+      describe() {
+        return { phase: 'Pure Compound (Liquid)', change: '2+ atoms chemically bonded', note: 'Every particle is an identical H₂O molecule: one oxygen bonded to two hydrogens in a fixed ratio.' };
+      }
+    },
+    pure_compound_nh4no3: {
+      name: 'Farm Fertiliser (NH₄NO₃ Compound)',
+      kind: 'g78_compound_fert',
+      minTemp: 15,
+      maxTemp: 80,
+      defaultTemp: 20,
+      legend: [['#3b82f6', 'Nitrogen'], ['#ef4444', 'Oxygen'], ['#e2e8f0', 'Hydrogen']],
+      describe() {
+        return { phase: 'Pure Compound (Crystals)', change: 'Fixed ratio · Chemically bonded', note: 'Different atoms chemically bonded into repeating fertiliser units — a pure compound, unlike the metal flakes.' };
+      }
+    },
+    river_mixture: {
+      name: 'Silver River Sample (Mixture)',
+      kind: 'g78_mixture',
+      minTemp: 10,
+      maxTemp: 80,
+      defaultTemp: 18,
+      legend: [['#38bdf8', 'H₂O molecule'], ['#ea580c', 'Copper flake'], ['#22c55e', 'Green dye particle']],
+      describe() {
+        return { phase: 'Mixture (Unbonded Substances)', change: 'Physically separable', note: 'Water molecules, copper flakes, and green dye sit side by side without bonding chemically.' };
+      }
+    },
+    suspension_mud: {
+      name: 'Construction Mud Runoff (Suspension)',
+      kind: 'g78_suspension',
+      minTemp: 10,
+      maxTemp: 40,
+      defaultTemp: 18,
+      legend: [['#38bdf8', 'Water'], ['#92400e', 'Large heavy silt grain']],
+      describe(T, st) {
+        return {
+          phase: st.settleMin >= 15 ? 'Settled Mud Suspension' : 'Cloudy Mud Suspension',
+          change: 'Heterogeneous · Settles on standing',
+          note: st.settleMin >= 15 ? 'Heavy insoluble silt grains sank to the bottom; blocks light before settling and leaves sediment behind.' : 'Large mud particles scatter the light beam heavily and slowly sink under gravity.'
+        };
+      }
+    },
+    colloid_tyndall: {
+      name: 'Soap / Milk Colloid (Tyndall Test)',
+      kind: 'g78_colloid',
+      minTemp: 10,
+      maxTemp: 40,
+      defaultTemp: 18,
+      legend: [['#38bdf8', 'Water'], ['#fde047', 'Medium suspended droplet']],
+      describe() {
+        return { phase: 'Colloid (Stays Suspended)', change: 'Tyndall beam VISIBLE · Never settles', note: 'Medium droplets stay floating indefinitely without settling, scattering a bright Tyndall laser beam.' };
+      }
+    }
+  };
+
+  function create(canvas, opts = {}) {
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width || 460;
+    const H = canvas.height || 300;
+    const isLens = opts.theme === 'brass-lens' && opts.circular !== false;
+    const pad = isLens ? { l: 44, r: 44, t: 68, b: 56 } : { l: 24, r: 24, t: 54, b: 44 };
+    const box = { x: pad.l, y: pad.t, w: W - pad.l - pad.r, h: H - pad.t - pad.b };
+
+    let subId = opts.substance || 'water';
+    let temp = opts.temp != null ? opts.temp : (SUBSTANCES[subId]?.defaultTemp ?? 22);
+    let paused = !!opts.paused;
+    let condenser = !!opts.condenser;
+    let dry = !!opts.dry;
+    let beamOn = !!opts.beamOn;
+    let settleMin = opts.settleMin || 0;
+    let elapsedSec = 0;
+    let spreadPct = 0;
+    let burned = false;
+    let reacted = false;
+    let freshDrops = 0;
+    let saltRecovered = 0;
+    let theme = opts.theme || 'bench';
+    let onChange = opts.onChange || (() => {});
+    let particles = [];
+    let gases = [];
+    let rafId = null;
+    let lastTime = performance.now();
+    let destroyed = false;
+
+    function initParticles() {
+      burned = false;
+      reacted = false;
+      freshDrops = 0;
+      saltRecovered = 0;
+      elapsedSec = 0;
+      spreadPct = 0;
+      particles = [];
+      gases = [];
+      const cols = 8, rows = 5;
+      const sx = box.w * 0.66 / (cols - 1 || 1);
+      const x0 = box.x + box.w * 0.17;
+      const yBottom = box.y + box.h - 14;
+
+      if (subId === 'seawater') {
+        for (let i = 0; i < 34; i++) {
+          particles.push({
+            kind: 'water', r: 7,
+            x: box.x + 24 + Math.random() * (box.w - 48),
+            y: box.y + box.h * 0.48 + Math.random() * (box.h * 0.44),
+            vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 60,
+            evap: false
+          });
+        }
+        for (let i = 0; i < 12; i++) {
+          particles.push({
+            kind: 'salt', r: 6.5,
+            x: box.x + 30 + Math.random() * (box.w - 60),
+            y: box.y + box.h * 0.54 + Math.random() * (box.h * 0.38),
+            vx: (Math.random() - 0.5) * 40, vy: (Math.random() - 0.5) * 40,
+            settled: false
+          });
+        }
+      } else if (subId === 'baking_soda_acid') {
+        for (let i = 0; i < 16; i++) {
+          particles.push({
+            kind: 'soda', r: 7.5,
+            x: box.x + 40 + (i % 8) * ((box.w - 80) / 7),
+            y: yBottom - Math.floor(i / 8) * 16,
+            hx: box.x + 40 + (i % 8) * ((box.w - 80) / 7),
+            hy: yBottom - Math.floor(i / 8) * 16,
+            vx: 0, vy: 0
+          });
+        }
+        for (let i = 0; i < 16; i++) {
+          particles.push({
+            kind: 'acid', r: 6.5,
+            x: box.x + 32 + Math.random() * (box.w - 64),
+            y: box.y + box.h * 0.38 + Math.random() * (box.h * 0.35),
+            vx: (Math.random() - 0.5) * 55, vy: (Math.random() - 0.5) * 55
+          });
+        }
+      } else if (subId === 'iron_rust') {
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 10; c++) {
+            const hx = box.x + 48 + c * ((box.w - 96) / 9);
+            const hy = yBottom - r * 17;
+            particles.push({ kind: 'iron', r: 8, x: hx, y: hy, hx, hy, vx: 0, vy: 0, rusted: false, topRow: r === 2 });
+          }
+        }
+        for (let i = 0; i < 10; i++) {
+          particles.push({
+            kind: 'oxygen', r: 5.5,
+            x: box.x + 20 + Math.random() * (box.w - 40),
+            y: box.y + 20 + Math.random() * (box.h * 0.55),
+            vx: (Math.random() - 0.5) * 90, vy: (Math.random() - 0.5) * 90
+          });
+        }
+      } else if (subId === 'dye_diffusion') {
+        for (let i = 0; i < 32; i++) {
+          particles.push({
+            kind: 'water', r: 6.5,
+            x: box.x + 20 + Math.random() * (box.w - 40),
+            y: box.y + 20 + Math.random() * (box.h - 40),
+            vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.5) * 70
+          });
+        }
+        for (let i = 0; i < 14; i++) {
+          particles.push({
+            kind: 'dye', r: 7,
+            x: box.x + 22 + Math.random() * 24,
+            y: box.y + box.h * 0.36 + Math.random() * 38,
+            vx: (Math.random() * 0.65 + 0.15) * 48,
+            vy: (Math.random() - 0.5) * 42
+          });
+        }
+      } else if (subId === 'pure_element_cu') {
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 8; c++) {
+            const hx = x0 + c * sx + (r % 2 ? sx * 0.35 : 0);
+            const hy = yBottom - r * 18;
+            particles.push({ kind: 'copper', r: 7.8, x: hx, y: hy, hx, hy, vx: 0, vy: 0 });
+          }
+        }
+      } else if (subId === 'pure_element_o2') {
+        for (let i = 0; i < 12; i++) {
+          particles.push({
+            kind: 'o2_pair', r: 6.2,
+            x: box.x + 28 + Math.random() * (box.w - 56),
+            y: box.y + 24 + Math.random() * (box.h - 48),
+            vx: (Math.random() - 0.5) * 110, vy: (Math.random() - 0.5) * 110,
+            ang: Math.random() * Math.PI * 2
+          });
+        }
+      } else if (subId === 'pure_compound_h2o') {
+        for (let i = 0; i < 16; i++) {
+          particles.push({
+            kind: 'h2o_mol', r: 6.4,
+            x: box.x + 28 + Math.random() * (box.w - 56),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 58, vy: (Math.random() - 0.5) * 58,
+            ang: Math.random() * Math.PI * 2
+          });
+        }
+      } else if (subId === 'pure_compound_nh4no3') {
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 5; c++) {
+            const hx = box.x + 64 + c * ((box.w - 128) / 4);
+            const hy = yBottom - 10 - r * 30;
+            particles.push({ kind: 'fert_unit', r: 6.5, x: hx, y: hy, hx, hy, vx: 0, vy: 0 });
+          }
+        }
+      } else if (subId === 'river_mixture') {
+        for (let i = 0; i < 14; i++) {
+          particles.push({
+            kind: 'h2o_mol', r: 5.6,
+            x: box.x + 26 + Math.random() * (box.w - 52),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 55, vy: (Math.random() - 0.5) * 55,
+            ang: Math.random() * Math.PI * 2
+          });
+        }
+        for (let i = 0; i < 7; i++) {
+          particles.push({
+            kind: 'copper', r: 5.8,
+            x: box.x + 32 + Math.random() * (box.w - 64),
+            y: yBottom - Math.random() * 24,
+            hx: box.x + 32 + Math.random() * (box.w - 64),
+            hy: yBottom - Math.random() * 14,
+            vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 18
+          });
+        }
+        for (let i = 0; i < 9; i++) {
+          particles.push({
+            kind: 'dye', r: 6.2,
+            x: box.x + 26 + Math.random() * (box.w - 52),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 60
+          });
+        }
+      } else if (subId === 'suspension_mud') {
+        for (let i = 0; i < 20; i++) {
+          particles.push({
+            kind: 'water', r: 5.5,
+            x: box.x + 24 + Math.random() * (box.w - 48),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 52, vy: (Math.random() - 0.5) * 52
+          });
+        }
+        for (let i = 0; i < 14; i++) {
+          particles.push({
+            kind: 'silt', r: 9.5 + (i % 3) * 1.5,
+            x: box.x + 32 + Math.random() * (box.w - 64),
+            initY: box.y + box.h * 0.36 + (i / 14) * (box.h * 0.45),
+            y: box.y + box.h * 0.36 + (i / 14) * (box.h * 0.45),
+            vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 12
+          });
+        }
+      } else if (subId === 'colloid_tyndall') {
+        for (let i = 0; i < 20; i++) {
+          particles.push({
+            kind: 'water', r: 5.5,
+            x: box.x + 24 + Math.random() * (box.w - 48),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 56, vy: (Math.random() - 0.5) * 56
+          });
+        }
+        for (let i = 0; i < 14; i++) {
+          particles.push({
+            kind: 'colloid', r: 7.4,
+            x: box.x + 26 + Math.random() * (box.w - 52),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 34, vy: (Math.random() - 0.5) * 34
+          });
+        }
+      } else {
+        const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+        const initMelted = temp >= (spec.meltTemp ?? 999);
+        const initGas = temp >= (spec.boilTemp ?? 999);
+        let idx = 0;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const hx = x0 + c * sx + (r % 2 ? sx * 0.35 : 0);
+            const hy = yBottom - r * 17;
+            particles.push({
+              kind: subId,
+              r: subId === 'chocolate' || subId === 'wood_fire' ? 8.5 : 7.2,
+              x: initGas ? box.x + 20 + Math.random() * (box.w - 40) : initMelted ? box.x + 22 + Math.random() * (box.w - 44) : hx,
+              y: initGas ? box.y + 18 + Math.random() * (box.h - 34) : initMelted ? box.y + box.h * 0.5 + Math.random() * (box.h * 0.42) : hy,
+              hx, hy,
+              vx: (Math.random() - 0.5) * 40,
+              vy: (Math.random() - 0.5) * 40,
+              phaseOffset: idx * 0.65,
+              meltFrac: (idx % 10) / 10,
+              evapFrac: ((idx * 7) % 40) / 40,
+              meltT: initMelted ? 1 : 0,
+              gasT: initGas ? 1 : 0
+            });
+            idx++;
+          }
+        }
+        if (subId === 'wood_fire') {
+          for (let i = 0; i < 8; i++) {
+            particles.push({
+              kind: 'oxygen', r: 5.5,
+              x: box.x + 24 + Math.random() * (box.w - 48),
+              y: box.y + 24 + Math.random() * (box.h * 0.45),
+              vx: (Math.random() - 0.5) * 110, vy: (Math.random() - 0.5) * 110
+            });
+          }
+        }
+      }
+    }
+
+    function step(dt) {
+      dt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+      const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+      const heatFactor = Math.max(0.25, (temp + 30) / 55);
+
+      if (subId === 'sugar' && temp >= 185) burned = true;
+      if (subId === 'wood_fire' && temp >= 180) burned = true;
+      if (subId === 'cooking_egg' && temp >= 65) burned = true;
+
+      if (subId === 'seawater') {
+        const waters = particles.filter(p => p.kind === 'water');
+        const salts = particles.filter(p => p.kind === 'salt');
+        waters.forEach(p => {
+          if (p.evap) {
+            p.x += p.vx * dt * 1.4;
+            p.y += (p.vy - 38) * dt;
+            if (p.x < box.x + 12 || p.x > box.x + box.w - 12) p.vx *= -1;
+            if (p.y < box.y + 12) {
+              if (condenser) {
+                freshDrops++;
+                p.y = box.y + 16;
+                p.x = box.x + box.w - 30;
+                p.collected = true;
+              } else {
+                p.gone = true;
+              }
+            }
+          } else {
+            p.vx += (Math.random() - 0.5) * 140 * heatFactor * dt;
+            p.vy += (Math.random() - 0.5) * 140 * heatFactor * dt;
+            const maxS = 55 * heatFactor;
+            p.vx = Math.max(-maxS, Math.min(maxS, p.vx));
+            p.vy = Math.max(-maxS, Math.min(maxS, p.vy));
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.x < box.x + 14) { p.x = box.x + 14; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 14) { p.x = box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
+            const topLiq = box.y + box.h * 0.45;
+            if (p.y < topLiq) {
+              const evapProb = temp >= 100 ? 0.18 : 0.03 + ((temp - 70) / 30) * 0.11;
+              if (temp >= 70 && Math.random() < evapProb) {
+                p.evap = true;
+                p.vy = -55 - Math.random() * 40;
+              } else {
+                p.y = topLiq; p.vy = Math.abs(p.vy);
+              }
+            }
+            if (p.y > box.y + box.h - 10) { p.y = box.y + box.h - 10; p.vy = -Math.abs(p.vy); }
+          }
+        });
+        particles = particles.filter(p => !p.gone && !p.collected);
+        const activeWater = particles.filter(p => p.kind === 'water' && !p.evap).length;
+        saltRecovered = activeWater <= 4 ? salts.length : Math.max(0, Math.round((1 - activeWater / 34) * salts.length));
+        salts.forEach((s, i) => {
+          if (activeWater <= 6) {
+            const tx = box.x + 56 + (i % 6) * 24;
+            const ty = box.y + box.h - 12 - Math.floor(i / 6) * 15;
+            s.x += (tx - s.x) * 4 * dt;
+            s.y += (ty - s.y) * 4 * dt;
+          } else {
+            s.x += (Math.random() - 0.5) * 45 * heatFactor * dt;
+            s.y += (Math.random() - 0.5) * 45 * heatFactor * dt;
+            s.x = Math.max(box.x + 16, Math.min(box.x + box.w - 16, s.x));
+            s.y = Math.max(box.y + box.h * 0.48, Math.min(box.y + box.h - 12, s.y));
+          }
+        });
+      } else if (subId === 'baking_soda_acid') {
+        particles.forEach(p => {
+          if (p.kind === 'acid') {
+            p.x += p.vx * heatFactor * dt;
+            p.y += p.vy * heatFactor * dt;
+            if (p.x < box.x + 14 || p.x > box.x + box.w - 14) p.vx *= -1;
+            if (p.y < box.y + box.h * 0.35 || p.y > box.y + box.h - 14) p.vy *= -1;
+            p.x = Math.max(box.x + 14, Math.min(box.x + box.w - 14, p.x));
+            p.y = Math.max(box.y + box.h * 0.35, Math.min(box.y + box.h - 14, p.y));
+          } else {
+            p.x = p.hx + (Math.random() - 0.5) * (reacted ? 4 : 1.5);
+            p.y = p.hy + (Math.random() - 0.5) * (reacted ? 4 : 1.5);
+          }
+        });
+        if (reacted && gases.length < 28 && Math.random() < 0.35 * heatFactor) {
+          gases.push({
+            x: box.x + 30 + Math.random() * (box.w - 60),
+            y: box.y + box.h - 24,
+            vy: -55 - Math.random() * 55,
+            vx: (Math.random() - 0.5) * 28,
+            r: 5 + Math.random() * 3,
+            color: '#38bdf8'
+          });
+        }
+        gases.forEach(g => { g.x += g.vx * dt; g.y += g.vy * dt; });
+        gases = gases.filter(g => g.y > box.y + 8);
+      } else if (subId === 'iron_rust') {
+        const irons = particles.filter(p => p.kind === 'iron');
+        particles.forEach(p => {
+          if (p.kind === 'oxygen') {
+            p.x += p.vx * heatFactor * dt;
+            p.y += p.vy * heatFactor * dt;
+            if (p.x < box.x + 12 || p.x > box.x + box.w - 12) p.vx *= -1;
+            if (p.y < box.y + 12 || p.y > box.y + box.h - 28) p.vy *= -1;
+            if (!dry && p.y > box.y + box.h - 62) {
+              const target = irons.find(fe => !fe.rusted && Math.hypot(fe.x - p.x, fe.y - p.y) < 34);
+              if (target && Math.random() < 0.25) target.rusted = true;
+            }
+          } else {
+            p.x = p.hx + (Math.random() - 0.5) * 1.6;
+            p.y = p.hy + (Math.random() - 0.5) * 1.6;
+          }
+        });
+      } else if (subId === 'dye_diffusion') {
+        elapsedSec += dt;
+        const spd = 0.4 + Math.max(0.1, temp / 22);
+        let rightFracSum = 0;
+        let dyeCount = 0;
+        particles.forEach(p => {
+          p.x += p.vx * spd * dt;
+          p.y += p.vy * spd * dt;
+          if (p.x < box.x + 12) { p.x = box.x + 12; p.vx = Math.abs(p.vx); }
+          if (p.x > box.x + box.w - 12) { p.x = box.x + box.w - 12; p.vx = -Math.abs(p.vx); }
+          if (p.y < box.y + 12) { p.y = box.y + 12; p.vy = Math.abs(p.vy); }
+          if (p.y > box.y + box.h - 12) { p.y = box.y + box.h - 12; p.vy = -Math.abs(p.vy); }
+          if (p.kind === 'dye') {
+            dyeCount++;
+            rightFracSum += (p.x - (box.x + 18)) / Math.max(1, box.w - 36);
+          }
+        });
+        const avgPos = dyeCount ? (rightFracSum / dyeCount) * 185 : 0;
+        const timeTarget = Math.min(100, elapsedSec * (2.5 + temp * 0.42));
+        spreadPct = Math.max(0, Math.min(100, Math.round(Math.max(spreadPct, Math.min(100, avgPos * 0.45 + timeTarget * 0.55)))));
+      } else if (subId === 'pure_element_cu' || subId === 'pure_compound_nh4no3') {
+        const vib = 0.8 + Math.max(0, temp - 15) * 0.03;
+        particles.forEach(p => {
+          p.x = p.hx + (Math.random() - 0.5) * vib;
+          p.y = p.hy + (Math.random() - 0.5) * vib;
+        });
+      } else if (subId === 'pure_element_o2' || subId === 'pure_compound_h2o' || subId === 'river_mixture' || subId === 'colloid_tyndall' || subId === 'suspension_mud') {
+        const topLiq = subId === 'pure_element_o2' ? box.y + 18 : box.y + box.h * 0.34;
+        const sf = subId === 'pure_element_o2' ? Math.max(0.7, temp / 22) : Math.max(0.55, temp / 24);
+        const sRatio = Math.max(0, Math.min(1, settleMin / 30));
+        particles.forEach(p => {
+          if (p.kind === 'silt') {
+            const targetY = (p.initY || (box.y + box.h * 0.5)) * (1 - sRatio) + (box.y + box.h - 14 - (p.r % 3) * 4) * sRatio;
+            p.x += p.vx * (1 - sRatio * 0.85) * dt;
+            p.y += (targetY - p.y) * Math.min(1, 5 * dt) + p.vy * (1 - sRatio * 0.85) * dt;
+            if (p.x < box.x + 16) { p.x = box.x + 16; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 16) { p.x = box.x + box.w - 16; p.vx = -Math.abs(p.vx); }
+            p.y = Math.max(topLiq + 4, Math.min(box.y + box.h - 12, p.y));
+          } else {
+            p.x += p.vx * sf * dt;
+            p.y += p.vy * sf * dt;
+            if (p.ang != null) p.ang += 1.4 * sf * dt;
+            if (p.x < box.x + 16) { p.x = box.x + 16; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 16) { p.x = box.x + box.w - 16; p.vx = -Math.abs(p.vx); }
+            if (p.y < topLiq) { p.y = topLiq; p.vy = Math.abs(p.vy); }
+            if (p.y > box.y + box.h - 14) { p.y = box.y + box.h - 14; p.vy = -Math.abs(p.vy); }
+          }
+        });
+      } else {
+        const meltThreshold = spec.meltTemp ?? 999;
+        const boilThreshold = spec.boilTemp ?? 999;
+        const isCharred = (subId === 'sugar' || subId === 'wood_fire' || subId === 'cooking_egg') && burned;
+        const baseRef = meltThreshold < 500 ? Math.min(0, meltThreshold - 20) : 0;
+        const speedScale = 0.45 + Math.max(0, temp - baseRef) / 140;
+        const targetMelt = meltThreshold >= 500 ? 0 : temp < meltThreshold - 2 ? 0 : temp > meltThreshold + 4 ? 1 : (temp - (meltThreshold - 2)) / 6;
+        const evapTarget = boilThreshold >= 500 || temp < boilThreshold - 25 ? 0 : temp < boilThreshold ? ((temp - (boilThreshold - 25)) / 24) * 0.48 : 1;
+
+        particles.forEach(p => {
+          if (p.kind === 'oxygen') {
+            p.x += p.vx * heatFactor * dt;
+            p.y += p.vy * heatFactor * dt;
+            if (p.x < box.x + 12 || p.x > box.x + box.w - 12) p.vx *= -1;
+            if (p.y < box.y + 12 || p.y > box.y + box.h - 16) p.vy *= -1;
+            return;
+          }
+          const wantsMelt = !isCharred && targetMelt > (p.meltFrac || 0) * 0.85;
+          p.meltT = wantsMelt ? Math.min(1, (p.meltT || 0) + dt * 1.8) : Math.max(0, (p.meltT || 0) - dt * 1.8);
+
+          if (isCharred) {
+            p.gasT = Math.max(0, (p.gasT || 0) - dt * 2);
+            const j = subId === 'wood_fire' && temp >= 180 ? 4 : 1.5;
+            p.x = p.hx + (Math.random() - 0.5) * j;
+            p.y = p.hy + (Math.random() - 0.5) * j;
+          } else if (p.meltT < 0.5) {
+            p.gasT = Math.max(0, (p.gasT || 0) - dt * 2);
+            const vib = 1.0 + Math.max(0, (temp - (meltThreshold - 25)) / 18) * 1.4;
+            const pull = Math.min(1, 7 * dt);
+            p.x += (p.hx - p.x) * pull + (Math.random() - 0.5) * vib * 0.85;
+            p.y += (p.hy - p.y) * pull + (Math.random() - 0.5) * vib * 0.85;
+          } else {
+            const wantsGas = evapTarget > (p.evapFrac || 0);
+            p.gasT = wantsGas ? Math.min(1, (p.gasT || 0) + dt * 0.65) : Math.max(0, (p.gasT || 0) - dt * 0.8);
+            const g = p.gasT;
+            const jitter = 180 * (1 - g * 0.65) * speedScale * dt;
+            p.vx += (Math.random() - 0.5) * jitter;
+            p.vy += (Math.random() - 0.5) * jitter;
+            if (wantsGas && p.y > box.y + box.h * 0.42) p.vy -= 45 * dt;
+            if (!wantsGas && p.y < box.y + box.h * 0.48) p.vy += 65 * dt;
+            const maxS = (52 * (1 - g) + 92 * g) * speedScale;
+            const spLen = Math.hypot(p.vx, p.vy);
+            if (spLen > maxS) {
+              p.vx = (p.vx / spLen) * maxS;
+              p.vy = (p.vy / spLen) * maxS;
+            } else if (g > 0.5 && spLen < maxS * 0.45) {
+              const ang = Math.random() * Math.PI * 2;
+              p.vx += Math.cos(ang) * maxS * 0.35;
+              p.vy += Math.sin(ang) * maxS * 0.35;
+            }
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            const topBound = (box.y + box.h * 0.46) * (1 - g) + (box.y + 12) * g;
+            if (p.x < box.x + 14) { p.x = box.x + 14; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 14) { p.x = box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
+            if (p.y < topBound) { p.y = topBound; p.vy = Math.abs(p.vy); }
+            if (p.y > box.y + box.h - 10) { p.y = box.y + box.h - 10; p.vy = -Math.abs(p.vy); }
+          }
+        });
+
+        if (isCharred && (subId === 'sugar' || subId === 'wood_fire') && gases.length < 22 && Math.random() < 0.25) {
+          gases.push({
+            x: box.x + 50 + Math.random() * (box.w - 100),
+            y: box.y + box.h - 42,
+            vy: -42 - Math.random() * 40,
+            vx: (Math.random() - 0.5) * 26,
+            r: 5 + Math.random() * 4,
+            color: subId === 'wood_fire' ? '#fb923c' : '#9ca3af'
+          });
+        }
+        gases.forEach(g => { g.x += g.vx * dt; g.y += g.vy * dt; });
+        gases = gases.filter(g => g.y > box.y + 8);
+      }
+    }
+
+    function draw() {
+      const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+      const stInfo = getState();
+      const desc = spec.describe(temp, stInfo);
+
+      // Background
+      ctx.fillStyle = (theme === 'noir-lab' || theme === 'forensic-cyan') ? '#0b1220' : '#132632';
+      ctx.fillRect(0, 0, W, H);
+
+      // Vessel / Lens interior
+      ctx.save();
+      ctx.fillStyle = theme === 'forensic-cyan' ? '#0f1b2e' : '#193242';
+      ctx.strokeStyle = theme === 'brass-lens' ? '#d4a64a' : theme === 'forensic-cyan' ? '#06b6d4' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(box.x, box.y, box.w, box.h, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.clip();
+
+      // Liquid background tint if liquid / solution (scales smoothly as particles evaporate)
+      const isG78Liq = subId === 'pure_compound_h2o' || subId === 'river_mixture' || subId === 'suspension_mud' || subId === 'colloid_tyndall';
+      const liqFrac = subId === 'seawater' || subId === 'dye_diffusion' || isG78Liq
+        ? 1
+        : particles.filter(p => (p.meltT || 0) >= 0.45 && (p.gasT || 0) < 0.65).length / (particles.length || 1);
+      if ((subId === 'seawater' || subId === 'dye_diffusion' || isG78Liq || (spec.meltTemp != null && !burned)) && liqFrac > 0.04) {
+        const a = Math.max(0, Math.min(1, liqFrac));
+        ctx.fillStyle = subId === 'chocolate' ? `rgba(107, 59, 35, ${(0.28 * a).toFixed(3)})`
+          : subId === 'wax' ? `rgba(229, 200, 107, ${(0.22 * a).toFixed(3)})`
+          : subId === 'sugar' ? `rgba(217, 119, 6, ${(0.25 * a).toFixed(3)})`
+          : subId === 'river_mixture' ? `rgba(34, 197, 94, 0.14)`
+          : subId === 'suspension_mud' ? `rgba(180, 83, 9, ${settleMin >= 15 ? '0.09' : '0.26'})`
+          : subId === 'colloid_tyndall' ? `rgba(250, 204, 21, 0.14)`
+          : `rgba(56, 189, 248, ${(0.14 * a).toFixed(3)})`;
+        const topY = isG78Liq ? box.y + box.h * 0.34 : box.y + box.h * 0.44;
+        ctx.fillRect(box.x, topY, box.w, box.y + box.h - topY);
+      }
+
+      // Tyndall laser beam visualization when active
+      if (beamOn) {
+        const beamY = box.y + box.h * 0.58;
+        const scatters = subId === 'colloid_tyndall' || (subId === 'suspension_mud' && settleMin < 15);
+        if (scatters) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
+          ctx.fillRect(box.x, beamY - 11, box.w, 22);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(box.x, beamY);
+          ctx.lineTo(box.x + box.w, beamY);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
+          ctx.setLineDash([5, 6]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(box.x, beamY);
+          ctx.lineTo(box.x + box.w, beamY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.fillStyle = scatters ? '#fde047' : '#94a3b8';
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(scatters ? '⚡ Tyndall beam SCATTERED (visible path)' : '— Solution: Beam passes unseen (no Tyndall cone)', box.x + 10, beamY - 14);
+      }
+
+      // Optional condenser lid for Solar Still
+      if (subId === 'seawater' && condenser) {
+        ctx.strokeStyle = '#93c5fd';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(box.x, box.y + 24);
+        ctx.lineTo(box.x + box.w * 0.55, box.y + 8);
+        ctx.lineTo(box.x + box.w, box.y + 28);
+        ctx.stroke();
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Cool lid · Fresh drops: ${freshDrops}`, box.x + 12, box.y + 42);
+      }
+
+      // Heating flame bar at vessel bottom when hot
+      if (temp >= 55) {
+        const glow = Math.min(0.85, (temp - 40) / 140);
+        const grad = ctx.createLinearGradient(0, box.y + box.h - 14, 0, box.y + box.h);
+        grad.addColorStop(0, 'rgba(249,115,22,0)');
+        grad.addColorStop(1, `rgba(249,115,22,${glow})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(box.x, box.y + box.h - 18, box.w, 18);
+      }
+
+      // Draw rising gas/smoke particles
+      gases.forEach(g => {
+        ctx.fillStyle = g.color;
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw main particles
+      particles.forEach(p => {
+        if (p.kind === 'o2_pair') {
+          const dx = Math.cos(p.ang || 0) * 5.2, dy = Math.sin(p.ang || 0) * 5.2;
+          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.5;
+          [[-dx, -dy], [dx, dy]].forEach(([ox, oy]) => {
+            ctx.beginPath(); ctx.arc(p.x + ox, p.y + oy, 5.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          return;
+        }
+        if (p.kind === 'h2o_mol') {
+          const a = p.ang || 0;
+          const h1x = p.x + Math.cos(a + 0.9) * 6.5, h1y = p.y + Math.sin(a + 0.9) * 6.5;
+          const h2x = p.x + Math.cos(a - 0.9) * 6.5, h2y = p.y + Math.sin(a - 0.9) * 6.5;
+          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 5.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+          [[h1x, h1y], [h2x, h2y]].forEach(([hx, hy]) => {
+            ctx.beginPath(); ctx.arc(hx, hy, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          return;
+        }
+        if (p.kind === 'fert_unit') {
+          ctx.fillStyle = '#3b82f6'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d';
+          [[-6.8, 0], [6.8, 0]].forEach(([ox, oy]) => {
+            ctx.beginPath(); ctx.arc(p.x + ox, p.y + oy, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b';
+          [[0, -6.6], [0, 6.6]].forEach(([ox, oy]) => {
+            ctx.beginPath(); ctx.arc(p.x + ox, p.y + oy, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          return;
+        }
+
+        let fill = '#3a9bdc';
+        let stroke = '#0c4a6e';
+        if (p.kind === 'salt') { fill = '#f8fafc'; stroke = '#94a3b8'; }
+        else if (p.kind === 'chocolate') { fill = '#7c4527'; stroke = '#3f1e0e'; }
+        else if (p.kind === 'wax') { fill = '#facc15'; stroke = '#854d0e'; }
+        else if (p.kind === 'sugar') {
+          fill = burned ? '#1c1917' : temp >= 160 ? '#f59e0b' : '#f8fafc';
+          stroke = burned ? '#57534e' : '#94a3b8';
+        } else if (p.kind === 'soda') { fill = reacted ? '#cbd5e1' : '#f8fafc'; stroke = '#64748b'; }
+        else if (p.kind === 'acid') { fill = '#84cc16'; stroke = '#3f6212'; }
+        else if (p.kind === 'iron') { fill = p.rusted ? '#d97706' : '#94a3b8'; stroke = p.rusted ? '#78350f' : '#475569'; }
+        else if (p.kind === 'oxygen') { fill = '#ef4444'; stroke = '#7f1d1d'; }
+        else if (p.kind === 'wood_fire') { fill = burned ? '#9ca3af' : '#92400e'; stroke = '#451a03'; }
+        else if (p.kind === 'cooking_egg') { fill = burned ? '#fef3c7' : '#facc15'; stroke = burned ? '#d97706' : '#a16207'; }
+        else if (p.kind === 'dye') { fill = '#22c55e'; stroke = '#14532d'; }
+        else if (p.kind === 'copper') { fill = '#ea580c'; stroke = '#7c2d12'; }
+        else if (p.kind === 'silt') { fill = '#92400e'; stroke = '#451a03'; }
+        else if (p.kind === 'colloid') { fill = '#fde047'; stroke = '#a16207'; }
+
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle bond mesh on cooked egg
+        if (subId === 'cooking_egg' && burned) {
+          ctx.strokeStyle = 'rgba(254, 243, 199, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.hx + 16, p.hy - 8);
+          ctx.stroke();
+        }
+      });
+
+      ctx.restore();
+
+      // Clamped Top HUD Bar
+      if (isLens) {
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${spec.name.split('(')[0].trim()} · ${Math.round(temp)} °C`, W / 2, 34);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.fillText(desc.phase, W / 2, 52);
+
+        // Centered Bottom Legend inside circle safe chord
+        const leg = spec.legend || [];
+        ctx.font = '11px system-ui, sans-serif';
+        const items = leg.map(([col, lbl]) => ({ col, lbl: lbl.replace(' particle', ''), w: ctx.measureText(lbl.replace(' particle', '')).width + 20 }));
+        const totalW = items.reduce((a, b) => a + b.w, 0);
+        let lx = (W - totalW) / 2;
+        ctx.textAlign = 'left';
+        items.forEach(it => {
+          ctx.fillStyle = it.col;
+          ctx.beginPath();
+          ctx.arc(lx + 5, H - 30, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(it.lbl, lx + 13, H - 26);
+          lx += it.w;
+        });
+      } else {
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(spec.name, 16, 22);
+
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = 'bold 14px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${Math.round(temp)} °C`, W - 16, 22);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${desc.phase} · ${desc.change}`, 16, 40);
+
+        let lx = 16;
+        ctx.font = '12px system-ui, sans-serif';
+        (spec.legend || []).forEach(([col, lbl]) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(lx + 6, H - 18, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(lbl, lx + 15, H - 14);
+          lx += ctx.measureText(lbl).width + 22;
+        });
+      }
+    }
+
+    function loop(now) {
+      if (destroyed) return;
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+      if (!paused) step(dt);
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function getState() {
+      const waterLeft = particles.filter(p => p.kind === 'water' && !p.evap).length;
+      const rustCount = particles.filter(p => p.kind === 'iron' && p.rusted).length;
+      const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+      const st = {
+        substance: subId,
+        temp: Math.round(temp),
+        paused,
+        burned,
+        reacted,
+        dry,
+        condenser,
+        beamOn,
+        settleMin,
+        elapsedSec: Math.round(elapsedSec * 10) / 10,
+        spreadPct,
+        waterLeft,
+        freshDrops,
+        saltRecovered,
+        rustCount
+      };
+      st.description = spec.describe(temp, st);
+      return st;
+    }
+
+    initParticles();
+    draw();
+    rafId = requestAnimationFrame(loop);
+
+    return {
+      setSubstance(id, newTemp) {
+        if (!SUBSTANCES[id]) return;
+        subId = id;
+        temp = newTemp != null ? newTemp : SUBSTANCES[id].defaultTemp;
+        initParticles();
+        draw();
+        onChange(getState());
+      },
+      setTemp(t) {
+        const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+        temp = Math.max(spec.minTemp, Math.min(spec.maxTemp, Number(t) || 0));
+        onChange(getState());
+      },
+      setPaused(p) { paused = !!p; draw(); onChange(getState()); },
+      setCondenser(c) { condenser = !!c; draw(); onChange(getState()); },
+      setDry(d) { dry = !!d; initParticles(); draw(); onChange(getState()); },
+      setBeam(b) { beamOn = !!b; draw(); onChange(getState()); },
+      setSettleMin(m) { settleMin = Math.max(0, Math.min(30, Number(m) || 0)); step(0.05); draw(); onChange(getState()); },
+      triggerReaction() { reacted = true; onChange(getState()); },
+      step(dt) { step(dt || 0.05); draw(); onChange(getState()); },
+      reset() { initParticles(); draw(); onChange(getState()); },
+      getState,
+      toDataURL() { draw(); return canvas.toDataURL('image/png'); },
+      destroy() { destroyed = true; if (rafId) cancelAnimationFrame(rafId); }
+    };
+  }
+
+  WAB.particles = { SUBSTANCES, create };
+})(window);
+
+
+/* ==========================================================================
+   Case File: The Poisoned River — Noir SVG Portraits & Opening Comic Cutscene
+   Strictly crisp vector noir portraits (navy/charcoal + cyan/amber/green
+   functional accents) with zero external URLs or xmlns links.
+   Exposes window.RIV.art
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const RIV = global.RIV = global.RIV || {};
+
+  const SUSPECTS = [
+    {
+      id: 'farm',
+      name: 'The Farm',
+      owner: 'Harlan Greaves',
+      business: 'Silver Valley Agro',
+      clearedBy: 1,
+      alibiClue: 'Bulk fertiliser compound (NH₄NO₃) is soluble salt — cannot supply metallic copper flakes found in sediment.'
+    },
+    {
+      id: 'construction',
+      name: 'Construction Site',
+      owner: 'Marcus Cole',
+      business: 'Cole Riverfront Excavations',
+      clearedBy: 2,
+      alibiClue: 'Excavation silt is a muddy suspension that settles in 15 min; toxic green sample stays dissolved with zero Tyndall beam.'
+    },
+    {
+      id: 'laundry',
+      name: 'Commercial Laundry',
+      owner: 'Vera Lin',
+      business: 'Crystal Press Laundries',
+      clearedBy: 3,
+      alibiClue: 'Detergent salt crystallizes out of solution cleanly at 15 °C; emerald toxin stays dissolved in cold water.'
+    },
+    {
+      id: 'recycler',
+      name: 'The Metal Recycler',
+      owner: 'Nadia Okafor',
+      business: 'Ironworks Scrap & Smelt',
+      clearedBy: 4,
+      alibiClue: 'Coolant tracer gave Rf = 0.85 on chromatography, whereas the Silver River dye matched Rf = 0.65.'
+    },
+    {
+      id: 'dyeworks',
+      name: 'The Dye Works',
+      owner: 'Viktor Krol',
+      business: 'Emerald Textile Dye Works',
+      culprit: true,
+      alibiClue: 'Acid Emerald dye has Rf = 0.65 AND upstream diffusion plume places midnight release directly at Dye Works outfall at 01:00 AM.'
+    }
+  ];
+
+  function portraitSVG(kind, expr = 'teach') {
+    if (kind === 'investigator') {
+      return `<svg viewBox="0 0 80 80" role="img" aria-label="Investigator silhouette portrait">
+        <rect width="80" height="80" rx="8" fill="#0b1120"/>
+        <circle cx="40" cy="40" r="34" fill="#131c2e" stroke="#06b6d4" stroke-width="2"/>
+        <path d="M16 74 L24 48 L56 48 L64 74 Z" fill="#020617" stroke="#334155" stroke-width="1.5"/>
+        <path d="M30 48 L40 62 L50 48" fill="none" stroke="#06b6d4" stroke-width="2"/>
+        <ellipse cx="40" cy="34" rx="11" ry="13" fill="#020617"/>
+        <path d="M18 25 L62 25 L52 15 L28 15 Z" fill="#1e293b" stroke="#06b6d4" stroke-width="1.5"/>
+        <rect x="31" y="31" width="18" height="5" rx="2" fill="#06b6d4" opacity="0.85"/>
+      </svg>`;
+    }
+    if (kind === 'vance') {
+      const accent = expr === 'alert' ? '#f59e0b' : expr === 'brief' ? '#22c55e' : '#06b6d4';
+      return `<svg viewBox="0 0 80 80" role="img" aria-label="Dr. Elena Vance portrait">
+        <rect width="80" height="80" rx="8" fill="#0b1120"/>
+        <circle cx="40" cy="40" r="34" fill="#131c2e" stroke="${accent}" stroke-width="2"/>
+        <path d="M16 74 L22 50 L58 50 L64 74 Z" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+        <path d="M32 50 L40 66 L48 50" fill="#0e7490"/>
+        <circle cx="40" cy="34" r="13" fill="#f3d2b3"/>
+        <path d="M26 35 C26 18 54 18 54 35 L54 44 L49 38 L31 38 L26 44 Z" fill="#1e293b"/>
+        <rect x="30" y="30" width="9" height="6" rx="1.5" fill="none" stroke="#06b6d4" stroke-width="1.8"/>
+        <rect x="41" y="30" width="9" height="6" rx="1.5" fill="none" stroke="#06b6d4" stroke-width="1.8"/>
+        <line x1="39" y1="33" x2="41" y2="33" stroke="#06b6d4" stroke-width="1.8"/>
+        <path d="M35 41 Q40 ${expr === 'alert' ? '39' : '44'} 45 41" fill="none" stroke="#475569" stroke-width="1.8"/>
+      </svg>`;
+    }
+    const styles = {
+      farm: { bg: '#1c2a1f', trim: '#f59e0b', skin: '#e8c29e', hair: '#78350f', hat: 'straw' },
+      construction: { bg: '#262119', trim: '#d97706', skin: '#d8ab82', hair: '#334155', hat: 'hardhat' },
+      laundry: { bg: '#162536', trim: '#06b6d4', skin: '#f1d5c2', hair: '#0f172a', hat: 'bun' },
+      recycler: { bg: '#251f2b', trim: '#94a3b8', skin: '#8d5524', hair: '#18181b', hat: 'goggles' },
+      dyeworks: { bg: '#0c2419', trim: '#22c55e', skin: '#d9d9d9', hair: '#111827', hat: 'collar' }
+    };
+    const st = styles[kind] || styles.farm;
+    return `<svg viewBox="0 0 80 80" role="img" aria-label="${kind} suspect portrait">
+      <rect width="80" height="80" rx="8" fill="${st.bg}"/>
+      <path d="M16 76 L22 50 L58 50 L64 76 Z" fill="#0f172a" stroke="${st.trim}" stroke-width="2"/>
+      <circle cx="40" cy="36" r="13" fill="${st.skin}"/>
+      ${st.hat === 'hardhat' ? `<path d="M25 30 C25 18 55 18 55 30 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8"/><rect x="22" y="29" width="36" height="4" rx="2" fill="#d97706"/>` : ''}
+      ${st.hat === 'straw' ? `<path d="M22 28 L58 28 L50 18 L30 18 Z" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>` : ''}
+      ${st.hat === 'goggles' ? `<path d="M27 33 C27 19 53 19 53 33 Z" fill="#18181b"/><rect x="28" y="26" width="24" height="6" rx="3" fill="#06b6d4" stroke="#0f172a" stroke-width="1.5"/>` : ''}
+      ${st.hat === 'bun' ? `<circle cx="40" cy="18" r="7" fill="${st.hair}"/><path d="M27 32 C27 20 53 20 53 32 Z" fill="${st.hair}"/>` : ''}
+      ${st.hat === 'collar' ? `<path d="M27 32 C27 20 53 20 53 32 Z" fill="${st.hair}"/><polygon points="24,52 34,42 36,56" fill="#22c55e"/><polygon points="56,52 46,42 44,56" fill="#22c55e"/>` : ''}
+      <circle cx="35" cy="35" r="1.8" fill="#0f172a"/>
+      <circle cx="45" cy="35" r="1.8" fill="#0f172a"/>
+      <line x1="35" y1="42" x2="45" y2="42" stroke="#0f172a" stroke-width="1.8"/>
+    </svg>`;
+  }
+
+  function comicPanelSVG(idx) {
+    if (idx === 0) {
+      return `<svg viewBox="0 0 420 190" role="img" aria-label="Panel 1: Rainy midnight storm over Silver River">
+        <defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#070b14"/><stop offset="100%" stop-color="#172554"/></linearGradient></defs>
+        <rect width="420" height="190" fill="url(#sky1)"/>
+        <polygon points="0,120 70,70 150,95 240,65 340,92 420,60 420,190 0,190" fill="#0f172a"/>
+        <path d="M0 142 Q120 124 220 145 T420 138 L420 190 L0 190 Z" fill="#1e293b"/>
+        <path d="M90 154 Q180 142 290 156 T420 150 L420 176 Q260 180 110 166 Z" fill="#22c55e" opacity="0.55">
+          <animate attributeName="opacity" values="0.35;0.75;0.35" dur="2.2s" repeatCount="indefinite"/>
+        </path>
+        <rect x="64" y="76" width="54" height="44" fill="#020617" stroke="#334155"/>
+        <rect x="76" y="54" width="12" height="24" fill="#334155"/>
+        <line x1="30" y1="10" x2="18" y2="55" stroke="#64748b" stroke-width="1.4" opacity="0.55"/>
+        <line x1="140" y1="20" x2="128" y2="75" stroke="#64748b" stroke-width="1.4" opacity="0.55"/>
+        <line x1="270" y1="12" x2="256" y2="68" stroke="#64748b" stroke-width="1.4" opacity="0.55"/>
+        <line x1="360" y1="18" x2="346" y2="74" stroke="#64748b" stroke-width="1.4" opacity="0.55"/>
+        <rect x="14" y="12" width="276" height="24" rx="4" fill="#f59e0b"/>
+        <text x="22" y="28" font-size="11" font-weight="bold" fill="#0f172a">01:00 AM · SILVER RIVER INDUSTRIAL BEND</text>
+      </svg>`;
+    }
+    if (idx === 1) {
+      return `<svg viewBox="0 0 420 190" role="img" aria-label="Panel 2: Dawn headline and dying silver trout">
+        <rect width="420" height="190" fill="#1e293b"/>
+        <rect x="0" y="105" width="420" height="85" fill="#0f172a"/>
+        <path d="M0 120 Q110 108 220 122 T420 115 L420 190 L0 190 Z" fill="#15803d" opacity="0.55"/>
+        <ellipse cx="145" cy="146" rx="22" ry="7" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="122,146 112,139 112,153" fill="#94a3b8"/>
+        <text x="155" y="146" font-size="9" font-weight="bold" fill="#0f172a">×</text>
+        <ellipse cx="290" cy="158" rx="18" ry="6" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+        <rect x="44" y="16" width="332" height="78" rx="4" fill="#faf7ef" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="210" y="34" text-anchor="middle" font-size="11" font-weight="bold" fill="#111827">SILVER RIVER GAZETTE · EXTRA</text>
+        <line x1="60" y1="40" x2="360" y2="40" stroke="#111827" stroke-width="1.5"/>
+        <text x="210" y="60" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#dc2626">TOXIC PLUME CLOSES WATER INTAKE!</text>
+        <text x="210" y="79" text-anchor="middle" font-size="10.5" fill="#334155">5 upstream facilities under forensic investigation</text>
+      </svg>`;
+    }
+    if (idx === 2) {
+      return `<svg viewBox="0 0 420 190" role="img" aria-label="Panel 3: Dr. Elena Vance briefing at the Forensic Lab">
+        <rect width="420" height="190" fill="#0b1220"/>
+        <rect x="20" y="128" width="380" height="62" fill="#1e293b" stroke="#06b6d4" stroke-width="2"/>
+        <circle cx="72" cy="74" r="34" fill="#131c2e" stroke="#06b6d4" stroke-width="2.5"/>
+        <path d="M48 128 L56 92 L88 92 L96 128 Z" fill="#f8fafc"/>
+        <circle cx="72" cy="70" r="14" fill="#f3d2b3"/>
+        <path d="M57 70 C57 50 87 50 87 70 L87 82 L57 82 Z" fill="#1e293b"/>
+        <rect x="61" y="66" width="10" height="6" fill="none" stroke="#06b6d4" stroke-width="1.8"/>
+        <rect x="73" y="66" width="10" height="6" fill="none" stroke="#06b6d4" stroke-width="1.8"/>
+        <polygon points="270,128 286,92 296,92 312,128" fill="#22c55e" opacity="0.85" stroke="#86efac" stroke-width="2"/>
+        <polygon points="334,128 346,96 356,96 368,128" fill="#06b6d4" opacity="0.7" stroke="#67e8f9" stroke-width="2"/>
+        <rect x="122" y="18" width="284" height="62" rx="10" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+        <text x="134" y="38" font-size="10.5" font-weight="bold" fill="#0e7490">Dr. Elena Vance (Lead Forensic Chemist):</text>
+        <text x="134" y="55" font-size="10.2" fill="#0f172a">“Run the science tests on our bench first — then use</text>
+        <text x="134" y="69" font-size="10.2" fill="#0f172a">hard chemistry evidence to eliminate suspects!”</text>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 420 190" role="img" aria-label="Panel 4: Suspect dossier board with 5 upstream facilities">
+      <rect width="420" height="190" fill="#111827"/>
+      <rect x="18" y="14" width="384" height="162" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="210" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#f59e0b">SILVER RIVER CASE DOSSIER · 5 SUSPECTS</text>
+      <g font-size="9" font-weight="bold" text-anchor="middle">
+        <rect x="34" y="50" width="66" height="52" rx="4" fill="#0f172a" stroke="#22c55e"/><text x="67" y="74" fill="#f8fafc">The Farm</text><text x="67" y="90" fill="#f59e0b">ACTIVE</text>
+        <rect x="108" y="50" width="66" height="52" rx="4" fill="#0f172a" stroke="#06b6d4"/><text x="141" y="74" fill="#f8fafc">Excavation</text><text x="141" y="90" fill="#f59e0b">ACTIVE</text>
+        <rect x="182" y="50" width="66" height="52" rx="4" fill="#0f172a" stroke="#06b6d4"/><text x="215" y="74" fill="#f8fafc">Laundry</text><text x="215" y="90" fill="#f59e0b">ACTIVE</text>
+        <rect x="256" y="50" width="66" height="52" rx="4" fill="#0f172a" stroke="#94a3b8"/><text x="289" y="74" fill="#f8fafc">Recycler</text><text x="289" y="90" fill="#f59e0b">ACTIVE</text>
+        <rect x="330" y="50" width="60" height="52" rx="4" fill="#0f172a" stroke="#22c55e"/><text x="360" y="74" fill="#f8fafc">Dye Works</text><text x="360" y="90" fill="#f59e0b">ACTIVE</text>
+      </g>
+      <text x="210" y="134" text-anchor="middle" font-size="10" font-weight="bold" fill="#e2e8f0">1. Science Briefing &amp; Lab → 2. Case File → 3. Solve → 4. Check</text>
+      <text x="210" y="154" text-anchor="middle" font-size="9.5" fill="#67e8f9">Investigate every clue to expose the culprit and restore Silver River!</text>
+    </svg>`;
+  }
+
+  function openIntroComic(opts = {}) {
+    const user = opts.user || { name: 'Investigator' };
+    const onDone = opts.onDone || (() => {});
+    const captions = [
+      `Midnight · Silver River: Heavy rain lashes the valley while an unknown emerald plume spreads past Town Intake. Put on your lab coat, ${WAB.core.esc(user.name)}.`,
+      'Dawn · Extra Edition: Residents spot dead trout near Town Intake. Five businesses stand upstream along Industrial Bend — and every owner denies responsibility.',
+      'Silver River Forensics HQ: Dr. Elena Vance (Lead Forensic Chemist) briefs you: inspect particles, laser scattering, solubility curves, chromatography, and diffusion rates before charging anyone.',
+      'Your Case Board is live: Science first, then Case File evidence, then eliminate innocent businesses one by one until the true culprit faces the Tribunal!'
+    ];
+    let step = 0;
+    const bg = document.createElement('div');
+    bg.className = 'sh-modal-bg';
+    bg.id = 'rivIntroBg';
+    bg.innerHTML = `<div class="sh-modal riv-intro-modal" role="dialog" aria-modal="true" aria-labelledby="rivIntroTitle">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <h3 id="rivIntroTitle" style="margin:0">🕵️ Case Briefing: Midnight on Silver River</h3>
+        <button type="button" class="btn mini" id="rivIntroSkip">Skip briefing</button>
+      </div>
+      <div class="riv-intro-stage" id="rivIntroStage"></div>
+      <div class="comic-cap" id="rivIntroCap" style="border-radius:8px;margin-top:10px;border:1.5px solid var(--line)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <span id="rivIntroDots" style="font-weight:700;color:var(--cyan)"></span>
+        <button type="button" class="btn primary" id="rivIntroNext">Next Panel →</button>
+      </div>
+    </div>`;
+    document.body.appendChild(bg);
+
+    function draw() {
+      bg.querySelector('#rivIntroStage').innerHTML = comicPanelSVG(step);
+      bg.querySelector('#rivIntroCap').textContent = captions[step];
+      bg.querySelector('#rivIntroDots').textContent = `Panel ${step + 1} of 4`;
+      bg.querySelector('#rivIntroNext').textContent = step < 3 ? 'Next Panel →' : 'Open Case HQ →';
+    }
+    const finish = () => { bg.remove(); onDone(); };
+    bg.querySelector('#rivIntroSkip').addEventListener('click', finish);
+    bg.querySelector('#rivIntroNext').addEventListener('click', () => {
+      if (step < 3) { step++; draw(); } else finish();
+    });
+    draw();
+  }
+
+  RIV.art = { SUSPECTS, portraitSVG, comicPanelSVG, openIntroComic };
+})(window);
+
+
+/* ==========================================================================
+   Case File: The Poisoned River — Interactive Silver River Canvas Map
+   Draws winding river, 5 upstream suspect facilities, animated rain streaks,
+   flowing toxic plume (turns sparkling clean cyan when Ch 6 & 7 complete),
+   and live CLEARED / CULPRIT / ACTIVE hotspot badges.
+   Exposes window.RIV.riverMap
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const RIV = global.RIV = global.RIV || {};
+
+  function create(canvas, opts = {}) {
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d');
+    const W = 580, H = 265;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.scale(dpr, dpr);
+
+    let state = {
+      cleared: opts.cleared || {},     // { farm: true, construction: true, ... }
+      convicted: !!opts.convicted,
+      restored: !!opts.restored
+    };
+    const onSiteClick = opts.onSiteClick || (() => {});
+
+    const SITES = [
+      { id: 'farm', ch: 1, x: 76, y: 66, pipeY: 96, label: '1. The Farm' },
+      { id: 'construction', ch: 2, x: 184, y: 58, pipeY: 94, label: '2. Construction' },
+      { id: 'laundry', ch: 3, x: 294, y: 74, pipeY: 112, label: '3. Laundry' },
+      { id: 'recycler', ch: 4, x: 404, y: 66, pipeY: 108, label: '4. Recycler' },
+      { id: 'dyeworks', ch: 5, x: 504, y: 78, pipeY: 120, label: '5. Dye Works' }
+    ];
+
+    const drops = Array.from({ length: 34 }, (_, i) => ({
+      x: (i * 47) % W,
+      y: (i * 29) % H,
+      spd: 90 + (i % 4) * 24
+    }));
+
+    let raf = null;
+    let t = 0;
+
+    function draw() {
+      const clean = state.restored;
+      // Dark rainy sky & riverbank
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#070b14');
+      sky.addColorStop(0.55, '#111c2e');
+      sky.addColorStop(1, '#0d1522');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Halftone header band
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, 26);
+      ctx.fillStyle = clean ? '#22c55e' : '#06b6d4';
+      ctx.fillRect(0, 26, W, 2);
+      ctx.font = 'bold 11.5px system-ui, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'left';
+      ctx.fillText('SILVER RIVER FORENSIC MAP · UPSTREAM TO TOWN INTAKE', 12, 17);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = clean ? '#86efac' : '#4ade80';
+      ctx.fillText(clean ? '✓ WATER RESTORED' : '⚠ TOXIC PLUME ACTIVE', W - 12, 17);
+
+      // Far wooded hills
+      ctx.fillStyle = '#0b1420';
+      ctx.beginPath();
+      ctx.moveTo(0, 118);
+      ctx.quadraticCurveTo(140, 74, 290, 112);
+      ctx.quadraticCurveTo(440, 78, W, 115);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // River channel (bending from right Dye Works upstream toward left Town Intake? Wait: let's flow Left -> Right cleanly so Upstream = West, Intake = East)
+      ctx.fillStyle = clean ? '#0369a1' : '#164e63';
+      ctx.beginPath();
+      ctx.moveTo(0, 140);
+      ctx.bezierCurveTo(180, 118, 360, 168, W, 146);
+      ctx.lineTo(W, 208);
+      ctx.bezierCurveTo(360, 226, 180, 178, 0, 198);
+      ctx.closePath();
+      ctx.fill();
+
+      // Toxic green plume (from right? Or flowing downstream West->East from Dye Works at x=504 toward Town Intake? Wait: let's flow RIGHT -> LEFT or LEFT -> RIGHT! Put Town Intake on LEFT or RIGHT cleanly: let's put upstream suspects 1..5 left->right and flow downstream toward RIGHT Town Water Intake, with Dye Works at x=504 discharging past Intake on right, OR flow left-to-right from Ch1 Farm to Ch6 Town Intake at x=540!)
+      // Animated current ripples & plume
+      if (!clean) {
+        const pulse = 0.35 + Math.sin(t * 2.5) * 0.12;
+        const grad = ctx.createLinearGradient(440, 0, W, 0);
+        grad.addColorStop(0, `rgba(34, 197, 94, ${pulse + 0.15})`);
+        grad.addColorStop(1, `rgba(34, 197, 94, ${pulse * 0.85})`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(395, 145);
+        ctx.bezierCurveTo(455, 160, 520, 152, W, 148);
+        ctx.lineTo(W, 205);
+        ctx.bezierCurveTo(520, 208, 455, 212, 395, 194);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          const rx = ((t * 50 + i * 145) % (W + 40)) - 20;
+          ctx.beginPath();
+          ctx.moveTo(rx, 165 + (i % 2) * 14);
+          ctx.lineTo(rx + 28, 165 + (i % 2) * 14);
+          ctx.stroke();
+        }
+      }
+
+      // Downstream Water Treatment / Town Intake sign on right bank
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = clean ? '#22c55e' : '#06b6d4';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(452, 216, 118, 36, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Ch 6–7 · Town Intake', 511, 232);
+      ctx.fillStyle = clean ? '#86efac' : '#f87171';
+      ctx.font = 'bold 9.5px system-ui, sans-serif';
+      ctx.fillText(clean ? 'CLEAN (<1 ppm)' : 'CONTAMINATED', 511, 245);
+
+      // 5 Upstream Suspect Facilities along the north bank
+      SITES.forEach(s => {
+        const isCleared = !!state.cleared[s.id];
+        const isCulprit = s.id === 'dyeworks' && state.convicted;
+        const borderCol = isCulprit ? '#ef4444' : isCleared ? '#06b6d4' : '#f59e0b';
+
+        // Outfall pipe
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y + 22);
+        ctx.lineTo(s.x, s.pipeY + 42);
+        ctx.stroke();
+
+        // Building silhouette
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(s.x - 44, s.y - 16, 88, 40, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 9.8px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(s.label, s.x, s.y + 1);
+
+        // Stamp pill
+        const pillText = isCulprit ? 'CULPRIT' : isCleared ? 'CLEARED' : 'TEST LAB';
+        ctx.fillStyle = isCulprit ? '#7f1d1d' : isCleared ? '#0e7490' : '#451a03';
+        ctx.beginPath();
+        ctx.roundRect(s.x - 27, s.y + 7, 54, 14, 4);
+        ctx.fill();
+        ctx.fillStyle = isCulprit ? '#fecaca' : isCleared ? '#cffafe' : '#fde68a';
+        ctx.font = 'bold 8.5px system-ui, sans-serif';
+        ctx.fillText(pillText, s.x, s.y + 17);
+      });
+
+      // Rain streaks (subdued when water restored!)
+      ctx.strokeStyle = clean ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.2;
+      drops.forEach(d => {
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - 4, d.y + 11);
+        ctx.stroke();
+      });
+    }
+
+    function loop(now) {
+      t = (now || 0) / 1000;
+      drops.forEach(d => {
+        d.y += d.spd * 0.016;
+        d.x -= 24 * 0.016;
+        if (d.y > H) { d.y = 28; d.x = Math.random() * W; }
+        if (d.x < 0) d.x += W;
+      });
+      draw();
+      raf = requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('click', e => {
+      const r = canvas.getBoundingClientRect();
+      const mx = ((e.clientX - r.left) / r.width) * W;
+      const my = ((e.clientY - r.top) / r.height) * H;
+      for (const s of SITES) {
+        if (Math.abs(mx - s.x) <= 42 && Math.abs(my - s.y) <= 28) {
+          onSiteClick(s.ch);
+          return;
+        }
+      }
+      if (mx >= 450 && my >= 210) onSiteClick(6);
+    });
+
+    draw();
+    raf = requestAnimationFrame(loop);
+
+    return {
+      setState(next) { state = { ...state, ...next }; draw(); },
+      destroy() { if (raf) cancelAnimationFrame(raf); }
+    };
+  }
+
+  RIV.riverMap = { create };
+})(window);
+
+(function () {
+  const { art, riverMap } = window.RIV;
+  const portraits = [
+    { key: 'investigator', title: 'Investigator (You)', sub: 'Forensic Trainee', svg: art.portraitSVG('investigator') },
+    { key: 'vance', title: 'Dr. Elena Vance', sub: 'Lead Chemist (Mentor)', svg: art.portraitSVG('vance', 'teach') },
+    ...art.SUSPECTS.map(s => ({ key: s.id, title: s.name, sub: s.owner, svg: art.portraitSVG(s.id) }))
+  ];
+  document.getElementById('msPortraits').innerHTML = portraits.map(p => `
+    <div class="ms-tile">
+      <div style="width:76px;height:76px;border-radius:10px;overflow:hidden;border:2px solid #0f172a">${p.svg}</div>
+      <strong style="font-size:.9rem">${p.title}</strong>
+      <span style="font-size:.8rem;color:var(--muted)">${p.sub}</span>
+    </div>`).join('');
+
+  const mapCtrl = riverMap.create(document.getElementById('msRiverCanvas'), {
+    cleared: { farm: true, construction: true }
+  });
+  document.getElementById('msRiverToxBtn').addEventListener('click', () => mapCtrl.setState({ cleared: { farm: true }, convicted: false, restored: false }));
+  document.getElementById('msRiverCleanBtn').addEventListener('click', () => mapCtrl.setState({ cleared: { farm: true, construction: true, laundry: true, recycler: true }, convicted: true, restored: true }));
+
+  const pv = window.WAB.particles.create(document.getElementById('msPartCanvas'), {
+    substance: 'river_mixture', theme: 'forensic-cyan', beamOn: true
+  });
+  document.querySelectorAll('[data-psub]').forEach(b => b.addEventListener('click', () => {
+    pv.setSubstance(b.dataset.psub);
+    pv.setBeam(b.dataset.psub === 'colloid_tyndall');
+  }));
+
+  const caps = [
+    'Panel 1: Midnight toxic discharge flows into rainy Silver River.',
+    'Panel 2: Dawn Gazette breaks the story after trout die near intake.',
+    'Panel 3: Dr. Elena Vance briefs your forensic team at HQ.',
+    'Panel 4: Suspect dossier lists all 5 upstream businesses.'
+  ];
+  document.getElementById('msComicStrip').innerHTML = [0, 1, 2, 3].map(i => `
+    <div class="comic-panel">
+      ${art.comicPanelSVG(i)}
+      <div class="comic-cap">${caps[i]}</div>
+    </div>`).join('');
+
+  document.getElementById('msThemeBtn').addEventListener('click', () => {
+    const htmlEl = document.documentElement;
+    const isNoir = htmlEl.getAttribute('data-theme') === 'noir';
+    htmlEl.setAttribute('data-theme', isNoir ? 'light' : 'noir');
+    document.getElementById('msThemeBtn').textContent = isNoir ? '🌧️ Midnight Noir Mode' : '☀️ Daylight Lab Mode';
+  });
+})();
+</script>
+</body>
+</html>

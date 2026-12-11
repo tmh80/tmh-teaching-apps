@@ -67,7 +67,7 @@
         ? 'Highest band: Mastering (extra challenge)'
         : 'Highest band: ' + lv.capG6Band;
     }
-    return 'Highest MYP level: ' + lv.capMYPLabel;
+    return 'Highest level: ' + lv.capMYPLabel;
   }
 
   function applyCap(levelId, rawMYPLevel) {
