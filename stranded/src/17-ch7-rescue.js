@@ -81,9 +81,15 @@
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Classmate Maya:</strong> “Sam just spotted a coastguard rescue boat near the reef! Let's check off all 4 survival chemistry stations with our class before firing our final cliffside signal beacon!”
+            <strong>Maya & Leo:</strong> “Sam spotted a coastguard rescue boat near the reef! Review <strong>Leo's whole-unit summary</strong> first, then check off our 4 rescue prep stations together.”
           </div>
+          <div id="c7LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(7, ['particle theory', 'physical change', 'chemical change', 'reversible', 'irreversible'])}
+
+          <div class="part-divider">
+            <span>Part 2 · Apply What You Learned: Prep 4 Survival Stations</span>
+            <span style="font-size:.82rem;font-weight:600;color:var(--muted)">Completed ${Object.keys(st.doneStations).filter(k => st.doneStations[k]).length} of 4</span>
+          </div>
 
           <div class="wood-panel">
             <div class="wood-head">
@@ -139,6 +145,8 @@
               <span>✓ All 4 rescue stations prepped! Next: read the Final Logbook and write your Open CER.</span>
               <button type="button" class="btn primary mini" id="c7ToAct">Next: Logbook & CER →</button>
             </div>` : ''}`;
+
+        STR.teach && STR.teach.ch7Recap(host.querySelector('#c7LeoLesson'), store);
 
         if (engine) engine.destroy();
         engine = WAB.particles.create(host.querySelector('#c7Canvas'), {
@@ -273,26 +281,33 @@
               <span>${STR.sprites.imgHTML('signal_beacon', 'Signal Beacon', 2)}</span>
             </div>
             <div class="wood-body">
+              <div class="bp-box" id="c7BuildBlueprint">${STR.blueprints ? STR.blueprints.render('ch7_beacon', st) : ''}</div>
               <div style="display:grid;gap:10px;margin:10px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Beacon Platform:</strong>
                   <select id="c7bBase" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose platform --</option>
                     <option value="stone_cliff" ${st.base === 'stone_cliff' ? 'selected' : ''}>Stacked flat stones high on the north-east cliff</option>
-                    <option value="wet_tide" ${st.base === 'wet_tide' ? 'selected' : ''}>Low beach sand where high tide waves splash</option>
+                    <option value="wet_tide" ${st.base === 'wet_tide' ? 'selected' : ''}>Low beach sand near high-tide waves</option>
+                    <option value="plastic_crate" ${st.base === 'plastic_crate' ? 'selected' : ''}>Hollow plastic storage crate from the ferry</option>
+                    <option value="bamboo_raft" ${st.base === 'bamboo_raft' ? 'selected' : ''}>Floating bamboo poles tied at the shoreline</option>
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Fuel & Oxygen Setup:</strong>
                   <select id="c7bFuel" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose fuel --</option>
-                    <option value="dry_vented" ${st.fuel === 'dry_vented' ? 'selected' : ''}>Crisscrossed dry logs with open gaps for oxygen flow</option>
-                    <option value="buried_logs" ${st.fuel === 'buried_logs' ? 'selected' : ''}>Damp driftwood covered tightly with wet sand</option>
+                    <option value="dry_vented" ${st.fuel === 'dry_vented' ? 'selected' : ''}>Crisscrossed dry logs with open gaps for airflow</option>
+                    <option value="buried_logs" ${st.fuel === 'buried_logs' ? 'selected' : ''}>Damp driftwood covered tightly under wet sand</option>
+                    <option value="green_alone" ${st.fuel === 'green_alone' ? 'selected' : ''}>Fresh green leaves piled alone with zero dry kindling</option>
+                    <option value="brine_soaked" ${st.fuel === 'brine_soaked' ? 'selected' : ''}>Driftwood soaked cold inside salty brine</option>
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. High-Visibility Signal Topper:</strong>
                   <select id="c7bSmoke" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose topper --</option>
-                    <option value="green_leaves" ${st.smoke === 'green_leaves' ? 'selected' : ''}>Fresh green palm leaves on top of hot flames (thick visible smoke + steam)</option>
-                    <option value="salt_sand" ${st.smoke === 'salt_sand' ? 'selected' : ''}>Heavy bucket of wet ocean sand dumped straight over the embers</option>
+                    <option value="green_leaves" ${st.smoke === 'green_leaves' ? 'selected' : ''}>Fresh green palm leaves laid onto hot flames</option>
+                    <option value="salt_sand" ${st.smoke === 'salt_sand' ? 'selected' : ''}>Heavy buckets of wet beach sand poured over embers</option>
+                    <option value="seawater_pour" ${st.smoke === 'seawater_pour' ? 'selected' : ''}>Ten litres of cold seawater dumped over the logs</option>
+                    <option value="iron_lid" ${st.smoke === 'iron_lid' ? 'selected' : ''}>Heavy solid cooking lid sealed airtight on top</option>
                   </select>
                 </label>
               </div>
@@ -392,10 +407,10 @@
         prompt: '<strong>Who is right?</strong> Maya, Leo, and Sam review particle theory before boarding the rescue boat.',
         voices: [
           { name: 'Maya', say: 'Heating water to steam melts the individual water particles so each one grows larger.' },
-          { name: 'Leo', say: 'Every water particle stays the same size; heating makes them move faster and spread far apart.' },
+          { name: 'Zoe', say: 'Every water particle stays the same size; heating makes them move faster and spread far apart.' },
           { name: 'Sam', say: 'Heating water to 100 °C is a chemical reaction that splits water into black ash.' }
         ],
-        answers: ['Maya is right', 'Leo is right', 'Sam is right'],
+        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
           'Heating water at camp turns clear droplets into solid black driftwood ash',
@@ -404,7 +419,7 @@
           'Individual particles themselves swell larger when heated from liquid into gas'
         ],
         reasonIdx: 1,
-        model: 'Leo is right because physical state changes only change particle speed and spacing without altering the particles themselves.',
+        model: 'Zoe is right because physical state changes only change particle speed and spacing without altering the particles themselves.',
         feedback: 'Particles never melt, swell, or vanish during physical changes.'
       },
       {

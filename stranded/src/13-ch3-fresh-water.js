@@ -28,17 +28,30 @@
         predictLocked: false,
         testedSea: false,
         testedWax: false,
+        logged: {},
         obs: { mass: '', pure: '', wax: '' },
         obsChecked: false,
         keyGap: '',
         keyLocked: false
       });
+      if (!st.logged) st.logged = {};
       let sub = 'seawater';
       let temp = 24;
       let condenser = true;
+      let obsErr = '';
       let engine = null;
 
       function save() { store.set('ch3.learn', st); }
+
+      function autoRecord(info) {
+        const lk = `${info.substance}_${info.description.phase}`;
+        if (!st.logged[lk]) {
+          st.logged[lk] = true;
+          save();
+          const spCur = WAB.particles.SUBSTANCES[info.substance];
+          api.recordRun(`Ch 3 ${spCur.name} (${info.temp} °C)`, info.description.note, [`Temp: ${info.temp} °C`, info.substance === 'seawater' ? `Fresh drops: ${info.freshDrops}` : info.description.phase]);
+        }
+      }
 
       function draw() {
         const done = st.predictLocked && st.testedSea && st.testedWax && st.obsChecked && st.keyLocked;
@@ -48,9 +61,15 @@
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Classmate Maya:</strong> “Our class cannot drink salty seawater! While Leo sets up the camp balance, let's test whether dissolved salt really disappears, then warm seawater under a cool lid and melt scrap candle wax into a mould.”
+            <strong>Maya & Leo:</strong> “We cannot drink salty seawater! First let's check <strong>Leo's notebook</strong> on where dissolved salt goes and how a solar still works—then test seawater and wax on the camp bench.”
           </div>
+          <div id="c3LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(3, ['dissolve', 'solute', 'solvent', 'evaporate', 'condense'])}
+
+          <div class="part-divider">
+            <span>Part 2 · Apply What You Learned: Predict, Test & Record</span>
+            <span style="font-size:.82rem;font-weight:600;color:var(--muted)">Seawater ${st.testedSea ? '✓' : '○'} · Wax ${st.testedWax ? '✓' : '○'}</span>
+          </div>
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -95,10 +114,10 @@
                     </div>
                   </label>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-                    <button type="button" class="btn primary mini" id="c3RunBtn">▶ Run & Save to Journal</button>
                     <button type="button" class="btn mini" id="c3ResetBtn">↻ Reset</button>
                   </div>
                   <div class="q-fb info" id="c3Note">Adjust temperature and watch particles!</div>
+                  <div class="auto-log-note">✓ Tests auto-save to your Journal as you explore Seawater & Wax.</div>
                 </div>
                 <div>
                   <canvas id="c3Canvas" class="bench-canvas" width="440" height="280"></canvas>
@@ -110,7 +129,7 @@
           <div class="sh-card ${st.obsChecked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
               <strong>Step 3 · Record your observations</strong>
-              <span class="sh-pill ${st.obsChecked ? 'done' : 'todo'}">${st.obsChecked ? '✓ Done' : 'Fill all 3'}</span>
+              <span class="sh-pill ${st.obsChecked ? 'done' : 'todo'}">${st.obsChecked ? '✓ Checked' : 'Fill all 3'}</span>
             </div>
             <div style="display:grid;gap:8px">
               <label>1. What did the balance show for 100 g water + 12 g dissolved salt (in g)?
@@ -123,12 +142,14 @@
                 <input type="text" data-c3obs="wax" value="${esc(st.obs.wax)}" placeholder="Describe how to reshape the wax using a physical change..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
-            <button type="button" class="btn primary mini" id="c3ObsBtn" style="margin-top:10px">Check observations</button>
+            <button type="button" class="btn primary mini" id="c3ObsBtn" style="margin-top:10px" ${st.obsChecked ? 'disabled' : ''}>${st.obsChecked ? '✓ Observations Checked & Saved' : 'Check observations'}</button>
+            ${obsErr ? `<div class="q-fb bad" style="margin-top:8px">${esc(obsErr)}</div>` : ''}
+            ${st.obsChecked ? `<div class="q-fb good" style="margin-top:8px">✓ Great notes! Dissolved salt keeps its mass (112 g), pure water evaporates and condenses cleanly, and wax melts and refreezes reversibly.</div>` : ''}
           </div>
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> Dissolving spreads solute particles evenly through a solvent without losing mass. Heating makes water <input type="text" id="c3KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> into gas, leaving salt behind, before cooling condenses pure fresh water droplets.</div>
-            <div style="margin-top:4px;font-size:.86rem;color:var(--muted)">Need a hint? Check the word bank inside <strong>🔑 Key Words to Know</strong> at the top of Learn.</div>
+            <div style="margin-top:4px;font-size:.86rem;color:var(--muted)">Need a hint? Check the word bank inside <strong>🔑 Key Words to Know</strong> above.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c3KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Water evaporates as gas and condenses back to pure liquid.</div>`}
           </div>
 
@@ -138,18 +159,22 @@
               <button type="button" class="btn primary mini" id="c3ToAct">Next: Survival Manual →</button>
             </div>` : ''}`;
 
+        STR.teach && STR.teach.ch3Dissolving(host.querySelector('#c3LeoLesson'), store);
+
         if (engine) engine.destroy();
         engine = WAB.particles.create(host.querySelector('#c3Canvas'), {
           substance: sub, temp, condenser, theme: 'bench',
           onChange: info => {
             const n = host.querySelector('#c3Note');
             if (n && info.description) n.textContent = `${info.description.phase} — ${info.description.note}`;
+            autoRecord(info);
           }
         });
         api.onCleanup && api.onCleanup(() => engine && engine.destroy());
         const initInfo = engine.getState();
         host.querySelector('#c3Note').textContent = `${initInfo.description.phase} — ${initInfo.description.note}`;
         if (sub === 'seawater') st.testedSea = true; else st.testedWax = true;
+        autoRecord(initInfo);
         save();
 
         host.querySelectorAll('[data-c3p]').forEach(b => b.addEventListener('click', () => { st.predict = Number(b.dataset.c3p); save(); draw(); }));
@@ -174,17 +199,18 @@
           temp = clamp(Number(nEl.value) || 0, sp.minTemp, sp.maxTemp);
           nEl.value = temp; rEl.value = temp; engine.setTemp(temp);
         });
-        host.querySelector('#c3RunBtn')?.addEventListener('click', () => {
-          for (let i = 0; i < 45; i++) engine.step(0.04);
-          const info = engine.getState();
-          api.recordRun(`Ch 3 ${sp.name} (${info.temp} °C)`, info.description.note, [`Temp: ${info.temp} °C`, sub === 'seawater' ? `Fresh drops: ${info.freshDrops}` : info.description.phase]);
-          toast('Run recorded in Journal!', 'good');
-        });
         host.querySelector('#c3ResetBtn')?.addEventListener('click', () => { engine.reset(); });
-        host.querySelectorAll('[data-c3obs]').forEach(inp => inp.addEventListener('input', () => { st.obs[inp.dataset.c3obs] = inp.value; save(); }));
+        host.querySelectorAll('[data-c3obs]').forEach(inp => inp.addEventListener('input', () => {
+          obsErr = '';
+          st.obsChecked = false;
+          st.obs[inp.dataset.c3obs] = inp.value; save();
+        }));
         host.querySelector('#c3ObsBtn')?.addEventListener('click', () => {
           const m = st.obs.mass.toLowerCase(), p = st.obs.pure.toLowerCase(), w = st.obs.wax.toLowerCase();
-          if (!m.trim() || !p.trim() || !w.trim()) { toast('Type all three observations first.'); return; }
+          if (!m.trim() || !p.trim() || !w.trim()) {
+            obsErr = 'Type all three observations first.';
+            toast(obsErr, 'bad'); draw(); return;
+          }
           const mOk = m.includes('112');
           const pOk = p.includes('water') || p.includes('vapour') || p.includes('vapor') || p.includes('steam') || p.includes('h2o');
           const wOk = w.includes('melt') || w.includes('cool') || w.includes('mould') || w.includes('mold') || w.includes('heat') || w.includes('warm') || w.includes('pour') || w.includes('liquid') || w.includes('solid');
@@ -192,13 +218,19 @@
           if (!mOk) missed.push('Mass');
           if (!pOk) missed.push('Fresh drops');
           if (!wOk) missed.push('Wax');
-          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Test it on the Still Bench above!`, 'bad'); return; }
-          st.obsChecked = true; save(); draw();
+          if (missed.length) {
+            obsErr = `Re-check your observation for: ${missed.join(', ')}. Test it on the Still Bench above!`;
+            toast(obsErr, 'bad'); draw(); return;
+          }
+          obsErr = '';
+          st.obsChecked = true; save();
+          toast('Observations checked and saved!', 'good');
+          draw();
         });
         host.querySelector('#c3KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c3KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['evaporate', 'evaporates', 'turn into gas', 'boil'])) {
-            toast('Not quite — what is the name for liquid turning into gas at the surface? Check the Glossary if stuck!', 'bad'); return;
+            toast('Not quite — what is the name for liquid turning into gas at the surface? Check Key Words or Glossary!', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });
@@ -321,26 +353,33 @@
               <span>${STR.sprites.imgHTML('solar_still', 'Solar Still', 2)}</span>
             </div>
             <div class="wood-body">
+              <div class="bp-box" id="c3BuildBlueprint">${STR.blueprints ? STR.blueprints.render('ch3_still', st) : ''}</div>
               <div style="display:grid;gap:10px;margin:10px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Seawater & Salt Pan Base:</strong>
                   <select id="c3bBase" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose pit liner --</option>
-                    <option value="dark_lined" ${st.base === 'dark_lined' ? 'selected' : ''}>Waterproof dark rock tray (absorbs sunlight, keeps seawater from soaking away)</option>
-                    <option value="open_sand" ${st.base === 'open_sand' ? 'selected' : ''}>Bare dry sand pit (water drains into the ground immediately)</option>
+                    <option value="dark_lined" ${st.base === 'dark_lined' ? 'selected' : ''}>Dark waterproof rock liner basin</option>
+                    <option value="open_sand" ${st.base === 'open_sand' ? 'selected' : ''}>Bare dry beach sand hollow</option>
+                    <option value="pebbles" ${st.base === 'pebbles' ? 'selected' : ''}>Loose gravel and broken coral pebbles</option>
+                    <option value="driftwood_slats" ${st.base === 'driftwood_slats' ? 'selected' : ''}>Unsealed slotted driftwood planks</option>
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Condensing Top Cover:</strong>
                   <select id="c3bCover" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose cover --</option>
-                    <option value="clear_pebble" ${st.cover === 'clear_pebble' ? 'selected' : ''}>Clear plastic sheet tilted with a centre pebble (lets sun in, guides drips to cup)</option>
-                    <option value="thick_wood" ${st.cover === 'thick_wood' ? 'selected' : ''}>Flat wooden plank with holes (blocks sunlight, vapour escapes)</option>
+                    <option value="clear_pebble" ${st.cover === 'clear_pebble' ? 'selected' : ''}>Clear plastic sheet tilted with a small centre pebble</option>
+                    <option value="thick_wood" ${st.cover === 'thick_wood' ? 'selected' : ''}>Solid flat wooden plank lid</option>
+                    <option value="opaque_tarp" ${st.cover === 'opaque_tarp' ? 'selected' : ''}>Thick black canvas tarp stretched flat</option>
+                    <option value="mesh_net" ${st.cover === 'mesh_net' ? 'selected' : ''}>Open woven fishing net</option>
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. Recycling Washed-Up Wax Scraps:</strong>
                   <select id="c3bWax" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose method --</option>
-                    <option value="melt_mould" ${st.wax === 'melt_mould' ? 'selected' : ''}>Melt gently at 60 °C, pour into hollow mould, and cool to solidify</option>
-                    <option value="burn_wax" ${st.wax === 'burn_wax' ? 'selected' : ''}>Burn at 250 °C in open fire until only smoke remains</option>
+                    <option value="melt_mould" ${st.wax === 'melt_mould' ? 'selected' : ''}>Warm gently at 60 °C to melt, pour into hollow mould, and cool</option>
+                    <option value="burn_wax" ${st.wax === 'burn_wax' ? 'selected' : ''}>Burn over an open campfire at 250 °C</option>
+                    <option value="cold_crush" ${st.wax === 'cold_crush' ? 'selected' : ''}>Hammer cold solid chips inside a wooden bowl without heat</option>
+                    <option value="saltwater_soak" ${st.wax === 'saltwater_soak' ? 'selected' : ''}>Soak wax chips overnight in cold ocean water</option>
                   </select>
                 </label>
               </div>
@@ -404,10 +443,10 @@
         prompt: '<strong>Who is right?</strong> Leo dissolves 15 g of salt into 150 g of water until the solution looks completely clear.',
         voices: [
           { name: 'Maya', say: 'The cup still weighs 165 g because the salt particles spread out between water particles.' },
-          { name: 'Leo', say: 'The cup weighs 150 g because the salt vanished when it became invisible.' },
+          { name: 'Zoe', say: 'The cup weighs 150 g because the salt vanished when it became invisible.' },
           { name: 'Sam', say: 'The cup weighs 135 g because dissolving destroys solid particles.' }
         ],
-        answers: ['Maya is right', 'Leo is right', 'Sam is right'],
+        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
         answerIdx: 0,
         reasons: [
           'Dissolving spreads solute particles evenly without destroying their mass',
@@ -427,7 +466,7 @@
         prompt: 'Islanders melt washed-up plastic bottle caps in a metal container and pour them into a boat-plug mould. Why does this recycling method work?',
         options: [
           'Melting is a physical change, so cooling turns the liquid back into solid plastic.',
-          'Heating plastic inside a pan destroys plastic particles and grows wooden chips.',
+          'Heating plastic permanently breaks it into salty brine that dries into rock.',
           'Warming plastic makes it evaporate and condense cleanly inside a fresh-water still.',
           'Cooling any melted or burned material inside a tight mould brings back solid plastic.'
         ],

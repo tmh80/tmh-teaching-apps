@@ -92,6 +92,7 @@
         keyLocked: false
       });
       let spoons = 2;
+      let tblErr = '';
       let engine = null;
 
       function save() { store.set('ch5.learn', st); }
@@ -104,9 +105,15 @@
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Classmate Maya:</strong> “Sam found baking soda from the ferry pantry! When we squeezed sour lime juice onto it at 24 °C, it fizzed immediately — even without fire. Let's measure how much dough rises for the class!”
+            <strong>Maya & Leo:</strong> “Sam found baking soda from the ferry pantry! Before baking, let <strong>Leo</strong> explain why lime juice fizzes at room temperature and how fair-test variables work—then measure all 4 dough batches!”
           </div>
+          <div id="c5LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(5, ['chemical reaction', 'carbon dioxide', 'independent variable', 'dependent variable', 'control variable'])}
+
+          <div class="part-divider">
+            <span>Part 2 · Apply What You Learned: Predict, Bake & Measure</span>
+            <span style="font-size:.82rem;font-weight:600;color:var(--muted)">Batches ${[0, 1, 2, 3].filter(k => st.mixed[k]).length} of 4</span>
+          </div>
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -116,7 +123,7 @@
             <p>Why do bubbles appear inside cold dough (24 °C) when baking soda meets sour lime juice?</p>
             <div class="q-opts">
               ${[
-                'Tiny sea salt crystals trapped in the spoon expand into chocolate blocks.',
+                'Solid baking soda melts into liquid water droplets at 24 °C.',
                 'Baking soda and lime acid react chemically to produce a new gas (carbon dioxide).',
                 'The cool 24 °C lime juice is secretly reaching its 100 °C boiling point.',
                 'Dry air pockets trapped inside the flour simply float out whenever liquids wet the bowl.'
@@ -144,6 +151,7 @@
                   <div id="c5RulerHost">${st.mixed[spoons] ? zoomedRulerSVG(DOUGH_HEIGHTS[spoons]) : '<p style="color:var(--muted);padding:36px 12px;border:1.5px dashed var(--line);border-radius:10px">Press <strong>Mix & Bake Loaf</strong> to measure this batch on the ruler.</p>'}</div>
                 </div>
               </div>
+              <div class="auto-log-note">✓ Each baked batch auto-saves to your Journal.</div>
             </div>
           </div>
 
@@ -165,12 +173,14 @@
                 </tbody>
               </table>
             </div>
-            <button type="button" class="btn primary mini" id="c5TblCheck">Check my measurements</button>
+            <button type="button" class="btn primary mini" id="c5TblCheck" ${st.tableChecked ? 'disabled' : ''}>${st.tableChecked ? '✓ Measurements Checked & Saved' : 'Check my measurements'}</button>
+            ${tblErr ? `<div class="q-fb bad" style="margin-top:8px">${esc(tblErr)}</div>` : ''}
+            ${st.tableChecked ? `<div class="q-fb good" style="margin-top:8px">✓ Measurements verified! More baking soda released more carbon dioxide gas, lifting the bread higher.</div>` : ''}
           </div>
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> When baking soda reacts with acid in lime juice, particles rearrange to produce <input type="text" id="c5KeyInp" value="${esc(st.keyGap)}" placeholder="type gas name..." style="width:155px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> gas bubbles, making an irreversible chemical change that lifts the bread.</div>
-            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page if you need the exact words or spelling.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> above if you need the exact words or spelling.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c5KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! <strong>Carbon dioxide (CO₂)</strong> gas makes the bread rise.</div>`}
           </div>
 
@@ -179,6 +189,8 @@
               <span>✓ Chapter 5 Learn complete! Next: tag the fair-test variables and write your CER.</span>
               <button type="button" class="btn primary mini" id="c5ToAct">Next: Variables & CER →</button>
             </div>` : ''}`;
+
+        STR.teach && STR.teach.ch5FizzVars(host.querySelector('#c5LeoLesson'), store);
 
         if (engine) engine.destroy();
         engine = WAB.particles.create(host.querySelector('#c5Canvas'), {
@@ -205,23 +217,33 @@
           draw();
         });
         host.querySelectorAll('[data-c5r]').forEach(inp => inp.addEventListener('input', () => {
+          tblErr = '';
+          st.tableChecked = false;
           st.readings[Number(inp.dataset.c5r)] = inp.value; save();
         }));
         host.querySelector('#c5TblCheck')?.addEventListener('click', () => {
-          if (!allMixed) { toast('Mix all 4 batches (0, 1, 2, 3 spoons) first.'); return; }
+          if (!allMixed) {
+            tblErr = 'Mix all 4 batches (0, 1, 2, 3 spoons) first.';
+            toast(tblErr, 'bad'); draw(); return;
+          }
           for (const n of [0, 1, 2, 3]) {
             const v = parseNum(st.readings[n]);
             if (isNaN(v) || !near(v, DOUGH_HEIGHTS[n], 0.25)) {
-              toast(`Look closely at the red line for ${n} spoon(s) on the cm ruler and type that number.`, 'bad');
+              tblErr = `Look closely at the red line for ${n} spoon(s) on the cm ruler and type that number.`;
+              toast(tblErr, 'bad');
+              draw();
               return;
             }
           }
-          st.tableChecked = true; save(); draw();
+          tblErr = '';
+          st.tableChecked = true; save();
+          toast('Measurements checked and saved!', 'good');
+          draw();
         });
         host.querySelector('#c5KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c5KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['carbon dioxide', 'co2'])) {
-            toast('Not quite — check your Step 2 bench note or Glossary for the name of the gas released!', 'bad'); return;
+            toast('Not quite — check Leo\'s guide or Key Words for the name of the gas released!', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });
@@ -285,26 +307,33 @@
               <span>${STR.sprites.imgHTML('clay_oven', 'Clay Oven', 2)}</span>
             </div>
             <div class="wood-body">
+              <div class="bp-box" id="c5BuildBlueprint">${STR.blueprints ? STR.blueprints.render('ch5_oven', st) : ''}</div>
               <div style="display:grid;gap:10px;margin:10px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Dome Material:</strong>
                   <select id="c5bWall" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose wall material --</option>
-                    <option value="clay_sand" ${st.wall === 'clay_sand' ? 'selected' : ''}>Wet riverbank clay mixed with sand (shapes smoothly, hardens in fire)</option>
-                    <option value="dry_sand" ${st.wall === 'dry_sand' ? 'selected' : ''}>Loose dry beach sand (crumbles apart with no binding)</option>
+                    <option value="clay_sand" ${st.wall === 'clay_sand' ? 'selected' : ''}>Wet riverbank clay mixed evenly with fine sand</option>
+                    <option value="dry_sand" ${st.wall === 'dry_sand' ? 'selected' : ''}>Pure loose dry beach sand</option>
+                    <option value="palm_twigs" ${st.wall === 'palm_twigs' ? 'selected' : ''}>Woven green palm leaves over thin twigs</option>
+                    <option value="salt_blocks" ${st.wall === 'salt_blocks' ? 'selected' : ''}>Loose dry sea salt crystals packed in a pile</option>
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Airflow Design:</strong>
                   <select id="c5bVent" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose airflow --</option>
-                    <option value="chimney" ${st.vent === 'chimney' ? 'selected' : ''}>Top chimney hole + front door (fresh oxygen keeps fire burning)</option>
-                    <option value="sealed" ${st.vent === 'sealed' ? 'selected' : ''}>Completely sealed dome (blocks oxygen so fire goes out)</option>
+                    <option value="chimney" ${st.vent === 'chimney' ? 'selected' : ''}>Top chimney vent hole plus small front door opening</option>
+                    <option value="sealed" ${st.vent === 'sealed' ? 'selected' : ''}>Completely closed airtight clay dome</option>
+                    <option value="flat_pit" ${st.vent === 'flat_pit' ? 'selected' : ''}>Open shallow dish with no dome roof</option>
+                    <option value="tide_line" ${st.vent === 'tide_line' ? 'selected' : ''}>Floor dug below the wet high-tide line</option>
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. Hardening (Firing) the Clay Dome:</strong>
                   <select id="c5bFire" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose hardening step --</option>
-                    <option value="fire_hard" ${st.fire === 'fire_hard' ? 'selected' : ''}>Bake dome hot so clay changes irreversibly into waterproof brick, then bake dough</option>
-                    <option value="stay_mud" ${st.fire === 'stay_mud' ? 'selected' : ''}>Bake bread inside wet unbaked mud so steam turns walls to soup</option>
+                    <option value="fire_hard" ${st.fire === 'fire_hard' ? 'selected' : ''}>Fire the dome hot first so clay hardens into waterproof brick, then bake dough</option>
+                    <option value="stay_mud" ${st.fire === 'stay_mud' ? 'selected' : ''}>Bake bread straight inside wet unfired mud walls</option>
+                    <option value="soak_water" ${st.fire === 'soak_water' ? 'selected' : ''}>Splash ocean water repeatedly over warm clay before baking</option>
+                    <option value="wax_coat" ${st.fire === 'wax_coat' ? 'selected' : ''}>Coat the inside walls heavily with candle wax</option>
                   </select>
                 </label>
               </div>
@@ -368,10 +397,10 @@
         prompt: '<strong>Who is right?</strong> At 24 °C (cool room temperature), Maya pours lime juice onto baking soda and lots of bubbles rush upward.',
         voices: [
           { name: 'Maya', say: 'Any time you see bubbles in a cup, the liquid must be boiling at 100 °C.' },
-          { name: 'Leo', say: 'Those bubbles are carbon dioxide gas formed by a chemical reaction, not boiling.' },
+          { name: 'Zoe', say: 'Those bubbles are carbon dioxide gas formed by a chemical reaction, not boiling.' },
           { name: 'Sam', say: 'Solid baking soda simply melted into clear liquid droplets.' }
         ],
-        answers: ['Maya is right', 'Leo is right', 'Sam is right'],
+        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
           'Cold lime juice always freezes solid powder into sweet white sugar crystals',
@@ -380,7 +409,7 @@
           'Adding wet lime juice simply pushes trapped air pockets out from inside dry baking soda'
         ],
         reasonIdx: 1,
-        model: 'Leo is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.',
+        model: 'Zoe is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.',
         feedback: 'Boiling requires reaching a liquid\'s boiling point (100 °C for water), whereas acid + baking soda produces CO₂ gas chemically at cool temperatures.'
       },
       {

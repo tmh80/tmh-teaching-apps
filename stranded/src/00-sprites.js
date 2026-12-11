@@ -106,6 +106,24 @@
       '....kDD..DDk....',
       '................'
     ],
+    leo_teach: [
+      '.....HHHHHH.....',
+      '....hHHHHHHh....',
+      '....hssssssk....',
+      '...ksskkkkssk...',
+      '...kskckkcksk...',
+      '...kssssssssk...',
+      '....ksskkssk....',
+      '....kssssssk....',
+      '...kggggggggk...',
+      '..ksgGGGGGGgpp..',
+      '..kkgGGGGGGkpk..',
+      '....kddddddk....',
+      '....kddkkddk....',
+      '....kdd..ddk....',
+      '....kDD..DDk....',
+      '................'
+    ],
     bottle: [
       '.......kk.......',
       '......kddk......',

@@ -104,7 +104,7 @@
       {
         title: '4 · Your Class Survival Mission',
         badge: 'Teamwork + Chemistry',
-        caption: `Classmate Maya (Camp Coordinator) is checking supplies while Leo and Sam scout the cove. With the radio soaked, you (${stuName}, Lead Chemist) must use kitchen chemistry to keep your class safe and signal a rescue boat!`
+        caption: `Classmate Maya (Camp Coordinator) is checking supplies while Leo—your class's science whiz who saved his waterproof chemistry notebook—walks everyone through each science rule before you experiment! Together with Sam, use chemistry to survive and signal rescue.`
       }
     ];
 

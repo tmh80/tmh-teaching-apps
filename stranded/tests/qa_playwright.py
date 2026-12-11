@@ -195,12 +195,56 @@ def run():
             page.click("#qCheck-c7_q5")
             assert "2 of 2 pts" in page.locator("#qcard-c7_q5").inner_text()
 
-        # Verify Key Words cards, Interactive Bottle Discovery, Discovery Beats, and 4-option Scroll Readers
+        # Verify Key Words cards, Leo Lessons, Auto-Journal, Step 3 Feedback, Blueprints & Discovery Beats
         page.evaluate("window.__stranded.go('chapter', 1, 'learn')")
         page.wait_for_timeout(160)
+        assert page.locator("#leo-ch1_basics").is_visible(), "Ch 1 Leo basics lesson must render"
+        leo1_txt = page.locator("#leo-ch1_basics").inner_text().lower()
+        assert "fixed shape" in leo1_txt and "fixed volume" in leo1_txt, "Ch 1 Leo lesson must explain shape and volume"
+        page.locator("#leo-ch1_basics [data-leokey='state'][data-leoval='liquid']").click()
+        page.wait_for_timeout(100)
+        assert "takes container bottom" in page.locator("#leo-ch1_basics").inner_text().lower()
         assert page.locator(".kw-card").is_visible(), "Ch 1 Key Words to Know card should render"
         assert "irreversible" in page.locator(".kw-card").inner_text().lower()
         assert page.locator("[data-c1p]").count() == 4, "Ch 1 Predict must show 4 choices"
+        assert page.locator("#c1RunTest").count() == 0, "Ch 1 must auto-save without manual Test & Save button"
+        runs_before = page.evaluate("window.__stranded.store.get('journal.runs', []).length")
+        page.locator("[data-c1cond='shade']").click()
+        page.wait_for_timeout(120)
+        runs_after = page.evaluate("window.__stranded.store.get('journal.runs', []).length")
+        assert runs_after > runs_before, "Clicking condition on Ch 1 bench must auto-save run to Journal"
+
+        page.evaluate("window.__stranded.go('chapter', 1, 'build')")
+        page.wait_for_timeout(140)
+        assert page.locator("#c1BuildBlueprint svg").is_visible(), "Ch 1 Shelter Build must display reference SVG blueprint"
+        roof_txt = " ".join(page.locator("[data-br]").all_inner_texts()).lower()
+        assert "chocolate" not in roof_txt, "Ch 1 Shelter Build must not have silly chocolate roof option"
+
+        page.evaluate("window.__stranded.go('chapter', 2, 'learn')")
+        page.wait_for_timeout(160)
+        assert page.locator("#leo-ch2_particles").is_visible(), "Ch 2 Leo particles lesson must render"
+        assert page.locator("#c2SnapBtn").count() == 0, "Ch 2 must auto-save without manual Snapshot button"
+        page.locator("[data-c2obs='ice']").fill("vibrating in fixed rows")
+        page.locator("[data-c2obs='steam']").fill("far apart and moving fast")
+        page.locator("[data-c2obs='sugarBurn']").fill("burned into black carbon")
+        page.click("#c2ObsBtn")
+        page.wait_for_timeout(120)
+        assert "spot-on particle notes" in page.locator("#appContent").inner_text().lower(), "Ch 2 Check particle notes must render confirmation banner"
+
+        page.evaluate("window.__stranded.go('chapter', 2, 'activity')")
+        page.wait_for_timeout(140)
+        assert page.locator("#leo-ch2_curve_guide").is_visible(), "Ch 2 Heating Curve Leo walkthrough must render above questions"
+
+        page.evaluate("window.__stranded.go('chapter', 2, 'build')")
+        page.wait_for_timeout(140)
+        assert page.locator("#c2BuildBlueprint svg").is_visible(), "Ch 2 Particle Guide Build must show reference SVG"
+        assert "gas filter" not in page.locator("#appContent").inner_text().lower(), "Ch 2 Build must not use confusing Gas Filter jargon"
+
+        for bnum in [3, 4, 5, 6, 7]:
+            if bnum in ch_nums:
+                page.evaluate(f"window.__stranded.go('chapter', {bnum}, 'build')")
+                page.wait_for_timeout(130)
+                assert page.locator(".bp-box svg").is_visible(), f"Ch {bnum} Build must display reference SVG blueprint"
 
         page.evaluate("window.__stranded.go('chapter', 1, 'activity')")
         page.wait_for_timeout(180)

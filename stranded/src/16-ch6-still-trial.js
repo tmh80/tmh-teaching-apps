@@ -121,9 +121,15 @@
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Classmate Maya:</strong> “Our class needs much more fresh water every day! Before running our big Solar Still investigation together, let's see why changing <strong>two variables at once</strong> breaks a test.”
+            <strong>Maya & Leo:</strong> “Our class needs much more fresh water every day! Explore <strong>Leo's fair-test and rate notes</strong> first, then compare Test A and Test B below.”
           </div>
+          <div id="c6LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(6, ['fair test', 'surface area', 'evaporation rate', 'mean', 'limitation'])}
+
+          <div class="part-divider">
+            <span>Part 2 · Apply What You Learned: Spot Unfair Tests</span>
+            <span style="font-size:.82rem;font-weight:600;color:var(--muted)">Fair Test Demo</span>
+          </div>
 
           <div class="wood-panel">
             <div class="wood-head"><span>Step 1 · Break vs Fix the Fair Test</span></div>
@@ -142,6 +148,7 @@
                   ${st.ranFixed ? `<div class="q-fb good" style="margin-top:8px">Tray 1 evaporated <strong>14 mL</strong> (evaporation rate = 1.4 mL/min); Tray 2 evaporated <strong>42 mL</strong> (4.2 mL/min). Since both stayed at 45 °C, surface area caused the higher evaporation rate!</div>` : ''}
                 </div>
               </div>
+              <div class="auto-log-note">✓ Demo runs auto-save to your Journal.</div>
             </div>
           </div>
 
@@ -169,7 +176,7 @@
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> When measuring <strong>evaporation rate</strong> (mL evaporated per minute), a fair test changes only <input type="text" id="c6KeyInp" value="${esc(st.keyGap)}" placeholder="number..." style="width:90px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> independent variable at a time, keeps all control variables steady, and repeats 3 trials to calculate a reliable average.</div>
-            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page to review these terms.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> above to review these terms.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c6KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Change only <strong>one</strong> variable at a time.</div>`}
           </div>
 
@@ -178,6 +185,8 @@
               <span>✓ Fair-testing rules mastered! Next: run your full Still Trial investigation.</span>
               <button type="button" class="btn primary mini" id="c6ToAct">Next: Full Investigation →</button>
             </div>` : ''}`;
+
+        STR.teach && STR.teach.ch6FairRate(host.querySelector('#c6LeoLesson'), store);
 
         host.querySelector('#c6RunBroken')?.addEventListener('click', () => {
           st.ranBroken = true; save();
@@ -415,27 +424,34 @@
               <span>${STR.sprites.imgHTML('multi_still', 'Multi-Stage Still', 2)}</span>
             </div>
             <div class="wood-body">
+              <div class="bp-box" id="c6BuildBlueprint">${STR.blueprints ? STR.blueprints.render('ch6_multistill', st) : ''}</div>
               <p>Use your investigation evidence to pick parts that maximise evaporation AND condensation!</p>
               <div style="display:grid;gap:10px;margin:10px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Evaporation Pan Width (Surface Area):</strong>
                   <select id="c6bPan" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose pan --</option>
-                    <option value="wide_black" ${st.pan === 'wide_black' ? 'selected' : ''}>Wide 90 cm² black trays (maximum exposed surface + absorbs heat)</option>
-                    <option value="narrow_cup" ${st.pan === 'narrow_cup' ? 'selected' : ''}>Deep narrow 25 cm² silver cup (small surface area)</option>
+                    <option value="wide_black" ${st.pan === 'wide_black' ? 'selected' : ''}>Wide 90 cm² dark-lined trays</option>
+                    <option value="narrow_cup" ${st.pan === 'narrow_cup' ? 'selected' : ''}>Deep narrow 25 cm² silver cup</option>
+                    <option value="tiny_cap" ${st.pan === 'tiny_cap' ? 'selected' : ''}>Tiny 10 cm² plastic bottle cap</option>
+                    <option value="bare_sand" ${st.pan === 'bare_sand' ? 'selected' : ''}>Unlined loose dry beach sand</option>
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Heating & Wind Control:</strong>
                   <select id="c6bHeat" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose setup --</option>
-                    <option value="sheltered_sun" ${st.heat === 'sheltered_sun' ? 'selected' : ''}>Sunny flat stone platform surrounded by low wind-walls (steady high temperature)</option>
-                    <option value="shady_cave" ${st.heat === 'shady_cave' ? 'selected' : ''}>Cold shady cave floor (low thermal energy)</option>
+                    <option value="sheltered_sun" ${st.heat === 'sheltered_sun' ? 'selected' : ''}>Sunny flat stone platform sheltered by low wind-walls</option>
+                    <option value="shady_cave" ${st.heat === 'shady_cave' ? 'selected' : ''}>Cool shady cave floor</option>
+                    <option value="windy_surf" ${st.heat === 'windy_surf' ? 'selected' : ''}>Open windy headland sprayed by cool ocean mist</option>
+                    <option value="night_pit" ${st.heat === 'night_pit' ? 'selected' : ''}>Covered rock pit used only after sunset</option>
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. Condensation Lid Design:</strong>
                   <select id="c6bLid" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose condenser --</option>
-                    <option value="cool_double" ${st.lid === 'cool_double' ? 'selected' : ''}>Sloped dual clear sheets cooled with wet shade leaves on top</option>
-                    <option value="open_top" ${st.lid === 'open_top' ? 'selected' : ''}>No lid — let vapour blow away into the ocean breeze</option>
+                    <option value="cool_double" ${st.lid === 'cool_double' ? 'selected' : ''}>Sloped dual clear sheets cooled with shaded wet leaves on top</option>
+                    <option value="open_top" ${st.lid === 'open_top' ? 'selected' : ''}>Open pit with no lid at all</option>
+                    <option value="black_cloth" ${st.lid === 'black_cloth' ? 'selected' : ''}>Heavy black canvas blanket lying flat on the sand</option>
+                    <option value="cedar_plank" ${st.lid === 'cedar_plank' ? 'selected' : ''}>Opaque thick cedar plank lid</option>
                   </select>
                 </label>
               </div>
@@ -497,13 +513,13 @@
         sure: true,
         dir: 'question-to-method',
         obj: ['Bi', 'Aiii'],
-        prompt: '<strong>Who is right?</strong> Leo tests a wide tray in hot sunshine against a narrow tray in cool shade to save time.',
+        prompt: '<strong>Who is right?</strong> Zoe tests a wide tray in hot sunshine against a narrow tray in cool shade to save time.',
         voices: [
-          { name: 'Maya', say: 'Leo changed two variables at once, so his test cannot prove which factor mattered.' },
-          { name: 'Leo', say: 'Changing both at once saves time and still gives a fair conclusion about dish width.' },
-          { name: 'Sam', say: 'His test is fair as long as he uses two different starting volumes of seawater too.' }
+          { name: 'Maya', say: 'Zoe changed two variables at once, so her test cannot prove which factor mattered.' },
+          { name: 'Zoe', say: 'Changing both at once saves time and still gives a fair conclusion about dish width.' },
+          { name: 'Sam', say: 'Her test is fair as long as she uses two different starting volumes of seawater too.' }
         ],
-        answers: ['Maya is right', 'Leo is right', 'Sam is right'],
+        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
         answerIdx: 0,
         reasons: [
           'A fair test changes only one independent variable while keeping control variables constant',

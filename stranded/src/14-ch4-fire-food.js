@@ -69,17 +69,30 @@
         predict: null,
         predictLocked: false,
         tested: { egg: false, wood: false, rust: false },
+        logged: {},
         obs: { egg: '', wood: '', rust: '' },
         obsChecked: false,
         keyGap: '',
         keyLocked: false
       });
+      if (!st.logged) st.logged = {};
       let sub = 'cooking_egg';
       let temp = 22;
       let dry = false;
+      let obsErr = '';
       let engine = null;
 
       function save() { store.set('ch4.learn', st); }
+
+      function autoRecord(info) {
+        const lk = `${info.substance}_${info.description.phase}`;
+        if (!st.logged[lk]) {
+          st.logged[lk] = true;
+          save();
+          const spCur = WAB.particles.SUBSTANCES[info.substance];
+          api.recordRun(`Ch 4 ${spCur.name}`, info.description.note, [`Temp: ${info.temp} °C`, info.description.phase]);
+        }
+      }
 
       function draw() {
         const done = st.predictLocked && st.tested.egg && st.tested.wood && st.tested.rust && st.obsChecked && st.keyLocked;
@@ -89,9 +102,15 @@
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Classmate Maya:</strong> “Our class needs hot food and rust-free tools! Why did our ferry utility knife turn orange near the wet rocks, and why won't a cooked egg turn runny again when cooled? Let's investigate!”
+            <strong>Maya & Leo:</strong> “Our class needs hot food and rust-free tools! First check <strong>Leo's notebook</strong> on the clues that prove a chemical reaction happened, then test eggs, driftwood, and our iron knife.”
           </div>
+          <div id="c4LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(4, ['chemical change', 'reactant', 'product', 'combustion', 'rust'])}
+
+          <div class="part-divider">
+            <span>Part 2 · Apply What You Learned: Predict, Test & Record</span>
+            <span style="font-size:.82rem;font-weight:600;color:var(--muted)">Tested ${Object.values(st.tested).filter(Boolean).length} of 3</span>
+          </div>
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -136,10 +155,10 @@
                       </div>
                     </label>`}
                   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-                    <button type="button" class="btn primary mini" id="c4RunBtn">▶ Run & Save to Journal</button>
                     <button type="button" class="btn mini" id="c4ResetBtn">↻ Reset</button>
                   </div>
-                  <div class="q-fb info" id="c4Note">Run each item to spot chemical change clues!</div>
+                  <div class="q-fb info" id="c4Note">Test each item to spot chemical change clues!</div>
+                  <div class="auto-log-note">✓ Tests auto-save to your Journal as you explore Egg, Wood, and Iron Knife.</div>
                 </div>
                 <div>
                   <canvas id="c4Canvas" class="bench-canvas" width="440" height="280"></canvas>
@@ -151,7 +170,7 @@
           <div class="sh-card ${st.obsChecked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
               <strong>Step 3 · Record signs of chemical change</strong>
-              <span class="sh-pill ${st.obsChecked ? 'done' : 'todo'}">${st.obsChecked ? '✓ Done' : 'Fill all 3'}</span>
+              <span class="sh-pill ${st.obsChecked ? 'done' : 'todo'}">${st.obsChecked ? '✓ Checked' : 'Fill all 3'}</span>
             </div>
             <div style="display:grid;gap:8px">
               <label>1. Egg heated above 65 °C — what permanent change did you see?
@@ -164,12 +183,14 @@
                 <input type="text" data-c4obs="rust" value="${esc(st.obs.rust)}" placeholder="Explain how to protect the iron blade..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
-            <button type="button" class="btn primary mini" id="c4ObsBtn" style="margin-top:10px">Check observations</button>
+            <button type="button" class="btn primary mini" id="c4ObsBtn" style="margin-top:10px" ${st.obsChecked ? 'disabled' : ''}>${st.obsChecked ? '✓ Observations Checked & Saved' : 'Check observations'}</button>
+            ${obsErr ? `<div class="q-fb bad" style="margin-top:8px">${esc(obsErr)}</div>` : ''}
+            ${st.obsChecked ? `<div class="q-fb good" style="margin-top:8px">✓ Great observations! Cooked egg, burnt wood ash/smoke, and rust prevention all show how chemical changes create or prevent new substances.</div>` : ''}
           </div>
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> Signs like a permanent colour change, smoke or gas bubbles, heat/light during burning (combustion), and flaky rust show a <input type="text" id="c4KeyInp" value="${esc(st.keyGap)}" placeholder="type key words..." style="width:160px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}> because reactants rearrange into brand-new products.</div>
-            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page if you need the exact words or spelling.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> above if you need the exact words or spelling.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c4KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Those clues signal a <strong>chemical change</strong>.</div>`}
           </div>
 
@@ -179,12 +200,15 @@
               <button type="button" class="btn primary mini" id="c4ToAct">Next: Graph & CER →</button>
             </div>` : ''}`;
 
+        STR.teach && STR.teach.ch4Clues(host.querySelector('#c4LeoLesson'), store);
+
         if (engine) engine.destroy();
         engine = WAB.particles.create(host.querySelector('#c4Canvas'), {
           substance: sub, temp, dry, theme: 'bench',
           onChange: info => {
             const n = host.querySelector('#c4Note');
             if (n && info.description) n.textContent = `${info.description.phase} — ${info.description.note}`;
+            autoRecord(info);
           }
         });
         api.onCleanup && api.onCleanup(() => engine && engine.destroy());
@@ -193,6 +217,7 @@
         if (sub === 'cooking_egg') st.tested.egg = true;
         else if (sub === 'wood_fire') st.tested.wood = true;
         else st.tested.rust = true;
+        autoRecord(initInfo);
         save();
 
         host.querySelectorAll('[data-c4p]').forEach(b => b.addEventListener('click', () => { st.predict = Number(b.dataset.c4p); save(); draw(); }));
@@ -213,17 +238,18 @@
           temp = clamp(Number(nEl.value) || 0, sp.minTemp, sp.maxTemp);
           nEl.value = temp; rEl.value = temp; engine.setTemp(temp);
         });
-        host.querySelector('#c4RunBtn')?.addEventListener('click', () => {
-          for (let i = 0; i < 65; i++) engine.step(0.05);
-          const info = engine.getState();
-          api.recordRun(`Ch 4 ${sp.name}`, info.description.note, [`Temp: ${info.temp} °C`, info.description.phase]);
-          toast('Run saved to Journal!', 'good');
-        });
         host.querySelector('#c4ResetBtn')?.addEventListener('click', () => { engine.reset(); });
-        host.querySelectorAll('[data-c4obs]').forEach(inp => inp.addEventListener('input', () => { st.obs[inp.dataset.c4obs] = inp.value; save(); }));
+        host.querySelectorAll('[data-c4obs]').forEach(inp => inp.addEventListener('input', () => {
+          obsErr = '';
+          st.obsChecked = false;
+          st.obs[inp.dataset.c4obs] = inp.value; save();
+        }));
         host.querySelector('#c4ObsBtn')?.addEventListener('click', () => {
           const e = st.obs.egg.toLowerCase(), w = st.obs.wood.toLowerCase(), r = st.obs.rust.toLowerCase();
-          if (!e.trim() || !w.trim() || !r.trim()) { toast('Type all three observations first.'); return; }
+          if (!e.trim() || !w.trim() || !r.trim()) {
+            obsErr = 'Type all three observations first.';
+            toast(obsErr, 'bad'); draw(); return;
+          }
           const eOk = e.includes('solid') || e.includes('white') || e.includes('cook') || e.includes('firm') || e.includes('hard') || e.includes('mesh') || e.includes('protein') || e.includes('irrevers');
           const wOk = w.includes('ash') || w.includes('smoke') || w.includes('gas') || w.includes('heat') || w.includes('flame') || w.includes('light') || w.includes('burn') || w.includes('char') || w.includes('fire') || w.includes('black');
           const rOk = r.includes('dry') || r.includes('salt') || r.includes('water') || r.includes('shelter') || r.includes('wipe') || r.includes('shield') || r.includes('inside') || r.includes('moisture');
@@ -231,13 +257,19 @@
           if (!eOk) missed.push('Egg');
           if (!wOk) missed.push('Driftwood');
           if (!rOk) missed.push('Iron knife');
-          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Test it on the Campfire & Rust Bench!`, 'bad'); return; }
-          st.obsChecked = true; save(); draw();
+          if (missed.length) {
+            obsErr = `Re-check your observation for: ${missed.join(', ')}. Test it on the Campfire & Rust Bench above!`;
+            toast(obsErr, 'bad'); draw(); return;
+          }
+          obsErr = '';
+          st.obsChecked = true; save();
+          toast('Observations checked and saved!', 'good');
+          draw();
         });
         host.querySelector('#c4KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c4KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['chemical change', 'chemical reaction', 'irreversible'])) {
-            toast('Not quite — what kind of change creates brand-new substances? Check the Glossary if stuck!', 'bad'); return;
+            toast('Not quite — what kind of change creates brand-new substances? Check Key Words or Glossary!', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });
@@ -327,26 +359,33 @@
               <span>${STR.sprites.imgHTML('fire_pit', 'Fire Pit', 2)}</span>
             </div>
             <div class="wood-body">
+              <div class="bp-box" id="c4BuildBlueprint">${STR.blueprints ? STR.blueprints.render('ch4_fire', st) : ''}</div>
               <div style="display:grid;gap:10px;margin:10px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Fire Pit Ring Material:</strong>
                   <select id="c4bRing" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose ring --</option>
-                    <option value="stone" ${st.ring === 'stone' ? 'selected' : ''}>Heavy river stones (won't burn or melt)</option>
-                    <option value="plastic" ${st.ring === 'plastic' ? 'selected' : ''}>Washed-up plastic crates (melts and burns easily)</option>
+                    <option value="stone" ${st.ring === 'stone' ? 'selected' : ''}>Heavy river stones</option>
+                    <option value="plastic" ${st.ring === 'plastic' ? 'selected' : ''}>Stacked plastic ferry crates</option>
+                    <option value="dry_bark" ${st.ring === 'dry_bark' ? 'selected' : ''}>Circles of dried palm bark</option>
+                    <option value="wet_sand" ${st.ring === 'wet_sand' ? 'selected' : ''}>Thin ridge of loose wet mud</option>
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Fuel & Oxygen Setup:</strong>
                   <select id="c4bFuel" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose fuel setup --</option>
-                    <option value="dry_airflow" ${st.fuel === 'dry_airflow' ? 'selected' : ''}>Cone-shaped stack (tent shape) of dry driftwood sticks with air gaps for oxygen</option>
-                    <option value="wet_smother" ${st.fuel === 'wet_smother' ? 'selected' : ''}>Wet driftwood buried completely under sand (no oxygen)</option>
+                    <option value="dry_airflow" ${st.fuel === 'dry_airflow' ? 'selected' : ''}>Tent-shaped stack of dry driftwood with open air gaps</option>
+                    <option value="wet_smother" ${st.fuel === 'wet_smother' ? 'selected' : ''}>Damp green logs packed tightly together</option>
+                    <option value="sand_buried" ${st.fuel === 'sand_buried' ? 'selected' : ''}>Dry sticks buried completely under deep sand</option>
+                    <option value="seashells" ${st.fuel === 'seashells' ? 'selected' : ''}>Piled cracked oyster and clam shells</option>
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. Iron Knife Storage:</strong>
                   <select id="c4bRack" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- choose storage --</option>
-                    <option value="dry_shelter" ${st.rack === 'dry_shelter' ? 'selected' : ''}>Wiped clean and hung dry inside the shelter away from sea spray</option>
-                    <option value="wet_beach" ${st.rack === 'wet_beach' ? 'selected' : ''}>Left damp on rocks right next to salty ocean waves</option>
+                    <option value="dry_shelter" ${st.rack === 'dry_shelter' ? 'selected' : ''}>Wiped clean and hung under a dry covered shelf</option>
+                    <option value="wet_beach" ${st.rack === 'wet_beach' ? 'selected' : ''}>Left damp on rocks beside breaking ocean waves</option>
+                    <option value="tide_pool" ${st.rack === 'tide_pool' ? 'selected' : ''}>Submerged inside a shallow saltwater tidal pool</option>
+                    <option value="damp_ground" ${st.rack === 'damp_ground' ? 'selected' : ''}>Laid directly on damp mossy forest soil</option>
                   </select>
                 </label>
               </div>
@@ -428,10 +467,10 @@
         prompt: '<strong>Who is right?</strong> Maya notices flaky orange crust covering an iron knife left near salty waves.',
         voices: [
           { name: 'Maya', say: 'That orange crust is just ocean mud sitting on the metal.' },
-          { name: 'Leo', say: 'The iron reacted with oxygen and saltwater to form a brand-new substance called rust.' },
+          { name: 'Zoe', say: 'The iron reacted with oxygen and saltwater to form a brand-new substance called rust.' },
           { name: 'Sam', say: 'Hot sunshine melted the silver iron into orange liquid.' }
         ],
-        answers: ['Maya is right', 'Leo is right', 'Sam is right'],
+        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
           'Sunshine on a beach is hot enough to melt solid iron tools',
@@ -440,7 +479,7 @@
           'Salty sea air simply stains the outer layer of the silver iron darker without forming a new substance'
         ],
         reasonIdx: 1,
-        model: 'Leo is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.',
+        model: 'Zoe is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.',
         feedback: 'Rust is iron oxide — a permanent new substance formed by a slow chemical reaction between iron, oxygen, and water.'
       },
       {

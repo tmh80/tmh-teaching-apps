@@ -90,14 +90,14 @@
           "obj": [
             "Aiii"
           ],
-          "prompt": "<strong>Who is right?</strong> Maya, Leo, and Sam are arguing about heat and changes on the beach.",
+          "prompt": "<strong>Who is right?</strong> Maya, Zoe, and Sam are arguing about heat and changes on the beach.",
           "voices": [
             {
               "name": "Maya",
               "say": "Every change caused by heat is permanent and cannot be undone."
             },
             {
-              "name": "Leo",
+              "name": "Zoe",
               "say": "Melting wax with heat can be undone by cooling, while burning wood cannot."
             },
             {
@@ -107,7 +107,7 @@
           ],
           "answers": [
             "Maya is right",
-            "Leo is right",
+            "Zoe is right",
             "Sam is right"
           ],
           "answerIdx": 1,
@@ -118,7 +118,7 @@
             "Cooling any hot material always turns it back into what it started as"
           ],
           "reasonIdx": 1,
-          "model": "Leo is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).",
+          "model": "Zoe is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).",
           "feedback": "Heat can cause both reversible physical changes (melting) and irreversible chemical changes (burning)."
         },
         {
@@ -128,36 +128,39 @@
           "obj": [
             "Aii"
           ],
-          "prompt": "Choose the best words to describe how states of matter behave in your shelter.",
+          "prompt": "Choose the best words to describe how shape and volume behave in each state of matter.",
           "text": "A solid driftwood pole {0}. Liquid water poured into a cup {1}. Water vapour gas escaping from a puddle {2}.",
           "picks": [
             [
               [
-                "keeps its fixed shape",
-                "flows to fit the cup",
-                "spreads across the island"
+                "keeps a fixed shape and fixed volume",
+                "changes shape to fit the bottom of a cup",
+                "expands to fill the whole room",
+                "turns into invisible empty space"
               ],
               0
             ],
             [
               [
-                "keeps its fixed shape",
-                "flows to fit the bottom",
-                "vanishes into nothing"
+                "keeps a rigid fixed shape like a wooden block",
+                "flows to fit the container bottom while keeping a fixed volume",
+                "expands its volume to fill the entire sky",
+                "loses half its volume every time it is poured"
               ],
               1
             ],
             [
               [
-                "stays stacked in one corner",
-                "sinks below solid wood",
-                "spreads out to fill the air"
+                "keeps a fixed rectangular shape on the sand",
+                "sinks tightly to the bottom with a fixed volume",
+                "spreads out to change both shape and volume, filling the space",
+                "stays locked in fixed rows vibrating in place"
               ],
               2
             ]
           ],
-          "model": "keeps its fixed shape; flows to fit the bottom; spreads out to fill the air.",
-          "feedback": "Solids hold a fixed shape, liquids flow to take the container bottom shape, and gases spread freely."
+          "model": "keeps a fixed shape and fixed volume; flows to fit the container bottom while keeping a fixed volume; spreads out to change both shape and volume, filling the space.",
+          "feedback": "Solids keep a fixed shape and fixed volume, liquids keep a fixed volume while changing shape to fit their container bottom, and gases change both shape and volume to fill available space."
         },
         {
           "id": "c1_q6",
@@ -338,14 +341,14 @@
           "obj": [
             "Aii"
           ],
-          "prompt": "<strong>Who is right?</strong> Three students look through the Brass Particle Lens while ice melts into liquid water.",
+          "prompt": "<strong>Who is right?</strong> Three students look through the Particle Viewer while ice melts into liquid water.",
           "voices": [
             {
               "name": "Maya",
               "say": "Each water particle stays the same size, but moves faster and slides freely."
             },
             {
-              "name": "Leo",
+              "name": "Zoe",
               "say": "Each ice particle melts into a softer, bigger liquid particle."
             },
             {
@@ -355,7 +358,7 @@
           ],
           "answers": [
             "Maya is right",
-            "Leo is right",
+            "Zoe is right",
             "Sam is right"
           ],
           "answerIdx": 0,
@@ -546,7 +549,7 @@
               "say": "The cup still weighs 165 g because the salt particles spread out between water particles."
             },
             {
-              "name": "Leo",
+              "name": "Zoe",
               "say": "The cup weighs 150 g because the salt vanished when it became invisible."
             },
             {
@@ -556,7 +559,7 @@
           ],
           "answers": [
             "Maya is right",
-            "Leo is right",
+            "Zoe is right",
             "Sam is right"
           ],
           "answerIdx": 0,
@@ -581,7 +584,7 @@
           "prompt": "Islanders melt washed-up plastic bottle caps in a metal container and pour them into a boat-plug mould. Why does this recycling method work?",
           "options": [
             "Melting is a physical change, so cooling turns the liquid back into solid plastic.",
-            "Heating plastic inside a pan destroys plastic particles and grows wooden chips.",
+            "Heating plastic permanently breaks it into salty brine that dries into rock.",
             "Warming plastic makes it evaporate and condense cleanly inside a fresh-water still.",
             "Cooling any melted or burned material inside a tight mould brings back solid plastic."
           ],
@@ -855,7 +858,7 @@
               "say": "That orange crust is just ocean mud sitting on the metal."
             },
             {
-              "name": "Leo",
+              "name": "Zoe",
               "say": "The iron reacted with oxygen and saltwater to form a brand-new substance called rust."
             },
             {
@@ -865,7 +868,7 @@
           ],
           "answers": [
             "Maya is right",
-            "Leo is right",
+            "Zoe is right",
             "Sam is right"
           ],
           "answerIdx": 1,
@@ -876,7 +879,7 @@
             "Salty sea air simply stains the outer layer of the silver iron darker without forming a new substance"
           ],
           "reasonIdx": 1,
-          "model": "Leo is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.",
+          "model": "Zoe is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.",
           "feedback": "Rust is iron oxide — a permanent new substance formed by a slow chemical reaction between iron, oxygen, and water."
         },
         {
@@ -1036,7 +1039,7 @@
               "say": "Any time you see bubbles in a cup, the liquid must be boiling at 100 °C."
             },
             {
-              "name": "Leo",
+              "name": "Zoe",
               "say": "Those bubbles are carbon dioxide gas formed by a chemical reaction, not boiling."
             },
             {
@@ -1046,7 +1049,7 @@
           ],
           "answers": [
             "Maya is right",
-            "Leo is right",
+            "Zoe is right",
             "Sam is right"
           ],
           "answerIdx": 1,
@@ -1057,7 +1060,7 @@
             "Adding wet lime juice simply pushes trapped air pockets out from inside dry baking soda"
           ],
           "reasonIdx": 1,
-          "model": "Leo is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.",
+          "model": "Zoe is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.",
           "feedback": "Boiling requires reaching a liquid's boiling point (100 °C for water), whereas acid + baking soda produces CO₂ gas chemically at cool temperatures."
         },
         {
@@ -1299,24 +1302,24 @@
             "Bi",
             "Aiii"
           ],
-          "prompt": "<strong>Who is right?</strong> Leo tests a wide tray in hot sunshine against a narrow tray in cool shade to save time.",
+          "prompt": "<strong>Who is right?</strong> Zoe tests a wide tray in hot sunshine against a narrow tray in cool shade to save time.",
           "voices": [
             {
               "name": "Maya",
-              "say": "Leo changed two variables at once, so his test cannot prove which factor mattered."
+              "say": "Zoe changed two variables at once, so her test cannot prove which factor mattered."
             },
             {
-              "name": "Leo",
+              "name": "Zoe",
               "say": "Changing both at once saves time and still gives a fair conclusion about dish width."
             },
             {
               "name": "Sam",
-              "say": "His test is fair as long as he uses two different starting volumes of seawater too."
+              "say": "Her test is fair as long as she uses two different starting volumes of seawater too."
             }
           ],
           "answers": [
             "Maya is right",
-            "Leo is right",
+            "Zoe is right",
             "Sam is right"
           ],
           "answerIdx": 0,
@@ -1618,7 +1621,7 @@
               "say": "Heating water to steam melts the individual water particles so each one grows larger."
             },
             {
-              "name": "Leo",
+              "name": "Zoe",
               "say": "Every water particle stays the same size; heating makes them move faster and spread far apart."
             },
             {
@@ -1628,7 +1631,7 @@
           ],
           "answers": [
             "Maya is right",
-            "Leo is right",
+            "Zoe is right",
             "Sam is right"
           ],
           "answerIdx": 1,
@@ -1639,7 +1642,7 @@
             "Individual particles themselves swell larger when heated from liquid into gas"
           ],
           "reasonIdx": 1,
-          "model": "Leo is right because physical state changes only change particle speed and spacing without altering the particles themselves.",
+          "model": "Zoe is right because physical state changes only change particle speed and spacing without altering the particles themselves.",
           "feedback": "Particles never melt, swell, or vanish during physical changes."
         },
         {

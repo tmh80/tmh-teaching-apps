@@ -28,17 +28,29 @@
         predictLocked: false,
         visitedWater: false,
         visitedSugar: false,
+        logged: {},
         obs: { ice: '', steam: '', sugarBurn: '' },
         obsChecked: false,
         keyChoice: null,
         keyLocked: false
       });
+      if (!st.logged) st.logged = {};
       let sub = 'water';
       let temp = -10;
       let paused = false;
+      let obsErr = '';
       let engine = null;
 
       function save() { store.set('ch2.learn', st); }
+
+      function autoRecord(info) {
+        const lk = `${info.substance}_${info.description.phase}`;
+        if (!st.logged[lk]) {
+          st.logged[lk] = true;
+          save();
+          api.recordRun(`Ch 2 Particle View: ${WAB.particles.SUBSTANCES[info.substance].name}`, info.description.note, [`Temp: ${info.temp} °C`, info.description.phase]);
+        }
+      }
 
       function draw() {
         const done = st.predictLocked && st.visitedWater && st.visitedSugar && st.obsChecked && st.keyLocked;
@@ -48,9 +60,15 @@
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Classmate Maya:</strong> “Leo and I pulled an old brass lens from one of our field-trip ferry crates! Let's zoom in on the <strong>particles</strong> inside water and sugar as we turn the heat slider up and down.”
+            <strong>Maya & Leo:</strong> “Leo pulled a brass magnifier from our field-trip crate so we can zoom right down onto <strong>particles</strong>! Explore Leo's particle rules first, then test water and sugar across temperatures.”
           </div>
+          <div id="c2LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(2, ['particle', 'vibrate', 'melting point', 'boiling point', 'plateau'])}
+
+          <div class="part-divider">
+            <span>Part 2 · Apply What You Learned: Predict, Zoom & Record</span>
+            <span style="font-size:.82rem;font-weight:600;color:var(--muted)">Water ${st.visitedWater ? '✓' : '○'} · Sugar ${st.visitedSugar ? '✓' : '○'}</span>
+          </div>
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -82,7 +100,7 @@
                     <button type="button" class="btn mini ${sub === 'water' ? 'primary' : ''}" data-c2sub="water">💧 Water (${st.visitedWater ? '✓' : 'test me'})</button>
                     <button type="button" class="btn mini ${sub === 'sugar' ? 'primary' : ''}" data-c2sub="sugar">${STR.sprites.imgHTML('sugar_jar', '', 2)} Sugar (${st.visitedSugar ? '✓' : 'test me'})</button>
                   </div>
-                  <label style="display:block;margin-bottom:10px"><strong>2. Adjust temperature (°C):</strong>
+                  <label style="display:block;margin-bottom:10px"><strong>2. Slide temperature smoothly (°C):</strong>
                     <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
                       <input type="range" id="c2TempRange" min="${sp.minTemp}" max="${sp.maxTemp}" value="${temp}" style="flex:1">
                       <input type="number" id="c2TempNum" min="${sp.minTemp}" max="${sp.maxTemp}" value="${temp}" style="width:78px;padding:5px 7px;border:1.5px solid var(--line);border-radius:7px">
@@ -90,10 +108,10 @@
                   </label>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
                     <button type="button" class="btn mini" id="c2PauseBtn">${paused ? '▶ Play' : '⏸ Pause'}</button>
-                    <button type="button" class="btn mini" id="c2SnapBtn">📸 Save Snapshot to Journal</button>
                     <button type="button" class="btn mini" id="c2ResetBtn">↻ Reset Substance</button>
                   </div>
-                  <div class="q-fb info" id="c2LensNote">Move the temperature slider to watch particle spacing and speed change!</div>
+                  <div class="q-fb info" id="c2LensNote">Move the temperature slider to watch particle spacing and speed change smoothly!</div>
+                  <div class="auto-log-note">✓ New states auto-save to your Journal as you explore.</div>
                 </div>
                 <div style="text-align:center">
                   <div class="brass-lens-frame">
@@ -107,7 +125,7 @@
           <div class="sh-card ${st.obsChecked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
               <strong>Step 3 · Type what the particles do</strong>
-              <span class="sh-pill ${st.obsChecked ? 'done' : 'todo'}">${st.obsChecked ? '✓ Done' : 'Fill all 3'}</span>
+              <span class="sh-pill ${st.obsChecked ? 'done' : 'todo'}">${st.obsChecked ? '✓ Checked' : 'Fill all 3'}</span>
             </div>
             <div style="display:grid;gap:8px">
               <label>At −10 °C (ice), how are the water particles moving?
@@ -120,7 +138,9 @@
                 <input type="text" data-c2obs="sugarBurn" value="${esc(st.obs.sugarBurn)}" placeholder="Describe what happened to the heated sugar..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
-            <button type="button" class="btn primary mini" id="c2ObsBtn" style="margin-top:10px">Check particle notes</button>
+            <button type="button" class="btn primary mini" id="c2ObsBtn" style="margin-top:10px" ${st.obsChecked ? 'disabled' : ''}>${st.obsChecked ? '✓ Notes Checked & Saved' : 'Check particle notes'}</button>
+            ${obsErr ? `<div class="q-fb bad" style="margin-top:8px">${esc(obsErr)}</div>` : ''}
+            ${st.obsChecked ? `<div class="q-fb good" style="margin-top:8px">✓ Spot-on particle notes! Solid particles vibrate in fixed rows, gas particles spread far apart moving fast, and overheated sugar burns irreversibly into black carbon.</div>` : ''}
           </div>
 
           <div class="sh-key-idea">
@@ -147,6 +167,8 @@
               <button type="button" class="btn primary mini" id="c2ToAct">Next: Heating Curve →</button>
             </div>` : ''}`;
 
+        STR.teach && STR.teach.ch2Particles(host.querySelector('#c2LeoLesson'), store);
+
         if (engine) engine.destroy();
         const cv = host.querySelector('#c2Canvas');
         engine = WAB.particles.create(cv, {
@@ -157,12 +179,14 @@
           onChange: info => {
             const n = host.querySelector('#c2LensNote');
             if (n && info.description) n.textContent = `${info.description.phase} — ${info.description.note}`;
+            autoRecord(info);
           }
         });
         const initInfo = engine.getState();
         api.onCleanup && api.onCleanup(() => engine && engine.destroy());
         host.querySelector('#c2LensNote').textContent = `${initInfo.description.phase} — ${initInfo.description.note}`;
         if (sub === 'water') st.visitedWater = true; else st.visitedSugar = true;
+        autoRecord(initInfo);
         save();
 
         host.querySelectorAll('[data-c2p]').forEach(b => b.addEventListener('click', () => { st.predict = Number(b.dataset.c2p); save(); draw(); }));
@@ -195,16 +219,18 @@
           host.querySelector('#c2PauseBtn').textContent = paused ? '▶ Play' : '⏸ Pause';
         });
         host.querySelector('#c2ResetBtn')?.addEventListener('click', () => { engine.reset(); });
-        host.querySelector('#c2SnapBtn')?.addEventListener('click', () => {
-          const info = engine.getState();
-          api.recordRun(`Ch 2 Particle Snapshot: ${sp.name}`, info.description.note, [`Temp: ${info.temp} °C`, info.description.phase]);
-          toast('Snapshot saved to Journal Runs!', 'good');
-        });
 
-        host.querySelectorAll('[data-c2obs]').forEach(inp => inp.addEventListener('input', () => { st.obs[inp.dataset.c2obs] = inp.value; save(); }));
+        host.querySelectorAll('[data-c2obs]').forEach(inp => inp.addEventListener('input', () => {
+          obsErr = '';
+          st.obsChecked = false;
+          st.obs[inp.dataset.c2obs] = inp.value; save();
+        }));
         host.querySelector('#c2ObsBtn')?.addEventListener('click', () => {
           const a = st.obs.ice.toLowerCase(), b = st.obs.steam.toLowerCase(), c = st.obs.sugarBurn.toLowerCase();
-          if (!a.trim() || !b.trim() || !c.trim()) { toast('Type all three observations first.'); return; }
+          if (!a.trim() || !b.trim() || !c.trim()) {
+            obsErr = 'Type all three particle observations first.';
+            toast(obsErr, 'bad'); draw(); return;
+          }
           const aOk = a.includes('vibrat') || a.includes('shak') || a.includes('row') || a.includes('grid') || a.includes('close') || a.includes('tight') || a.includes('pack') || a.includes('fixed') || a.includes('still') || a.includes('order');
           const bOk = b.includes('far') || b.includes('fast') || b.includes('spread') || b.includes('gas') || b.includes('fly') || b.includes('bounce') || b.includes('free') || b.includes('apart') || b.includes('everywhere');
           const cOk = c.includes('burn') || c.includes('char') || c.includes('black') || c.includes('carbon') || c.includes('irrevers') || c.includes('smoke') || c.includes('new') || c.includes('chemical') || c.includes('dark');
@@ -212,8 +238,14 @@
           if (!aOk) missed.push('Ice');
           if (!bOk) missed.push('Steam');
           if (!cOk) missed.push('Hot sugar');
-          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Inspect that substance on the Particle Bench!`, 'bad'); return; }
-          st.obsChecked = true; save(); draw();
+          if (missed.length) {
+            obsErr = `Re-check your observation for: ${missed.join(', ')}. Inspect that substance on the Particle Bench above!`;
+            toast(obsErr, 'bad'); draw(); return;
+          }
+          obsErr = '';
+          st.obsChecked = true; save();
+          toast('Particle notes checked and saved!', 'good');
+          draw();
         });
         host.querySelectorAll('[data-c2key]').forEach(b => b.addEventListener('click', () => { st.keyChoice = Number(b.dataset.c2key); save(); draw(); }));
         host.querySelector('#c2KeyBtn')?.addEventListener('click', () => {
@@ -239,10 +271,11 @@
       });
 
       host.innerHTML = `
+        <div id="c2CurveLeo"></div>
         <div class="wood-panel">
           <div class="wood-head"><span>📈 Skill Activity: Reading a Heating Curve</span></div>
           <div class="wood-body">
-            <p>Maya heated a cup of crushed ice over steady embers and measured the temperature every 2 minutes. Notice the flat temperature plateaus at the <strong>melting point</strong> (0 °C) and <strong>boiling point</strong> (100 °C)!</p>
+            <p>Maya heated a cup of crushed ice over steady embers and measured the temperature every 2 minutes. Use what Leo showed you above to read the flat plateaus at the <strong>melting point</strong> (0 °C) and <strong>boiling point</strong> (100 °C)!</p>
             <div class="bench-grid">
               <div>
                 <div class="sh-data-table-wrap">
@@ -269,6 +302,8 @@
           </div>
         </div>`;
 
+      STR.teach && STR.teach.ch2HeatingCurve(host.querySelector('#c2CurveLeo'), store);
+
       const qs = [
         {
           id: 'c2_act_q1',
@@ -276,9 +311,9 @@
           prompt: 'Read the heating curve table and graph above to explain what happens on the flat parts:',
           text: 'Between 2 and 4 minutes, the temperature stays flat at {0} while ice turns to liquid. Between 8 and 10 minutes, the flat plateau at 100 °C shows {1} because heat energy goes into {2}.',
           picks: [
-            [['−10 °C', '0 °C', '100 °C'], 1],
-            [['freezing', 'melting', 'boiling'], 2],
-            [['making particles swell bigger', 'separating particles into steam', 'destroying water particles'], 1]
+            [['−10 °C', '0 °C', '52 °C', '100 °C'], 1],
+            [['condensing', 'freezing', 'boiling', 'charring'], 2],
+            [['cooling down the cup lid', 'separating particles into steam', 'melting individual water particles larger', 'destroying water particles inside the cup'], 1]
           ],
           model: '0 °C; boiling; separating particles into steam.',
           feedback: 'Flat plateaus happen at the melting point (0 °C) and boiling point (100 °C) because heat energy breaks attractions between particles instead of raising temperature.'
@@ -317,67 +352,71 @@
         host.innerHTML = `
           <div class="wood-panel">
             <div class="wood-head">
-              <span>🔨 Build Challenge: Calibrate the Brass Particle Lens</span>
-              <span>${STR.sprites.imgHTML('lens_stand', 'Brass Lens', 2)}</span>
+              <span>🔨 Build Challenge: Camp Particle Field Guide & Viewer</span>
+              <span>${STR.sprites.imgHTML('lens_stand', 'Particle Viewer', 2)}</span>
             </div>
             <div class="wood-body">
-              <p>Match each lens filter setting to the true particle rule so you can carry the Brass Particle Lens everywhere on the island!</p>
+              <div class="bp-box" id="c2BuildBlueprint">${STR.blueprints ? STR.blueprints.render('ch2_guide', st) : ''}</div>
+              <p>Complete all three panels of Leo's Camp Particle Field Guide so your whole class can unlock the portable Particle Viewer in the top bar!</p>
               <div style="display:grid;gap:10px;margin:12px 0">
-                <label class="sh-card" style="margin:0"><strong>1. Solid Filter (e.g. Ice at −10 °C):</strong>
+                <label class="sh-card" style="margin:0"><strong>1. Solid Matter Panel (Ice at −10 °C):</strong>
                   <select id="c2bSolid" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- pick particle arrangement --</option>
                     <option value="tight_vibrate" ${st.solid === 'tight_vibrate' ? 'selected' : ''}>Packed tightly in fixed rows, vibrating in place</option>
                     <option value="close_slide" ${st.solid === 'close_slide' ? 'selected' : ''}>Close together, sliding randomly past one another</option>
                     <option value="far_fast" ${st.solid === 'far_fast' ? 'selected' : ''}>Far apart, bouncing fast across the whole container</option>
+                    <option value="swell" ${st.solid === 'swell' ? 'selected' : ''}>Individual particles soften and swell bigger as ice cools</option>
                   </select>
                 </label>
-                <label class="sh-card" style="margin:0"><strong>2. Liquid Filter (e.g. Water at 25 °C):</strong>
+                <label class="sh-card" style="margin:0"><strong>2. Liquid Matter Panel (Water at 25 °C):</strong>
                   <select id="c2bLiquid" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- pick particle arrangement --</option>
                     <option value="tight_vibrate" ${st.liquid === 'tight_vibrate' ? 'selected' : ''}>Packed tightly in fixed rows, vibrating in place</option>
                     <option value="close_slide" ${st.liquid === 'close_slide' ? 'selected' : ''}>Close together, sliding past one another at the bottom</option>
                     <option value="far_fast" ${st.liquid === 'far_fast' ? 'selected' : ''}>Far apart, bouncing fast across the whole container</option>
+                    <option value="swell" ${st.liquid === 'swell' ? 'selected' : ''}>Individual ice particles melt into soft, enlarged blobs</option>
                   </select>
                 </label>
-                <label class="sh-card" style="margin:0"><strong>3. Gas Filter (e.g. Steam at 110 °C):</strong>
+                <label class="sh-card" style="margin:0"><strong>3. Gas Matter Panel (Steam at 110 °C):</strong>
                   <select id="c2bGas" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
                     <option value="">-- pick particle arrangement --</option>
                     <option value="tight_vibrate" ${st.gas === 'tight_vibrate' ? 'selected' : ''}>Packed tightly in fixed rows, vibrating in place</option>
                     <option value="close_slide" ${st.gas === 'close_slide' ? 'selected' : ''}>Close together, sliding past one another at the bottom</option>
                     <option value="far_fast" ${st.gas === 'far_fast' ? 'selected' : ''}>Far apart, moving fast to fill the whole space</option>
+                    <option value="swell" ${st.gas === 'swell' ? 'selected' : ''}>Same-number particles shrink until half disappear into air</option>
                   </select>
                 </label>
               </div>
-              <button type="button" class="btn primary" id="c2CalBtn">🔍 Calibrate Brass Particle Lens</button>
+              <button type="button" class="btn primary" id="c2CalBtn">🔍 Complete Field Guide & Unlock Particle Viewer</button>
               ${st.calibrated ? `
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-                  <span class="sh-pill ${sOk ? 'done' : 'bad'}">${sOk ? '✓' : '✗'} Solid filter</span>
-                  <span class="sh-pill ${lOk ? 'done' : 'bad'}">${lOk ? '✓' : '✗'} Liquid filter</span>
-                  <span class="sh-pill ${gOk ? 'done' : 'bad'}">${gOk ? '✓' : '✗'} Gas filter</span>
+                  <span class="sh-pill ${sOk ? 'done' : 'bad'}">${sOk ? '✓' : '✗'} Solid panel</span>
+                  <span class="sh-pill ${lOk ? 'done' : 'bad'}">${lOk ? '✓' : '✗'} Liquid panel</span>
+                  <span class="sh-pill ${gOk ? 'done' : 'bad'}">${gOk ? '✓' : '✗'} Gas panel</span>
                 </div>` : ''}
               ${allOk ? `
                 <div class="sh-banner good" style="margin-top:12px">
-                  <span>🎉 Brass Particle Lens unlocked in the top bar! Next up: complete your Check to save your worksheet.</span>
+                  <span>🎉 Camp Particle Field Guide complete! The Particle Viewer is now unlocked in your top bar.</span>
                   <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <button type="button" class="btn mini" id="c2TestTopLens">🔍 Try Portable Lens</button>
+                    <button type="button" class="btn mini" id="c2TestTopLens">🔍 Try Portable Viewer</button>
                     <button type="button" class="btn primary mini" id="c2ToCheck">Start the Check →</button>
                   </div>
                 </div>` : ''}
             </div>
           </div>`;
 
-        host.querySelector('#c2bSolid').addEventListener('change', e => { st.solid = e.target.value; store.set('ch2.build', st); });
-        host.querySelector('#c2bLiquid').addEventListener('change', e => { st.liquid = e.target.value; store.set('ch2.build', st); });
-        host.querySelector('#c2bGas').addEventListener('change', e => { st.gas = e.target.value; store.set('ch2.build', st); });
+        host.querySelector('#c2bSolid').addEventListener('change', e => { st.solid = e.target.value; store.set('ch2.build', st); draw(); });
+        host.querySelector('#c2bLiquid').addEventListener('change', e => { st.liquid = e.target.value; store.set('ch2.build', st); draw(); });
+        host.querySelector('#c2bGas').addEventListener('change', e => { st.gas = e.target.value; store.set('ch2.build', st); draw(); });
         host.querySelector('#c2CalBtn').addEventListener('click', () => {
-          if (!st.solid || !st.liquid || !st.gas) { toast('Choose all three lens filters first.'); return; }
+          if (!st.solid || !st.liquid || !st.gas) { toast('Choose all three particle guide panels first.'); return; }
           st.calibrated = true; store.set('ch2.build', st);
           if (st.solid === 'tight_vibrate' && st.liquid === 'close_slide' && st.gas === 'far_fast') {
             api.markDone('build');
-            api.recordRun('Ch 2 Brass Lens Unlocked', 'Calibrated Solid, Liquid, and Gas filters for the Brass Particle Lens.', ['Portable Lens Unlocked']);
-            toast('Brass Particle Lens unlocked!', 'good');
+            api.recordRun('Ch 2 Particle Field Guide Built', 'Matched Solid, Liquid, and Gas panels to unlock the portable Particle Viewer.', ['Portable Viewer Unlocked']);
+            toast('Particle Field Guide complete & Viewer unlocked!', 'good');
           } else {
-            toast('One filter does not match — check the badges and fix it!', 'bad');
+            toast('One panel does not match — check the badges and fix it!', 'bad');
           }
           draw();
         });
@@ -411,13 +450,13 @@
         sure: true,
         dir: 'model-to-scenario',
         obj: ['Aii'],
-        prompt: '<strong>Who is right?</strong> Three students look through the Brass Particle Lens while ice melts into liquid water.',
+        prompt: '<strong>Who is right?</strong> Three students look through the Particle Viewer while ice melts into liquid water.',
         voices: [
           { name: 'Maya', say: 'Each water particle stays the same size, but moves faster and slides freely.' },
-          { name: 'Leo', say: 'Each ice particle melts into a softer, bigger liquid particle.' },
+          { name: 'Zoe', say: 'Each ice particle melts into a softer, bigger liquid particle.' },
           { name: 'Sam', say: 'Heat turns water particles into empty air gaps with fewer particles left.' }
         ],
-        answers: ['Maya is right', 'Leo is right', 'Sam is right'],
+        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
         answerIdx: 0,
         reasons: [
           'Individual particles do not melt or grow; only their speed and spacing change',

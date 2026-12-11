@@ -27,28 +27,62 @@
         predict: null,
         predictLocked: false,
         tested: { chocolate: false, seawater: false, wood: false },
+        logged: {},
         obs: { choc: '', sea: '', wood: '' },
         obsChecked: false,
         keyGap: '',
         keyLocked: false
       });
+      if (!st.logged) st.logged = {};
       let item = 'chocolate';
       let cond = 'sun';
+      let obsErr = '';
       let engine = null;
 
       function save() { store.set('ch1.learn', st); }
+
+      function benchSummary(it, cnd) {
+        const temp = cnd === 'shade' ? 20 : cnd === 'sun' ? 38 : (it === 'seawater' ? 105 : 220);
+        let msg = '';
+        if (it === 'chocolate') {
+          msg = cnd === 'shade' ? 'In cool 20 °C shade, chocolate stays a solid bar.' : 'At 38 °C in the sun, chocolate melts into a thick liquid — and cooling it in shade turns it solid again (reversible!).';
+        } else if (it === 'seawater') {
+          msg = cnd === 'sparks' ? 'Boiling seawater turns water into steam gas, leaving solid white salt crystals behind.' : 'At 20–38 °C seawater stays a liquid mixture; try Fire Sparks (220 °C) to separate salt!';
+        } else {
+          msg = cnd === 'sparks' ? 'At 220 °C, driftwood burns into grey ash, smoke, and heat — an irreversible chemical change!' : 'In shade or warm sun, driftwood stays a solid log. Try Fire Sparks (220 °C)!';
+        }
+        return { temp, msg };
+      }
+
+      function recordBenchTest(it, cnd) {
+        const { temp, msg } = benchSummary(it, cnd);
+        st.tested[it] = true;
+        const lk = `${it}_${cnd}`;
+        if (!st.logged[lk]) {
+          st.logged[lk] = true;
+          api.recordRun(`Ch 1 Test: ${it} (${temp} °C)`, msg, [`Item: ${it}`, `Temp: ${temp} °C`]);
+        }
+        save();
+      }
 
       function renderBench() {
         const allTested = st.tested.chocolate && st.tested.seawater && st.tested.wood;
         const done = st.predictLocked && allTested && st.obsChecked && st.keyLocked;
         if (done) store.set('progress.ch1.learnDone', true);
         api.refreshProgress();
+        const curBench = benchSummary(item, cond);
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya (your classmate · Camp Coordinator):</strong> “Phew — the storm blew our Grade 6 field-trip ferry onto the sandbar, and the radio is soaked! Leo, Sam, and I gathered a washed-up <strong>chocolate bar</strong>, a jar of <strong>seawater</strong>, and dry <strong>driftwood</strong>. Predict first, test all three on our camp bench, then record what you observe!”
+            <strong>Maya & Leo:</strong> “Welcome to Camp! Before experimenting, <strong>Leo (your class science whiz)</strong> will walk you through how solids, liquids, gases, and physical vs. chemical changes work. Explore his notebook first, then apply what you learned below!”
           </div>
-          ${STR.widgets.keyWordsCardHTML(1, ['physical change', 'chemical change', 'reversible', 'irreversible'])}
+          <div id="c1LeoLesson"></div>
+          ${STR.widgets.keyWordsCardHTML(1, ['solid', 'liquid', 'gas', 'physical change', 'chemical change', 'reversible', 'irreversible'])}
+
+          <div class="part-divider">
+            <span>Part 2 · Apply What You Learned: Predict, Test & Record</span>
+            <span style="font-size:.82rem;font-weight:600;color:var(--muted)">Tested ${Object.values(st.tested).filter(Boolean).length} of 3</span>
+          </div>
 
           <div class="sh-card ${st.predictLocked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -58,7 +92,7 @@
             <p>If we leave a chocolate bar in the hot 38 °C sun and later move it back into a cool 20 °C cave, what do you predict will happen?</p>
             <div class="q-opts">
               ${[
-                'It will turn into salty ocean froth and blow away on the wind.',
+                'It will evaporate straight into invisible steam at 38 °C.',
                 'It will burn into black ash in the sun and stay ash inside the cool cave.',
                 'It will melt into a liquid in the sun and turn back into solid chocolate in the cool cave.',
                 'It will melt into liquid chocolate in the sun and stay runny forever even after cooling down.'
@@ -77,21 +111,21 @@
             <div class="wood-body">
               <div class="bench-grid">
                 <div>
-                  <p><strong>1. Pick an item:</strong></p>
+                  <p><strong>1. Pick an item to test:</strong></p>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
                     <button type="button" class="btn mini ${item === 'chocolate' ? 'primary' : ''}" data-c1item="chocolate">${STR.sprites.imgHTML('chocolate', '', 2)} Chocolate ${st.tested.chocolate ? '✓' : ''}</button>
                     <button type="button" class="btn mini ${item === 'seawater' ? 'primary' : ''}" data-c1item="seawater">${STR.sprites.imgHTML('seawater_jug', '', 2)} Seawater ${st.tested.seawater ? '✓' : ''}</button>
                     <button type="button" class="btn mini ${item === 'wood' ? 'primary' : ''}" data-c1item="wood">${STR.sprites.imgHTML('fire_pit', '', 2)} Driftwood ${st.tested.wood ? '✓' : ''}</button>
                   </div>
-                  <p><strong>2. Pick a condition:</strong></p>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+                  <p><strong>2. Pick a condition (runs & logs automatically):</strong></p>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
                     <button type="button" class="btn mini ${cond === 'shade' ? 'primary' : ''}" data-c1cond="shade">🌴 Cool Shade (20 °C)</button>
                     <button type="button" class="btn mini ${cond === 'sun' ? 'primary' : ''}" data-c1cond="sun">☀️ Hot Beach Sun (38 °C)</button>
                     ${item === 'chocolate' ? `<button type="button" class="btn mini" disabled title="Use Sun or Shade for chocolate">🔥 Fire Sparks (not needed for chocolate)</button>`
                       : `<button type="button" class="btn mini ${cond === 'sparks' ? 'primary' : ''}" data-c1cond="sparks">🔥 Fire Sparks (220 °C)</button>`}
                   </div>
-                  <button type="button" class="btn primary" id="c1RunTest">▶ Test Item & Save to Journal</button>
-                  <div id="c1TestResult" class="q-fb info" style="margin-top:10px">Test <strong>Chocolate</strong> (Shade vs Sun), <strong>Seawater</strong> (220 °C Sparks), and <strong>Driftwood</strong> (220 °C Sparks), then press <strong>Test Item</strong>.</div>
+                  <div id="c1TestResult" class="q-fb info">${esc(curBench.msg)}</div>
+                  <div class="auto-log-note">✓ Tests auto-save to your Journal as you explore all 3 items (Chocolate, Seawater, Driftwood).</div>
                 </div>
                 <div>
                   <canvas id="c1BenchCanvas" class="bench-canvas" width="440" height="280"></canvas>
@@ -103,7 +137,7 @@
           <div class="sh-card ${st.obsChecked ? 'is-done' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
               <strong>Step 3 · Record your own observations</strong>
-              <span class="sh-pill ${st.obsChecked ? 'done' : 'todo'}">${st.obsChecked ? '✓ Done' : 'Type all 3 rows'}</span>
+              <span class="sh-pill ${st.obsChecked ? 'done' : 'todo'}">${st.obsChecked ? '✓ Checked' : 'Type all 3 rows'}</span>
             </div>
             <div style="display:grid;gap:8px">
               <label>Chocolate in 38 °C sun — what state did it change into?
@@ -116,13 +150,14 @@
                 <input type="text" data-c1obs="wood" value="${esc(st.obs.wood)}" placeholder="Describe what new substances formed..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
-            <button type="button" class="btn primary mini" id="c1ObsCheckBtn" style="margin-top:10px">Check my observations</button>
-            ${st.obsChecked ? `<div class="q-fb good" style="margin-top:8px">Great observing! Chocolate melting and water evaporating only change state (physical), while burning wood makes brand-new ash and smoke (chemical).</div>` : ''}
+            <button type="button" class="btn primary mini" id="c1ObsCheckBtn" style="margin-top:10px" ${st.obsChecked ? 'disabled' : ''}>${st.obsChecked ? '✓ Observations Checked & Saved' : 'Check my observations'}</button>
+            ${obsErr ? `<div class="q-fb bad" style="margin-top:8px">${esc(obsErr)}</div>` : ''}
+            ${st.obsChecked ? `<div class="q-fb good" style="margin-top:8px">✓ Great observing! Chocolate melting and water evaporating only change state (physical), while burning wood makes brand-new ash and smoke (chemical).</div>` : ''}
           </div>
 
           <div class="sh-key-idea">
             <div><strong>Key Idea:</strong> A <strong>physical change</strong> (like melting or evaporating) changes how matter looks or flows without making a new substance, so it is often <strong>reversible</strong>. A <strong>chemical change</strong> (like burning) makes new substances and is <input type="text" id="c1KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:155px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}>.</div>
-            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> at the top of this page if you need the exact word or spelling.</div>
+            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Look back at <strong>🔑 Key Words to Know</strong> above if you need the exact word or spelling.</div>
             ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c1KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div style="margin-top:6px;color:var(--good);font-size:.9rem">✓ Correct! Chemical changes are <strong>irreversible</strong>.</div>`}
           </div>
 
@@ -132,11 +167,14 @@
               <button type="button" class="btn primary mini" id="c1ToAct">Next: Open Message in a Bottle →</button>
             </div>` : ''}`;
 
+        STR.teach && STR.teach.ch1Basics(host.querySelector('#c1LeoLesson'), store);
+
         const cv = host.querySelector('#c1BenchCanvas');
         if (engine) engine.destroy();
         const subMap = { chocolate: 'chocolate', seawater: 'seawater', wood: 'wood_fire' };
         const tMap = { shade: 20, sun: 38, sparks: 220 };
         engine = WAB.particles.create(cv, { substance: subMap[item], temp: tMap[cond], theme: 'bench' });
+        for (let i = 0; i < 30; i++) engine.step(0.04);
 
         host.querySelectorAll('[data-c1p]').forEach(b => b.addEventListener('click', () => { st.predict = Number(b.dataset.c1p); save(); renderBench(); }));
         host.querySelector('#c1PredGo')?.addEventListener('click', () => {
@@ -146,46 +184,27 @@
         host.querySelectorAll('[data-c1item]').forEach(b => b.addEventListener('click', () => {
           item = b.dataset.c1item;
           if (item === 'chocolate' && cond === 'sparks') cond = 'sun';
+          if ((item === 'seawater' || item === 'wood') && !st.tested[item]) cond = 'sparks';
+          recordBenchTest(item, cond);
           renderBench();
         }));
-        host.querySelectorAll('[data-c1cond]').forEach(b => b.addEventListener('click', () => { cond = b.dataset.c1cond; renderBench(); }));
-
-        host.querySelector('#c1RunTest')?.addEventListener('click', () => {
-          const wasDone = done;
-          const temp = cond === 'shade' ? 20 : cond === 'sun' ? 38 : (item === 'seawater' ? 105 : 220);
-          engine.setSubstance(subMap[item], temp);
-          for (let i = 0; i < 40; i++) engine.step(0.04);
-          st.tested[item] = true;
-          save();
-
-          let msg = '';
-          if (item === 'chocolate') {
-            msg = cond === 'shade' ? 'In cool 20 °C shade, chocolate stays a solid bar.' : 'At 38 °C in the sun, chocolate melts into a thick liquid — and cooling it in shade turns it solid again (reversible!).';
-          } else if (item === 'seawater') {
-            msg = cond === 'sparks' ? 'Boiling seawater turns water into steam gas, leaving solid white salt crystals behind.' : 'At 20–38 °C seawater stays a liquid mixture; try Fire Sparks (105 °C) to separate salt!';
-          } else {
-            msg = cond === 'sparks' ? 'At 220 °C, driftwood burns into grey ash, smoke, and heat — an irreversible chemical change!' : 'In shade or warm sun, driftwood stays a solid log. Try Fire Sparks (220 °C)!';
-          }
-          api.recordRun(`Ch 1 Test: ${item} (${temp} °C)`, msg, [`Item: ${item}`, `Temp: ${temp} °C`]);
-          const nowDone = st.predictLocked && st.tested.chocolate && st.tested.seawater && st.tested.wood && st.obsChecked && st.keyLocked;
-          if (!wasDone && nowDone) {
-            renderBench();
-          } else {
-            host.querySelector('#c1TestResult').textContent = msg;
-            api.refreshProgress();
-            if (st.tested.chocolate && st.tested.seawater && st.tested.wood) {
-              const badge = host.querySelector('.wood-head span:last-child');
-              if (badge) badge.textContent = 'Tested: 3 of 3 ✓';
-            }
-          }
-        });
+        host.querySelectorAll('[data-c1cond]').forEach(b => b.addEventListener('click', () => {
+          cond = b.dataset.c1cond;
+          recordBenchTest(item, cond);
+          renderBench();
+        }));
 
         host.querySelectorAll('[data-c1obs]').forEach(inp => inp.addEventListener('input', () => {
+          obsErr = '';
+          st.obsChecked = false;
           st.obs[inp.dataset.c1obs] = inp.value; save();
         }));
         host.querySelector('#c1ObsCheckBtn')?.addEventListener('click', () => {
           const c = st.obs.choc.toLowerCase(), s = st.obs.sea.toLowerCase(), w = st.obs.wood.toLowerCase();
-          if (!c.trim() || !s.trim() || !w.trim()) { toast('Type all three observations first.'); return; }
+          if (!c.trim() || !s.trim() || !w.trim()) {
+            obsErr = 'Type your observation in all 3 boxes first.';
+            toast(obsErr, 'bad'); renderBench(); return;
+          }
           const cOk = c.includes('liquid') || c.includes('melt') || c.includes('runny');
           const sOk = s.includes('salt') || s.includes('crystal');
           const wOk = w.includes('ash') || w.includes('smoke') || w.includes('char') || w.includes('burn') || w.includes('gas') || w.includes('soot') || w.includes('carbon');
@@ -193,13 +212,19 @@
           if (!cOk) missed.push('Chocolate');
           if (!sOk) missed.push('Seawater');
           if (!wOk) missed.push('Driftwood');
-          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Run that item on the Beach Bench above!`, 'bad'); return; }
-          st.obsChecked = true; save(); renderBench();
+          if (missed.length) {
+            obsErr = `Re-check your observation for: ${missed.join(', ')}. Test that item on the Beach Bench above!`;
+            toast(obsErr, 'bad'); renderBench(); return;
+          }
+          obsErr = '';
+          st.obsChecked = true; save();
+          toast('Observations checked and saved!', 'good');
+          renderBench();
         });
         host.querySelector('#c1KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c1KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['irreversible', 'not reversible'])) {
-            toast('Not quite — what is the opposite of a reversible change? Check the Glossary if stuck!', 'bad'); return;
+            toast('Not quite — what is the opposite of a reversible change? Check the Glossary or Key Words card!', 'bad'); return;
           }
           st.keyLocked = true; save(); renderBench();
         });
@@ -312,33 +337,34 @@
               <span>${STR.sprites.imgHTML('shelter', 'Shelter', 2)}</span>
             </div>
             <div class="wood-body">
-              <p>Design a sturdy shelter that keeps food cool (so chocolate stays solid!) and uses matter with the right properties.</p>
+              <div class="bp-box" id="c1BuildBlueprint">${STR.blueprints ? STR.blueprints.render('ch1_shelter', st) : ''}</div>
+              <p>Use what you learned about solids, liquids, gases, and heat to build a realistic castaway shelter that protects supplies.</p>
               <div style="display:grid;gap:12px;margin:12px 0">
                 <div class="sh-card">
-                  <strong>1. Choose frame poles (must hold a rigid solid shape):</strong>
+                  <strong>1. Choose rigid frame poles (must hold a fixed shape and volume):</strong>
                   <div class="q-opts" style="margin-bottom:0">
-                    <button type="button" class="q-opt ${st.frame === 'driftwood' ? 'selected' : ''}" data-bf="driftwood">Solid driftwood logs</button>
-                    <button type="button" class="q-opt ${st.frame === 'wet_sand' ? 'selected' : ''}" data-bf="wet_sand">Loose wet beach sand</button>
-                    <button type="button" class="q-opt ${st.frame === 'seawater' ? 'selected' : ''}" data-bf="seawater">Liquid seawater in buckets</button>
-                    <button type="button" class="q-opt ${st.frame === 'steam' ? 'selected' : ''}" data-bf="steam">Water vapour gas</button>
+                    <button type="button" class="q-opt ${st.frame === 'driftwood' ? 'selected' : ''}" data-bf="driftwood">Sturdy driftwood logs</button>
+                    <button type="button" class="q-opt ${st.frame === 'wet_clay' ? 'selected' : ''}" data-bf="wet_clay">Stacked wet riverbank clay mounds</button>
+                    <button type="button" class="q-opt ${st.frame === 'vines' ? 'selected' : ''}" data-bf="vines">Bundles of thin flexible green vines</button>
+                    <button type="button" class="q-opt ${st.frame === 'dry_sand' ? 'selected' : ''}" data-bf="dry_sand">Packed ridges of loose beach sand</button>
                   </div>
                 </div>
                 <div class="sh-card">
                   <strong>2. Choose roof cover (keeps rain and hot sun off):</strong>
                   <div class="q-opts" style="margin-bottom:0">
-                    <button type="button" class="q-opt ${st.roof === 'palm' ? 'selected' : ''}" data-br="palm">Overlapping green palm leaves</button>
-                    <button type="button" class="q-opt ${st.roof === 'wax' ? 'selected' : ''}" data-br="wax">Thin sheets of melted-and-cooled candle wax</button>
-                    <button type="button" class="q-opt ${st.roof === 'choc' ? 'selected' : ''}" data-br="choc">Bars of solid milk chocolate</button>
-                    <button type="button" class="q-opt ${st.roof === 'mist' ? 'selected' : ''}" data-br="mist">Puffs of cool sea mist</button>
+                    <button type="button" class="q-opt ${st.roof === 'palm' ? 'selected' : ''}" data-br="palm">Overlapping broad green palm leaves</button>
+                    <button type="button" class="q-opt ${st.roof === 'wax' ? 'selected' : ''}" data-br="wax">Flat sheets of cooled ferry candle wax</button>
+                    <button type="button" class="q-opt ${st.roof === 'grass' ? 'selected' : ''}" data-br="grass">Loose un-woven layer of dry beach grass</button>
+                    <button type="button" class="q-opt ${st.roof === 'paper' ? 'selected' : ''}" data-br="paper">Folded paper chart sheets from the ferry</button>
                   </div>
                 </div>
                 <div class="sh-card">
-                  <strong>3. Where will you store spare snacks?</strong>
+                  <strong>3. Where will you store spare solid rations and supplies?</strong>
                   <div class="q-opts" style="margin-bottom:0">
-                    <button type="button" class="q-opt ${st.foodSpot === 'shade' ? 'selected' : ''}" data-bs="shade">Inside the cool 20 °C shaded shelf</button>
-                    <button type="button" class="q-opt ${st.foodSpot === 'warm_rock' ? 'selected' : ''}" data-bs="warm_rock">On a warm 35 °C dark basalt rock</button>
-                    <button type="button" class="q-opt ${st.foodSpot === 'sand' ? 'selected' : ''}" data-bs="sand">Out on the hot 38 °C beach sand</button>
-                    <button type="button" class="q-opt ${st.foodSpot === 'embers' ? 'selected' : ''}" data-bs="embers">Right beside the 220 °C campfire embers</button>
+                    <button type="button" class="q-opt ${st.foodSpot === 'shade' ? 'selected' : ''}" data-bs="shade">Inside a cool 20 °C shaded shelf off the ground</button>
+                    <button type="button" class="q-opt ${st.foodSpot === 'dark_box' ? 'selected' : ''}" data-bs="dark_box">Inside a closed dark plastic crate sitting in 35 °C sun</button>
+                    <button type="button" class="q-opt ${st.foodSpot === 'sand' ? 'selected' : ''}" data-bs="sand">Out on a hot 38 °C sunlit beach rock</button>
+                    <button type="button" class="q-opt ${st.foodSpot === 'tide_pool' ? 'selected' : ''}" data-bs="tide_pool">Inside a shallow saltwater tidal rock pool</button>
                   </div>
                 </div>
               </div>
@@ -431,13 +457,13 @@
         type: 'reason',
         dir: 'model-to-scenario',
         obj: ['Aiii'],
-        prompt: '<strong>Who is right?</strong> Maya, Leo, and Sam are arguing about heat and changes on the beach.',
+        prompt: '<strong>Who is right?</strong> Maya, Zoe, and Sam are arguing about heat and changes on the beach.',
         voices: [
           { name: 'Maya', say: 'Every change caused by heat is permanent and cannot be undone.' },
-          { name: 'Leo', say: 'Melting wax with heat can be undone by cooling, while burning wood cannot.' },
+          { name: 'Zoe', say: 'Melting wax with heat can be undone by cooling, while burning wood cannot.' },
           { name: 'Sam', say: 'Both melting wax and burning wood can be reversed if you cool them down.' }
         ],
-        answers: ['Maya is right', 'Leo is right', 'Sam is right'],
+        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
         answerIdx: 1,
         reasons: [
           'All solids shrink away into invisible gas every time sunlight touches them',
@@ -446,7 +472,7 @@
           'Cooling any hot material always turns it back into what it started as'
         ],
         reasonIdx: 1,
-        model: 'Leo is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).',
+        model: 'Zoe is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).',
         feedback: 'Heat can cause both reversible physical changes (melting) and irreversible chemical changes (burning).'
       },
       {
@@ -454,15 +480,15 @@
         type: 'pick',
         dir: 'scenario-to-model',
         obj: ['Aii'],
-        prompt: 'Choose the best words to describe how states of matter behave in your shelter.',
+        prompt: 'Choose the best words to describe how shape and volume behave in each state of matter.',
         text: 'A solid driftwood pole {0}. Liquid water poured into a cup {1}. Water vapour gas escaping from a puddle {2}.',
         picks: [
-          [['keeps its fixed shape', 'flows to fit the cup', 'spreads across the island'], 0],
-          [['keeps its fixed shape', 'flows to fit the bottom', 'vanishes into nothing'], 1],
-          [['stays stacked in one corner', 'sinks below solid wood', 'spreads out to fill the air'], 2]
+          [['keeps a fixed shape and fixed volume', 'changes shape to fit the bottom of a cup', 'expands to fill the whole room', 'turns into invisible empty space'], 0],
+          [['keeps a rigid fixed shape like a wooden block', 'flows to fit the container bottom while keeping a fixed volume', 'expands its volume to fill the entire sky', 'loses half its volume every time it is poured'], 1],
+          [['keeps a fixed rectangular shape on the sand', 'sinks tightly to the bottom with a fixed volume', 'spreads out to change both shape and volume, filling the space', 'stays locked in fixed rows vibrating in place'], 2]
         ],
-        model: 'keeps its fixed shape; flows to fit the bottom; spreads out to fill the air.',
-        feedback: 'Solids hold a fixed shape, liquids flow to take the container bottom shape, and gases spread freely.'
+        model: 'keeps a fixed shape and fixed volume; flows to fit the container bottom while keeping a fixed volume; spreads out to change both shape and volume, filling the space.',
+        feedback: 'Solids keep a fixed shape and fixed volume, liquids keep a fixed volume while changing shape to fit their container bottom, and gases change both shape and volume to fill available space.'
       },
       {
         id: 'c1_q6',

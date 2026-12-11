@@ -203,7 +203,7 @@
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode(n) {
           const p = n.parentElement;
-          if (!p || p.closest('.sh-gloss, button, a, input, textarea, select, script, style, .sh-gloss-pop, .no-gloss, h1, h2')) return NodeFilter.FILTER_REJECT;
+          if (!p || p.closest('.sh-gloss, button, a, input, textarea, select, script, style, svg, .sh-gloss-pop, .no-gloss, h1, h2')) return NodeFilter.FILTER_REJECT;
           return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
         }
       });

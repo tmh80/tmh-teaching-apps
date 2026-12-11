@@ -19,9 +19,10 @@
       defaultTemp: 22,
       legend: [['#3a9bdc', 'Water particle (H₂O)']],
       describe(T) {
-        if (T < 0) return { phase: 'Solid (Ice)', change: 'Physical · Reversible', note: 'Water particles sit in a neat grid and vibrate in place.' };
-        if (T < 100) return { phase: 'Liquid (Water)', change: 'Physical · Reversible', note: 'Water particles stay close together and slide past one another.' };
-        return { phase: 'Gas (Steam)', change: 'Physical · Reversible', note: 'Water particles move fast and spread far apart to fill the space.' };
+        if (T < 0) return { phase: 'Solid (Ice)', change: 'Physical · Reversible', note: 'Water particles sit in a neat grid and vibrate gently in place.' };
+        if (T < 75) return { phase: 'Liquid (Water)', change: 'Physical · Reversible', note: 'Water particles stay close together and slide smoothly past one another.' };
+        if (T < 100) return { phase: 'Hot Liquid (Evaporating)', change: 'Physical · Reversible', note: 'Particles move faster; the fastest surface particles escape upward as water vapour.' };
+        return { phase: 'Boiling → Gas (Steam)', change: 'Physical · Reversible', note: 'Particles have enough energy to separate smoothly and spread across the whole space.' };
       }
     },
     chocolate: {
@@ -257,6 +258,9 @@
           });
         }
       } else {
+        const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+        const initMelted = temp >= (spec.meltTemp ?? 999);
+        const initGas = temp >= (spec.boilTemp ?? 999);
         let idx = 0;
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
@@ -265,10 +269,16 @@
             particles.push({
               kind: subId,
               r: subId === 'chocolate' || subId === 'wood_fire' ? 8.5 : 7.2,
-              x: hx, y: hy, hx, hy,
+              x: initGas ? box.x + 20 + Math.random() * (box.w - 40) : initMelted ? box.x + 22 + Math.random() * (box.w - 44) : hx,
+              y: initGas ? box.y + 18 + Math.random() * (box.h - 34) : initMelted ? box.y + box.h * 0.5 + Math.random() * (box.h * 0.42) : hy,
+              hx, hy,
               vx: (Math.random() - 0.5) * 40,
               vy: (Math.random() - 0.5) * 40,
-              phaseOffset: idx * 0.65
+              phaseOffset: idx * 0.65,
+              meltFrac: (idx % 10) / 10,
+              evapFrac: ((idx * 7) % 40) / 40,
+              meltT: initMelted ? 1 : 0,
+              gasT: initGas ? 1 : 0
             });
             idx++;
           }
@@ -406,11 +416,13 @@
           if (p.y > box.y + box.h - 12) { p.y = box.y + box.h - 12; p.vy = -Math.abs(p.vy); }
         });
       } else {
-        const meltT = spec.meltTemp ?? 999;
-        const boilT = spec.boilTemp ?? 999;
+        const meltThreshold = spec.meltTemp ?? 999;
+        const boilThreshold = spec.boilTemp ?? 999;
         const isCharred = (subId === 'sugar' || subId === 'wood_fire' || subId === 'cooking_egg') && burned;
-        const isGas = !isCharred && temp >= boilT;
-        const isLiquid = !isCharred && !isGas && temp >= meltT;
+        const baseRef = meltThreshold < 500 ? Math.min(0, meltThreshold - 20) : 0;
+        const speedScale = 0.45 + Math.max(0, temp - baseRef) / 140;
+        const targetMelt = meltThreshold >= 500 ? 0 : temp < meltThreshold - 2 ? 0 : temp > meltThreshold + 4 ? 1 : (temp - (meltThreshold - 2)) / 6;
+        const evapTarget = boilThreshold >= 500 || temp < boilThreshold - 25 ? 0 : temp < boilThreshold ? ((temp - (boilThreshold - 25)) / 24) * 0.48 : 1;
 
         particles.forEach(p => {
           if (p.kind === 'oxygen') {
@@ -420,39 +432,46 @@
             if (p.y < box.y + 12 || p.y > box.y + box.h - 16) p.vy *= -1;
             return;
           }
+          const wantsMelt = !isCharred && targetMelt > (p.meltFrac || 0) * 0.85;
+          p.meltT = wantsMelt ? Math.min(1, (p.meltT || 0) + dt * 1.8) : Math.max(0, (p.meltT || 0) - dt * 1.8);
+
           if (isCharred) {
+            p.gasT = Math.max(0, (p.gasT || 0) - dt * 2);
             const j = subId === 'wood_fire' && temp >= 180 ? 4 : 1.5;
             p.x = p.hx + (Math.random() - 0.5) * j;
             p.y = p.hy + (Math.random() - 0.5) * j;
-          } else if (isGas) {
-            const gSpd = 120 * heatFactor;
-            if (Math.hypot(p.vx, p.vy) < 40) {
-              p.vx = (Math.random() - 0.5) * gSpd * 2;
-              p.vy = (Math.random() - 0.5) * gSpd * 2;
+          } else if (p.meltT < 0.5) {
+            p.gasT = Math.max(0, (p.gasT || 0) - dt * 2);
+            const vib = 1.0 + Math.max(0, (temp - (meltThreshold - 25)) / 18) * 1.4;
+            const pull = Math.min(1, 7 * dt);
+            p.x += (p.hx - p.x) * pull + (Math.random() - 0.5) * vib * 0.85;
+            p.y += (p.hy - p.y) * pull + (Math.random() - 0.5) * vib * 0.85;
+          } else {
+            const wantsGas = evapTarget > (p.evapFrac || 0);
+            p.gasT = wantsGas ? Math.min(1, (p.gasT || 0) + dt * 0.65) : Math.max(0, (p.gasT || 0) - dt * 0.8);
+            const g = p.gasT;
+            const jitter = 180 * (1 - g * 0.65) * speedScale * dt;
+            p.vx += (Math.random() - 0.5) * jitter;
+            p.vy += (Math.random() - 0.5) * jitter;
+            if (wantsGas && p.y > box.y + box.h * 0.42) p.vy -= 45 * dt;
+            if (!wantsGas && p.y < box.y + box.h * 0.48) p.vy += 65 * dt;
+            const maxS = (52 * (1 - g) + 92 * g) * speedScale;
+            const spLen = Math.hypot(p.vx, p.vy);
+            if (spLen > maxS) {
+              p.vx = (p.vx / spLen) * maxS;
+              p.vy = (p.vy / spLen) * maxS;
+            } else if (g > 0.5 && spLen < maxS * 0.45) {
+              const ang = Math.random() * Math.PI * 2;
+              p.vx += Math.cos(ang) * maxS * 0.35;
+              p.vy += Math.sin(ang) * maxS * 0.35;
             }
-            p.x += p.vx * dt * 1.4;
-            p.y += p.vy * dt * 1.4;
-            if (p.x < box.x + 12) { p.x = box.x + 12; p.vx = Math.abs(p.vx); }
-            if (p.x > box.x + box.w - 12) { p.x = box.x + box.w - 12; p.vx = -Math.abs(p.vx); }
-            if (p.y < box.y + 12) { p.y = box.y + 12; p.vy = Math.abs(p.vy); }
-            if (p.y > box.y + box.h - 12) { p.y = box.y + box.h - 12; p.vy = -Math.abs(p.vy); }
-          } else if (isLiquid) {
-            p.vx += (Math.random() - 0.5) * 180 * heatFactor * dt;
-            p.vy += (Math.random() - 0.5) * 180 * heatFactor * dt;
-            const maxL = 68 * heatFactor;
-            p.vx = Math.max(-maxL, Math.min(maxL, p.vx));
-            p.vy = Math.max(-maxL, Math.min(maxL, p.vy));
             p.x += p.vx * dt;
             p.y += p.vy * dt;
-            const topLiq = box.y + box.h * 0.46;
+            const topBound = (box.y + box.h * 0.46) * (1 - g) + (box.y + 12) * g;
             if (p.x < box.x + 14) { p.x = box.x + 14; p.vx = Math.abs(p.vx); }
             if (p.x > box.x + box.w - 14) { p.x = box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
-            if (p.y < topLiq) { p.y = topLiq; p.vy = Math.abs(p.vy); }
+            if (p.y < topBound) { p.y = topBound; p.vy = Math.abs(p.vy); }
             if (p.y > box.y + box.h - 10) { p.y = box.y + box.h - 10; p.vy = -Math.abs(p.vy); }
-          } else {
-            const vib = 1.2 + Math.max(0, (temp + 20) / 35);
-            p.x = p.hx + (Math.random() - 0.5) * vib;
-            p.y = p.hy + (Math.random() - 0.5) * vib;
           }
         });
 
@@ -491,12 +510,16 @@
       ctx.stroke();
       ctx.clip();
 
-      // Liquid background tint if liquid / solution
-      if (subId === 'seawater' || subId === 'dye_diffusion' || (spec.meltTemp != null && temp >= spec.meltTemp && temp < (spec.boilTemp || 999) && !burned)) {
-        ctx.fillStyle = subId === 'chocolate' ? 'rgba(107, 59, 35, 0.28)'
-          : subId === 'wax' ? 'rgba(229, 200, 107, 0.22)'
-          : subId === 'sugar' ? 'rgba(217, 119, 6, 0.25)'
-          : 'rgba(56, 189, 248, 0.14)';
+      // Liquid background tint if liquid / solution (scales smoothly as particles evaporate)
+      const liqFrac = subId === 'seawater' || subId === 'dye_diffusion'
+        ? 1
+        : particles.filter(p => (p.meltT || 0) >= 0.45 && (p.gasT || 0) < 0.65).length / (particles.length || 1);
+      if ((subId === 'seawater' || subId === 'dye_diffusion' || (spec.meltTemp != null && !burned)) && liqFrac > 0.04) {
+        const a = Math.max(0, Math.min(1, liqFrac));
+        ctx.fillStyle = subId === 'chocolate' ? `rgba(107, 59, 35, ${(0.28 * a).toFixed(3)})`
+          : subId === 'wax' ? `rgba(229, 200, 107, ${(0.22 * a).toFixed(3)})`
+          : subId === 'sugar' ? `rgba(217, 119, 6, ${(0.25 * a).toFixed(3)})`
+          : `rgba(56, 189, 248, ${(0.14 * a).toFixed(3)})`;
         ctx.fillRect(box.x, box.y + box.h * 0.44, box.w, box.h * 0.56);
       }
 

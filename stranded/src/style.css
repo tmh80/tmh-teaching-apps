@@ -449,3 +449,170 @@ html[data-theme="dark"] .kw-badge {
   background: #132632;
 }
 
+/* ---- Peer Science Mentor (Leo) Interactive Lesson Card ---- */
+.leo-lesson {
+  background: linear-gradient(180deg, rgba(240, 250, 245, .96), rgba(252, 249, 238, .98));
+  border: 2px solid #2e7d5b;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(30, 36, 32, .08);
+}
+[data-theme="dark"] .leo-lesson {
+  background: linear-gradient(180deg, #1b2d26, #1d2622);
+  border-color: #4aa37b;
+}
+.leo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: #225c42;
+  color: #f8fafc;
+}
+[data-theme="dark"] .leo-head {
+  background: #174431;
+}
+.leo-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.leo-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 10px 14px 0;
+}
+.leo-tab {
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #9dc6b3;
+  background: rgba(255, 255, 255, .75);
+  color: #1d4736;
+  cursor: pointer;
+}
+[data-theme="dark"] .leo-tab {
+  background: #233830;
+  border-color: #427a61;
+  color: #d6efe3;
+}
+.leo-tab.on {
+  background: #225c42;
+  color: #fff;
+  border-color: #225c42;
+}
+[data-theme="dark"] .leo-tab.on {
+  background: #3d9970;
+  color: #0e1c16;
+  border-color: #3d9970;
+}
+.leo-body {
+  padding: 12px 14px 14px;
+}
+.leo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 14px;
+  align-items: center;
+}
+@media (max-width: 780px) {
+  .leo-grid { grid-template-columns: 1fr; }
+}
+.leo-demo-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.leo-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.leo-chip {
+  font-size: .82rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(34, 92, 66, .12);
+  color: #1a4d37;
+  border: 1px solid rgba(34, 92, 66, .25);
+}
+[data-theme="dark"] .leo-chip {
+  background: rgba(74, 163, 123, .18);
+  color: #cceee0;
+  border-color: rgba(74, 163, 123, .38);
+}
+.leo-svg-wrap {
+  background: #ffffff;
+  border: 1.5px solid #b8d3c6;
+  border-radius: 12px;
+  padding: 8px;
+}
+[data-theme="dark"] .leo-svg-wrap {
+  background: #f5f8fb;
+  border-color: #4a7865;
+}
+.leo-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---- Chapter Part Dividers, Auto-Journal Note & Build Blueprints ---- */
+.part-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0 10px;
+  padding: 7px 12px;
+  border-left: 4px solid var(--accent);
+  background: rgba(36, 111, 140, .09);
+  border-radius: 0 8px 8px 0;
+  font-weight: 800;
+  font-size: .95rem;
+}
+[data-theme="dark"] .part-divider {
+  background: rgba(74, 159, 194, .14);
+}
+.auto-log-note {
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--good);
+  margin-top: 6px;
+}
+.bp-box {
+  background: #f7fbff;
+  border: 2px solid var(--brass);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+[data-theme="dark"] .bp-box {
+  background: #eef5fc;
+  border-color: #c89f4b;
+}
+.bp-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.bp-cap {
+  font-size: .84rem;
+  font-weight: 700;
+  color: #29455c;
+  margin-bottom: 6px;
+}
+
+

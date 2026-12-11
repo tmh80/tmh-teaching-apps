@@ -262,12 +262,13 @@
             <div>
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
                 ${STR.sprites.imgHTML('maya_happy', 'Classmate Maya', 3)}
+                ${STR.sprites.imgHTML('leo_teach', 'Leo — Class Science Whiz', 3)}
                 <div>
                   <h1 style="margin:0;font-size:1.5rem">Stranded!</h1>
                   <div style="font-size:.9rem;color:var(--muted)">${esc(u.cls || 'Grade 6')} Kitchen Chemistry Field Trip</div>
                 </div>
               </div>
-              <p>A storm beached your class ferry with classmates <strong>Maya (Camp Coordinator)</strong>, <strong>Leo</strong>, and <strong>Sam</strong>! As Lead Camp Chemist, use states of matter, particle theory, and physical vs. chemical changes to help your class survive and signal a rescue boat.</p>
+              <p>A storm beached your class ferry with classmates <strong>Maya (Camp Coordinator)</strong>, <strong>Leo (Class Science Whiz)</strong>, and <strong>Sam</strong>! Learn each chemistry rule with Leo first, then run tests on the camp bench, follow the build blueprints, and signal a rescue boat.</p>
               <div class="stamp-row" aria-label="Chapter Stamps">
                 ${chapters.map(ch => `<span class="stamp-chip ${isUnlocked(ch.num) ? 'earned' : ''}">${isUnlocked(ch.num) ? '✓' : '○'} Ch ${ch.num}</span>`).join('')}
               </div>
