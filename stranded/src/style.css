@@ -1,0 +1,302 @@
+/* ==========================================================================
+   Stranded — Grade 6 Chemistry Theme (Cosy Pixel Survival + Clean Readability)
+   Supports warm sand/parchment Light mode and Island Dusk Dark mode.
+   Universal Readability Rule: all reading, questions, tables, and writing
+   areas strictly use clean sans-serif (--f-body) with high contrast.
+   ========================================================================== */
+:root {
+  --bg: #f3ead7;
+  --panel: #fffaf0;
+  --ink: #1e2420;
+  --muted: #545b52;
+  --line: #ccbda1;
+  --chip: #efe4ce;
+  --accent: #246f8c;
+  --accent-soft: #d9ecf2;
+  --accent-dark: #195167;
+  --wood: #6b4423;
+  --wood-dark: #482b14;
+  --wood-light: #9b683b;
+  --brass: #b8862d;
+  --brass-bright: #e0b354;
+  --parchment: #f8eed6;
+  --parchment-edge: #c7ab79;
+  --leaf: #2e7d47;
+  --hazard: #c87b12;
+  --hazard-soft: #fcedcf;
+  --good: #217a47;
+  --good-soft: #d9f2e4;
+  --bad: #b43d29;
+  --bad-soft: #f9dcd6;
+  --shadow: 0 6px 24px rgba(38, 26, 12, .14);
+}
+
+html[data-theme="dark"] {
+  --bg: #182026;
+  --panel: #222d35;
+  --ink: #f3ece0;
+  --muted: #b8c2c8;
+  --line: #3e4e59;
+  --chip: #2b3842;
+  --accent: #4aa3c7;
+  --accent-soft: #1d3c4d;
+  --accent-dark: #74c2e2;
+  --wood: #54361d;
+  --wood-dark: #321f10;
+  --wood-light: #7c522d;
+  --parchment: #332c22;
+  --parchment-edge: #7b6647;
+  --hazard: #e09a2b;
+  --hazard-soft: #3d2e14;
+  --good: #4cc37d;
+  --good-soft: #173a27;
+  --bad: #ef745d;
+  --bad-soft: #421f19;
+  --shadow: 0 8px 28px rgba(0, 0, 0, .42);
+}
+
+/* Dark mode legibility guarantees for cards, inputs, tables, and feedback */
+html[data-theme="dark"] .sh-data-table,
+html[data-theme="dark"] .sh-data-table td,
+html[data-theme="dark"] .lit-textarea,
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] input[type="password"],
+html[data-theme="dark"] input[type="search"],
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: #172027;
+  color: #f3ece0;
+  border-color: var(--line);
+}
+html[data-theme="dark"] .lit-sent,
+html[data-theme="dark"] .q-graph-opt,
+html[data-theme="dark"] .q-graph-opt svg {
+  color: #13212a;
+}
+html[data-theme="dark"] .sh-speech {
+  background: #2f281d;
+  color: #f6eedf;
+}
+html[data-theme="dark"] .sh-key-idea {
+  background: #1b3644;
+  color: #e6f4fa;
+}
+html[data-theme="dark"] .sh-banner.good {
+  background: #173a27;
+  color: #bbf7d0;
+}
+html[data-theme="dark"] .sh-banner.warn {
+  background: #3d2e14;
+  color: #fde68a;
+}
+html[data-theme="dark"] .sh-pchip.todo,
+html[data-theme="dark"] .sh-pill.todo {
+  color: #fbbf24;
+}
+
+/* Pixel art strict integer/crisp scaling */
+.px-art, canvas.px-art {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Top bar wooden/cosy border */
+.str-topbar {
+  background: linear-gradient(180deg, var(--wood), var(--wood-dark));
+  color: #fdf6e4;
+  border-bottom: 3px solid var(--brass);
+}
+.str-topbar .sh-who {
+  background: rgba(255, 250, 240, .14);
+  border-color: rgba(255, 250, 240, .3);
+  color: #fffaf0;
+}
+.str-topbar .btn {
+  background: rgba(255, 250, 240, .12);
+  border-color: rgba(255, 250, 240, .28);
+  color: #fffaf0;
+}
+.str-topbar .btn:hover:not(:disabled) {
+  background: rgba(255, 250, 240, .24);
+  border-color: var(--brass-bright);
+}
+.str-topbar .btn.primary {
+  background: var(--brass);
+  border-color: var(--brass-bright);
+  color: #1e1608;
+}
+
+/* Wooden Panel Cards */
+.wood-panel {
+  background: var(--panel);
+  border: 3px solid var(--wood);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.wood-head {
+  background: linear-gradient(180deg, var(--wood-light), var(--wood));
+  color: #fff9ec;
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--brass);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  font-weight: 700;
+}
+.wood-body { padding: 16px; }
+
+/* Parchment Scroll (always clean sans-serif body!) */
+.parchment-box {
+  background: var(--parchment);
+  border: 2.5px solid var(--parchment-edge);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: inset 0 0 22px rgba(145, 108, 52, .12);
+  font-family: var(--f-body);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+.parchment-title {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 800; font-size: 1.08rem;
+  border-bottom: 1.5px dashed var(--parchment-edge);
+  padding-bottom: 8px; margin-bottom: 10px;
+}
+
+/* Camp Map & Story Cards */
+.camp-canvas-wrap {
+  position: relative;
+  background: #175c78;
+  border: 3px solid var(--wood);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.camp-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.camp-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px;
+  background: var(--chip);
+  border-top: 1.5px solid var(--line);
+  font-size: .88rem;
+}
+
+.ch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+.ch-card {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  transition: transform .12s, border-color .12s;
+}
+.ch-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.ch-card.done { border-color: var(--good); }
+.ch-card-top { display: flex; align-items: flex-start; gap: 12px; }
+.ch-sprite-badge {
+  width: 56px; height: 56px; flex-shrink: 0;
+  background: var(--chip); border: 2px solid var(--line); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Brass Particle Lens Viewport */
+.brass-lens-frame {
+  border: 6px solid var(--brass);
+  border-radius: 50%;
+  width: min(320px, 82vw);
+  aspect-ratio: 1;
+  overflow: hidden;
+  margin: 8px auto;
+  box-shadow: 0 0 0 4px #6b4c14, var(--shadow);
+  background: #132632;
+}
+.brass-lens-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Story stage tabs */
+.stage-tabs {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+}
+.stage-tab {
+  flex: 1 1 130px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.stage-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.stage-tab.done:not(.active) {
+  background: var(--good-soft);
+  border-color: var(--good);
+  color: var(--good);
+}
+
+/* Interactive Lab Bench */
+.bench-grid {
+  display: grid; grid-template-columns: minmax(260px, 1fr) minmax(260px, 1.05fr); gap: 14px; align-items: start;
+}
+@media (max-width: 820px) {
+  .bench-grid { grid-template-columns: 1fr; }
+}
+.bench-canvas {
+  width: 100%; height: auto; display: block;
+  border-radius: 12px; border: 2px solid var(--brass);
+  background: #132632;
+}
+
+/* Survival meters */
+.meter-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+@media (max-width: 600px) { .meter-row { grid-template-columns: 1fr; } }
+.meter-box {
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px;
+}
+.meter-track {
+  height: 12px; border-radius: 999px; background: var(--chip); overflow: hidden; margin-top: 5px; border: 1px solid var(--line);
+}
+.meter-fill { height: 100%; transition: width .25s; }
+
+/* Stamp celebrate */
+.stamp-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.stamp-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--chip); font-size: .84rem; font-weight: 700;
+}
+.stamp-chip.earned { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+
+/* Universal Readability enforcement: clean sans-serif in all learning/writing zones */
+.q-card, .q-card *, .parchment-box, .lit-textarea, .sh-data-table, .sh-key-idea, .sh-speech,
+.ws-sheet, .ws-sheet * {
+  font-family: var(--f-body);
+}
+.sh-data-table td, input[type="number"], .sh-calc-disp {
+  font-family: var(--f-num);
+}
+
+/* Responsive safeguards */
+@media (max-width: 600px) {
+  .sh-main { padding: 12px 10px 88px; }
+  .sh-topbar { padding: 8px 10px; }
+  .sh-progress-bar { top: 0; position: static; }
+  .stage-tab { flex: 1 1 44%; font-size: .88rem; padding: 8px 6px; }
+}

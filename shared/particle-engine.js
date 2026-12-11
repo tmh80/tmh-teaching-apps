@@ -152,7 +152,8 @@
     const ctx = canvas.getContext('2d');
     const W = canvas.width || 460;
     const H = canvas.height || 300;
-    const pad = { l: 24, r: 24, t: 54, b: 44 };
+    const isLens = opts.theme === 'brass-lens' && opts.circular !== false;
+    const pad = isLens ? { l: 44, r: 44, t: 68, b: 56 } : { l: 24, r: 24, t: 54, b: 44 };
     const box = { x: pad.l, y: pad.t, w: W - pad.l - pad.r, h: H - pad.t - pad.b };
 
     let subId = opts.substance || 'water';
@@ -164,7 +165,7 @@
     let reacted = false;
     let freshDrops = 0;
     let saltRecovered = 0;
-    let theme = opts.theme || 'brass-lens';
+    let theme = opts.theme || 'bench';
     let onChange = opts.onChange || (() => {});
     let particles = [];
     let gases = [];
@@ -570,33 +571,59 @@
       ctx.restore();
 
       // Clamped Top HUD Bar
-      ctx.fillStyle = '#fef3c7';
-      ctx.font = 'bold 14px system-ui, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(spec.name, 16, 22);
+      if (isLens) {
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${spec.name.split('(')[0].trim()} · ${Math.round(temp)} °C`, W / 2, 34);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.fillText(desc.phase, W / 2, 52);
 
-      ctx.fillStyle = '#7dd3fc';
-      ctx.font = 'bold 14px monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText(`${Math.round(temp)} °C`, W - 16, 22);
+        // Centered Bottom Legend inside circle safe chord
+        const leg = spec.legend || [];
+        ctx.font = '11px system-ui, sans-serif';
+        const items = leg.map(([col, lbl]) => ({ col, lbl: lbl.replace(' particle', ''), w: ctx.measureText(lbl.replace(' particle', '')).width + 20 }));
+        const totalW = items.reduce((a, b) => a + b.w, 0);
+        let lx = (W - totalW) / 2;
+        ctx.textAlign = 'left';
+        items.forEach(it => {
+          ctx.fillStyle = it.col;
+          ctx.beginPath();
+          ctx.arc(lx + 5, H - 30, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(it.lbl, lx + 13, H - 26);
+          lx += it.w;
+        });
+      } else {
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(spec.name, 16, 22);
 
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '12px system-ui, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(`${desc.phase} · ${desc.change}`, 16, 40);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = 'bold 14px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${Math.round(temp)} °C`, W - 16, 22);
 
-      // Clamped Bottom Legend
-      let lx = 16;
-      ctx.font = '12px system-ui, sans-serif';
-      (spec.legend || []).forEach(([col, lbl]) => {
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(lx + 6, H - 18, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillText(lbl, lx + 15, H - 14);
-        lx += Math.min(160, ctx.measureText(lbl).width + 32);
-      });
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${desc.phase} · ${desc.change}`, 16, 40);
+
+        let lx = 16;
+        ctx.font = '12px system-ui, sans-serif';
+        (spec.legend || []).forEach(([col, lbl]) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(lx + 6, H - 18, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(lbl, lx + 15, H - 14);
+          lx += Math.min(160, ctx.measureText(lbl).width + 32);
+        });
+      }
     }
 
     function loop(now) {

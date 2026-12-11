@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stranded — Art Bible & Model Sheet</title>
+<style>
+/* ==========================================================================
+   WAB Science Shared Shell — Design Tokens, Core Layout, Pop-ups & Print CSS
+   Self-contained, offline-ready, responsive (desktop / iPad / phone).
+   ========================================================================== */
+:root {
+  --bg: #eef2f4;
+  --panel: #fcfdfd;
+  --ink: #13212a;
+  --muted: #526570;
+  --line: #cbd7dc;
+  --chip: #ebf1f4;
+  --accent: #1f5f8b;
+  --accent-soft: #d7e6f1;
+  --accent-dark: #16476a;
+  --hazard: #d99416;
+  --hazard-soft: #fbf0d3;
+  --good: #217a47;
+  --good-soft: #d9f2e4;
+  --bad: #b4412d;
+  --bad-soft: #f9ded8;
+  --purple: #6f42b0;
+  --purple-soft: #ebe2f8;
+  --teal: #117a6b;
+  --teal-soft: #d5f0eb;
+  --student-blue: #1554a6;
+  --shadow: 0 6px 24px rgba(19, 33, 42, .12);
+  --radius: 12px;
+  --f-display: "Saira Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Literacy & Factor highlight colours */
+  --hl-claim: #dbeafe; --hl-claim-b: #2563eb;
+  --hl-ev: #dcfce7;    --hl-ev-b: #16a34a;
+  --hl-reas: #f3e8ff;  --hl-reas-b: #7c3aed;
+  --hl-prob: #fee2e2;  --hl-prob-b: #dc2626;
+  --hl-sci: #e0f2fe;   --hl-sci-b: #0284c7;
+  --hl-sol: #dcfce7;   --hl-sol-b: #15803d;
+  --hl-env: #d1fae5;   --hl-env-b: #059669;
+  --hl-soc: #fef3c7;   --hl-soc-b: #d97706;
+  --hl-eco: #e0e7ff;   --hl-eco-b: #4f46e5;
+  --hl-sdg: #fce7f3;   --hl-sdg-b: #db2777;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 16px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0 0 .5em; line-height: 1.25; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.12rem; }
+p { margin: 0 0 .75em; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; border: 1.5px solid var(--line);
+  background: var(--panel); color: var(--ink); font-weight: 600;
+  cursor: pointer; transition: transform .08s, background .12s, border-color .12s;
+  text-decoration: none; line-height: 1.2;
+}
+.btn:hover:not(:disabled) { background: var(--chip); border-color: var(--accent); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .48; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+.btn.good { background: var(--good); border-color: var(--good); color: #fff; }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn.soft { background: var(--accent-soft); border-color: transparent; color: var(--accent-dark); }
+.btn.mini { padding: 5px 10px; font-size: .88rem; border-radius: 7px; }
+
+/* ---- Top Bar ---- */
+.sh-topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 16px; background: var(--panel); border-bottom: 1.5px solid var(--line);
+}
+.sh-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+.sh-who {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; background: var(--chip);
+  border: 1px solid var(--line); font-size: .88rem; font-weight: 600;
+}
+.sh-who.teacher { background: var(--purple-soft); border-color: var(--purple); color: var(--purple); }
+.sh-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ---- Main Shell Layout (Journal pushes aside on >= 1180px) ---- */
+.sh-layout { display: flex; min-height: calc(100vh - 58px); }
+.sh-main { flex: 1; min-width: 0; max-width: 1120px; margin: 0 auto; padding: 18px 18px 96px; }
+body.journal-open .sh-main { margin-right: 0; }
+@media (min-width: 1180px) {
+  body.journal-open .sh-layout { padding-right: 400px; }
+}
+
+/* ---- Progress ("On this page") Bar & Pills ---- */
+.sh-progress-bar {
+  position: sticky; top: 58px; z-index: 30;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 14px; margin-bottom: 16px;
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
+}
+.sh-progress-count { font-weight: 700; font-size: .92rem; margin-right: 6px; }
+.sh-pchip {
+  padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--chip); font-size: .84rem; font-weight: 600; cursor: pointer;
+}
+.sh-pchip.done { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.sh-pchip.todo { background: var(--hazard-soft); border-color: var(--hazard); color: #7a4f00; }
+
+.sh-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; font-size: .8rem; font-weight: 700;
+}
+.sh-pill.done { background: var(--good-soft); color: var(--good); }
+.sh-pill.todo { background: var(--hazard-soft); color: #7a4f00; }
+.sh-pill.info { background: var(--accent-soft); color: var(--accent-dark); }
+.sh-pill.bad { background: var(--bad-soft); color: var(--bad); }
+
+/* ---- Cards & Key Ideas ---- */
+.sh-card {
+  background: var(--panel); border: 1.5px solid var(--line);
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px;
+}
+.sh-card.is-done { border-color: var(--good); }
+.sh-card.is-missing { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+
+.sh-key-idea {
+  font-size: 1.15rem; font-weight: 700; line-height: 1.4;
+  background: var(--accent-soft); border-left: 5px solid var(--accent);
+  padding: 14px 16px; border-radius: 10px; margin: 12px 0;
+}
+.sh-speech {
+  font-size: 1.08rem; background: #fffdf5; border: 2px solid var(--hazard);
+  border-radius: 14px; padding: 14px 16px; margin: 12px 0;
+}
+.sh-banner {
+  padding: 12px 14px; border-radius: 10px; margin: 12px 0; font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.sh-banner.good { background: var(--good-soft); border: 1.5px solid var(--good); color: #164e2e; }
+.sh-banner.warn { background: var(--hazard-soft); border: 1.5px solid var(--hazard); color: #6e4500; }
+
+/* ---- Modals & Draggable Non-Blocking Pop-ups ---- */
+.sh-modal-bg {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(15, 25, 32, .56);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.sh-modal {
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: 16px;
+  max-width: 520px; width: 100%; max-height: 90vh; overflow: auto;
+  box-shadow: var(--shadow); padding: 20px 22px;
+}
+
+.sh-float-layer {
+  position: fixed; inset: 0; z-index: 120; pointer-events: none;
+}
+.sh-float-box {
+  pointer-events: auto; position: fixed; right: 20px; bottom: 72px;
+  width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 90px);
+  background: var(--panel); border: 2px solid var(--accent); border-radius: 14px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden;
+}
+.sh-float-box.placed { right: auto; bottom: auto; }
+.sh-float-box.dragging { user-select: none; box-shadow: 0 12px 32px rgba(0, 0, 0, .24); }
+.sh-drag-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; background: var(--accent); color: #fff; font-weight: 700;
+  cursor: grab; touch-action: none;
+}
+.sh-float-box.dragging .sh-drag-head { cursor: grabbing; }
+.sh-grip { opacity: .85; margin-right: 4px; font-weight: 900; }
+.sh-float-body { padding: 14px; overflow: auto; }
+
+/* ---- Side-Panel Journal ---- */
+.sh-journal {
+  position: fixed; top: 58px; right: 0; bottom: 0; width: min(400px, 100vw); z-index: 80;
+  background: var(--panel); border-left: 2px solid var(--line);
+  box-shadow: -6px 0 24px rgba(0, 0, 0, .1);
+  display: flex; flex-direction: column;
+}
+.sh-j-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; border-bottom: 1.5px solid var(--line); background: var(--chip);
+}
+.sh-j-tabs { display: flex; border-bottom: 1.5px solid var(--line); background: var(--panel); }
+.sh-j-tabs button {
+  flex: 1; padding: 9px 6px; border: 0; background: transparent; cursor: pointer;
+  font-weight: 700; font-size: .88rem; border-bottom: 3px solid transparent;
+}
+.sh-j-tabs button.on { border-bottom-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.sh-j-body { flex: 1; overflow: auto; padding: 14px; }
+
+/* ---- Floating Calculator ---- */
+.sh-calc-fab {
+  position: fixed; right: 18px; bottom: 18px; z-index: 150;
+  box-shadow: var(--shadow); border-radius: 999px; padding: 10px 16px;
+}
+@media (min-width: 1180px) {
+  body.journal-open .sh-calc-fab { right: 418px; }
+}
+@media (max-width: 600px) {
+  .sh-calc-fab .sh-calc-label { display: none; }
+}
+.sh-calc-box { width: 290px; }
+.sh-calc-disp {
+  background: #102029; color: #f1f7fa; border-radius: 9px; padding: 10px 12px;
+  text-align: right; font-family: var(--f-num); margin-bottom: 10px;
+}
+.sh-calc-prev { font-size: .78rem; color: #9ab3c0; min-height: 1.1em; }
+.sh-calc-val { font-size: 1.45rem; font-weight: 700; word-break: break-all; }
+.sh-calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sh-calc-grid button {
+  padding: 10px 0; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--chip); font-weight: 700; font-family: var(--f-num); cursor: pointer;
+}
+.sh-calc-grid button.op { background: var(--accent-soft); color: var(--accent-dark); }
+.sh-calc-grid button.eq { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ---- Glossary ---- */
+.sh-gloss {
+  border-bottom: 2px dotted var(--accent); cursor: help; font-weight: 600;
+}
+.sh-gloss-pop {
+  position: fixed; z-index: 250; max-width: 300px;
+  background: #13212a; color: #fff; padding: 10px 12px; border-radius: 10px;
+  font-size: .9rem; box-shadow: var(--shadow);
+}
+.sh-gloss-pop strong { display: block; color: #8fd3ff; margin-bottom: 3px; }
+
+/* ---- Toast ---- */
+.sh-toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(20px);
+  z-index: 300; opacity: 0; pointer-events: none;
+  background: #13212a; color: #fff; padding: 10px 16px; border-radius: 999px;
+  font-weight: 600; font-size: .92rem; transition: opacity .18s, transform .18s;
+  max-width: min(92vw, 480px); text-align: center;
+}
+.sh-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.sh-toast.good { background: var(--good); }
+.sh-toast.bad { background: var(--bad); }
+
+/* ---- Challenge Level Picker (Opt-in Scaffolding) ---- */
+.sh-lv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+.sh-lv-card {
+  border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  background: var(--panel); cursor: pointer; text-align: left;
+  transition: transform .1s, border-color .15s;
+}
+.sh-lv-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.sh-lv-card.selected { box-shadow: 0 0 0 3px var(--accent-soft); }
+.sh-lv-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 999px; color: #fff; font-weight: 700; font-size: .82rem;
+}
+
+/* ---- Questions & Graph-Pick ---- */
+.sh-data-table-wrap { margin: 10px 0 12px; overflow-x: auto; }
+.sh-data-table {
+  width: 100%; max-width: 460px; border-collapse: collapse;
+  background: #fff; font-size: .92rem; border-radius: 8px; overflow: hidden;
+}
+.sh-data-table caption {
+  text-align: left; font-weight: 700; font-size: .88rem; color: var(--muted);
+  margin-bottom: 5px;
+}
+.sh-data-table th, .sh-data-table td {
+  padding: 7px 11px; border: 1px solid var(--line); text-align: left;
+}
+.sh-data-table th { background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; }
+.sh-data-table td { font-family: var(--f-num); }
+
+.q-card {
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 14px;
+}
+.q-card.done { border-color: var(--good); }
+.q-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.q-type { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.q-opts { display: grid; gap: 8px; margin: 10px 0; }
+.q-opt {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+  border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel);
+  cursor: pointer; text-align: left; width: 100%;
+}
+.q-opt.selected { border-color: var(--accent); background: var(--accent-soft); }
+.q-opt.right { border-color: var(--good); background: var(--good-soft); }
+.q-opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-opt.reveal-right { border: 2px dashed var(--good); }
+
+.q-graph-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0;
+}
+@media (max-width: 620px) { .q-graph-grid { grid-template-columns: 1fr; } }
+.q-graph-opt {
+  border: 2px solid var(--line); border-radius: 10px; padding: 8px; background: #fff;
+  cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px;
+}
+.q-graph-opt.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.q-graph-opt.right { border-color: var(--good); background: var(--good-soft); }
+.q-graph-opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-graph-opt.reveal-right { border: 2px dashed var(--good); }
+.q-graph-opt svg { width: 100%; height: auto; display: block; background: #fff; border-radius: 6px; }
+
+.q-words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.q-wchip {
+  padding: 4px 10px; border-radius: 999px; font-size: .84rem; font-weight: 600;
+  background: var(--chip); border: 1px solid var(--line); cursor: pointer;
+}
+.q-wchip.used { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+
+.q-sure {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 10px 0; padding: 8px 10px; background: var(--chip); border-radius: 9px; font-size: .88rem;
+}
+.q-sure button { padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; }
+.q-sure button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.q-fb { margin-top: 10px; padding: 10px 12px; border-radius: 9px; font-size: .94rem; }
+.q-fb.good { background: var(--good-soft); border-left: 4px solid var(--good); }
+.q-fb.bad { background: var(--bad-soft); border-left: 4px solid var(--bad); }
+.q-fb.info { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+
+/* ---- Literacy Skill Builder (CER + Criterion D Articles) ---- */
+.lit-strip {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.lit-step {
+  padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem;
+  background: var(--chip); color: var(--muted); border: 1.5px solid var(--line);
+}
+.lit-step.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.lit-step.done { background: var(--good-soft); color: var(--good); border-color: var(--good); }
+
+.lit-palette { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+.lit-brush {
+  padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line);
+  background: var(--panel); font-weight: 700; font-size: .88rem; cursor: pointer;
+}
+.lit-brush.on { box-shadow: 0 0 0 3px rgba(31, 95, 139, .25); transform: translateY(-1px); }
+
+.lit-sent {
+  display: inline; padding: 2px 5px; border-radius: 5px; cursor: pointer;
+  line-height: 1.85; transition: background .12s;
+  border-bottom: 2px solid transparent;
+}
+.lit-sent:hover { background: var(--chip); }
+.lit-sent[data-tag="claim"] { background: var(--hl-claim); border-bottom-color: var(--hl-claim-b); }
+.lit-sent[data-tag="evidence"] { background: var(--hl-ev); border-bottom-color: var(--hl-ev-b); }
+.lit-sent[data-tag="reasoning"] { background: var(--hl-reas); border-bottom-color: var(--hl-reas-b); }
+.lit-sent[data-tag="problem"] { background: var(--hl-prob); border-bottom-color: var(--hl-prob-b); }
+.lit-sent[data-tag="science"] { background: var(--hl-sci); border-bottom-color: var(--hl-sci-b); }
+.lit-sent[data-tag="solution"] { background: var(--hl-sol); border-bottom-color: var(--hl-sol-b); }
+.lit-sent[data-tag="environment"] { background: var(--hl-env); border-bottom-color: var(--hl-env-b); }
+.lit-sent[data-tag="society"] { background: var(--hl-soc); border-bottom-color: var(--hl-soc-b); }
+.lit-sent[data-tag="economy"] { background: var(--hl-eco); border-bottom-color: var(--hl-eco-b); }
+.lit-sent[data-tag="sdg"] { background: var(--hl-sdg); border-bottom-color: var(--hl-sdg-b); }
+
+.lit-tag-badge {
+  display: inline-block; font-size: .72rem; font-weight: 800; padding: 1px 6px;
+  border-radius: 999px; margin-left: 4px; vertical-align: middle; background: rgba(0, 0, 0, .08);
+}
+.lit-split { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; align-items: start; }
+@media (max-width: 860px) { .lit-split { grid-template-columns: 1fr; } }
+
+.lit-board {
+  background: var(--chip); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px;
+}
+.lit-sdg-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 8px; font-size: .82rem; font-weight: 700;
+  color: #fff; margin: 2px 4px 2px 0;
+}
+.lit-textarea {
+  width: 100%; min-height: 120px; padding: 10px 12px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: #fff; resize: vertical; line-height: 1.5;
+}
+.lit-starters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+
+/* ---- Worksheet Viewer & Print ---- */
+.ws-overlay {
+  position: fixed; inset: 0; z-index: 260; background: #dfe5e8; overflow: auto; padding: 18px;
+}
+.ws-bar {
+  position: sticky; top: 0; z-index: 5; max-width: 794px; margin: 0 auto 14px;
+  background: #13212a; color: #fff; padding: 10px 14px; border-radius: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.ws-sheet {
+  background: #fff; color: #111; max-width: 794px; margin: 0 auto;
+  padding: 24px 28px; border-radius: 8px; box-shadow: var(--shadow);
+  zoom: var(--ws-zoom, 1);
+}
+.ws-header {
+  border-bottom: 3px solid var(--accent); padding-bottom: 10px; margin-bottom: 14px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+}
+.ws-blue { color: var(--student-blue); font-weight: 600; }
+.ws-block { break-inside: avoid; margin-bottom: 14px; }
+.ws-sheet h2, .ws-sheet h3 { break-after: avoid; }
+.ws-steps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 14px; font-size: .9rem; }
+.ws-blank-lines {
+  border-bottom: 1px solid #889; height: 26px; margin-bottom: 4px;
+}
+.ws-page-break { break-before: page; page-break-before: always; border-top: 2px dashed #ccc; padding-top: 16px; margin-top: 20px; }
+
+/* ---- New Question Types (pick, sort, order) ---- */
+.q-pick-sel {
+  display: inline-block; padding: 3px 8px; margin: 0 3px;
+  border: 1.5px solid var(--accent); border-radius: 7px;
+  background: var(--panel); color: var(--ink); font-weight: 600;
+}
+.q-pick-sel.right { border-color: var(--good); background: var(--good-soft); }
+.q-pick-sel.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-sort-list { display: grid; gap: 8px; margin: 10px 0; }
+.q-sort-item {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel);
+}
+.q-sort-item.right { border-color: var(--good); background: var(--good-soft); }
+.q-sort-item.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-sort-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.q-order-list { display: grid; gap: 8px; margin: 10px 0; }
+.q-order-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel);
+}
+.q-order-card.right { border-color: var(--good); background: var(--good-soft); }
+.q-order-card.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.q-order-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+/* ---- Shared Graph Maker ---- */
+.gm-wrap { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 860px) {
+  .gm-wrap { grid-template-columns: 1fr; }
+  .gm-right { order: -1; }
+}
+.gm-step { background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.gm-step h4 { margin: 0 0 6px; font-size: .94rem; color: var(--accent-dark); }
+.gm-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gm-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.gm-inp { width: 100%; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); font-size: .9rem; }
+.gm-canvas-box { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 6px; }
+.gm-canvas { width: 100%; height: auto; display: block; border-radius: 6px; cursor: crosshair; touch-action: none; background: #fff; }
+.gm-tray { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; min-height: 34px; }
+.gm-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+  border-radius: 999px; background: #1f5f8b; color: #fff; font-weight: 700; font-size: .84rem;
+  cursor: grab; touch-action: none; user-select: none; border: 2px solid #0d4a63;
+}
+.gm-chip.cat { background: #c97316; border-color: #8a4906; }
+.gm-chip.placed { opacity: .6; background: var(--good); border-color: var(--good); }
+.gm-chip.selected { box-shadow: 0 0 0 3px var(--hazard); }
+.gm-ghost {
+  position: fixed; z-index: 400; pointer-events: none; transform: translate(-50%, -50%);
+  padding: 5px 11px; border-radius: 999px; background: #1f5f8b; color: #fff;
+  font-weight: 700; font-size: .86rem; box-shadow: var(--shadow);
+}
+.gm-checklist { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: .88rem; }
+.gm-checklist li.yes { color: var(--good); font-weight: 600; }
+.gm-checklist li.no { color: var(--muted); }
+
+@media print {
+  body { background: #fff !important; color: #111 !important; }
+  body[data-ws="1"] > *:not(.ws-overlay) { display: none !important; }
+  .ws-overlay { position: static; background: #fff; padding: 0; overflow: visible; }
+  .ws-bar, .sh-calc-fab, .sh-toast, .sh-gloss-pop, .no-print { display: none !important; }
+  .ws-sheet { box-shadow: none; padding: 0; max-width: none; zoom: var(--ws-zoom, 1); background: #fff !important; color: #111 !important; }
+  .ws-page-break { border-top: 0; margin-top: 0; padding-top: 0; }
+  .sh-gloss { border-bottom: 0; font-weight: inherit; }
+}
+
+/* ==========================================================================
+   Stranded — Grade 6 Chemistry Theme (Cosy Pixel Survival + Clean Readability)
+   Supports warm sand/parchment Light mode and Island Dusk Dark mode.
+   Universal Readability Rule: all reading, questions, tables, and writing
+   areas strictly use clean sans-serif (--f-body) with high contrast.
+   ========================================================================== */
+:root {
+  --bg: #f3ead7;
+  --panel: #fffaf0;
+  --ink: #1e2420;
+  --muted: #545b52;
+  --line: #ccbda1;
+  --chip: #efe4ce;
+  --accent: #246f8c;
+  --accent-soft: #d9ecf2;
+  --accent-dark: #195167;
+  --wood: #6b4423;
+  --wood-dark: #482b14;
+  --wood-light: #9b683b;
+  --brass: #b8862d;
+  --brass-bright: #e0b354;
+  --parchment: #f8eed6;
+  --parchment-edge: #c7ab79;
+  --leaf: #2e7d47;
+  --hazard: #c87b12;
+  --hazard-soft: #fcedcf;
+  --good: #217a47;
+  --good-soft: #d9f2e4;
+  --bad: #b43d29;
+  --bad-soft: #f9dcd6;
+  --shadow: 0 6px 24px rgba(38, 26, 12, .14);
+}
+
+html[data-theme="dark"] {
+  --bg: #182026;
+  --panel: #222d35;
+  --ink: #f3ece0;
+  --muted: #b8c2c8;
+  --line: #3e4e59;
+  --chip: #2b3842;
+  --accent: #4aa3c7;
+  --accent-soft: #1d3c4d;
+  --accent-dark: #74c2e2;
+  --wood: #54361d;
+  --wood-dark: #321f10;
+  --wood-light: #7c522d;
+  --parchment: #332c22;
+  --parchment-edge: #7b6647;
+  --hazard: #e09a2b;
+  --hazard-soft: #3d2e14;
+  --good: #4cc37d;
+  --good-soft: #173a27;
+  --bad: #ef745d;
+  --bad-soft: #421f19;
+  --shadow: 0 8px 28px rgba(0, 0, 0, .42);
+}
+
+/* Dark mode legibility guarantees for cards, inputs, tables, and feedback */
+html[data-theme="dark"] .sh-data-table,
+html[data-theme="dark"] .sh-data-table td,
+html[data-theme="dark"] .lit-textarea,
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] input[type="password"],
+html[data-theme="dark"] input[type="search"],
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: #172027;
+  color: #f3ece0;
+  border-color: var(--line);
+}
+html[data-theme="dark"] .lit-sent,
+html[data-theme="dark"] .q-graph-opt,
+html[data-theme="dark"] .q-graph-opt svg {
+  color: #13212a;
+}
+html[data-theme="dark"] .sh-speech {
+  background: #2f281d;
+  color: #f6eedf;
+}
+html[data-theme="dark"] .sh-key-idea {
+  background: #1b3644;
+  color: #e6f4fa;
+}
+html[data-theme="dark"] .sh-banner.good {
+  background: #173a27;
+  color: #bbf7d0;
+}
+html[data-theme="dark"] .sh-banner.warn {
+  background: #3d2e14;
+  color: #fde68a;
+}
+html[data-theme="dark"] .sh-pchip.todo,
+html[data-theme="dark"] .sh-pill.todo {
+  color: #fbbf24;
+}
+
+/* Pixel art strict integer/crisp scaling */
+.px-art, canvas.px-art {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Top bar wooden/cosy border */
+.str-topbar {
+  background: linear-gradient(180deg, var(--wood), var(--wood-dark));
+  color: #fdf6e4;
+  border-bottom: 3px solid var(--brass);
+}
+.str-topbar .sh-who {
+  background: rgba(255, 250, 240, .14);
+  border-color: rgba(255, 250, 240, .3);
+  color: #fffaf0;
+}
+.str-topbar .btn {
+  background: rgba(255, 250, 240, .12);
+  border-color: rgba(255, 250, 240, .28);
+  color: #fffaf0;
+}
+.str-topbar .btn:hover:not(:disabled) {
+  background: rgba(255, 250, 240, .24);
+  border-color: var(--brass-bright);
+}
+.str-topbar .btn.primary {
+  background: var(--brass);
+  border-color: var(--brass-bright);
+  color: #1e1608;
+}
+
+/* Wooden Panel Cards */
+.wood-panel {
+  background: var(--panel);
+  border: 3px solid var(--wood);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.wood-head {
+  background: linear-gradient(180deg, var(--wood-light), var(--wood));
+  color: #fff9ec;
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--brass);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  font-weight: 700;
+}
+.wood-body { padding: 16px; }
+
+/* Parchment Scroll (always clean sans-serif body!) */
+.parchment-box {
+  background: var(--parchment);
+  border: 2.5px solid var(--parchment-edge);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: inset 0 0 22px rgba(145, 108, 52, .12);
+  font-family: var(--f-body);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+.parchment-title {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 800; font-size: 1.08rem;
+  border-bottom: 1.5px dashed var(--parchment-edge);
+  padding-bottom: 8px; margin-bottom: 10px;
+}
+
+/* Camp Map & Story Cards */
+.camp-canvas-wrap {
+  position: relative;
+  background: #175c78;
+  border: 3px solid var(--wood);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.camp-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.camp-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px;
+  background: var(--chip);
+  border-top: 1.5px solid var(--line);
+  font-size: .88rem;
+}
+
+.ch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+.ch-card {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  transition: transform .12s, border-color .12s;
+}
+.ch-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.ch-card.done { border-color: var(--good); }
+.ch-card-top { display: flex; align-items: flex-start; gap: 12px; }
+.ch-sprite-badge {
+  width: 56px; height: 56px; flex-shrink: 0;
+  background: var(--chip); border: 2px solid var(--line); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Brass Particle Lens Viewport */
+.brass-lens-frame {
+  border: 6px solid var(--brass);
+  border-radius: 50%;
+  width: min(320px, 82vw);
+  aspect-ratio: 1;
+  overflow: hidden;
+  margin: 8px auto;
+  box-shadow: 0 0 0 4px #6b4c14, var(--shadow);
+  background: #132632;
+}
+.brass-lens-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Story stage tabs */
+.stage-tabs {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+}
+.stage-tab {
+  flex: 1 1 130px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.stage-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.stage-tab.done:not(.active) {
+  background: var(--good-soft);
+  border-color: var(--good);
+  color: var(--good);
+}
+
+/* Interactive Lab Bench */
+.bench-grid {
+  display: grid; grid-template-columns: minmax(260px, 1fr) minmax(260px, 1.05fr); gap: 14px; align-items: start;
+}
+@media (max-width: 820px) {
+  .bench-grid { grid-template-columns: 1fr; }
+}
+.bench-canvas {
+  width: 100%; height: auto; display: block;
+  border-radius: 12px; border: 2px solid var(--brass);
+  background: #132632;
+}
+
+/* Survival meters */
+.meter-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+@media (max-width: 600px) { .meter-row { grid-template-columns: 1fr; } }
+.meter-box {
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px;
+}
+.meter-track {
+  height: 12px; border-radius: 999px; background: var(--chip); overflow: hidden; margin-top: 5px; border: 1px solid var(--line);
+}
+.meter-fill { height: 100%; transition: width .25s; }
+
+/* Stamp celebrate */
+.stamp-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.stamp-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--chip); font-size: .84rem; font-weight: 700;
+}
+.stamp-chip.earned { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+
+/* Universal Readability enforcement: clean sans-serif in all learning/writing zones */
+.q-card, .q-card *, .parchment-box, .lit-textarea, .sh-data-table, .sh-key-idea, .sh-speech,
+.ws-sheet, .ws-sheet * {
+  font-family: var(--f-body);
+}
+.sh-data-table td, input[type="number"], .sh-calc-disp {
+  font-family: var(--f-num);
+}
+
+/* Responsive safeguards */
+@media (max-width: 600px) {
+  .sh-main { padding: 12px 10px 88px; }
+  .sh-topbar { padding: 8px 10px; }
+  .sh-progress-bar { top: 0; position: static; }
+  .stage-tab { flex: 1 1 44%; font-size: .88rem; padding: 8px 6px; }
+}
+
+.ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.ms-tile {
+  background: var(--chip); border: 1.5px solid var(--line); border-radius: 10px;
+  padding: 10px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.ms-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+</style>
+</head>
+<body>
+<header class="sh-topbar str-topbar">
+  <div class="sh-brand">🏝️ Stranded — Art Bible & Model Sheet (Phase 1)</div>
+  <div class="sh-top-actions">
+    <button type="button" class="btn mini" id="msThemeBtn">🌙 Dusk Dark Mode</button>
+  </div>
+</header>
+
+<main class="sh-main">
+  <section class="wood-panel">
+    <div class="wood-head"><span>1. Explorer Character & Pixel Sprite Atlas (16×16 strict integer scaling)</span></div>
+    <div class="wood-body">
+      <h3>Maya Expressions</h3>
+      <div class="ms-grid" id="msMayaGrid" style="margin-bottom:14px"></div>
+      <h3>Camp Structures & Washed-Up Items</h3>
+      <div class="ms-grid" id="msItemGrid"></div>
+    </div>
+  </section>
+
+  <section class="wood-panel">
+    <div class="wood-head">
+      <span>2. Island Camp Environment Progression (Stages 0–7) & Lighting Cycle</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="msLightBtns">
+        <button type="button" class="btn mini" data-lt="dawn">🌅 Dawn</button>
+        <button type="button" class="btn mini primary" data-lt="day">☀️ Day</button>
+        <button type="button" class="btn mini" data-lt="dusk">🌇 Dusk</button>
+        <button type="button" class="btn mini" data-lt="night">🌙 Night</button>
+      </div>
+    </div>
+    <div class="wood-body">
+      <div class="ms-stages" id="msStages"></div>
+    </div>
+  </section>
+
+  <section class="wood-panel">
+    <div class="wood-head"><span>3. UI Components & Universal Readability Showcase (Clean Sans-Serif)</span></div>
+    <div class="wood-body">
+      <div class="meter-row">
+        <div class="meter-box"><strong>💧 Fresh Water: 78%</strong><div class="meter-track"><div class="meter-fill" style="width:78%;background:#2b8cbe"></div></div></div>
+        <div class="meter-box"><strong>🍞 Food: 65%</strong><div class="meter-track"><div class="meter-fill" style="width:65%;background:#d97706"></div></div></div>
+        <div class="meter-box"><strong>⚡ Energy: 90%</strong><div class="meter-track"><div class="meter-fill" style="width:90%;background:#217a47"></div></div></div>
+      </div>
+      <div class="parchment-box">
+        <div class="parchment-title">📜 Washed-Up Bottle Message (Clean Sans-Serif Readability)</div>
+        <p>Day 1 on the island. My chocolate bar melted in the hot sand, then turned solid again inside the cool cave. The driftwood I burned for warmth stayed black ash forever.</p>
+      </div>
+      <div class="q-card">
+        <div class="q-head"><span class="q-type">Data Table Sample</span><span class="sh-pill info">Clean Sans-Serif</span></div>
+        <div class="sh-data-table-wrap">
+          <table class="sh-data-table">
+            <thead><tr><th>Substance</th><th>Temperature (°C)</th><th>State Observed</th></tr></thead>
+            <tbody>
+              <tr><td>Chocolate</td><td>38</td><td>Liquid</td></tr>
+              <tr><td>Water</td><td>100</td><td>Gas (boiling)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wood-panel">
+    <div class="wood-head"><span>4. Benchmark Scene: Island Camp at Dusk + Brass Particle Lens Active</span></div>
+    <div class="wood-body">
+      <div class="bench-grid">
+        <div class="camp-canvas-wrap">
+          <canvas id="msBenchCamp" class="camp-canvas px-art" width="640" height="360"></canvas>
+          <div class="camp-bar"><span>Camp at Dusk · Stages 1–7 Unlocked · Rescue Beacon Lit</span></div>
+        </div>
+        <div class="sh-card" style="margin:0;text-align:center">
+          <h3 style="margin-bottom:6px">🔍 Brass Particle Lens (Seawater Evaporation)</h3>
+          <div class="brass-lens-frame">
+            <canvas id="msBenchLens" width="320" height="320"></canvas>
+          </div>
+          <p style="font-size:.88rem;color:var(--muted);margin:6px 0 0">Water particles escape upward as vapour while heavier salt particles stay behind to crystallise.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ==========================================================================
+   WAB Science Shared Shell — Core Utilities, Storage, Dragging & Identity Gate
+   Exposes window.WAB.core
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const WAB = global.WAB = global.WAB || {};
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = t => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const plain = h => {
+    const d = document.createElement('div');
+    d.innerHTML = String(h || '');
+    return d.textContent.replace(/\s+/g, ' ').trim();
+  };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fmt = (v, dp = 1) => {
+    if (v == null || isNaN(v)) return '–';
+    const r = Math.round(v * Math.pow(10, dp)) / Math.pow(10, dp);
+    const s = Math.abs(r) >= 10000 ? r.toLocaleString('en-GB', { maximumFractionDigits: dp }) : String(r);
+    return s === '-0' ? '0' : s;
+  };
+  const parseNum = s => {
+    if (s == null) return NaN;
+    const clean = String(s).trim().replace(/,/g, '').replace(/\s/g, '');
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(clean)) return NaN;
+    return parseFloat(clean);
+  };
+  const near = (a, b, tol) => Math.abs(a - b) <= (tol == null ? Math.max(0.05, Math.abs(b) * 0.01) : tol);
+  const slugFile = s => String(s || 'worksheet').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
+  const RMOTION = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+
+  function rng(seed) {
+    let a = (seed | 0) || 1;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffled(arr, seed) {
+    const r = rng(seed), a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /* ---- Toast ---- */
+  let toastTimer = null;
+  function toast(msg, kind = '') {
+    let el = $('#shToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'shToast';
+      el.className = 'sh-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.innerHTML = msg;
+    el.className = 'sh-toast show ' + kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'sh-toast'; }, 3200);
+  }
+
+  /* ---- Safe localStorage store + JSON backup/restore ---- */
+  function createStore(storageKey) {
+    let data = (() => {
+      try { return JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; }
+      catch (e) { return {}; }
+    })();
+    function save() {
+      try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch (e) {}
+    }
+    function get(path, dflt) {
+      if (!path) return data;
+      let o = data;
+      for (const k of path.split('.')) {
+        if (o == null || !(k in o)) return dflt;
+        o = o[k];
+      }
+      return o;
+    }
+    function set(path, val) {
+      const ks = path.split('.');
+      let o = data;
+      for (let i = 0; i < ks.length - 1; i++) {
+        if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {};
+        o = o[ks[i]];
+      }
+      o[ks[ks.length - 1]] = val;
+      save();
+    }
+    function del(path) {
+      const ks = path.split('.');
+      let o = data;
+      for (let i = 0; i < ks.length - 1; i++) {
+        if (!o[ks[i]]) return;
+        o = o[ks[i]];
+      }
+      delete o[ks[ks.length - 1]];
+      save();
+    }
+    function exportJSON(filename) {
+      const blob = new Blob([JSON.stringify({ appKey: storageKey, savedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = slugFile(filename || (storageKey + '-progress')) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Progress file saved.', 'good');
+    }
+    function importJSON(file, onLoaded) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || typeof parsed.data !== 'object') throw new Error('Invalid file');
+          data = parsed.data;
+          save();
+          toast('Progress loaded!', 'good');
+          if (onLoaded) onLoaded(data);
+        } catch (e) {
+          toast('Could not read that save file.', 'bad');
+        }
+      };
+      reader.readAsText(file);
+    }
+    return { get, set, del, save, raw: () => data, exportJSON, importJSON };
+  }
+
+  /* ---- Draggable Pop-ups (pointer events: mouse, pen, touch) ---- */
+  const DRAGPOS = {};
+  function dragClamp(box, x, y, handle) {
+    const w = box.offsetWidth, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const hh = handle ? Math.min(box.offsetHeight, handle.getBoundingClientRect().bottom - box.getBoundingClientRect().top) : 52;
+    return { x: clamp(x, 8, Math.max(8, vw - w - 8)), y: clamp(y, 8, Math.max(8, vh - hh - 8)) };
+  }
+  function dragPlace(box, key, handleSel) {
+    const p = DRAGPOS[key];
+    if (!p) { box.classList.remove('placed'); box.style.left = box.style.top = box.style.width = ''; return; }
+    const op = box.offsetParent, pr = op ? op.getBoundingClientRect() : { left: 0, top: 0 };
+    box.classList.add('placed'); box.style.width = p.w + 'px';
+    const c = dragClamp(box, p.x + pr.left, p.y + pr.top, box.querySelector(handleSel));
+    box.style.left = (c.x - pr.left) + 'px'; box.style.top = (c.y - pr.top) + 'px';
+  }
+  function makeDraggable(box, handleSel, key) {
+    if (!box || box.dataset.drag) return;
+    box.dataset.drag = '1';
+    let d = null;
+    box.addEventListener('pointerdown', e => {
+      const hd = e.target.closest(handleSel);
+      if (!hd || !box.contains(hd) || e.button > 0 || e.target.closest('button, a, input, select, textarea, summary')) return;
+      const r = box.getBoundingClientRect(), op = box.offsetParent, pr = op ? op.getBoundingClientRect() : { left: 0, top: 0 };
+      d = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, hd };
+      box.classList.add('placed', 'dragging');
+      box.style.width = r.width + 'px';
+      box.style.left = (r.left - pr.left) + 'px';
+      box.style.top = (r.top - pr.top) + 'px';
+      try { box.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    box.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const op = box.offsetParent, pr = op ? op.getBoundingClientRect() : { left: 0, top: 0 };
+      const c = dragClamp(box, e.clientX - d.dx, e.clientY - d.dy, d.hd);
+      box.style.left = (c.x - pr.left) + 'px';
+      box.style.top = (c.y - pr.top) + 'px';
+      DRAGPOS[key] = { x: c.x - pr.left, y: c.y - pr.top, w: box.offsetWidth };
+    });
+    const end = e => {
+      if (!d || e.pointerId !== d.id) return;
+      d = null; box.classList.remove('dragging');
+      try { box.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointercancel', end);
+    window.addEventListener('resize', () => { if (DRAGPOS[key] && !box.hidden) dragPlace(box, key, handleSel); });
+  }
+
+  /* ---- Name & Class Gate + Teacher Mode (plain divs, no <form>) ---- */
+  function initIdentityGate(opts) {
+    const store = opts.store;
+    const appTitle = opts.appTitle || 'Science Lab';
+    const teacherCode = String(opts.teacherCode || appTitle.split(/\s+/)[0]).toUpperCase();
+    const onReady = opts.onReady || (() => {});
+    const onChange = opts.onChange || (() => {});
+
+    const getUser = () => store.get('user', { name: '', cls: '', teacher: false });
+    const isTeacher = () => !!getUser().teacher;
+    const hasAccess = () => {
+      const u = getUser();
+      return !!(u.teacher || (u.name && u.name.trim() && u.cls && u.cls.trim()));
+    };
+
+    let bg = null;
+    function renderGate(allowClose) {
+      if (bg) bg.remove();
+      const u = getUser();
+      bg = document.createElement('div');
+      bg.className = 'sh-modal-bg';
+      bg.id = 'shGateBg';
+      bg.innerHTML = `
+        <div class="sh-modal" role="dialog" aria-modal="true" aria-labelledby="shGateTitle">
+          <h2 id="shGateTitle">Welcome to ${esc(appTitle)}</h2>
+          <p style="color:var(--muted)">Type your name and class so your progress saves on this device and prints on your worksheet.</p>
+          <div style="display:grid;gap:10px;margin:14px 0">
+            <label><strong>Your name</strong><br>
+              <input id="shGateName" type="text" value="${esc(u.name || '')}" placeholder="e.g. Alex Chen" style="width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:4px">
+            </label>
+            <label><strong>Your class</strong><br>
+              <input id="shGateCls" type="text" value="${esc(u.cls || '')}" placeholder="e.g. 7A or 6B" style="width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:4px">
+            </label>
+          </div>
+          <div id="shGateErr" style="color:var(--bad);font-weight:700;font-size:.9rem;margin-bottom:8px" hidden></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center">
+            <button type="button" class="btn primary" id="shGateGo">Start →</button>
+            <button type="button" class="btn mini" id="shGateTeachToggle">🔒 I'm a teacher</button>
+          </div>
+          <div id="shGateTeachBox" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)" hidden>
+            <label><strong>Teacher code</strong><br>
+              <input id="shGateCode" type="password" placeholder="Enter teacher code" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:4px">
+            </label>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <button type="button" class="btn soft" id="shGateCodeGo">Unlock teacher mode</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(bg);
+
+      const errEl = $('#shGateErr', bg);
+      const showErr = m => { errEl.textContent = m; errEl.hidden = false; };
+      const submitStudent = () => {
+        const name = $('#shGateName', bg).value.trim();
+        const cls = $('#shGateCls', bg).value.trim();
+        if (!name || !cls) { showErr('Please type both your name and your class to get started.'); return; }
+        store.set('user', { name, cls, teacher: false });
+        bg.remove(); bg = null;
+        onChange(getUser()); onReady(getUser());
+      };
+      const submitTeacher = () => {
+        const code = $('#shGateCode', bg).value.trim().toUpperCase();
+        if (code !== teacherCode) { showErr('That teacher code is not right. Try again.'); return; }
+        const cur = getUser();
+        store.set('user', { name: cur.name || 'Teacher', cls: cur.cls || 'Staff', teacher: true });
+        bg.remove(); bg = null;
+        toast('Teacher mode unlocked — all sections and keys open.', 'good');
+        onChange(getUser()); onReady(getUser());
+      };
+
+      $('#shGateGo', bg).addEventListener('click', submitStudent);
+      $('#shGateTeachToggle', bg).addEventListener('click', () => {
+        const tb = $('#shGateTeachBox', bg);
+        tb.hidden = !tb.hidden;
+        if (!tb.hidden) $('#shGateCode', bg).focus();
+      });
+      $('#shGateCodeGo', bg).addEventListener('click', submitTeacher);
+      $('#shGateName', bg).addEventListener('keydown', e => { if (e.key === 'Enter') $('#shGateCls', bg).focus(); });
+      $('#shGateCls', bg).addEventListener('keydown', e => { if (e.key === 'Enter') submitStudent(); });
+      $('#shGateCode', bg).addEventListener('keydown', e => { if (e.key === 'Enter') submitTeacher(); });
+
+      // Rule: nobody gets in without a name or teacher code — clicking outside or Escape keeps them on the gate if not unlocked
+      bg.addEventListener('click', e => {
+        if (e.target === bg) {
+          if (allowClose && hasAccess()) { bg.remove(); bg = null; }
+          else showErr('Please enter your name and class (or the teacher code) to continue.');
+        }
+      });
+      const onEsc = e => {
+        if (e.key === 'Escape' && bg) {
+          if (allowClose && hasAccess()) { bg.remove(); bg = null; document.removeEventListener('keydown', onEsc); }
+          else showErr('Please enter your name and class (or the teacher code) to continue.');
+        }
+      };
+      document.addEventListener('keydown', onEsc);
+      setTimeout(() => $('#shGateName', bg)?.focus(), 20);
+    }
+
+    function renderWhoChip(container) {
+      const u = getUser();
+      const el = typeof container === 'string' ? $(container) : container;
+      if (!el) return;
+      if (u.teacher) {
+        el.innerHTML = `<span class="sh-who teacher">👩‍🏫 Teacher mode <button type="button" class="btn mini" id="shSwitchStu">Switch to student</button> <button type="button" class="btn mini" id="shLockTeach">Lock</button></span>`;
+        $('#shSwitchStu', el)?.addEventListener('click', () => {
+          store.set('user', { name: u.name === 'Teacher' ? '' : u.name, cls: u.cls === 'Staff' ? '' : u.cls, teacher: false });
+          renderGate(false);
+        });
+        $('#shLockTeach', el)?.addEventListener('click', () => {
+          store.set('user', { name: '', cls: '', teacher: false });
+          toast('Teacher mode locked.');
+          renderGate(false);
+        });
+      } else {
+        el.innerHTML = `<span class="sh-who">👤 ${esc(u.name || 'Student')} · ${esc(u.cls || '—')} <button type="button" class="btn mini" id="shChangeWho">Change</button></span>`;
+        $('#shChangeWho', el)?.addEventListener('click', () => renderGate(true));
+      }
+    }
+
+    if (!hasAccess()) renderGate(false);
+    else onReady(getUser());
+
+    return { getUser, isTeacher, hasAccess, teacherCode, openGate: () => renderGate(true), renderWhoChip };
+  }
+
+  WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, toast, createStore, makeDraggable, dragPlace, initIdentityGate };
+})(window);
+
+
+/* ==========================================================================
+   WAB Science Shared Shell — Unified Particle Engine
+   Supports Grade 6 (Stranded: states, phase changes, dissolving, reactions)
+   and Grade 7/8 (Poisoned River: elements, compounds, mixtures, diffusion).
+   Exposes window.WAB.particles
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const WAB = global.WAB = global.WAB || {};
+
+  const SUBSTANCES = {
+    water: {
+      name: 'Fresh Water (H₂O)',
+      kind: 'physical',
+      meltTemp: 0,
+      boilTemp: 100,
+      minTemp: -20,
+      maxTemp: 130,
+      defaultTemp: 22,
+      legend: [['#3a9bdc', 'Water particle (H₂O)']],
+      describe(T) {
+        if (T < 0) return { phase: 'Solid (Ice)', change: 'Physical · Reversible', note: 'Water particles sit in a neat grid and vibrate in place.' };
+        if (T < 100) return { phase: 'Liquid (Water)', change: 'Physical · Reversible', note: 'Water particles stay close together and slide past one another.' };
+        return { phase: 'Gas (Steam)', change: 'Physical · Reversible', note: 'Water particles move fast and spread far apart to fill the space.' };
+      }
+    },
+    chocolate: {
+      name: 'Chocolate Bar',
+      kind: 'physical',
+      meltTemp: 34,
+      boilTemp: 999,
+      minTemp: 10,
+      maxTemp: 80,
+      defaultTemp: 20,
+      legend: [['#6b3b23', 'Chocolate particle']],
+      describe(T) {
+        if (T < 34) return { phase: 'Solid Chocolate', change: 'Physical · Reversible', note: 'Particles are locked tightly in a solid block and vibrate gently.' };
+        return { phase: 'Melted Chocolate (Liquid)', change: 'Physical · Reversible', note: 'Heat made the particles slide past each other. Cooling turns it solid again!' };
+      }
+    },
+    wax: {
+      name: 'Candle Wax',
+      kind: 'physical',
+      meltTemp: 55,
+      boilTemp: 999,
+      minTemp: 15,
+      maxTemp: 95,
+      defaultTemp: 22,
+      legend: [['#e5c86b', 'Wax particle']],
+      describe(T) {
+        if (T < 55) return { phase: 'Solid Wax', change: 'Physical · Reversible', note: 'Wax particles stay locked in shape inside the mould.' };
+        return { phase: 'Melted Wax (Liquid)', change: 'Physical · Reversible', note: 'Wax flows into a new shape and hardens again when cooled.' };
+      }
+    },
+    seawater: {
+      name: 'Seawater (Water + Salt)',
+      kind: 'mixture',
+      meltTemp: 0,
+      boilTemp: 100,
+      minTemp: 10,
+      maxTemp: 120,
+      defaultTemp: 24,
+      legend: [['#3a9bdc', 'Water particle'], ['#f3f7fa', 'Salt particle']],
+      describe(T, st) {
+        if (st.waterLeft <= 2) return { phase: 'Dry Salt Crystals', change: 'Physical Separation', note: 'Water evaporated away, leaving the solid salt particles behind!' };
+        if (T >= 75) return { phase: 'Evaporating Solution', change: 'Physical · Separates mixture', note: 'Water particles escape as gas while heavier salt particles stay behind.' };
+        return { phase: 'Salt Solution (Liquid)', change: 'Physical Mixture', note: 'Salt particles spread evenly between moving water particles — still there!' };
+      }
+    },
+    sugar: {
+      name: 'Sugar Crystals',
+      kind: 'chemical_heat',
+      meltTemp: 160,
+      charTemp: 185,
+      minTemp: 20,
+      maxTemp: 220,
+      defaultTemp: 25,
+      legend: [['#f4f4f6', 'Sugar particle'], ['#24201f', 'Black carbon'], ['#9ca3af', 'Smoke/gas']],
+      describe(T, st) {
+        if (st.burned || T >= 185) return { phase: 'Charred Sugar (Carbon + Gas)', change: 'Chemical · Irreversible', note: 'Too much heat broke sugar down into black carbon and smoke. Cannot un-burn!' };
+        if (T >= 160) return { phase: 'Melted Sugar Syrup', change: 'Physical · Reversible', note: 'Sugar melted into a liquid syrup, though it is close to burning.' };
+        return { phase: 'Solid Sugar Crystals', change: 'Physical', note: 'Neat crystal rows of sugar particles vibrating in place.' };
+      }
+    },
+    baking_soda_acid: {
+      name: 'Baking Soda + Lime Juice',
+      kind: 'chemical',
+      minTemp: 15,
+      maxTemp: 180,
+      defaultTemp: 24,
+      legend: [['#f1f5f9', 'Baking soda'], ['#84cc16', 'Lime acid'], ['#38bdf8', 'CO₂ gas bubble']],
+      describe(T, st) {
+        if (st.reacted) return { phase: 'Fizzing Reaction (CO₂ Gas)', change: 'Chemical · Irreversible', note: 'Particles rearranged into new substances and rising carbon dioxide gas bubbles!' };
+        return { phase: 'Unmixed Reactants', change: 'Ready to mix', note: 'Mix or warm the baking soda and lime juice to trigger a chemical change.' };
+      }
+    },
+    iron_rust: {
+      name: 'Iron Knife in Air',
+      kind: 'chemical',
+      minTemp: 15,
+      maxTemp: 60,
+      defaultTemp: 25,
+      legend: [['#94a3b8', 'Iron (Fe)'], ['#ef4444', 'Oxygen (O₂)'], ['#d97706', 'Rust (Iron oxide)']],
+      describe(T, st) {
+        if (st.dry) return { phase: 'Dry Shiny Iron', change: 'Protected (No rust)', note: 'Without water/saltwater, iron particles stay intact and shiny.' };
+        if (st.rustCount > 4) return { phase: 'Rusting Iron Tool', change: 'Chemical · Irreversible', note: 'Iron + oxygen + saltwater formed flaky orange rust (a new substance).' };
+        return { phase: 'Wet Iron Exposed to Sea Spray', change: 'Rusting starting...', note: 'Oxygen and saltwater slowly react with the surface iron particles.' };
+      }
+    },
+    wood_fire: {
+      name: 'Dry Driftwood & Oxygen',
+      kind: 'chemical_heat',
+      charTemp: 180,
+      minTemp: 20,
+      maxTemp: 300,
+      defaultTemp: 25,
+      legend: [['#8b5a2b', 'Wood particles'], ['#ef4444', 'Oxygen (O₂)'], ['#6b7280', 'Ash & smoke']],
+      describe(T, st) {
+        if (st.burned || T >= 180) return { phase: 'Burning → Ash + Smoke', change: 'Chemical · Irreversible', note: 'Wood reacts with oxygen to form ash, smoke, heat, and light.' };
+        return { phase: 'Solid Dry Driftwood', change: 'Before ignition', note: 'Wood particles vibrate in place until heated to ignition temperature.' };
+      }
+    },
+    cooking_egg: {
+      name: 'Raw Egg Proteins',
+      kind: 'chemical_heat',
+      charTemp: 65,
+      minTemp: 15,
+      maxTemp: 120,
+      defaultTemp: 22,
+      legend: [['#facc15', 'Protein chain'], ['#fef3c7', 'Cooked solid mesh']],
+      describe(T, st) {
+        if (st.burned || T >= 65) return { phase: 'Cooked Solid Egg', change: 'Chemical · Irreversible', note: 'Heat uncoiled protein particles and locked them into a solid mesh — cannot uncook!' };
+        return { phase: 'Raw Liquid Egg', change: 'Liquid before cooking', note: 'Folded protein particles drift freely through watery liquid.' };
+      }
+    },
+    dye_diffusion: {
+      name: 'Pollutant Diffusion (Water)',
+      kind: 'diffusion',
+      minTemp: 5,
+      maxTemp: 80,
+      defaultTemp: 20,
+      legend: [['#3a9bdc', 'Water particle'], ['#22c55e', 'Dye / pollutant']],
+      describe(T) {
+        const speed = T >= 45 ? 'rapidly' : T >= 22 ? 'steadily' : 'slowly';
+        return { phase: 'Spreading Solution', change: 'Physical Mixing', note: `Dye particles spread ${speed} through collisions with moving water particles.` };
+      }
+    }
+  };
+
+  function create(canvas, opts = {}) {
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width || 460;
+    const H = canvas.height || 300;
+    const isLens = opts.theme === 'brass-lens' && opts.circular !== false;
+    const pad = isLens ? { l: 44, r: 44, t: 68, b: 56 } : { l: 24, r: 24, t: 54, b: 44 };
+    const box = { x: pad.l, y: pad.t, w: W - pad.l - pad.r, h: H - pad.t - pad.b };
+
+    let subId = opts.substance || 'water';
+    let temp = opts.temp != null ? opts.temp : (SUBSTANCES[subId]?.defaultTemp ?? 22);
+    let paused = !!opts.paused;
+    let condenser = !!opts.condenser;
+    let dry = !!opts.dry;
+    let burned = false;
+    let reacted = false;
+    let freshDrops = 0;
+    let saltRecovered = 0;
+    let theme = opts.theme || 'bench';
+    let onChange = opts.onChange || (() => {});
+    let particles = [];
+    let gases = [];
+    let rafId = null;
+    let lastTime = performance.now();
+    let destroyed = false;
+
+    function initParticles() {
+      burned = false;
+      reacted = false;
+      freshDrops = 0;
+      saltRecovered = 0;
+      particles = [];
+      gases = [];
+      const cols = 8, rows = 5;
+      const sx = box.w * 0.66 / (cols - 1 || 1);
+      const x0 = box.x + box.w * 0.17;
+      const yBottom = box.y + box.h - 14;
+
+      if (subId === 'seawater') {
+        for (let i = 0; i < 34; i++) {
+          particles.push({
+            kind: 'water', r: 7,
+            x: box.x + 24 + Math.random() * (box.w - 48),
+            y: box.y + box.h * 0.48 + Math.random() * (box.h * 0.44),
+            vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 60,
+            evap: false
+          });
+        }
+        for (let i = 0; i < 12; i++) {
+          particles.push({
+            kind: 'salt', r: 6.5,
+            x: box.x + 30 + Math.random() * (box.w - 60),
+            y: box.y + box.h * 0.54 + Math.random() * (box.h * 0.38),
+            vx: (Math.random() - 0.5) * 40, vy: (Math.random() - 0.5) * 40,
+            settled: false
+          });
+        }
+      } else if (subId === 'baking_soda_acid') {
+        for (let i = 0; i < 16; i++) {
+          particles.push({
+            kind: 'soda', r: 7.5,
+            x: box.x + 40 + (i % 8) * ((box.w - 80) / 7),
+            y: yBottom - Math.floor(i / 8) * 16,
+            hx: box.x + 40 + (i % 8) * ((box.w - 80) / 7),
+            hy: yBottom - Math.floor(i / 8) * 16,
+            vx: 0, vy: 0
+          });
+        }
+        for (let i = 0; i < 16; i++) {
+          particles.push({
+            kind: 'acid', r: 6.5,
+            x: box.x + 32 + Math.random() * (box.w - 64),
+            y: box.y + box.h * 0.38 + Math.random() * (box.h * 0.35),
+            vx: (Math.random() - 0.5) * 55, vy: (Math.random() - 0.5) * 55
+          });
+        }
+      } else if (subId === 'iron_rust') {
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 10; c++) {
+            const hx = box.x + 48 + c * ((box.w - 96) / 9);
+            const hy = yBottom - r * 17;
+            particles.push({ kind: 'iron', r: 8, x: hx, y: hy, hx, hy, vx: 0, vy: 0, rusted: false, topRow: r === 2 });
+          }
+        }
+        for (let i = 0; i < 10; i++) {
+          particles.push({
+            kind: 'oxygen', r: 5.5,
+            x: box.x + 20 + Math.random() * (box.w - 40),
+            y: box.y + 20 + Math.random() * (box.h * 0.55),
+            vx: (Math.random() - 0.5) * 90, vy: (Math.random() - 0.5) * 90
+          });
+        }
+      } else if (subId === 'dye_diffusion') {
+        for (let i = 0; i < 32; i++) {
+          particles.push({
+            kind: 'water', r: 6.5,
+            x: box.x + 20 + Math.random() * (box.w - 40),
+            y: box.y + 20 + Math.random() * (box.h - 40),
+            vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.5) * 70
+          });
+        }
+        for (let i = 0; i < 14; i++) {
+          particles.push({
+            kind: 'dye', r: 7,
+            x: box.x + 26 + Math.random() * 44,
+            y: box.y + box.h * 0.4 + Math.random() * 44,
+            vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30
+          });
+        }
+      } else {
+        let idx = 0;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const hx = x0 + c * sx + (r % 2 ? sx * 0.35 : 0);
+            const hy = yBottom - r * 17;
+            particles.push({
+              kind: subId,
+              r: subId === 'chocolate' || subId === 'wood_fire' ? 8.5 : 7.2,
+              x: hx, y: hy, hx, hy,
+              vx: (Math.random() - 0.5) * 40,
+              vy: (Math.random() - 0.5) * 40,
+              phaseOffset: idx * 0.65
+            });
+            idx++;
+          }
+        }
+        if (subId === 'wood_fire') {
+          for (let i = 0; i < 8; i++) {
+            particles.push({
+              kind: 'oxygen', r: 5.5,
+              x: box.x + 24 + Math.random() * (box.w - 48),
+              y: box.y + 24 + Math.random() * (box.h * 0.45),
+              vx: (Math.random() - 0.5) * 110, vy: (Math.random() - 0.5) * 110
+            });
+          }
+        }
+      }
+    }
+
+    function step(dt) {
+      dt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+      const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+      const heatFactor = Math.max(0.25, (temp + 30) / 55);
+
+      if (subId === 'sugar' && temp >= 185) burned = true;
+      if (subId === 'wood_fire' && temp >= 180) burned = true;
+      if (subId === 'cooking_egg' && temp >= 65) burned = true;
+
+      if (subId === 'seawater') {
+        const waters = particles.filter(p => p.kind === 'water');
+        const salts = particles.filter(p => p.kind === 'salt');
+        waters.forEach(p => {
+          if (p.evap) {
+            p.x += p.vx * dt * 1.4;
+            p.y += (p.vy - 38) * dt;
+            if (p.x < box.x + 12 || p.x > box.x + box.w - 12) p.vx *= -1;
+            if (p.y < box.y + 12) {
+              if (condenser) {
+                freshDrops++;
+                p.y = box.y + 16;
+                p.x = box.x + box.w - 30;
+                p.collected = true;
+              } else {
+                p.gone = true;
+              }
+            }
+          } else {
+            p.vx += (Math.random() - 0.5) * 140 * heatFactor * dt;
+            p.vy += (Math.random() - 0.5) * 140 * heatFactor * dt;
+            const maxS = 55 * heatFactor;
+            p.vx = Math.max(-maxS, Math.min(maxS, p.vx));
+            p.vy = Math.max(-maxS, Math.min(maxS, p.vy));
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.x < box.x + 14) { p.x = box.x + 14; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 14) { p.x = box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
+            const topLiq = box.y + box.h * 0.45;
+            if (p.y < topLiq) {
+              if (temp >= 70 && Math.random() < (temp >= 100 ? 0.09 : 0.025)) {
+                p.evap = true;
+                p.vy = -55 - Math.random() * 40;
+              } else {
+                p.y = topLiq; p.vy = Math.abs(p.vy);
+              }
+            }
+            if (p.y > box.y + box.h - 10) { p.y = box.y + box.h - 10; p.vy = -Math.abs(p.vy); }
+          }
+        });
+        particles = particles.filter(p => !p.gone && !p.collected);
+        const activeWater = particles.filter(p => p.kind === 'water' && !p.evap).length;
+        saltRecovered = activeWater <= 4 ? salts.length : Math.max(0, Math.round((1 - activeWater / 34) * salts.length));
+        salts.forEach((s, i) => {
+          if (activeWater <= 6) {
+            const tx = box.x + 56 + (i % 6) * 24;
+            const ty = box.y + box.h - 12 - Math.floor(i / 6) * 15;
+            s.x += (tx - s.x) * 4 * dt;
+            s.y += (ty - s.y) * 4 * dt;
+          } else {
+            s.x += (Math.random() - 0.5) * 45 * heatFactor * dt;
+            s.y += (Math.random() - 0.5) * 45 * heatFactor * dt;
+            s.x = Math.max(box.x + 16, Math.min(box.x + box.w - 16, s.x));
+            s.y = Math.max(box.y + box.h * 0.48, Math.min(box.y + box.h - 12, s.y));
+          }
+        });
+      } else if (subId === 'baking_soda_acid') {
+        particles.forEach(p => {
+          if (p.kind === 'acid') {
+            p.x += p.vx * heatFactor * dt;
+            p.y += p.vy * heatFactor * dt;
+            if (p.x < box.x + 14 || p.x > box.x + box.w - 14) p.vx *= -1;
+            if (p.y < box.y + box.h * 0.35 || p.y > box.y + box.h - 14) p.vy *= -1;
+            p.x = Math.max(box.x + 14, Math.min(box.x + box.w - 14, p.x));
+            p.y = Math.max(box.y + box.h * 0.35, Math.min(box.y + box.h - 14, p.y));
+          } else {
+            p.x = p.hx + (Math.random() - 0.5) * (reacted ? 4 : 1.5);
+            p.y = p.hy + (Math.random() - 0.5) * (reacted ? 4 : 1.5);
+          }
+        });
+        if (reacted && gases.length < 28 && Math.random() < 0.35 * heatFactor) {
+          gases.push({
+            x: box.x + 30 + Math.random() * (box.w - 60),
+            y: box.y + box.h - 24,
+            vy: -55 - Math.random() * 55,
+            vx: (Math.random() - 0.5) * 28,
+            r: 5 + Math.random() * 3,
+            color: '#38bdf8'
+          });
+        }
+        gases.forEach(g => { g.x += g.vx * dt; g.y += g.vy * dt; });
+        gases = gases.filter(g => g.y > box.y + 8);
+      } else if (subId === 'iron_rust') {
+        const irons = particles.filter(p => p.kind === 'iron');
+        particles.forEach(p => {
+          if (p.kind === 'oxygen') {
+            p.x += p.vx * heatFactor * dt;
+            p.y += p.vy * heatFactor * dt;
+            if (p.x < box.x + 12 || p.x > box.x + box.w - 12) p.vx *= -1;
+            if (p.y < box.y + 12 || p.y > box.y + box.h - 28) p.vy *= -1;
+            if (!dry && p.y > box.y + box.h - 62) {
+              const target = irons.find(fe => !fe.rusted && Math.hypot(fe.x - p.x, fe.y - p.y) < 34);
+              if (target && Math.random() < 0.25) target.rusted = true;
+            }
+          } else {
+            p.x = p.hx + (Math.random() - 0.5) * 1.6;
+            p.y = p.hy + (Math.random() - 0.5) * 1.6;
+          }
+        });
+      } else if (subId === 'dye_diffusion') {
+        const spd = 0.5 + (temp / 25);
+        particles.forEach(p => {
+          p.x += p.vx * spd * dt;
+          p.y += p.vy * spd * dt;
+          if (p.x < box.x + 12) { p.x = box.x + 12; p.vx = Math.abs(p.vx); }
+          if (p.x > box.x + box.w - 12) { p.x = box.x + box.w - 12; p.vx = -Math.abs(p.vx); }
+          if (p.y < box.y + 12) { p.y = box.y + 12; p.vy = Math.abs(p.vy); }
+          if (p.y > box.y + box.h - 12) { p.y = box.y + box.h - 12; p.vy = -Math.abs(p.vy); }
+        });
+      } else {
+        const meltT = spec.meltTemp ?? 999;
+        const boilT = spec.boilTemp ?? 999;
+        const isCharred = (subId === 'sugar' || subId === 'wood_fire' || subId === 'cooking_egg') && burned;
+        const isGas = !isCharred && temp >= boilT;
+        const isLiquid = !isCharred && !isGas && temp >= meltT;
+
+        particles.forEach(p => {
+          if (p.kind === 'oxygen') {
+            p.x += p.vx * heatFactor * dt;
+            p.y += p.vy * heatFactor * dt;
+            if (p.x < box.x + 12 || p.x > box.x + box.w - 12) p.vx *= -1;
+            if (p.y < box.y + 12 || p.y > box.y + box.h - 16) p.vy *= -1;
+            return;
+          }
+          if (isCharred) {
+            const j = subId === 'wood_fire' && temp >= 180 ? 4 : 1.5;
+            p.x = p.hx + (Math.random() - 0.5) * j;
+            p.y = p.hy + (Math.random() - 0.5) * j;
+          } else if (isGas) {
+            const gSpd = 120 * heatFactor;
+            if (Math.hypot(p.vx, p.vy) < 40) {
+              p.vx = (Math.random() - 0.5) * gSpd * 2;
+              p.vy = (Math.random() - 0.5) * gSpd * 2;
+            }
+            p.x += p.vx * dt * 1.4;
+            p.y += p.vy * dt * 1.4;
+            if (p.x < box.x + 12) { p.x = box.x + 12; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 12) { p.x = box.x + box.w - 12; p.vx = -Math.abs(p.vx); }
+            if (p.y < box.y + 12) { p.y = box.y + 12; p.vy = Math.abs(p.vy); }
+            if (p.y > box.y + box.h - 12) { p.y = box.y + box.h - 12; p.vy = -Math.abs(p.vy); }
+          } else if (isLiquid) {
+            p.vx += (Math.random() - 0.5) * 180 * heatFactor * dt;
+            p.vy += (Math.random() - 0.5) * 180 * heatFactor * dt;
+            const maxL = 68 * heatFactor;
+            p.vx = Math.max(-maxL, Math.min(maxL, p.vx));
+            p.vy = Math.max(-maxL, Math.min(maxL, p.vy));
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            const topLiq = box.y + box.h * 0.46;
+            if (p.x < box.x + 14) { p.x = box.x + 14; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 14) { p.x = box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
+            if (p.y < topLiq) { p.y = topLiq; p.vy = Math.abs(p.vy); }
+            if (p.y > box.y + box.h - 10) { p.y = box.y + box.h - 10; p.vy = -Math.abs(p.vy); }
+          } else {
+            const vib = 1.2 + Math.max(0, (temp + 20) / 35);
+            p.x = p.hx + (Math.random() - 0.5) * vib;
+            p.y = p.hy + (Math.random() - 0.5) * vib;
+          }
+        });
+
+        if (isCharred && (subId === 'sugar' || subId === 'wood_fire') && gases.length < 22 && Math.random() < 0.25) {
+          gases.push({
+            x: box.x + 50 + Math.random() * (box.w - 100),
+            y: box.y + box.h - 42,
+            vy: -42 - Math.random() * 40,
+            vx: (Math.random() - 0.5) * 26,
+            r: 5 + Math.random() * 4,
+            color: subId === 'wood_fire' ? '#fb923c' : '#9ca3af'
+          });
+        }
+        gases.forEach(g => { g.x += g.vx * dt; g.y += g.vy * dt; });
+        gases = gases.filter(g => g.y > box.y + 8);
+      }
+    }
+
+    function draw() {
+      const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+      const stInfo = getState();
+      const desc = spec.describe(temp, stInfo);
+
+      // Background
+      ctx.fillStyle = theme === 'noir-lab' ? '#0b1520' : '#132632';
+      ctx.fillRect(0, 0, W, H);
+
+      // Vessel / Lens interior
+      ctx.save();
+      ctx.fillStyle = '#193242';
+      ctx.strokeStyle = theme === 'brass-lens' ? '#d4a64a' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(box.x, box.y, box.w, box.h, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.clip();
+
+      // Liquid background tint if liquid / solution
+      if (subId === 'seawater' || subId === 'dye_diffusion' || (spec.meltTemp != null && temp >= spec.meltTemp && temp < (spec.boilTemp || 999) && !burned)) {
+        ctx.fillStyle = subId === 'chocolate' ? 'rgba(107, 59, 35, 0.28)'
+          : subId === 'wax' ? 'rgba(229, 200, 107, 0.22)'
+          : subId === 'sugar' ? 'rgba(217, 119, 6, 0.25)'
+          : 'rgba(56, 189, 248, 0.14)';
+        ctx.fillRect(box.x, box.y + box.h * 0.44, box.w, box.h * 0.56);
+      }
+
+      // Optional condenser lid for Solar Still
+      if (subId === 'seawater' && condenser) {
+        ctx.strokeStyle = '#93c5fd';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(box.x, box.y + 26);
+        ctx.lineTo(box.x + box.w * 0.55, box.y + 8);
+        ctx.lineTo(box.x + box.w, box.y + 34);
+        ctx.stroke();
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.fillText(`Cool lid · Fresh drops: ${freshDrops}`, box.x + 12, box.y + 24);
+      }
+
+      // Heating flame bar at vessel bottom when hot
+      if (temp >= 55) {
+        const glow = Math.min(0.85, (temp - 40) / 140);
+        const grad = ctx.createLinearGradient(0, box.y + box.h - 14, 0, box.y + box.h);
+        grad.addColorStop(0, 'rgba(249,115,22,0)');
+        grad.addColorStop(1, `rgba(249,115,22,${glow})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(box.x, box.y + box.h - 18, box.w, 18);
+      }
+
+      // Draw rising gas/smoke particles
+      gases.forEach(g => {
+        ctx.fillStyle = g.color;
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw main particles
+      particles.forEach(p => {
+        let fill = '#3a9bdc';
+        let stroke = '#0c4a6e';
+        if (p.kind === 'salt') { fill = '#f8fafc'; stroke = '#94a3b8'; }
+        else if (p.kind === 'chocolate') { fill = '#7c4527'; stroke = '#3f1e0e'; }
+        else if (p.kind === 'wax') { fill = '#facc15'; stroke = '#854d0e'; }
+        else if (p.kind === 'sugar') {
+          fill = burned ? '#1c1917' : temp >= 160 ? '#f59e0b' : '#f8fafc';
+          stroke = burned ? '#57534e' : '#94a3b8';
+        } else if (p.kind === 'soda') { fill = reacted ? '#cbd5e1' : '#f8fafc'; stroke = '#64748b'; }
+        else if (p.kind === 'acid') { fill = '#84cc16'; stroke = '#3f6212'; }
+        else if (p.kind === 'iron') { fill = p.rusted ? '#d97706' : '#94a3b8'; stroke = p.rusted ? '#78350f' : '#475569'; }
+        else if (p.kind === 'oxygen') { fill = '#ef4444'; stroke = '#7f1d1d'; }
+        else if (p.kind === 'wood_fire') { fill = burned ? '#9ca3af' : '#92400e'; stroke = '#451a03'; }
+        else if (p.kind === 'cooking_egg') { fill = burned ? '#fef3c7' : '#facc15'; stroke = burned ? '#d97706' : '#a16207'; }
+        else if (p.kind === 'dye') { fill = '#22c55e'; stroke = '#14532d'; }
+
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle bond mesh on cooked egg
+        if (subId === 'cooking_egg' && burned) {
+          ctx.strokeStyle = 'rgba(254, 243, 199, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.hx + 16, p.hy - 8);
+          ctx.stroke();
+        }
+      });
+
+      ctx.restore();
+
+      // Clamped Top HUD Bar
+      if (isLens) {
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${spec.name.split('(')[0].trim()} · ${Math.round(temp)} °C`, W / 2, 34);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.fillText(desc.phase, W / 2, 52);
+
+        // Centered Bottom Legend inside circle safe chord
+        const leg = spec.legend || [];
+        ctx.font = '11px system-ui, sans-serif';
+        const items = leg.map(([col, lbl]) => ({ col, lbl: lbl.replace(' particle', ''), w: ctx.measureText(lbl.replace(' particle', '')).width + 20 }));
+        const totalW = items.reduce((a, b) => a + b.w, 0);
+        let lx = (W - totalW) / 2;
+        ctx.textAlign = 'left';
+        items.forEach(it => {
+          ctx.fillStyle = it.col;
+          ctx.beginPath();
+          ctx.arc(lx + 5, H - 30, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(it.lbl, lx + 13, H - 26);
+          lx += it.w;
+        });
+      } else {
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(spec.name, 16, 22);
+
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = 'bold 14px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${Math.round(temp)} °C`, W - 16, 22);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${desc.phase} · ${desc.change}`, 16, 40);
+
+        let lx = 16;
+        ctx.font = '12px system-ui, sans-serif';
+        (spec.legend || []).forEach(([col, lbl]) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(lx + 6, H - 18, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(lbl, lx + 15, H - 14);
+          lx += Math.min(160, ctx.measureText(lbl).width + 32);
+        });
+      }
+    }
+
+    function loop(now) {
+      if (destroyed) return;
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+      if (!paused) step(dt);
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function getState() {
+      const waterLeft = particles.filter(p => p.kind === 'water' && !p.evap).length;
+      const rustCount = particles.filter(p => p.kind === 'iron' && p.rusted).length;
+      const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+      const st = {
+        substance: subId,
+        temp: Math.round(temp),
+        paused,
+        burned,
+        reacted,
+        dry,
+        condenser,
+        waterLeft,
+        freshDrops,
+        saltRecovered,
+        rustCount
+      };
+      st.description = spec.describe(temp, st);
+      return st;
+    }
+
+    initParticles();
+    draw();
+    rafId = requestAnimationFrame(loop);
+
+    return {
+      setSubstance(id, newTemp) {
+        if (!SUBSTANCES[id]) return;
+        subId = id;
+        temp = newTemp != null ? newTemp : SUBSTANCES[id].defaultTemp;
+        initParticles();
+        draw();
+        onChange(getState());
+      },
+      setTemp(t) {
+        const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+        temp = Math.max(spec.minTemp, Math.min(spec.maxTemp, Number(t) || 0));
+        onChange(getState());
+      },
+      setPaused(p) { paused = !!p; draw(); onChange(getState()); },
+      setCondenser(c) { condenser = !!c; draw(); onChange(getState()); },
+      setDry(d) { dry = !!d; initParticles(); draw(); onChange(getState()); },
+      triggerReaction() { reacted = true; onChange(getState()); },
+      step(dt) { step(dt || 0.05); draw(); onChange(getState()); },
+      reset() { initParticles(); draw(); onChange(getState()); },
+      getState,
+      toDataURL() { draw(); return canvas.toDataURL('image/png'); },
+      destroy() { destroyed = true; if (rafId) cancelAnimationFrame(rafId); }
+    };
+  }
+
+  WAB.particles = { SUBSTANCES, create };
+})(window);
+
+
+/* ==========================================================================
+   Stranded — 16x16 Crisp Pixel-Art Sprite Generator
+   All sprites drawn from compact 16x16 palette grids to crisp integer-scaled
+   PNG data URIs (image-rendering: pixelated). Zero external network assets.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const STR = global.STR = global.STR || {};
+
+  const PAL = {
+    '.': null,
+    'k': '#1e1915', // dark ink outline
+    's': '#f2c6a0', // skin
+    'S': '#d49a6a', // skin shadow
+    'h': '#59331c', // hair brown
+    'H': '#3c2010', // hair dark
+    'r': '#c94a38', // bandana / red
+    'b': '#2b6cb0', // shirt blue
+    'B': '#1d4d82', // shirt dark
+    'g': '#3b874b', // leaf green
+    'G': '#245c30', // deep green
+    'w': '#f8f5ec', // white / highlight
+    'c': '#9ae6f5', // light cyan / glass / water
+    'C': '#3182ce', // deep ocean blue
+    'y': '#eab308', // brass / gold / egg yolk
+    'Y': '#a16207', // dark brass / flame orange
+    'o': '#f97316', // orange / fire / rust
+    'd': '#8b5a2b', // driftwood / wood
+    'D': '#5c3818', // dark wood / chocolate
+    'm': '#94a3b8', // metal / silver
+    'M': '#64748b', // dark stone / metal
+    'p': '#f3e3b8'  // parchment / sand / dough
+  };
+
+  // Compact 16x16 grids
+  const GRIDS = {
+    maya_happy: [
+      '.....hhhhhh.....',
+      '....hHHHHHHh....',
+      '...hrrrrrrrrh...',
+      '...hssssssssk...',
+      '...kskksskksk...',
+      '...kssssssssk...',
+      '...kSsrrrrsSk...',
+      '....kssssssk....',
+      '...kbbbbbbbbk...',
+      '..ksbBBBBBBbsk..',
+      '..kkbBBBBBBbkk..',
+      '....kddddddk....',
+      '....kddkkddk....',
+      '....kdd..ddk....',
+      '....kDD..DDk....',
+      '................'
+    ],
+    maya_curious: [
+      '.....hhhhhh.....',
+      '....hHHHHHHh....',
+      '...hrrrrrrrrh...',
+      '...hssssssssk...',
+      '...kskksskskk...',
+      '...kssssssssk...',
+      '...kSsskkssSk...',
+      '....kssssssk....',
+      '...kbbbbbbbbk..k',
+      '..ksbBBBBBBbskcy',
+      '...kbBBBBBBbkky.',
+      '....kddddddk....',
+      '....kddkkddk....',
+      '....kdd..ddk....',
+      '....kDD..DDk....',
+      '................'
+    ],
+    maya_thinking: [
+      '.....hhhhhh.....',
+      '....hHHHHHHh....',
+      '...hrrrrrrrrh...',
+      '...hssssssssk...',
+      '...ksSkssSssk...',
+      '...kssssssssk...',
+      '...kSsSkkssSk...',
+      '....kssssssk....',
+      '...kbbbbbbbbk...',
+      '...ksBBBBBBsk...',
+      '...kkBBBBBBkk...',
+      '....kddddddk....',
+      '....kddkkddk....',
+      '....kdd..ddk....',
+      '....kDD..DDk....',
+      '................'
+    ],
+    maya_celebrating: [
+      '.....hhhhhh.....',
+      '....hHHHHHHh....',
+      '...hrrrrrrrrh...',
+      '...hssssssssk...',
+      '...kskksskksk...',
+      '...kssssssssk...',
+      '.k.kSswkkwsSk.k.',
+      'ksk.kssssssk.ksk',
+      '.kbkbbbbbbbbkbk.',
+      '..kkBBBBBBBBkk..',
+      '....kBBBBBBk....',
+      '....kddddddk....',
+      '....kddkkddk....',
+      '....kdd..ddk....',
+      '....kDD..DDk....',
+      '................'
+    ],
+    bottle: [
+      '.......kk.......',
+      '......kddk......',
+      '......kcck......',
+      '.....kcccck.....',
+      '....kcwwwwck....',
+      '...kcwppppwck...',
+      '...kcwpDDpwck...',
+      '...kcwppppwck...',
+      '...kcwppppwck...',
+      '...kcwppDDwck...',
+      '...kcwppppwck...',
+      '...kccwwwwcck...',
+      '....kcccccck....',
+      '....kCCCCCCk....',
+      '.....kkkkkk.....',
+      '................'
+    ],
+    chocolate: [
+      '................',
+      '..kkkkkkkkkkkk..',
+      '..kDDDDDDDDDDk..',
+      '..kDdDkDdDkDdk..',
+      '..kDDDkDDDkDDk..',
+      '..kkkkkkkkkkkk..',
+      '..kDdDkDdDkDdk..',
+      '..kDDDkDDDkDDk..',
+      '..kppppppppppk..',
+      '..krrrrrrrrrrk..',
+      '..krrwwwwwwrrk..',
+      '..krrrrrrrrrrk..',
+      '..kkkkkkkkkkkk..',
+      '................',
+      '................',
+      '................'
+    ],
+    seawater_jug: [
+      '.....kkkkkk.....',
+      '....kcccccck....',
+      '....kccwwcck....',
+      '.....kcccck.....',
+      '...kkcccccckk...',
+      '..kccCCCCCCcck..',
+      '..kcCCCCCCCCck..',
+      '..kcCCwCCwCCck..',
+      '..kcCCCCCCCCck..',
+      '..kcCCwCCCwCck..',
+      '..kcCCCCCCCCck..',
+      '..kCCCCCCCCCCk..',
+      '...kCCCCCCCCk...',
+      '....kkkkkkkk....',
+      '................',
+      '................'
+    ],
+    sugar_jar: [
+      '....kkkkkkkk....',
+      '...kddddddddk...',
+      '....kkkkkkkk....',
+      '...kcccccccck...',
+      '...kcwwwwwwck...',
+      '...kcwwwwwwck...',
+      '...kcwmmmmwck...',
+      '...kcwwwwwwck...',
+      '...kcwwwwwwck...',
+      '...kcwwwwwwck...',
+      '...kcwwwwwwck...',
+      '...kcccccccck...',
+      '....kkkkkkkk....',
+      '................',
+      '................',
+      '................'
+    ],
+    candle_mould: [
+      '.......oo.......',
+      '......oyyo......',
+      '.......kk.......',
+      '....kkkkkkkk....',
+      '....kyyyyyyk....',
+      '....kyywwyyk....',
+      '....kyyyyyyk....',
+      '...kmmmmmmmmk...',
+      '...kmMMMMMMmk...',
+      '...kmMMMMMMmk...',
+      '...kmMMMMMMmk...',
+      '...kmMMMMMMmk...',
+      '...kkkkkkkkkk...',
+      '................',
+      '................',
+      '................'
+    ],
+    raw_fish: [
+      '................',
+      '................',
+      '........kkkk....',
+      '......kkmmmmkk..',
+      '....kkmmmmmmmmk.',
+      '..kkmmkmmmmmmmkk',
+      '.kmmwwmmmmmmmmk.',
+      '.kmmmmmmmmmmmmk.',
+      '..kkmmmmmmmmkk..',
+      '....kkkkmmmmk...',
+      '........kkkk....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ],
+    egg: [
+      '................',
+      '......kkkk......',
+      '.....kwwwwk.....',
+      '....kwwwwwSk....',
+      '...kwwwwwwSSk...',
+      '...kwwwwwwSSk...',
+      '...kwwyyyySSk...',
+      '...kwyyyyyySk...',
+      '...kwyyyyyySk...',
+      '....kwwyySSk....',
+      '.....kkkkkk.....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ],
+    rusty_knife: [
+      '............kk..',
+      '...........kmmk.',
+      '..........kmmmk.',
+      '.........kmmomk.',
+      '........kmoomk..',
+      '.......kmmomk...',
+      '......kmommk....',
+      '.....kmmmk......',
+      '....kddkk.......',
+      '...kdddk........',
+      '..kDDdk.........',
+      '..kkkk..........',
+      '................',
+      '................',
+      '................',
+      '................'
+    ],
+    flour_soda: [
+      '....kkkkkkkk....',
+      '...kppppppppk...',
+      '..kpwwwwwwwwpk..',
+      '..kpwccccccwpk..',
+      '..kpwcwwwwcwpk..',
+      '..kpwccccccwpk..',
+      '..kpwwwwwwwwpk..',
+      '..kpwwwwwwwwpk..',
+      '..kppppppppppk..',
+      '..kDDDDDDDDDDk..',
+      '...kkkkkkkkkk...',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ],
+    citrus: [
+      '......kggk......',
+      '....kkGGGGkk....',
+      '...kggggggggk...',
+      '..kggwwggwwggk..',
+      '..kgwggwwggwgk..',
+      '..kggggggggggk..',
+      '..kggwwggwwggk..',
+      '..kgwggwwggwgk..',
+      '...kggggggggk...',
+      '....kkGGGGkk....',
+      '......kkkk......',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ],
+    shelter: [
+      '.......kk.......',
+      '.....kkggkk.....',
+      '...kkggggggkk...',
+      '.kkggGGGGGGggkk.',
+      'kggGGGGGGGGGGggk',
+      'kdddddddddddddDk',
+      '.kdd........ddk.',
+      '.kdd..kkkk..ddk.',
+      '.kdd..kDDk..ddk.',
+      '.kdd..kDDk..ddk.',
+      '.kdd..kDDk..ddk.',
+      '.kdd..kDDk..ddk.',
+      '.kDD..kkkk..DDk.',
+      '.kkkkkkkkkkkkkk.',
+      '................',
+      '................'
+    ],
+    lens_stand: [
+      '.....kkkkkk.....',
+      '...kkyyyyyykk...',
+      '..kyyccccccyyk..',
+      '..kyccwwwwccyk..',
+      '..kycwcCCcwcyk..',
+      '..kyccwwwwccyk..',
+      '..kyyccccccyyk..',
+      '...kkyyyyyykk...',
+      '.....kkYYkk.....',
+      '......kYYk......',
+      '......kYYk......',
+      '....kkYYYYkk....',
+      '...kddddddddk...',
+      '...kkkkkkkkkk...',
+      '................',
+      '................'
+    ],
+    solar_still: [
+      '.......kk.......',
+      '.....kkcckk.....',
+      '...kkcwwwwckk...',
+      '..kcwwccccwwck..',
+      '.kccCCCCCCCCcck.',
+      '.kcMMcCCCCcMMck.',
+      '.kcMMckyykcMMck.',
+      '.kcccckyykcccck.',
+      '.kddddkyykddddk.',
+      '.kDDDDkkkkDDDDk.',
+      '..kkkkkkkkkkkk..',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ],
+    fire_pit: [
+      '.......oo.......',
+      '......oyyo......',
+      '.....oywwyo.....',
+      '....oyywwyyo....',
+      '....koyyyyo.....',
+      '...kddddddddk...',
+      '..kMMdDDDDdMMk..',
+      '.kMMMMddddMMMMk.',
+      '.kMMkkMMMMkkMMk.',
+      '..kkkkkkkkkkkk..',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ],
+    clay_oven: [
+      '......kkkk......',
+      '.....koooook....',
+      '...kkoooooookk..',
+      '..kooDDDDDDook..',
+      '.kooDDppppDDook.',
+      '.koDDppyyppDDok.',
+      '.koDDppppppDDok.',
+      '.kMMDDDDDDDDMMk.',
+      '.kMMMMMMMMMMMMk.',
+      '..kkkkkkkkkkkk..',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ],
+    multi_still: [
+      '.....kkkkkk.....',
+      '...kkcccccckk...',
+      '..kcwwwwwwwwck..',
+      '.kccMMMMMMMMcck.',
+      '.kcMMccccccMMck.',
+      '.kcMMyyyyyyMMck.',
+      '.kcMMcCCCCcMMck.',
+      '.kddddkyykddddk.',
+      '.kDDDDkyykDDDDk.',
+      '..kkkkkkkkkkkk..',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ],
+    signal_beacon: [
+      '......yyyy......',
+      '.....ywwwwy.....',
+      '....yywwwwyy....',
+      '.....koyyok.....',
+      '.....kddddk.....',
+      '....kddDDddk....',
+      '...kdddDDdddk...',
+      '...kMMdDDdMMk...',
+      '..kMMMMddMMMMk..',
+      '..kMMMMMMMMMMk..',
+      '..kkkkkkkkkkkk..',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]
+  };
+
+  const CACHE = {};
+
+  function renderURI(name, scale = 3) {
+    const key = name + '@' + scale;
+    if (CACHE[key]) return CACHE[key];
+    const grid = GRIDS[name] || GRIDS.bottle;
+    const cv = document.createElement('canvas');
+    cv.width = 16 * scale;
+    cv.height = 16 * scale;
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    for (let y = 0; y < 16; y++) {
+      const row = (grid[y] || '').padEnd(16, '.');
+      for (let x = 0; x < 16; x++) {
+        const col = PAL[row[x]];
+        if (col) {
+          ctx.fillStyle = col;
+          ctx.fillRect(x * scale, y * scale, scale, scale);
+        }
+      }
+    }
+    const uri = cv.toDataURL('image/png');
+    CACHE[key] = uri;
+    return uri;
+  }
+
+  function imgHTML(name, alt = '', scale = 3, cls = '') {
+    return `<img class="px-art ${cls}" src="${renderURI(name, scale)}" width="${16 * scale}" height="${16 * scale}" alt="${alt}">`;
+  }
+
+  STR.sprites = { GRIDS, PAL, renderURI, imgHTML };
+})(window);
+
+
+/* ==========================================================================
+   Stranded — Interactive Top-Down Pixel Island Camp Canvas
+   Shows progressive camp unlocks (Ch 1–7), dynamic Dawn/Day/Dusk/Night
+   lighting, animated ocean waves, campfire glow, and clickable hotspots.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const STR = global.STR = global.STR || {};
+
+  const LIGHT_PROFILES = {
+    dawn:  { sky: '#e69f7b', water: '#2b6f8f', foam: '#fbe4c4', sand: '#e7cf9e', grass: '#538a4e', overlay: 'rgba(255,175,115,0.14)', glow: 0.4 },
+    day:   { sky: '#7ec8e3', water: '#2680a6', foam: '#e6f8ff', sand: '#eed8a1', grass: '#579c4c', overlay: 'rgba(0,0,0,0)', glow: 0.0 },
+    dusk:  { sky: '#9e5d75', water: '#1e5070', foam: '#f5b895', sand: '#c9aa7c', grass: '#3a6e3e', overlay: 'rgba(65,30,75,0.24)', glow: 0.85 },
+    night: { sky: '#182438', water: '#102b44', foam: '#7aa6c4', sand: '#8c7858', grass: '#22452a', overlay: 'rgba(10,16,32,0.44)', glow: 1.0 }
+  };
+
+  function spriteImg(name) {
+    if (!STR.sprites) return null;
+    const img = new Image();
+    img.src = STR.sprites.renderURI(name, 3);
+    return img;
+  }
+
+  function create(canvas, opts = {}) {
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const W = canvas.width = 640;
+    const H = canvas.height = 360;
+
+    let unlocked = Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false }, opts.unlocked || {});
+    let lighting = opts.lighting || 'day';
+    let rescued = !!opts.rescued;
+    let onHotspot = opts.onHotspot || (() => {});
+    let washItems = opts.washItems || ['bottle', 'chocolate', 'seawater_jug'];
+    let t = 0;
+    let raf = null;
+    let destroyed = false;
+
+    const SPR = {};
+    ['maya_happy', 'shelter', 'lens_stand', 'solar_still', 'fire_pit', 'clay_oven', 'multi_still', 'signal_beacon',
+      'bottle', 'chocolate', 'seawater_jug', 'candle_mould', 'raw_fish', 'egg', 'rusty_knife', 'flour_soda', 'citrus']
+      .forEach(n => { SPR[n] = spriteImg(n); });
+
+    const HOTSPOTS = [
+      { ch: 1, sprite: 'shelter',       x: 150, y: 120, label: 'Shelter (Ch 1)' },
+      { ch: 2, sprite: 'lens_stand',    x: 245, y: 138, label: 'Brass Lens (Ch 2)' },
+      { ch: 3, sprite: 'solar_still',   x: 345, y: 185, label: 'Solar Still (Ch 3)' },
+      { ch: 4, sprite: 'fire_pit',      x: 245, y: 205, label: 'Fire Pit (Ch 4)' },
+      { ch: 5, sprite: 'clay_oven',     x: 145, y: 200, label: 'Clay Oven (Ch 5)' },
+      { ch: 6, sprite: 'multi_still',   x: 428, y: 165, label: 'Multi-Still (Ch 6)' },
+      { ch: 7, sprite: 'signal_beacon', x: 525, y: 105, label: 'Signal Beacon (Ch 7)' }
+    ];
+
+    function drawPixelPalm(x, y) {
+      ctx.fillStyle = '#5c3818';
+      ctx.fillRect(x - 4, y - 28, 8, 30);
+      ctx.fillStyle = '#8b5a2b';
+      ctx.fillRect(x - 2, y - 26, 4, 26);
+      const fronds = [[-18, -32, 16, 6], [2, -32, 16, 6], [-14, -38, 14, 6], [0, -38, 14, 6], [-8, -26, 16, 6]];
+      fronds.forEach(([dx, dy, w, h], i) => {
+        ctx.fillStyle = i % 2 ? '#245c30' : '#3b874b';
+        ctx.fillRect(x + dx, y + dy, w, h);
+      });
+    }
+
+    function drawGlow(x, y, radius, color, alpha) {
+      if (alpha <= 0.02) return;
+      const g = ctx.createRadialGradient(x, y, 4, x, y, radius);
+      g.addColorStop(0, color.replace('ALPHA', (alpha * 0.65).toFixed(2)));
+      g.addColorStop(1, color.replace('ALPHA', '0'));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function draw() {
+      const lp = LIGHT_PROFILES[lighting] || LIGHT_PROFILES.day;
+
+      // Sky strip + ocean background
+      ctx.fillStyle = lp.sky;
+      ctx.fillRect(0, 0, W, 62);
+      ctx.fillStyle = lp.water;
+      ctx.fillRect(0, 62, W, H - 62);
+
+      // Animated pixel waves
+      ctx.fillStyle = lp.foam;
+      for (let i = 0; i < 14; i++) {
+        const wx = ((i * 58 + Math.sin(t * 1.4 + i) * 14) % (W + 40)) - 20;
+        const wy = 78 + (i % 5) * 52;
+        ctx.fillRect(Math.round(wx / 4) * 4, wy, 20, 4);
+      }
+
+      // Island landmass (pixel stepped coastline)
+      ctx.fillStyle = lp.sand;
+      ctx.fillRect(68, 76, 496, 224);
+      ctx.fillRect(48, 108, 536, 164);
+      ctx.fillStyle = lp.grass;
+      ctx.fillRect(92, 92, 444, 164);
+      ctx.fillRect(112, 78, 392, 188);
+
+      // Shoreline foam edge
+      const tide = Math.round(Math.sin(t * 2) * 3);
+      ctx.fillStyle = lp.foam;
+      ctx.fillRect(48, 272 + tide, 536, 4);
+      ctx.fillRect(68, 300 + tide, 496, 4);
+
+      // Palm trees & rocks
+      drawPixelPalm(108, 114);
+      drawPixelPalm(465, 118);
+      drawPixelPalm(495, 222);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(496, 94, 48, 28);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(500, 96, 38, 18);
+
+      // Washed-up shore items along south beach
+      (washItems || []).slice(0, 5).forEach((item, idx) => {
+        const sp = SPR[item];
+        const ix = 120 + idx * 78;
+        const iy = 266 + (idx % 2) * 8;
+        if (sp && sp.complete) ctx.drawImage(sp, ix, iy, 32, 32);
+      });
+
+      // Camp builds (unlocked vs dashed blueprint ghost)
+      HOTSPOTS.forEach(h => {
+        const isOpen = !!unlocked[h.ch];
+        if (isOpen) {
+          const sp = SPR[h.sprite];
+          if (sp && sp.complete) ctx.drawImage(sp, h.x - 24, h.y - 24, 48, 48);
+        } else {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255,250,240,0.45)';
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(h.x - 20, h.y - 20, 40, 40);
+          ctx.restore();
+          ctx.fillStyle = 'rgba(30,25,21,0.55)';
+          ctx.fillRect(h.x - 12, h.y - 9, 24, 18);
+          ctx.fillStyle = '#f8eed6';
+          ctx.font = 'bold 11px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('Ch' + h.ch, h.x, h.y + 4);
+        }
+      });
+
+      // Maya standing near camp centre
+      const maya = SPR.maya_happy;
+      if (maya && maya.complete) {
+        const bob = Math.round(Math.sin(t * 3) * 1.5);
+        ctx.drawImage(maya, 288, 146 + bob, 44, 44);
+      }
+
+      // Rescue boat at north-east cove when Ch 7 or rescued
+      if (unlocked[7] || rescued) {
+        const bx = 562 + Math.round(Math.sin(t * 2.2) * 6);
+        const by = 42;
+        ctx.fillStyle = '#8b5a2b';
+        ctx.fillRect(bx - 24, by, 48, 14);
+        ctx.fillStyle = '#f8f5ec';
+        ctx.fillRect(bx - 4, by - 22, 18, 20);
+        ctx.fillStyle = '#c94a38';
+        ctx.fillRect(bx + 14, by - 18, 8, 6);
+      }
+
+      // Atmospheric lighting overlay + campfire / beacon glow
+      if (lp.overlay !== 'rgba(0,0,0,0)') {
+        ctx.fillStyle = lp.overlay;
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (unlocked[4]) drawGlow(245, 200, 74, 'rgba(251,146,60,ALPHA)', lp.glow);
+      if (unlocked[7]) drawGlow(525, 95, 92, 'rgba(250,204,21,ALPHA)', Math.max(0.45, lp.glow));
+    }
+
+    function loop() {
+      if (destroyed) return;
+      t += 0.03;
+      draw();
+      raf = requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('click', e => {
+      const r = canvas.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width * W;
+      const y = (e.clientY - r.top) / r.height * H;
+      const hit = HOTSPOTS.find(h => Math.hypot(x - h.x, y - h.y) <= 32);
+      if (hit) onHotspot(hit.ch, hit);
+    });
+
+    draw();
+    const reduceMotion = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+    if (!reduceMotion) raf = requestAnimationFrame(loop);
+
+    return {
+      setState(next = {}) {
+        if (next.unlocked) unlocked = Object.assign({}, unlocked, next.unlocked);
+        if (next.lighting) lighting = next.lighting;
+        if (next.rescued !== undefined) rescued = !!next.rescued;
+        if (next.washItems) washItems = next.washItems;
+        draw();
+      },
+      draw,
+      destroy() { destroyed = true; if (raf) cancelAnimationFrame(raf); }
+    };
+  }
+
+  STR.camp = { LIGHT_PROFILES, create };
+})(window);
+
+
+(function () {
+  const mayaNames = ['maya_happy', 'maya_curious', 'maya_thinking', 'maya_celebrating'];
+  const allNames = Object.keys(STR.sprites.GRIDS).filter(n => !mayaNames.includes(n));
+
+  document.getElementById('msMayaGrid').innerHTML = mayaNames.map(n =>
+    '<div class="ms-tile">' + STR.sprites.imgHTML(n, n, 4) + '<small>' + n.replace('maya_', '') + '</small></div>'
+  ).join('');
+
+  document.getElementById('msItemGrid').innerHTML = allNames.map(n =>
+    '<div class="ms-tile">' + STR.sprites.imgHTML(n, n, 3) + '<small>' + n.replace(/_/g, ' ') + '</small></div>'
+  ).join('');
+
+  const stageCtrls = [];
+  const stagesEl = document.getElementById('msStages');
+  for (let s = 0; s <= 7; s++) {
+    const wrap = document.createElement('div');
+    wrap.className = 'camp-canvas-wrap';
+    wrap.innerHTML = '<canvas class="camp-canvas px-art" width="640" height="360"></canvas>' +
+      '<div class="camp-bar"><strong>Stage ' + s + (s === 0 ? ' (Castaway)' : ' (+Ch ' + s + ')') + '</strong></div>';
+    stagesEl.appendChild(wrap);
+    const unlocked = {};
+    for (let k = 1; k <= 7; k++) unlocked[k] = k <= s;
+    stageCtrls.push(STR.camp.create(wrap.querySelector('canvas'), { unlocked, lighting: 'day' }));
+  }
+
+  document.getElementById('msLightBtns').addEventListener('click', e => {
+    const b = e.target.closest('[data-lt]');
+    if (!b) return;
+    document.querySelectorAll('#msLightBtns button').forEach(x => x.classList.remove('primary'));
+    b.classList.add('primary');
+    stageCtrls.forEach(c => c.setState({ lighting: b.dataset.lt }));
+  });
+
+  STR.camp.create(document.getElementById('msBenchCamp'), {
+    unlocked: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true },
+    lighting: 'dusk',
+    rescued: true
+  });
+
+  const lens = WAB.particles.create(document.getElementById('msBenchLens'), {
+    substance: 'seawater', temp: 96, condenser: true, theme: 'brass-lens'
+  });
+  for (let i = 0; i < 45; i++) lens.step(0.03);
+
+  document.getElementById('msThemeBtn').addEventListener('click', () => {
+    const html = document.documentElement;
+    const isDark = html.dataset.theme === 'dark';
+    html.dataset.theme = isDark ? 'light' : 'dark';
+    document.getElementById('msThemeBtn').textContent = isDark ? '🌙 Dusk Dark Mode' : '☀️ Warm Sand Light';
+  });
+})();
+</script>
+</body>
+</html>
