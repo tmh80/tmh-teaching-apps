@@ -677,6 +677,302 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ch4_fire_food",
+      "title": "Chapter 4: Fire and Food",
+      "questions": [
+        {
+          "id": "c4_q1",
+          "type": "graph-pick",
+          "dir": "text-to-data",
+          "obj": [
+            "Ci",
+            "Aiii"
+          ],
+          "prompt": "<strong>Words → Graph:</strong> Maya burns dry driftwood for 6 minutes until the temperature peaks at 185 °C, then lets the embers cool steadily to 45 °C. Which graph matches?",
+          "axes": {
+            "xLabel": "Time (min)",
+            "yLabel": "Temp (°C)",
+            "xTicks": [
+              "0",
+              "6",
+              "10"
+            ],
+            "yTicks": [
+              "20",
+              "100",
+              "185"
+            ]
+          },
+          "graphs": [
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.08
+                ],
+                [
+                  0.25,
+                  0.42
+                ],
+                [
+                  0.6,
+                  0.96
+                ],
+                [
+                  0.8,
+                  0.58
+                ],
+                [
+                  1,
+                  0.22
+                ]
+              ],
+              "alt": "Rises to 185 °C peak at 6 min then cools down"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.94
+                ],
+                [
+                  0.3,
+                  0.68
+                ],
+                [
+                  0.6,
+                  0.42
+                ],
+                [
+                  1,
+                  0.12
+                ]
+              ],
+              "alt": "Cools continuously from the start"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.1
+                ],
+                [
+                  0.3,
+                  0.38
+                ],
+                [
+                  0.6,
+                  0.68
+                ],
+                [
+                  1,
+                  0.95
+                ]
+              ],
+              "alt": "Rises continuously without ever cooling"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.45
+                ],
+                [
+                  0.3,
+                  0.45
+                ],
+                [
+                  0.6,
+                  0.45
+                ],
+                [
+                  1,
+                  0.45
+                ]
+              ],
+              "alt": "Flat constant temperature line"
+            }
+          ],
+          "answer": 0,
+          "model": "The graph rising steadily to a peak around 6 minutes (185 °C) and then falling as the embers cool.",
+          "feedback": "Heating raises temperature up to the 6-minute peak; letting embers die down makes the temperature drop."
+        },
+        {
+          "id": "c4_q2",
+          "type": "sort",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Classify each island event as a physical change or a chemical change:",
+          "groups": [
+            "Physical change",
+            "Chemical change"
+          ],
+          "items": [
+            {
+              "text": "Frying a runny egg into a firm white solid",
+              "group": 1
+            },
+            {
+              "text": "Melting coconut oil into liquid in a warm spoon",
+              "group": 0
+            },
+            {
+              "text": "Wet iron knife developing flaky orange rust",
+              "group": 1
+            },
+            {
+              "text": "Fresh water boiling into steam over the fire",
+              "group": 0
+            }
+          ],
+          "model": "Physical: melting coconut oil, boiling water. Chemical: frying egg, rusting iron.",
+          "feedback": "Frying eggs and rusting iron rearrange particles into new substances; melting and boiling only change state."
+        },
+        {
+          "id": "c4_q3",
+          "type": "reason",
+          "sure": true,
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Aii",
+            "Aiii"
+          ],
+          "prompt": "<strong>Who is right?</strong> Maya notices flaky orange crust covering an iron knife left near salty waves.",
+          "voices": [
+            {
+              "name": "Maya",
+              "say": "That orange crust is just ocean mud sitting on the metal."
+            },
+            {
+              "name": "Leo",
+              "say": "The iron reacted with oxygen and saltwater to form a brand-new substance called rust."
+            },
+            {
+              "name": "Sam",
+              "say": "Hot sunshine melted the silver iron into orange liquid."
+            }
+          ],
+          "answers": [
+            "Maya is right",
+            "Leo is right",
+            "Sam is right"
+          ],
+          "answerIdx": 1,
+          "reasons": [
+            "Rust flakes off easily because it is ordinary dried sand",
+            "Rust has different properties from iron and cannot wipe back into shiny metal",
+            "Sunshine on a beach is hot enough to melt iron tools"
+          ],
+          "reasonIdx": 1,
+          "model": "Leo is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.",
+          "feedback": "Rust is iron oxide — a permanent new substance formed by a slow chemical reaction between iron, oxygen, and water."
+        },
+        {
+          "id": "c4_q4",
+          "type": "fix",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Cii"
+          ],
+          "prompt": "<strong>Spot the mistake:</strong> Sam wrote this conclusion about burning driftwood. Tap the wrong line and fix it.",
+          "lines": [
+            "Wood reacts with oxygen when heated to 200 °C and releases heat and light.",
+            "The grey ash left in the fire pit is a reversible change that turns back to wood when cooled.",
+            "Ash and smoke are new products formed during combustion."
+          ],
+          "wrongLine": 1,
+          "acceptFix": [
+            "irreversible",
+            "cannot",
+            "chemical",
+            "not reversible"
+          ],
+          "model": "Line 2 should say: The grey ash is an irreversible chemical change and cannot turn back into wood when cooled.",
+          "feedback": "Combustion produces brand-new substances (ash and smoke), so cooling cannot turn ash back into wood."
+        },
+        {
+          "id": "c4_q5",
+          "type": "gap",
+          "dir": "data-to-text",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Use Maya's knife storage table below to complete the summary sentence:",
+          "dataTable": {
+            "title": "Iron Knife Test After 5 Days",
+            "cols": [
+              "Knife Spot",
+              "Saltwater Spray",
+              "Knife Surface"
+            ],
+            "rows": [
+              [
+                "Beach Rock",
+                "Yes",
+                "Flaky orange rust"
+              ],
+              [
+                "Inside Shelter",
+                "No",
+                "Clean shiny grey iron"
+              ]
+            ]
+          },
+          "text": "The beach knife formed flaky orange {0}, which is a {1} substance made when iron reacts with water and oxygen.",
+          "gaps": [
+            {
+              "accept": [
+                "rust",
+                "iron oxide"
+              ]
+            },
+            {
+              "accept": [
+                "new",
+                "chemical"
+              ]
+            }
+          ],
+          "model": "rust (or iron oxide); new (or chemical).",
+          "feedback": "Keeping the knife dry stopped rusting because water and oxygen are needed to make the new substance rust."
+        },
+        {
+          "id": "c4_q6",
+          "type": "explain",
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Ai",
+            "Aiii"
+          ],
+          "prompt": "What evidence from your campfire and knife tests proves that cooking an egg and rusting a knife are chemical changes, and how can Maya keep her tools rust-free?",
+          "words": [
+            "chemical change",
+            "new substance",
+            "irreversible",
+            "evidence",
+            "rust"
+          ],
+          "starters": [
+            "The evidence showing these are chemical changes is…",
+            "Maya can prevent rust by…"
+          ],
+          "minWords": 14,
+          "model": "Cooking an egg permanently changes clear runny liquid into a firm white solid, and rusting turns shiny grey iron into flaky orange rust. Neither can be reversed back to the original material because new substances formed. Maya can keep her tools rust-free by wiping them dry and storing them inside the shelter away from saltwater.",
+          "checklist": [
+            "Gives observable evidence (permanent white solid egg, flaky orange rust)",
+            "States new substances formed and changes are irreversible",
+            "Explains keeping tools dry/away from saltwater prevents rusting"
+          ]
+        }
+      ]
     }
   ]
 }
