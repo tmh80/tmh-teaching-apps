@@ -8398,6 +8398,1892 @@ html[data-theme="noir"] .part-divider { color: #67e8f9; }
 })(window);
 
 
+/* === src/15-ch5-midnight-dumping.js === */
+/* ==========================================================================
+   Chapter 5: Midnight Dumping (Particle Theory & Diffusion Rate Investigation)
+   Live Diffusion Bench -> Full G7/8 Investigation (5-Check Hyp + Graph Maker
+   + Trial Drift Evaluator) -> Solve Plume Time (01:00 AM) -> Check
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const RIV = global.RIV = global.RIV || {};
+  RIV.chapters = RIV.chapters || [];
+
+  const HYP_CFG = {
+    id: 'c5_hyp',
+    question: 'How does water temperature (°C) affect the time (s) for emerald dye to diffuse to 80% spread?',
+    model: 'If water temperature increases from 8 °C to 40 °C, then the time for emerald dye to reach 80% spread will decrease, because warmer water gives particles higher kinetic energy so they collide more frequently and spread faster.'
+  };
+
+  const DRIFT_CFG = { id: 'c5_drift' };
+
+  const QUESTIONS = [
+    {
+      id: 'c5_q1',
+      type: 'pick',
+      dir: 'data-to-text',
+      obj: ['Ai', 'Cii'],
+      prompt: 'Choose the exact kinetic particle relationship observed across 8 °C to 40 °C water baths.',
+      text: 'As water temperature increases, particles gain {0} energy and collide {1} often, causing dye diffusion spread time to {2}.',
+      picks: [
+        { options: ['less', 'more kinetic'], answer: 1 },
+        { options: ['more', 'less'], answer: 0 },
+        { options: ['increase', 'decrease'], answer: 1 }
+      ],
+      model: 'more kinetic · more · decrease',
+      feedback: 'Warmer particles move faster, collide harder and more often, and spread out in fewer seconds.'
+    },
+    {
+      id: 'c5_q2',
+      type: 'graph-pick',
+      dir: 'text-to-data',
+      obj: ['Aii', 'Cii'],
+      prompt: 'Which graph shows how Time to 80% Dye Spread changes as Water Temperature rises from 8 °C to 40 °C?',
+      axes: { xLabel: 'Temperature (°C)', yLabel: 'Spread Time (s)', xTicks: ['8', '24', '40'], yTicks: ['0', '15', '30'] },
+      graphs: [
+        { kind: 'line', points: [[0, 0.92], [0.25, 0.68], [0.5, 0.48], [0.75, 0.34], [1, 0.24]] },
+        { kind: 'line', points: [[0, 0.22], [0.25, 0.42], [0.5, 0.65], [0.75, 0.80], [1, 0.92]] },
+        { kind: 'line', points: [[0, 0.55], [0.33, 0.55], [0.66, 0.55], [1, 0.55]] },
+        { kind: 'bar', points: [{ label: '8°', y: 0.3 }, { label: '24°', y: 0.9 }, { label: '40°', y: 0.3 }] }
+      ],
+      answer: 0,
+      model: 'Time falls steadily downward as temperature increases from 8 °C to 40 °C.',
+      feedback: 'Higher temperature speeds diffusion, so the time required to reach 80% spread drops!'
+    },
+    {
+      id: 'c5_q3',
+      type: 'fix',
+      dir: 'question-to-method',
+      obj: ['Bi', 'Bii'],
+      sure: true,
+      prompt: 'Spot the control-variable drift error in the technician’s repeat trial log (target 24.0 °C and 0.20 mL), then write the specific improvement.',
+      lines: [
+        'Trial 1: Temp 24.0 °C, Drop Volume 0.20 mL → Spread time 16.8 s.',
+        'Trial 2: Temp 28.0 °C (+4 °C drift), Drop Volume 0.20 mL → Spread time 13.2 s.',
+        'Trial 3: Temp 24.1 °C, Drop Volume 0.20 mL → Spread time 17.0 s.'
+      ],
+      wrongLine: 1,
+      acceptFix: ['thermostat', 'water bath', '24', 'control', 'temperature', 'drift', 'spotlight'],
+      model: 'Trial 2 drifted +4.0 °C above 24.0 °C; maintain temperature with a digital thermostatic water bath instead of an unshielded lamp.',
+      feedback: 'Line 2 suffered a +4.0 °C temperature drift that skewed diffusion speed — steady thermostatic water baths eliminate this error!'
+    },
+    {
+      id: 'c5_q4',
+      type: 'num',
+      dir: 'data-to-text',
+      obj: ['Aii', 'Cii'],
+      prompt: 'At Silver River’s night current speed of 36 m/hr, a concentrated dye plume was detected 180 m downstream from Emerald Dye Works at 06:00 AM. How many hours earlier did the dumping occur?',
+      clue: 'Divide plume distance (180 m) by river flow speed (36 m/hr).',
+      answer: 5,
+      tol: 0.1,
+      unit: 'hr',
+      units: ['hr', 'm', '°C'],
+      answerUnit: 'hr',
+      model: '180 m ÷ 36 m/hr = 5.0 hours earlier (06:00 AM − 5 hours = 01:00 AM).',
+      feedback: 'Time = Distance ÷ Speed = 180 ÷ 36 = 5.0 hours before 06:00 AM → 01:00 AM!'
+    },
+    {
+      id: 'c5_q5',
+      type: 'reason',
+      dir: 'method-to-variables',
+      obj: ['Aiii', 'Ciii'],
+      prompt: 'Which choice correctly identifies the Independent Variable (IV), Dependent Variable (DV), and a key Control Variable (CV) for the diffusion investigation?',
+      answers: [
+        'IV: Water temperature (°C) · DV: Time to 80% spread (s) · CV: Dye drop volume (0.20 mL)',
+        'IV: Dye colour · DV: Beaker mass (g) · CV: Water temperature (°C)'
+      ],
+      answerIdx: 0,
+      reasons: [
+        'We deliberately varied temperature across trials, timed 80% spread as the outcome, and held drop volume fixed for a fair test',
+        'Changing drop volume and temperature together in every trial ensures results stay constant cleanly',
+        'Measuring beaker weight tells how quickly dissolved copper turns back into solid brass crystals',
+        'Cooling water gives molecules extra energy to stay clustered tight on the beaker floor'
+      ],
+      reasonIdx: 0,
+      model: 'IV = Water temperature; DV = Time to 80% spread; CV = Fixed dye volume & water volume.',
+      feedback: 'Only one variable changes intentionally (Temperature = IV), one is measured (Time = DV), and all others stay held constant!'
+    },
+    {
+      id: 'c5_q6',
+      type: 'explain',
+      dir: 'question-to-method',
+      obj: ['Cii', 'Ciii'],
+      prompt: 'Evaluate how control variable drift (+4.0 °C in Trial 2 and extra drop volume in Trial 3) lowers confidence in the dataset, and quantify how using a digital bath + micropipette improves accuracy.',
+      words: ['control variable', 'drift', 'temperature', 'kinetic', 'error'],
+      minWords: 14,
+      checklist: [
+        'Names specific drift errors (+4.0 °C temp spike or excess 0.35 mL drop volume)',
+        'Explains why extra heat or excess dye falsely lowers spread time',
+        'Proposes digital water bath or micropipette and quantifies error reduction (e.g. shrinks ±3.8 s spread to ±0.2 s)'
+      ],
+      model: 'Trial 2 drifted +4.0 °C warmer, increasing kinetic energy and falsely cutting spread time by 3.6 s, while Trial 3’s extra 0.15 mL drop cut time by ~2.5 s. Using a ±0.2 °C digital water bath and fixed 0.20 mL micropipette removes control variable drift and shrinks timing scatter from ±3.8 s to within ±0.2 s.',
+      feedback: 'Strong evaluation naming exact drift mechanisms AND quantifying the apparatus improvement!'
+    }
+  ];
+
+  RIV.chapters.push({
+    id: 'ch5',
+    num: 5,
+    badge: '⏱️',
+    title: 'Midnight Dumping',
+    minutes: 30,
+    suspectEliminated: null,
+    goal: 'Investigate temperature vs. diffusion rate, plot a Line of Best Fit, audit trial drift, and pinpoint 01:00 AM dumping.',
+    vocab: ['diffusion', 'independent variable', 'dependent variable', 'control variable', 'drift', 'line of best fit'],
+    misconceptions: [
+      'Confusing IV and DV on diffusion graphs',
+      'Ignoring control variable drift in repeat trials'
+    ],
+    stepsList: ['1. Science', '2. Full Investigation', '3. Solve Timeline', '4. Check'],
+    questions: QUESTIONS,
+
+    renderScience(host, api) {
+      const store = api.store;
+      const st = store.get('ch5.sci', { temp: 24, times: { 8: '', 16: '', 24: '', 32: '', 40: '' }, checked: false });
+      const save = () => store.set('ch5.sci', st);
+      const autoLog = RIV.widgets.createAutoLogger(api.recordRun);
+
+      host.innerHTML = `
+        <div id="ch5VanceBrief"></div>
+        <div id="ch5KeyWords"></div>
+        <div class="part-divider">⏱️ Part 2 · Live Dye Diffusion Stopwatch Bench</div>
+        <div class="noir-panel">
+          <div class="noir-head">
+            <span>Time How Fast Emerald Dye Reaches 80% Spread Across 5 Temperatures</span>
+            <span class="sh-pill ${st.checked ? 'done' : 'info'}">Live Kinetic Diffusion Sim</span>
+          </div>
+          <div class="noir-body">
+            <div class="lab-split">
+              <div>
+                <canvas id="c5Cv" width="460" height="270" class="lab-canvas"></canvas>
+                <div style="margin-top:8px">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+                    ${[8, 16, 24, 32, 40].map(t => `<button type="button" class="btn mini ${st.temp === t ? 'primary' : ''}" data-c5t="${t}">${t} °C Bath</button>`).join('')}
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                    <button type="button" class="btn good mini" id="c5FastBtn">⚡ Step Diffusion Trial</button>
+                    <button type="button" class="btn mini" id="c5ResetBtn">↺ Fresh Drop</button>
+                    <span id="c5Telemetry" style="font-weight:700;font-family:var(--f-num);font-size:.9rem">Spread: 0% · Time: 0.0 s</span>
+                  </div>
+                </div>
+                <div class="auto-log-note">📓 Running each bath temp automatically logs spread time &amp; rate to your Case Journal.</div>
+              </div>
+
+              <div style="background:var(--chip);padding:12px;border-radius:10px;border:1.5px solid var(--line)">
+                <strong>Type Your Observed Time to 80% Spread (s):</strong>
+                <div class="sh-data-table-wrap" style="margin-top:6px">
+                  <table class="sh-data-table">
+                    <thead><tr><th>Water Bath (°C)</th><th>Observed Time (s)</th></tr></thead>
+                    <tbody>
+                      ${[
+                        [8, '25–33'],
+                        [16, '19–25'],
+                        [24, '14–19'],
+                        [32, '10–15'],
+                        [40, '7–12']
+                      ].map(([t]) => `
+                        <tr>
+                          <td><strong>${t} °C</strong></td>
+                          <td><input type="number" step="0.1" data-c5row="${t}" value="${WAB.core.esc(st.times[t] || '')}" placeholder="Enter s" ${st.checked ? 'disabled' : ''} style="width:92px;padding:4px 7px;border-radius:6px;border:1.5px solid var(--line)"></td>
+                        </tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+                <div id="c5ObsFb" style="margin-top:8px"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                  <button type="button" class="btn primary mini" id="c5ObsCheck" ${st.checked ? 'disabled' : ''}>${st.checked ? '✓ Data Table Checked' : 'Check Diffusion Table'}</button>
+                  <button type="button" class="btn mini soft" id="c5LoadStdBtn" ${st.checked ? 'disabled' : ''}>Use Reference Run Set (8–40 °C)</button>
+                </div>
+              </div>
+            </div>
+            <div id="c5NextWrap" style="margin-top:12px"></div>
+          </div>
+        </div>`;
+
+      RIV.teach.ch5DiffusionKinetic(host.querySelector('#ch5VanceBrief'), store);
+      RIV.widgets.renderKeyWordsCard(host.querySelector('#ch5KeyWords'), [
+        { term: 'Diffusion', def: 'Random particle collisions spreading solute from high to low concentration.' },
+        { term: 'Control Variable Drift', def: 'An unintended shift in a fixed variable (like +4 °C heating) distorting trial data.' },
+        { term: 'Line of Best Fit', def: 'A trend line capturing the pattern across scattered experimental points.' }
+      ]);
+
+      const pv = WAB.particles.create(host.querySelector('#c5Cv'), {
+        substance: 'dye_diffusion',
+        temp: st.temp,
+        theme: 'forensic-cyan'
+      });
+      api.onCleanup(() => { clearInterval(telTimer); pv && pv.destroy(); });
+
+      const updateTel = () => {
+        const s = pv.getState();
+        const el = host.querySelector('#c5Telemetry');
+        if (el) el.textContent = `Spread: ${s.spreadPct}% · Time: ${s.elapsedSec.toFixed(1)} s`;
+        if (s.spreadPct >= 80 && !s.paused) {
+          pv.setPaused(true);
+          autoLog(`ch5:${st.temp}:80`, `Ch 5 Diffusion (${st.temp} °C)`, `Reached 80% dye spread in ${s.elapsedSec.toFixed(1)} s.`, [`${st.temp} °C`, `${s.elapsedSec.toFixed(1)} s`]);
+        }
+      };
+      const telTimer = setInterval(updateTel, 150);
+
+      if (st.checked) {
+        store.set('progress.c_5.scienceDone', true);
+        host.querySelector('#c5ObsFb').innerHTML = `<div class="q-fb good"><strong>✓ Diffusion Dataset Confirmed!</strong> Notice time cuts steeply in half between 8 °C (~28 s) and 32 °C (~12 s) due to faster particle kinetic energy!</div>`;
+        host.querySelector('#c5NextWrap').innerHTML = `<div class="sh-banner good"><span>✓ Bench trials complete! Head to the Full Investigation to graph & evaluate.</span><button type="button" class="btn primary mini" id="c5ToCase">Next: 2. Full Investigation →</button></div>`;
+        host.querySelector('#c5ToCase').addEventListener('click', () => api.setStage('case'));
+      }
+
+      host.querySelectorAll('[data-c5t]').forEach(b => b.addEventListener('click', () => {
+        st.temp = Number(b.dataset.c5t);
+        save();
+        pv.setSubstance('dye_diffusion', st.temp);
+        pv.setPaused(false);
+        host.querySelectorAll('[data-c5t]').forEach(x => x.classList.toggle('primary', Number(x.dataset.c5t) === st.temp));
+        updateTel();
+      }));
+      host.querySelector('#c5FastBtn').addEventListener('click', () => {
+        for (let i = 0; i < 45; i++) {
+          if (pv.getState().spreadPct >= 80) break;
+          pv.step(0.18);
+        }
+        updateTel();
+      });
+      host.querySelector('#c5ResetBtn').addEventListener('click', () => {
+        pv.setSubstance('dye_diffusion', st.temp);
+        pv.setPaused(false);
+        updateTel();
+      });
+      host.querySelectorAll('[data-c5row]').forEach(inp => inp.addEventListener('input', () => {
+        st.times[inp.dataset.c5row] = inp.value; save();
+      }));
+      host.querySelector('#c5LoadStdBtn')?.addEventListener('click', () => {
+        // Only fills after student requests standard benchmark dataset to practise plotting if moving fast
+        st.times = { 8: '29.4', 16: '21.8', 24: '16.9', 32: '12.6', 40: '9.4' };
+        save();
+        host.querySelectorAll('[data-c5row]').forEach(inp => { inp.value = st.times[inp.dataset.c5row]; });
+        autoLog('ch5:benchset', 'Ch 5 Benchmark Diffusion Dataset', 'Recorded 8–40 °C diffusion timings (29.4 s down to 9.4 s).', ['5 baths']);
+      });
+      host.querySelector('#c5ObsCheck')?.addEventListener('click', () => {
+        const vals = [8, 16, 24, 32, 40].map(t => Number(st.times[t]));
+        if (vals.some(v => isNaN(v) || v <= 0)) {
+          host.querySelector('#c5ObsFb').innerHTML = `<div class="q-fb bad">Fill in all 5 spread times from your trials (use Step Diffusion Trial or Fresh Drop at each temp!).</div>`;
+          return;
+        }
+        if (!(vals[0] > vals[2] && vals[2] > vals[4])) {
+          host.querySelector('#c5ObsFb').innerHTML = `<div class="q-fb bad">Check the trend: warmer water (40 °C) must take FEWER seconds than icy water (8 °C)!</div>`;
+          return;
+        }
+        st.checked = true; save();
+        WAB.core.toast('Diffusion table checked & saved!', 'good');
+        api.refreshProgress();
+      });
+    },
+
+    renderCaseFile(host, api) {
+      const store = api.store;
+      const gPick = store.get('ch5.gtype', { kind: null, reason: '', locked: false });
+      const sciTimes = store.get('ch5.sci.times', {});
+      const tableRows = [8, 16, 24, 32, 40].map(t => [String(t), String(Number(sciTimes[t]) > 0 ? sciTimes[t] : ({ 8: 29.4, 16: 21.8, 24: 16.9, 32: 12.6, 40: 9.4 }[t]))]);
+      const initTable = { cols: ['Water Temperature (°C)', 'Time to 80% Spread (s)'], rows: tableRows, defaultType: 'scatter' };
+
+      host.innerHTML = `
+        <div id="c5HypHost"></div>
+        <div class="noir-panel">
+          <div class="noir-head">
+            <span>📊 Step 2 · Justify Graph Type &amp; Plot Scatter Graph + Line of Best Fit</span>
+            <span class="sh-pill ${gPick.locked ? 'done' : 'todo'}">${gPick.locked ? '✓ Graph Verified' : 'Select Type & Plot'}</span>
+          </div>
+          <div class="noir-body">
+            <div style="margin-bottom:12px;padding:10px 12px;background:var(--chip);border-radius:10px;border:1.5px solid var(--line)">
+              <strong>First: Choose and justify the right graph type for Temperature vs. Diffusion Time:</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">
+                <button type="button" class="btn mini ${gPick.kind === 'scatter' ? 'primary' : ''}" data-c5gt="scatter" ${gPick.locked ? 'disabled' : ''}>Scatter Plot with Line of Best Fit</button>
+                <button type="button" class="btn mini ${gPick.kind === 'bar' ? 'primary' : ''}" data-c5gt="bar" ${gPick.locked ? 'disabled' : ''}>Bar Chart of Categories</button>
+              </div>
+              <input id="c5GtWhy" type="text" value="${WAB.core.esc(gPick.reason)}" placeholder="Why does this graph type suit continuous numeric measurements?" ${gPick.locked ? 'disabled' : ''} style="width:100%;padding:6px 9px;border-radius:7px;border:1.5px solid var(--line);margin-bottom:6px">
+              <div id="c5GtFb"></div>
+              ${!gPick.locked ? `<button type="button" class="btn primary mini" id="c5GtCheck">Check Graph Choice</button>` : `<span class="sh-pill done">✓ Scatter plot matches two continuous numeric variables!</span>`}
+            </div>
+            <div id="c5GmHost"></div>
+          </div>
+        </div>
+        <div id="c5DriftHost"></div>
+        <div id="c5CaseNext" style="margin-top:12px"></div>`;
+
+      const checkDone = () => {
+        const hyp = store.get('hyp.c5_hyp', {});
+        const drift = store.get('drift.c5_drift', {});
+        const gmState = WAB.graphMaker.evalGraph(store.get('graphMaker.ch5_gm', {}));
+        const ok = !!(hyp.locked && (hyp.ticks || []).length >= 4 && gPick.locked && gmState.allDone && drift.locked);
+        store.set('progress.c_5.caseDone', ok);
+        if (ok) {
+          host.querySelector('#c5CaseNext').innerHTML = `<div class="sh-banner good"><span>✓ Full Investigation Complete (Hypothesis + Best-Fit Graph + Drift Evaluation)!</span><button type="button" class="btn primary mini" id="c5ToSolve">Next: 3. Solve Timeline →</button></div>`;
+          host.querySelector('#c5ToSolve').addEventListener('click', () => api.setStage('solve'));
+        }
+      };
+
+      RIV.widgets.renderHypothesisChecklist('#c5HypHost', { ...HYP_CFG, store, onDone: checkDone });
+      RIV.widgets.renderTrialDriftEvaluator('#c5DriftHost', { ...DRIFT_CFG, store, onDone: checkDone });
+
+      const gm = WAB.graphMaker.create('#c5GmHost', {
+        store,
+        storeKey: 'graphMaker.ch5_gm',
+        initialTable: initTable,
+        syncTable: true,
+        onUpdate: checkDone
+      });
+      api.onCleanup(() => gm && gm.destroy());
+
+      host.querySelectorAll('[data-c5gt]').forEach(b => b.addEventListener('click', () => {
+        gPick.kind = b.dataset.c5gt; store.set('ch5.gtype', gPick);
+        host.querySelectorAll('[data-c5gt]').forEach(x => x.classList.toggle('primary', x.dataset.c5gt === gPick.kind));
+      }));
+      host.querySelector('#c5GtWhy')?.addEventListener('input', e => { gPick.reason = e.target.value; store.set('ch5.gtype', gPick); });
+      host.querySelector('#c5GtCheck')?.addEventListener('click', () => {
+        if (gPick.kind !== 'scatter' || (gPick.reason || '').trim().split(/\s+/).length < 5) {
+          host.querySelector('#c5GtFb').innerHTML = `<div class="q-fb bad">Both Temperature (°C) and Time (s) are continuous measurements — pick Scatter Plot and explain why in 5+ words!</div>`;
+          return;
+        }
+        gPick.locked = true; store.set('ch5.gtype', gPick);
+        api.refreshProgress();
+      });
+      checkDone();
+    },
+
+    renderSolve(host, api) {
+      const st = api.store.get('ch5.solve', { hr: '', timePick: null, solved: false });
+      const save = () => api.store.set('ch5.solve', st);
+
+      host.innerHTML = `
+        <div class="noir-panel">
+          <div class="noir-head">
+            <span>🕒 Solve Stage 5 · Establish Exact Midnight Dumping Time</span>
+            <span class="sh-pill ${st.solved ? 'done' : 'todo'}">${st.solved ? '✓ 01:00 AM Confirmed' : 'Pending Calculation'}</span>
+          </div>
+          <div class="noir-body">
+            <div class="bp-box">${RIV.blueprints.render('ch5_plume_clock')}</div>
+            <p>Town Intake sensors spotted the emerald plume <strong>180 m downstream</strong> from Dye Works at <strong>06:00 AM</strong>. At Silver River’s steady winter current (<strong>36 m/hr</strong> at 14 °C):</p>
+            <div style="display:grid;gap:10px;max-width:460px;margin:10px 0">
+              <label><strong>1. How many hours did the plume travel (180 m ÷ 36 m/hr)?</strong>
+                <input id="c5SolHr" type="number" step="0.5" value="${WAB.core.esc(st.hr)}" placeholder="Hours" ${st.solved ? 'disabled' : ''} style="width:100%;margin-top:4px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)">
+              </label>
+              <div>
+                <strong>2. Subtracting that travel time from 06:00 AM, when did Emerald Dye Works open the midnight valve?</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                  ${['10:00 PM', '01:00 AM', '04:00 AM', '05:30 AM'].map(t => `
+                    <button type="button" class="btn mini ${st.timePick === t ? 'primary' : ''}" data-c5tm="${t}" ${st.solved ? 'disabled' : ''}>${t}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+            <div id="c5SolveFb"></div>
+            ${!st.solved
+              ? `<button type="button" class="btn primary" id="c5SolveBtn" style="margin-top:8px">Log 01:00 AM Dump Time →</button>`
+              : `<div class="sh-banner good" style="margin-top:8px"><span>✓ TIMELINE LOGGED: 01:00 AM valve dump matches Viktor Krol's night shift! Next: Ch 6 River Clean-Up.</span><button type="button" class="btn primary mini" id="c5ToChk">Next: 4. Check →</button></div>`}
+          </div>
+        </div>`;
+
+      host.querySelector('#c5SolHr')?.addEventListener('input', e => { st.hr = e.target.value; save(); });
+      host.querySelectorAll('[data-c5tm]').forEach(b => b.addEventListener('click', () => {
+        st.timePick = b.dataset.c5tm; save();
+        host.querySelectorAll('[data-c5tm]').forEach(x => x.classList.toggle('primary', x.dataset.c5tm === st.timePick));
+      }));
+      host.querySelector('#c5SolveBtn')?.addEventListener('click', () => {
+        if (Math.abs(Number(st.hr) - 5) > 0.2 || st.timePick !== '01:00 AM') {
+          host.querySelector('#c5SolveFb').innerHTML = `<div class="q-fb bad">Divide 180 m ÷ 36 m/hr = 5 hours, then subtract 5 hours back from 06:00 AM!</div>`;
+          return;
+        }
+        st.solved = true; save();
+        api.store.set('progress.c_5.solveDone', true);
+        WAB.core.toast('Exact 01:00 AM dump timestamp verified!', 'good');
+        api.refreshProgress();
+      });
+      host.querySelector('#c5ToChk')?.addEventListener('click', () => api.setStage('check'));
+    }
+  });
+})(window);
+
+
+/* === src/16-ch6-clean-river.js === */
+/* ==========================================================================
+   Chapter 6: Clean the River (Multi-Stage Water Filtration Engineering / SDG 6)
+   Filtration Rig Bench -> CV Maintenance & Graph Maker -> Restore River -> Check
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const RIV = global.RIV = global.RIV || {};
+  RIV.chapters = RIV.chapters || [];
+
+  const FILT_TABLE = {
+    cols: ['Filtration Configuration', 'Turbidity (NTU)', 'Dissolved Dye (ppm)', 'Flow Rate (mL/min)'],
+    rows: [
+      ['Raw River Sample', '85', '45', '—'],
+      ['Coarse Gravel Only', '42', '45', '180'],
+      ['Gravel + Fine Sand', '1.8', '45', '85'],
+      ['Gravel + Sand + Activated Carbon', '1.2', '0.4', '65'],
+      ['Sand Only (clogged quickly)', '2.1', '45', '14']
+    ]
+  };
+
+  const QUESTIONS = [
+    {
+      id: 'c6_q1',
+      type: 'order',
+      dir: 'question-to-method',
+      obj: ['Bi', 'Bii'],
+      prompt: 'Order the multi-stage water remediation tower from TOP inlet to BOTTOM clean outlet so pores do not clog.',
+      steps: [
+        'Top coarse gravel screen traps leaves, twigs, and large river debris.',
+        'Fine washed quartz sand layer removes tiny silt grains to drop turbidity below 2 NTU.',
+        'Porous activated carbon bed adsorbs dissolved emerald dye below 1 ppm.',
+        'Optional sterile mineral check verifies safe drinking-water standard (SDG 6).'
+      ],
+      model: 'Coarse Gravel → Fine Sand → Activated Carbon → Quality Check.',
+      feedback: 'Going largest pores → finest pores prevents silt from instantly choking the delicate activated carbon bed!'
+    },
+    {
+      id: 'c6_q2',
+      type: 'graph-pick',
+      dir: 'text-to-data',
+      obj: ['Cii'],
+      prompt: 'Which bar chart correctly shows how Dissolved Dye Concentration (ppm) behaves across stages: Raw (45 ppm), Gravel (45 ppm), Sand (45 ppm), and Carbon (0.4 ppm)?',
+      axes: { xLabel: 'Stage', yLabel: 'Dye (ppm)', xTicks: ['Raw', 'Gravel', 'Sand', 'Carbon'], yTicks: ['0', '25', '50'] },
+      graphs: [
+        { kind: 'bar', points: [{ label: 'Raw', y: 0.9 }, { label: 'Grav', y: 0.9 }, { label: 'Sand', y: 0.9 }, { label: 'Carb', y: 0.04 }] },
+        { kind: 'bar', points: [{ label: 'Raw', y: 0.9 }, { label: 'Grav', y: 0.5 }, { label: 'Sand', y: 0.15 }, { label: 'Carb', y: 0.02 }] },
+        { kind: 'bar', points: [{ label: 'Raw', y: 0.05 }, { label: 'Grav', y: 0.35 }, { label: 'Sand', y: 0.65 }, { label: 'Carb', y: 0.92 }] },
+        { kind: 'bar', points: [{ label: 'Raw', y: 0.9 }, { label: 'Grav', y: 0.1 }, { label: 'Sand', y: 0.9 }, { label: 'Carb', y: 0.1 }] }
+      ],
+      answer: 0,
+      model: 'Bar height stays flat at 45 ppm through Gravel & Sand, then plunges to 0.4 ppm only after Activated Carbon.',
+      feedback: 'Physical sieves (Gravel and Sand) cannot catch tiny dissolved dye ions — only Activated Carbon adsorption drops dye ppm!'
+    },
+    {
+      id: 'c6_q3',
+      type: 'reason',
+      dir: 'data-to-text',
+      obj: ['Aii', 'Aiii'],
+      sure: true,
+      dataTable: FILT_TABLE,
+      prompt: 'Inspect the Filtration Table above. Why did Gravel + Fine Sand drop turbidity to 1.8 NTU yet leave Dissolved Dye at 45 ppm?',
+      answers: [
+        'Fine sand pores are small enough to trap mud grains, but far larger than dissolved dye molecules',
+        'Sand turns orange copper flakes directly into soluble bright green dye droplets'
+      ],
+      answerIdx: 0,
+      reasons: [
+        'Insoluble silt grains are physically larger than sand gaps, whereas dissolved dye ions pass right through until adsorbed onto carbon',
+        'Mud reacts chemically with sand to manufacture pure emerald pigment ions during dripping',
+        'Activated carbon melts sand particles slowly when clean water runs through at slow speed',
+        'Dissolved chemicals only settle by gravity after standing quietly for five minutes'
+      ],
+      reasonIdx: 0,
+      model: 'Sand physically sieves large insoluble silt (NTU drops), while dissolved molecules require activated carbon adsorption.',
+      feedback: 'Particle size explains both numbers: silt gets sieved; dissolved dye passes through until adsorbed by activated carbon!'
+    },
+    {
+      id: 'c6_q4',
+      type: 'gap',
+      dir: 'question-to-method',
+      obj: ['Ai', 'Di'],
+      prompt: 'Complete how porous carbon purifies dissolved industrial toxins.',
+      text: 'Turbidity measures suspended cloudiness in {0}. Removing dissolved dye molecules without boiling relies on porous {1} charcoal beds that bind dye onto their huge surface area by {2}.',
+      gaps: [
+        { accept: ['ntu'], placeholder: 'unit abbreviation' },
+        { accept: ['activated carbon', 'carbon', 'activated charcoal'], placeholder: 'filter media' },
+        { accept: ['adsorption', 'adsorbing'], placeholder: 'surface process' }
+      ],
+      model: 'NTU · activated carbon · adsorption',
+      feedback: 'Turbidity uses NTU; activated carbon removes dissolved dye via surface adsorption.'
+    },
+    {
+      id: 'c6_q5',
+      type: 'num',
+      dir: 'data-to-text',
+      obj: ['Cii'],
+      prompt: 'From Raw River water (85 NTU) to Gravel + Sand + Activated Carbon filtered water (1.2 NTU), how many total NTU of cloudiness were removed?',
+      clue: 'Subtract the final filtered turbidity (1.2 NTU) from the initial 85 NTU.',
+      answer: 83.8,
+      tol: 0.2,
+      unit: 'NTU',
+      units: ['NTU', 'ppm', 'mL'],
+      answerUnit: 'NTU',
+      model: '85 − 1.2 = 83.8 NTU removed (over 98.5% clarity recovery).',
+      feedback: '85 − 1.2 = 83.8 NTU removed by gravel + sand stages.'
+    },
+    {
+      id: 'c6_q6',
+      type: 'explain',
+      dir: 'method-to-variables',
+      obj: ['Bii', 'Ciii'],
+      prompt: 'Explain BOTH what two control variables must stay constant across filtration runs AND the exact bench procedure used to maintain each one.',
+      words: ['control variable', 'volume', 'turbidity', 'cylinder', 'stir'],
+      minWords: 14,
+      checklist: [
+        'Names two concrete control variables (e.g. sample volume 250 mL, starting turbidity 85 NTU, column diameter)',
+        'Describes HOW sample volume is kept exact (using a 250 mL graduated cylinder)',
+        'Describes HOW starting stock suspension stays identical (stirring stock before pouring each trial)'
+      ],
+      model: 'Two essential control variables are starting sample volume (250 mL) and starting turbidity/concentration (85 NTU, 45 ppm). We maintain volume by pouring every test aliquot using the same graduated cylinder, and maintain uniform 85 NTU turbidity by thoroughly stirring the dirty river stock tank immediately before each pour.',
+      feedback: 'Excellent experimental design — naming HOW a control variable is maintained earns top precision!'
+    }
+  ];
+
+  RIV.chapters.push({
+    id: 'ch6',
+    num: 6,
+    badge: '💧',
+    title: 'Clean the River',
+    minutes: 30,
+    suspectEliminated: null,
+    goal: 'Engineer a multi-stage filtration tower (<2 NTU and <1 ppm dye), justify CV controls, and restore Silver River water quality.',
+    vocab: ['turbidity', 'NTU', 'ppm', 'activated carbon', 'adsorption', 'control variable'],
+    misconceptions: [
+      'Assuming fine sand stops dissolved dye pigments',
+      'Naming CVs without explaining HOW each is controlled'
+    ],
+    stepsList: ['1. Science', '2. CVs & Graph', '3. Solve Plant', '4. Check'],
+    questions: QUESTIONS,
+
+    renderScience(host, api) {
+      const store = api.store;
+      const st = store.get('ch6.sci', { gravel: true, sand: true, carbon: false, orderOk: true, ntuAns: '', ppmAns: '', checked: false });
+      const save = () => store.set('ch6.sci', st);
+      const autoLog = RIV.widgets.createAutoLogger(api.recordRun);
+
+      function simulateRig() {
+        let ntu = 85, ppm = 45, flow = 200;
+        if (st.gravel) { ntu *= 0.49; flow -= 20; }
+        if (st.sand) { ntu = st.gravel ? 1.8 : 2.1; flow = st.gravel ? 85 : 14; }
+        if (st.carbon) {
+          ntu = Math.max(0.8, ntu * 0.68);
+          ppm = (st.gravel && st.sand) ? 0.4 : 4.2;
+          flow = Math.max(12, flow - 20);
+        }
+        return { ntu: Math.round(ntu * 10) / 10, ppm: Math.round(ppm * 10) / 10, flow };
+      }
+
+      function renderBench() {
+        const out = simulateRig();
+        const safe = out.ntu <= 2 && out.ppm <= 1 && out.flow >= 40;
+        host.innerHTML = `
+          <div id="ch6VanceBrief"></div>
+          <div id="ch6KeyWords"></div>
+          <div class="part-divider">🏗️ Part 2 · Test Multi-Stage Filtration Layers (CVs Held at 250 mL, 85 NTU)</div>
+          <div class="noir-panel">
+            <div class="noir-head">
+              <span>Target: &le; 2 NTU Turbidity · &le; 1 ppm Dye · &ge; 40 mL/min Flow</span>
+              <span class="sh-pill ${safe ? 'done' : 'info'}">${safe ? '✓ Drinking Safe Standard!' : 'Testing Layers'}</span>
+            </div>
+            <div class="noir-body">
+              <div class="lab-split">
+                <div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                    <button type="button" class="btn mini ${st.gravel ? 'primary' : ''}" id="c6TogGrav">${st.gravel ? '✓' : '+'} Coarse Gravel</button>
+                    <button type="button" class="btn mini ${st.sand ? 'primary' : ''}" id="c6TogSand">${st.sand ? '✓' : '+'} Fine Sand</button>
+                    <button type="button" class="btn mini ${st.carbon ? 'primary' : ''}" id="c6TogCarb">${st.carbon ? '✓' : '+'} Activated Carbon</button>
+                  </div>
+                  <div style="background:#0b1220;color:#f8fafc;padding:14px;border-radius:10px;border:2px solid #06b6d4">
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                      <span><strong>Outlet Turbidity:</strong> <span style="color:${out.ntu <= 2 ? '#86efac' : '#fde047'}">${out.ntu} NTU</span></span>
+                      <span><strong>Outlet Dye:</strong> <span style="color:${out.ppm <= 1 ? '#86efac' : '#f87171'}">${out.ppm} ppm</span></span>
+                      <span><strong>Flow Rate:</strong> <span style="color:${out.flow >= 40 ? '#67e8f9' : '#f87171'}">${out.flow} mL/min</span></span>
+                    </div>
+                    <p style="font-size:.86rem;color:#cbd5e1;margin:8px 0 0">
+                      ${safe ? '✅ Gravel + Fine Sand + Activated Carbon passes ALL three clean-river thresholds!' : !st.gravel && st.sand ? '⚠️ Sand without top Gravel clogs fast (flow 14 mL/min)!' : !st.carbon ? '⚠️ Dissolved green dye (45 ppm) passes straight through Sand until Carbon is added!' : 'Tune layer choices until NTU ≤ 2, ppm ≤ 1, flow ≥ 40 mL/min.'}
+                    </p>
+                  </div>
+                  <div class="auto-log-note">📓 Toggling filtration beds automatically logs NTU, ppm, and flow rate into your Case Journal.</div>
+                </div>
+
+                <div style="background:var(--chip);padding:12px;border-radius:10px;border:1.5px solid var(--line)">
+                  <strong>Turn on all 3 layers (Gravel + Sand + Carbon) and record outlet values:</strong>
+                  <div style="display:grid;gap:8px;margin-top:8px">
+                    <label style="font-size:.9rem"><strong>Measured Turbidity (NTU):</strong>
+                      <input id="c6NtuInp" type="number" step="0.1" value="${WAB.core.esc(st.ntuAns)}" placeholder="Enter NTU reading" ${st.checked ? 'disabled' : ''} style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)">
+                    </label>
+                    <label style="font-size:.9rem"><strong>Measured Dissolved Dye (ppm):</strong>
+                      <input id="c6PpmInp" type="number" step="0.1" value="${WAB.core.esc(st.ppmAns)}" placeholder="Enter ppm reading" ${st.checked ? 'disabled' : ''} style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)">
+                    </label>
+                  </div>
+                  <div id="c6ObsFb" style="margin-top:8px"></div>
+                  <button type="button" class="btn primary mini" id="c6ObsCheck" style="margin-top:8px" ${st.checked ? 'disabled' : ''}>
+                    ${st.checked ? '✓ Outlet Data Verified' : 'Check Outlet Readings'}
+                  </button>
+                </div>
+              </div>
+              <div id="c6NextWrap" style="margin-top:12px"></div>
+            </div>
+          </div>`;
+
+        RIV.teach.ch6FiltrationCVs(host.querySelector('#ch6VanceBrief'), store);
+        RIV.widgets.renderKeyWordsCard(host.querySelector('#ch6KeyWords'), [
+          { term: 'Turbidity (NTU)', def: 'Cloudiness from suspended grains; lowered below 2 NTU by sand filtration.' },
+          { term: 'Activated Carbon', def: 'Porous carbon whose massive surface traps dissolved organic dye by adsorption.' },
+          { term: 'CV Maintenance', def: 'Practical lab action keeping volumes (250 mL) and concentrations steady.' }
+        ]);
+
+        if (st.checked) {
+          store.set('progress.c_6.scienceDone', true);
+          host.querySelector('#c6ObsFb').innerHTML = `<div class="q-fb good"><strong>✓ Verified: 1.2 NTU &amp; 0.4 ppm!</strong> Safe for silver trout and drinking supply!</div>`;
+          host.querySelector('#c6NextWrap').innerHTML = `<div class="sh-banner good"><span>✓ Rig calibrated! Next: check CVs &amp; plot your bar graph.</span><button type="button" class="btn primary mini" id="c6ToCase">Next: 2. CVs &amp; Graph →</button></div>`;
+          host.querySelector('#c6ToCase').addEventListener('click', () => api.setStage('case'));
+        }
+
+        const tog = k => {
+          st[k] = !st[k]; save();
+          const cur = simulateRig();
+          autoLog(`ch6:${st.gravel}:${st.sand}:${st.carbon}`, 'Ch 6 Filtration Run', `Layers [${[st.gravel&&'Gravel',st.sand&&'Sand',st.carbon&&'Carbon'].filter(Boolean).join('+') || 'None'}] → ${cur.ntu} NTU, ${cur.ppm} ppm, ${cur.flow} mL/min`, [`${cur.ntu} NTU`, `${cur.ppm} ppm`]);
+          renderBench();
+        };
+        host.querySelector('#c6TogGrav').addEventListener('click', () => tog('gravel'));
+        host.querySelector('#c6TogSand').addEventListener('click', () => tog('sand'));
+        host.querySelector('#c6TogCarb').addEventListener('click', () => tog('carbon'));
+        host.querySelector('#c6NtuInp')?.addEventListener('input', e => { st.ntuAns = e.target.value; save(); });
+        host.querySelector('#c6PpmInp')?.addEventListener('input', e => { st.ppmAns = e.target.value; save(); });
+        host.querySelector('#c6ObsCheck')?.addEventListener('click', () => {
+          if (!st.gravel || !st.sand || !st.carbon) {
+            host.querySelector('#c6ObsFb').innerHTML = `<div class="q-fb bad">Activate ALL THREE layers (Gravel + Fine Sand + Activated Carbon) first to read clean water values!</div>`;
+            return;
+          }
+          if (Math.abs(Number(st.ntuAns) - 1.2) > 0.2 || Math.abs(Number(st.ppmAns) - 0.4) > 0.2) {
+            host.querySelector('#c6ObsFb').innerHTML = `<div class="q-fb bad">Read the Outlet box carefully with all 3 layers enabled (1.2 NTU and 0.4 ppm)!</div>`;
+            return;
+          }
+          st.checked = true; save();
+          WAB.core.toast('Outlet measurements confirmed!', 'good');
+          api.refreshProgress();
+        });
+      }
+      renderBench();
+    },
+
+    renderCaseFile(host, api) {
+      const store = api.store;
+      const cvSt = store.get('ch6.cvs', { v1: '', v2: '', locked: false });
+      const gmTable = {
+        cols: ['Treatment Stage', 'Dissolved Dye Remaining (ppm)'],
+        rows: [['Raw Water', '45'], ['Gravel Only', '45'], ['Gravel + Sand', '45'], ['Gravel + Sand + Carbon', '0.4']],
+        defaultType: 'bar'
+      };
+
+      host.innerHTML = `
+        <div class="noir-panel">
+          <div class="noir-head">
+            <span>📏 Part 1 · How Control Variables Are Maintained</span>
+            <span class="sh-pill ${cvSt.locked ? 'done' : 'todo'}">${cvSt.locked ? '✓ CVs Verified' : 'Match Methods'}</span>
+          </div>
+          <div class="noir-body">
+            <div style="display:grid;gap:8px">
+              <label><strong>How is exact starting sample volume (250 mL) kept identical across trials?</strong>
+                <select id="c6Cv1" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${cvSt.locked ? 'disabled' : ''}>
+                  <option value="">Choose lab procedure...</option>
+                  <option value="cyl" ${cvSt.v1 === 'cyl' ? 'selected' : ''}>Measure every 250 mL pour with the same graduated cylinder before pouring</option>
+                  <option value="guess" ${cvSt.v1 === 'guess' ? 'selected' : ''}>Pour straight from a bucket until the bottle looks half full</option>
+                </select>
+              </label>
+              <label><strong>How is uniform starting turbidity (85 NTU) maintained if silt settles in the stock tank?</strong>
+                <select id="c6Cv2" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${cvSt.locked ? 'disabled' : ''}>
+                  <option value="">Choose lab procedure...</option>
+                  <option value="stir" ${cvSt.v2 === 'stir' ? 'selected' : ''}>Stir the stock tank thoroughly immediately before scooping each sample</option>
+                  <option value="wait" ${cvSt.v2 === 'wait' ? 'selected' : ''}>Let the stock settle calmly for 20 min before ladling off the top</option>
+                </select>
+              </label>
+            </div>
+            <div id="c6CvFb" style="margin-top:8px"></div>
+            ${!cvSt.locked ? `<button type="button" class="btn primary mini" id="c6CvBtn" style="margin-top:8px">Check CV Methods</button>` : ''}
+          </div>
+        </div>
+        <div class="noir-panel">
+          <div class="noir-head"><span>📊 Part 2 · Plot Filtration Stage Bar Chart</span></div>
+          <div class="noir-body"><div id="c6GmHost"></div></div>
+        </div>
+        <div id="c6CaseNext" style="margin-top:12px"></div>`;
+
+      const checkDone = () => {
+        const gOk = WAB.graphMaker.evalGraph(store.get('graphMaker.ch6_gm', {})).allDone;
+        const ok = !!(cvSt.locked && gOk);
+        store.set('progress.c_6.caseDone', ok);
+        if (ok) {
+          host.querySelector('#c6CaseNext').innerHTML = `<div class="sh-banner good"><span>✓ CVs &amp; Graph Done! Head to Solve to authorize river remediation!</span><button type="button" class="btn primary mini" id="c6ToSolve">Next: 3. Solve Plant →</button></div>`;
+          host.querySelector('#c6ToSolve').addEventListener('click', () => api.setStage('solve'));
+        }
+      };
+
+      if (cvSt.locked) {
+        host.querySelector('#c6CvFb').innerHTML = `<div class="q-fb good"><strong>✓ Verified!</strong> Graduated cylinders + stirring the stock tank prevent uneven volume or settling drift!</div>`;
+      }
+      host.querySelector('#c6Cv1')?.addEventListener('change', e => { cvSt.v1 = e.target.value; store.set('ch6.cvs', cvSt); });
+      host.querySelector('#c6Cv2')?.addEventListener('change', e => { cvSt.v2 = e.target.value; store.set('ch6.cvs', cvSt); });
+      host.querySelector('#c6CvBtn')?.addEventListener('click', () => {
+        if (cvSt.v1 !== 'cyl' || cvSt.v2 !== 'stir') {
+          host.querySelector('#c6CvFb').innerHTML = `<div class="q-fb bad">Re-check both fair-test actions: graduated cylinder for exact volume + stir stock tank so silt stays suspended equally!</div>`;
+          return;
+        }
+        cvSt.locked = true; store.set('ch6.cvs', cvSt);
+        api.refreshProgress();
+      });
+
+      const gm = WAB.graphMaker.create('#c6GmHost', {
+        store,
+        storeKey: 'graphMaker.ch6_gm',
+        initialTable: gmTable,
+        syncTable: true,
+        onUpdate: checkDone
+      });
+      api.onCleanup(() => gm && gm.destroy());
+      checkDone();
+    },
+
+    renderSolve(host, api) {
+      const st = api.store.get('ch6.solve', { pick: null, solved: false });
+      const save = () => api.store.set('ch6.solve', st);
+
+      host.innerHTML = `
+        <div class="noir-panel">
+          <div class="noir-head">
+            <span>🏗️ Solve Stage 6 · Authorize Town Intake Remediation Tower</span>
+            <span class="sh-pill ${st.solved ? 'done' : 'todo'}">${st.solved ? '✓ Intake Water Clean' : 'Pending Sign-off'}</span>
+          </div>
+          <div class="noir-body">
+            <div class="bp-box">${RIV.blueprints.render('ch6_treatment_plant')}</div>
+            <p>Which filtration tower design meets BOTH safety limits (&le; 2 NTU turbidity AND &le; 1 ppm dissolved dye) without clogging?</p>
+            <div style="display:grid;gap:8px;margin:10px 0">
+              ${[
+                ['wrong1', 'Gravel screen only — removes leaves quickly at 180 mL/min and leaves turbidity at 42 NTU'],
+                ['right', 'Top Coarse Gravel → Fine Quartz Sand → Activated Carbon Bed (achieves 1.2 NTU and 0.4 ppm dye at 65 mL/min)'],
+                ['wrong2', 'Fine Sand only with zero Gravel pre-screen (silt clogs flow to 14 mL/min and leaves 45 ppm dye)']
+              ].map(([id, lbl]) => `
+                <button type="button" class="btn ${st.pick === id ? 'primary' : ''}" data-c6s="${id}" ${st.solved ? 'disabled' : ''} style="justify-content:flex-start;text-align:left">${lbl}</button>`).join('')}
+            </div>
+            <div id="c6SolveFb"></div>
+            ${!st.solved
+              ? `<button type="button" class="btn primary" id="c6SolveBtn" style="margin-top:8px">Activate Intake Remediation Tower →</button>`
+              : `<div class="sh-banner good" style="margin-top:8px"><span>✓ TREATMENT TOWER ACTIVE: Town drinking supply drops below 1 ppm! Next: Ch 6 Check.</span><button type="button" class="btn primary mini" id="c6ToChk">Next: 4. Check →</button></div>`}
+          </div>
+        </div>`;
+
+      host.querySelectorAll('[data-c6s]').forEach(b => b.addEventListener('click', () => {
+        st.pick = b.dataset.c6s; save();
+        host.querySelectorAll('[data-c6s]').forEach(x => x.classList.toggle('primary', x.dataset.c6s === st.pick));
+      }));
+      host.querySelector('#c6SolveBtn')?.addEventListener('click', () => {
+        if (st.pick !== 'right') {
+          host.querySelector('#c6SolveFb').innerHTML = `<div class="q-fb bad">Coarse Gravel + Fine Sand stops mud cleanly, and Activated Carbon adsorbs dissolved emerald dye!</div>`;
+          return;
+        }
+        st.solved = true; save();
+        api.store.set('progress.c_6.solveDone', true);
+        WAB.core.toast('Intake Remediation Tower activated!', 'good');
+        api.refreshProgress();
+      });
+      host.querySelector('#c6ToChk')?.addEventListener('click', () => api.setStage('check'));
+    }
+  });
+})(window);
+
+
+/* === src/17-side-jobs-vs-river.js === */
+/* ==========================================================================
+   Side File (Impacts of Science): Jobs vs. The River
+   Careers & Treatment Trade-Offs -> Science Article Reader (Env/Soc/Eco/SDGs)
+   -> Policy Recommendation -> Check (Never mentions "MYP" or "Criterion D"
+   to students; uses Di/Dii/Diii tags strictly on Keys/Teacher/Toddle text)
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const RIV = global.RIV = global.RIV || {};
+  RIV.chapters = RIV.chapters || [];
+
+  const ARTICLE_CFG = {
+    id: 'side_d_art',
+    title: 'Jobs vs. The River: Can Silver Valley Save Both Trout and Jobs?',
+    subtitle: 'Read with a purpose: tag Science & Application, Environment, Society, Economy, and UN SDGs.',
+    focusQuestion: 'Should Silver Valley shut down Emerald Dye Works permanently or mandate a closed-loop activated carbon treatment system?',
+    sdgs: [6, 8, 12, 14],
+    source: 'Silver Valley Regional Environmental Economics Desk',
+    sentences: [
+      { text: 'Emerald Dye Works employs 85 full-time textile workers and generates $2.4 million annually for Silver Valley shops and schools.', factor: 'economy' },
+      { text: 'During the midnight dump, Acid Emerald concentration spiked to 45 ppm downstream, killing silver trout and closing the town drinking-water intake for two days.', factor: 'environment' },
+      { text: 'Town families had to boil or haul bottled drinking water while clinics treated mild skin irritation from untreated tap water.', factor: 'society' },
+      { text: 'Environmental chemists propose fitting a closed-loop activated carbon adsorption tower paired with reverse-osmosis recycling.', factor: 'science' },
+      { text: 'Instead of venting contaminated rinse water into Silver River, porous carbon binds dye molecules and returns 92% of clean rinse water back into factory vats.', factor: 'science' },
+      { text: 'Installing the retrofit costs $180,000 upfront and adds moderate electricity costs for pump pressure.', factor: 'economy' },
+      { text: 'However, closed-loop water reuse cuts fresh water purchases by 70%, paying back installation costs within three years.', factor: 'economy' },
+      { text: 'Protecting safe town water directly advances UN SDG 6 (Clean Water) and restores spawning trout habitats under SDG 14 (Life Below Water).', factor: 'sdg' },
+      { text: 'Keeping all 85 workers employed inside cleaner green manufacturing supports SDG 8 (Decent Work) and SDG 12 (Responsible Production).', factor: 'sdg' },
+      { text: 'A total factory shutdown would stop river pollution immediately, yet leaves 85 local households without steady income.', factor: 'society' }
+    ],
+    paragraphs: [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]],
+    words: ['adsorption', 'closed-loop', 'jobs', 'turbidity', 'SDG 6', 'trade-off', 'economy'],
+    writePrompt: 'Evaluate whether Silver Valley should close Emerald Dye Works permanently or require a closed-loop carbon treatment retrofit, weighing benefits and drawbacks.',
+    minWords: 20,
+    model: 'Silver Valley should require the closed-loop activated carbon filtration retrofit rather than permanently closing the factory. Scientifically, porous activated carbon adsorbs Acid Emerald dye below 1 ppm and recycles 92% of rinse water (supporting SDG 6 clean water and SDG 14 trout habitats). Environmentally this stops toxic spills; socially and economically it protects all 85 worker households (SDG 8) while $180,000 upfront costs are a fair trade-off recovered within 3 years from water savings.',
+    checklist: [
+      'Explains how activated carbon adsorption / closed-loop filtration solves the dye pollution problem',
+      'Identifies specific environmental & health benefits (safe drinking water, silver trout survival)',
+      'Weighs economic & social trade-offs (85 jobs vs $180,000 retrofit cost paid back in 3 years)',
+      'Connects clearly to relevant UN Sustainable Development Goals (e.g. SDG 6, 8, 12, or 14)'
+    ],
+    obj: ['Di', 'Dii', 'Diii']
+  };
+
+  const QUESTIONS = [
+    {
+      id: 'sd_q1',
+      type: 'sort',
+      dir: 'article-to-factors',
+      obj: ['Dii'],
+      prompt: 'Classify each consequence from the Silver Valley debate into Environment, Society, or Economy.',
+      groups: ['Environment', 'Society', 'Economy'],
+      items: [
+        { text: 'Acid Emerald spikes kill downstream silver trout and damage river habitats', group: 0 },
+        { text: 'Town households haul bottled water during two-day intake shutdown', group: 1 },
+        { text: '85 factory workers earn household income and carbon retrofit costs $180,000', group: 2 }
+      ],
+      model: 'Trout/habitats = Environment; Household water access/health = Society; Jobs & retrofit cost = Economy.',
+      feedback: 'Real-world policy weighs ecosystems (Environment), human communities (Society), and financial costs/employment (Economy).'
+    },
+    {
+      id: 'sd_q2',
+      type: 'mcq',
+      dir: 'claim-to-factors',
+      obj: ['Di', 'Dii'],
+      sure: true,
+      prompt: 'Which conclusion best balances BOTH benefits and drawbacks for Silver Valley?',
+      options: [
+        'Shut the plant permanently so zero trout die, ignoring unemployment for all 85 workers',
+        'Allow unlimited midnight dye dumping so the town shops save retrofit electricity money',
+        'Mandate a closed-loop activated carbon tower that keeps 85 local jobs while cutting effluent below 1 ppm',
+        'Use magnetic steel bars to filter green liquid dye free of charge with no electricity'
+      ],
+      answer: 2,
+      model: 'Closed-loop activated carbon filtration solves water toxicity while protecting 85 community jobs.',
+      feedback: 'Strong impact reasoning balances ecological restoration (SDG 6 & 14) with community livelihoods (SDG 8 & 12).'
+    },
+    {
+      id: 'sd_q3',
+      type: 'reason',
+      dir: 'evidence-to-claim',
+      obj: ['Di', 'Dii'],
+      prompt: 'Does desalination / closed-loop water reuse solve BOTH clean river ecology and town economic stability?',
+      answers: [
+        'No: recycling dye rinse water destroys factory equipment inside one week',
+        'Yes: carbon adsorption stops river pollution while recycled rinse water lowers factory water bills'
+      ],
+      answerIdx: 1,
+      reasons: [
+        'Porous carbon binds dye molecules cleanly and returns 92% of rinse water, paying back the $180,000 cost in 3 years',
+        'Boiled salt steam escapes into river clouds directly without changing dye concentration',
+        'Coarse gravel screens alone turn toxic emerald dye permanently into pure copper atoms',
+        'Allowing untreated discharge saves communities millions in municipal clinic water treatment'
+      ],
+      reasonIdx: 0,
+      model: 'Yes: closed-loop carbon filtration halts toxic dumping and pays back its capital cost through 70% fresh-water savings.',
+      feedback: 'Evidence shows 92% water reuse cuts fresh water purchases by 70%, solving environmental and economic goals together!'
+    },
+    {
+      id: 'sd_q4',
+      type: 'pick',
+      dir: 'article-to-factors',
+      obj: ['Di', 'Dii'],
+      prompt: 'Match each UN Sustainable Development Goal to Silver Valley’s remediation plan.',
+      text: 'Restoring safe tap water for families directly supports {0}. Keeping all 85 workers safely employed supports {1}. Reusing 92% of factory water with zero dumping supports {2}.',
+      picks: [
+        { options: ['SDG 6 (Clean Water)', 'SDG 13 (Climate)'], answer: 0 },
+        { options: ['SDG 8 (Decent Work)', 'SDG 2 (Zero Hunger)'], answer: 0 },
+        { options: ['SDG 12 (Responsible Production)', 'SDG 4 (Education)'], answer: 0 }
+      ],
+      model: 'SDG 6 · SDG 8 · SDG 12',
+      feedback: 'Clean drinking water = SDG 6; fair livelihoods = SDG 8; closed-loop reuse = SDG 12.'
+    },
+    {
+      id: 'sd_q5',
+      type: 'fix',
+      dir: 'claim-to-evidence',
+      obj: ['Dii'],
+      prompt: 'Spot the unbalanced one-sided economic fallacy in Councilman Ray’s memo and correct it.',
+      lines: [
+        'Line 1: Activated carbon adsorption traps Acid Emerald dye before factory effluent reaches Silver River.',
+        'Line 2: Because $180,000 costs money upfront, treating dye is always worse for the town than letting raw toxin flow into town drinking water.',
+        'Line 3: Monitoring outfall sensors guarantees continuous compliance after retrofit installation.'
+      ],
+      wrongLine: 1,
+      acceptFix: ['health', 'water', 'trout', 'pay', 'back', 'cost', 'safe', '6', 'benefit'],
+      model: 'While $180,000 is a short-term cost, protecting safe drinking water, avoiding shutdowns, and 70% water-bill payback outweigh untreated pollution harm.',
+      feedback: 'Line 2 ignores massive health, drinking-intake, and ecosystem costs as well as the 3-year closed-loop payback!'
+    },
+    {
+      id: 'sd_q6',
+      type: 'explain',
+      dir: 'evidence-to-claim',
+      obj: ['Di', 'Dii', 'Diii'],
+      prompt: 'Write a real-world recommendation explaining how science addresses river dye pollution and weighing one benefit against one limitation.',
+      words: ['activated carbon', 'adsorption', 'benefit', 'cost', 'SDG 6'],
+      minWords: 14,
+      checklist: [
+        'Describes how activated carbon / filtration cleans dissolved dye safely',
+        'States an environmental or social benefit (e.g. safe drinking supply / SDG 6 / 85 jobs kept)',
+        'Evaluates a real economic or practical limitation ($180,000 capital cost or filter replacement energy)'
+      ],
+      model: 'Activated carbon towers remove dissolved Acid Emerald by surface adsorption and recycle 92% of factory rinse water. This delivers safe town drinking water (SDG 6) and preserves 85 local jobs, though its $180,000 capital cost and pump energy create a short-term economic limitation paid back in three years.',
+      feedback: 'Clear science-to-society explanation naming mechanism, benefit, and realistic limitation!'
+    }
+  ];
+
+  RIV.chapters.push({
+    id: 'side_d',
+    num: 6.5,
+    sideFile: true,
+    badge: '🌍',
+    title: 'Jobs vs. The River',
+    minutes: 25,
+    suspectEliminated: null,
+    goal: 'Evaluate real-world water treatment options across Environment, Society, Economy, and UN SDGs.',
+    vocab: ['adsorption', 'desalination', 'SDG 6', 'closed-loop', 'trade-off'],
+    misconceptions: [
+      'Treating environmental decisions as purely black-and-white with zero trade-offs',
+      'Ignoring hidden costs of factory shutdowns or untreated pollution'
+    ],
+    stepsList: ['1. Options Lab', '2. Gazette Opinion', '3. Solve Policy', '4. Check'],
+    articleItems: [ARTICLE_CFG],
+    questions: QUESTIONS,
+
+    renderScience(host, api) {
+      const store = api.store;
+      const st = store.get('sd.sci', { pick: 'closed_loop', careerAns: '', checked: false });
+      const save = () => store.set('sd.sci', st);
+      const autoLog = RIV.widgets.createAutoLogger(api.recordRun);
+
+      const OPTIONS = {
+        keep_dump: { name: 'A · Fine Only & Continue Discharge', river: 'Poor (25 ppm dye)', jobs: '85 kept', cost: '$15k fine', note: 'Poison keeps flowing past town drinking intake; fish populations keep dying.' },
+        shut_down: { name: 'B · Immediate Factory Closure', river: 'Clean (0 ppm)', jobs: '0 kept (−85 jobs)', cost: '$2.4M lost revenue', note: 'Saves river quickly, but devastates 85 town worker households.' },
+        closed_loop: { name: 'C · Closed-Loop Activated Carbon Retrofit', river: 'Clean (<0.5 ppm)', jobs: '85 kept', cost: '$180k (3-yr payback)', note: 'Adsorbs dye, recycles 92% rinse water, protects BOTH river & jobs!' },
+        ro_plant: { name: 'D · High-Pressure Desalination Membrane', river: 'Ultra-Pure (<0.1 ppm)', jobs: '85 kept', cost: '$520k + High Energy', note: 'Extreme energy demand & high capital price for textile dye alone.' }
+      };
+      const cur = OPTIONS[st.pick] || OPTIONS.closed_loop;
+
+      host.innerHTML = `
+        <div id="sdVanceBrief"></div>
+        <div id="sdKeyWords"></div>
+        <div class="part-divider">🏭 Part 2 · Water Chemistry Careers &amp; Remediation Policy Matrix</div>
+        <div class="noir-panel">
+          <div class="noir-head">
+            <span>Compare Real-World Engineering Responses &amp; Chemistry Roles</span>
+            <span class="sh-pill ${st.checked ? 'done' : 'info'}">Impacts Comparison</span>
+          </div>
+          <div class="noir-body">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+              ${Object.entries(OPTIONS).map(([k, o]) => `<button type="button" class="btn mini ${st.pick === k ? 'primary' : ''}" data-sdopt="${k}">${o.name}</button>`).join('')}
+            </div>
+            <div class="sh-data-table-wrap">
+              <table class="sh-data-table">
+                <thead><tr><th>Option Selected</th><th>River Purity</th><th>Community Jobs</th><th>Financial / Energy Impact</th></tr></thead>
+                <tbody><tr><td><strong>${cur.name}</strong></td><td>${cur.river}</td><td>${cur.jobs}</td><td>${cur.cost}</td></tr></tbody>
+              </table>
+            </div>
+            <p style="margin:8px 0;font-size:.94rem"><strong>Impact Note:</strong> ${cur.note}</p>
+            <div class="auto-log-note">📓 Inspecting options automatically logs your socio-economic comparison to the Case Journal.</div>
+
+            <div style="margin-top:12px;background:var(--chip);padding:12px;border-radius:10px;border:1.5px solid var(--line)">
+              <strong>Quick Check — Which chemistry specialist monitors activated carbon beds &amp; safe effluent ppm daily?</strong>
+              <select id="sdCareerSel" style="width:100%;margin-top:6px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${st.checked ? 'disabled' : ''}>
+                <option value="">Choose career...</option>
+                <option value="wq" ${st.careerAns === 'wq' ? 'selected' : ''}>Environmental Water Quality Chemist / Wastewater Treatment Engineer</option>
+                <option value="astro" ${st.careerAns === 'astro' ? 'selected' : ''}>Astrophysicist</option>
+              </select>
+              <div id="sdObsFb" style="margin-top:8px"></div>
+              <button type="button" class="btn primary mini" id="sdObsBtn" style="margin-top:8px" ${st.checked ? 'disabled' : ''}>
+                ${st.checked ? '✓ Options Explorer Complete' : 'Check Career & Options'}
+              </button>
+            </div>
+            <div id="sdNextWrap" style="margin-top:12px"></div>
+          </div>
+        </div>`;
+
+      RIV.teach.sideDImpactsGuide(host.querySelector('#sdVanceBrief'), store);
+      RIV.widgets.renderKeyWordsCard(host.querySelector('#sdKeyWords'), [
+        { term: 'Adsorption', def: 'Binding dissolved dye molecules onto the porous surfaces of activated carbon grains.' },
+        { term: 'Desalination / RO', def: 'High-pressure membrane purification or distillation removing dissolved salts from water.' },
+        { term: 'Trade-off', def: 'Balancing environmental purity against social livelihoods and capital costs.' }
+      ]);
+
+      if (st.checked) {
+        store.set('progress.c_6_5.scienceDone', true);
+        host.querySelector('#sdObsFb').innerHTML = `<div class="q-fb good"><strong>✓ Verified!</strong> Water quality chemists design and monitor safe closed-loop adsorption beds every day!</div>`;
+        host.querySelector('#sdNextWrap').innerHTML = `<div class="sh-banner good"><span>✓ Options analysis done! Next: read the Gazette Opinion piece &amp; tag factors.</span><button type="button" class="btn primary mini" id="sdToCase">Next: 2. Gazette Opinion →</button></div>`;
+        host.querySelector('#sdToCase').addEventListener('click', () => api.setStage('case'));
+      }
+
+      host.querySelectorAll('[data-sdopt]').forEach(b => b.addEventListener('click', () => {
+        st.pick = b.dataset.sdopt; save();
+        const o = OPTIONS[st.pick];
+        autoLog(`sd:${st.pick}`, `Side File Policy: ${o.name}`, `${o.river} · ${o.jobs} · ${o.cost}`, [o.river, o.jobs]);
+        api.refreshProgress();
+      }));
+      host.querySelector('#sdCareerSel')?.addEventListener('change', e => { st.careerAns = e.target.value; save(); });
+      host.querySelector('#sdObsBtn')?.addEventListener('click', () => {
+        if (st.careerAns !== 'wq') {
+          host.querySelector('#sdObsFb').innerHTML = `<div class="q-fb bad">Pick the specialist trained in water treatment &amp; ppm monitoring!</div>`;
+          return;
+        }
+        st.checked = true; save();
+        WAB.core.toast('Side File options checked & saved!', 'good');
+        api.refreshProgress();
+      });
+    },
+
+    renderCaseFile(host, api) {
+      host.innerHTML = `<div id="sdScafHost" style="margin-bottom:12px"></div><div id="sdArtHost"></div><div id="sdCaseNext" style="margin-top:12px"></div>`;
+      const sc = WAB.scaffolding.createScaffoldController({ store: api.store, scopeKey: 'lv_side_d_art', gradeMode: 'G78', onChange: () => api.refreshProgress() });
+      sc.renderPicker('#sdScafHost', { title: 'Choose your Impacts writing level', subtitle: 'Tag evidence sentences in the article first, then write your recommendation.' });
+
+      const checkDone = () => {
+        const cur = api.store.get('literacy.article.side_d_art', {});
+        const ok = !!cur.writeLocked;
+        api.store.set('progress.c_6_5.caseDone', ok);
+        if (ok) {
+          host.querySelector('#sdCaseNext').innerHTML = `<div class="sh-banner good"><span>✓ Real-world impacts response saved! Head to Solve Policy.</span><button type="button" class="btn primary mini" id="sdToSolve">Next: 3. Solve Policy →</button></div>`;
+          host.querySelector('#sdToSolve').addEventListener('click', () => api.setStage('solve'));
+        }
+      };
+
+      WAB.literacy.renderArticleReader('#sdArtHost', ARTICLE_CFG, { store: api.store, scaffold: sc, onUpdate: checkDone });
+      checkDone();
+    },
+
+    renderSolve(host, api) {
+      const st = api.store.get('sd.solve', { pick: null, solved: false });
+      const save = () => api.store.set('sd.solve', st);
+
+      host.innerHTML = `
+        <div class="noir-panel">
+          <div class="noir-head">
+            <span>⚖️ Solve Policy · Final Environmental Order Draft</span>
+            <span class="sh-pill ${st.solved ? 'done' : 'todo'}">${st.solved ? '✓ Policy Signed' : 'Choose Policy'}</span>
+          </div>
+          <div class="noir-body">
+            <div class="bp-box">${RIV.blueprints.render('side_d_policy')}</div>
+            <p>Select the tribunal policy option that meets ALL ecological (SDG 6 &amp; 14) and social/economic (SDG 8 &amp; 12) criteria:</p>
+            <div style="display:grid;gap:8px;margin:10px 0">
+              ${[
+                ['optA', 'Option A: Small fine only — permits continued midnight release of Acid Emerald'],
+                ['optB', 'Option B: Permanent demolition — cleans river instantly but fires all 85 workers'],
+                ['optC', 'Option C: Mandate Closed-Loop Activated Carbon Filtration Retrofit — restores <1 ppm river water while preserving 85 jobs']
+              ].map(([id, lbl]) => `
+                <button type="button" class="btn ${st.pick === id ? 'primary' : ''}" data-sds="${id}" ${st.solved ? 'disabled' : ''} style="justify-content:flex-start;text-align:left">${lbl}</button>`).join('')}
+            </div>
+            <div id="sdSolveFb"></div>
+            ${!st.solved
+              ? `<button type="button" class="btn primary" id="sdSolveBtn" style="margin-top:8px">Endorse Balanced Remediation Policy →</button>`
+              : `<div class="sh-banner good" style="margin-top:8px"><span>✓ POLICY ENDORSED! Proceed to Side File Check or Final Ch 7 Tribunal.</span><button type="button" class="btn primary mini" id="sdToChk">Next: 4. Check →</button></div>`}
+          </div>
+        </div>`;
+
+      host.querySelectorAll('[data-sds]').forEach(b => b.addEventListener('click', () => {
+        st.pick = b.dataset.sds; save();
+        host.querySelectorAll('[data-sds]').forEach(x => x.classList.toggle('primary', x.dataset.sds === st.pick));
+      }));
+      host.querySelector('#sdSolveBtn')?.addEventListener('click', () => {
+        if (st.pick !== 'optC') {
+          host.querySelector('#sdSolveFb').innerHTML = `<div class="q-fb bad">Remember both sides: only Closed-Loop Carbon Filtration saves BOTH clean river ecology AND local jobs!</div>`;
+          return;
+        }
+        st.solved = true; save();
+        api.store.set('progress.c_6_5.solveDone', true);
+        WAB.core.toast('Balanced Closed-Loop Policy endorsed!', 'good');
+        api.refreshProgress();
+      });
+      host.querySelector('#sdToChk')?.addEventListener('click', () => api.setStage('check'));
+    }
+  });
+})(window);
+
+
+/* === src/18-ch7-tribunal.js === */
+/* ==========================================================================
+   Chapter 7: The Tribunal (Unit Synthesis & Final Verdict)
+   Evidence Matrix -> Gazette + Open CER (2+ quantitative data) -> Convict
+   Emerald Textile Dye Works & Restore River -> 7-Question Unit Check
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const RIV = global.RIV = global.RIV || {};
+  RIV.chapters = RIV.chapters || [];
+
+  const CER_ITEM = {
+    id: 'c7_cer',
+    fadeLevel: 4,
+    title: 'Final Tribunal Argument: Identify the True Silver River Culprit',
+    writePrompt: 'Present your full forensic Claim, cite at least TWO specific quantitative measurements with units from Chapters 1–6, and explain the chemistry mechanism eliminating other suspects.',
+    words: ['solution', 'Rf', '0.65', '01:00 AM', 'adsorption', 'crystallization'],
+    model: 'Emerald Textile Dye Works poisoned Silver River at 01:00 AM with soluble Acid Emerald dye. First, unlike Construction silt suspension which settled in 20 minutes or Laundry Salt which crystallized out at 14 °C, the green plume showed zero settling and no Tyndall cone (a true solution). Second, paper chromatography measured Rf = 0.65 (5.2 cm ÷ 8.0 cm) matching Dye Works Acid Emerald while ruling out Metal Recycler Coolant (Rf = 0.85), and the 180 m plume travelling at 36 m/hr confirms a 5.0-hour 01:00 AM discharge.',
+    checklist: [
+      'States unmistakable claim convicting Emerald Textile Dye Works',
+      'Cites at least TWO specific quantitative figures with units (e.g. Rf 0.65 vs 0.85, 180 m / 36 m/hr = 5 hr, 14–15 °C solubility)',
+      'Explains physical/chemical mechanisms clearing all innocent businesses'
+    ],
+    obj: ['Aiii', 'Cii']
+  };
+
+  const QUESTIONS = [
+    {
+      id: 'c7_q1',
+      type: 'sort',
+      dir: 'scenario-to-model',
+      obj: ['Ai'],
+      prompt: 'Unit Synthesis Sort: Match each Silver River material to its scientific category.',
+      groups: ['Pure Element', 'Pure Compound', 'Solution', 'Suspension'],
+      items: [
+        { text: 'Copper wire specks (Cu atoms only)', group: 0 },
+        { text: 'Ammonium nitrate fertiliser (NH₄NO₃ bonded salt)', group: 1 },
+        { text: 'Acid Emerald river dye (uniformly dissolved, no Tyndall cone)', group: 2 },
+        { text: 'Excavation silt runoff (settles into mud layer)', group: 3 }
+      ],
+      model: 'Cu = Element; NH₄NO₃ = Compound; Acid Emerald = Solution; Silt = Suspension.',
+      feedback: 'Elements have 1 atom type; compounds bond 2+ types; solutions stay uniformly dissolved; suspensions settle out.'
+    },
+    {
+      id: 'c7_q2',
+      type: 'graph-pick',
+      dir: 'text-to-data',
+      obj: ['Cii'],
+      prompt: 'Over 4 minutes of continuous closed-loop Activated Carbon treatment, Silver River effluent drops steadily from 45 ppm dye down to 0.4 ppm and stays safe below 1 ppm. Which graph matches?',
+      axes: { xLabel: 'Treatment Time (min)', yLabel: 'Dye Concentration (ppm)', xTicks: ['0', '2', '4'], yTicks: ['0', '25', '50'] },
+      graphs: [
+        { kind: 'line', points: [[0, 0.9], [0.33, 0.42], [0.66, 0.14], [1, 0.03]] },
+        { kind: 'line', points: [[0, 0.05], [0.33, 0.35], [0.66, 0.72], [1, 0.92]] },
+        { kind: 'line', points: [[0, 0.9], [0.33, 0.9], [0.66, 0.9], [1, 0.9]] },
+        { kind: 'line', points: [[0, 0.2], [0.33, 0.9], [0.66, 0.2], [1, 0.9]] }
+      ],
+      answer: 0,
+      model: 'Exponentially falling curve dropping cleanly from 45 ppm down below 1 ppm.',
+      feedback: 'As activated carbon adsorbs dissolved dye molecules, effluent ppm falls smoothly toward near zero.'
+    },
+    {
+      id: 'c7_q3',
+      type: 'reason',
+      dir: 'evidence-to-claim',
+      obj: ['Aiii'],
+      sure: true,
+      prompt: 'Viktor Krol argued at the Tribunal: “Copper flakes floated in the river, so Metal Recycler must have leaked my green dye!” Why does chromatography defeat this claim?',
+      answers: [
+        'Green dye and solid copper separated into two clean spots both giving Rf = 0.85 together',
+        'Chromatography isolates soluble dyes on Rf fingerprint — River Toxin gave Rf 0.65 (Dye Works), clearing Recycler (0.85)'
+      ],
+      answerIdx: 1,
+      reasons: [
+        'Because chromatography separates unbonded mixture components, Acid Emerald’s unique Rf = 0.65 proves it came directly from Dye Works regardless of copper silt nearby',
+        'Copper particles magnetically dissolve inside green dye solution to raise every dye Rf past 1.50 cleanly',
+        'Activated carbon converts soluble copper metal straight into oxygen gas bubbles during chromatography trials',
+        'Cooling warm dye effluent forces dissolved Metal Recycler coolants to evaporate silently through sand beds'
+      ],
+      reasonIdx: 0,
+      model: 'Rf = 0.65 isolates and identifies Dye Works Acid Emerald independently of any insoluble copper particles.',
+      feedback: 'In a river mixture carrying multiple unbonded pollutants, chromatography pinpoints who owns the Acid Emerald pigment!'
+    },
+    {
+      id: 'c7_q4',
+      type: 'num',
+      dir: 'data-to-text',
+      obj: ['Aii'],
+      prompt: 'Town engineers distill a 500 g river sample (containing 22.5 g dissolved solids) using closed-loop distillation. What percentage concentration of pure H₂O mass is recovered as pure distillate if 477.5 g distils cleanly?',
+      clue: 'Divide pure distilled water mass (477.5 g) by total starting mass (500 g) × 100.',
+      answer: 95.5,
+      tol: 0.5,
+      unit: '%',
+      units: ['%', 'g', 'ppm'],
+      answerUnit: '%',
+      model: '(477.5 ÷ 500) × 100 = 95.5% pure distilled water recovered.',
+      feedback: '(477.5 ÷ 500) × 100 = 95.5% pure distillate!'
+    },
+    {
+      id: 'c7_q5',
+      type: 'fix',
+      dir: 'model-to-scenario',
+      obj: ['Ai', 'Aii'],
+      prompt: 'Spot the scientific error in this Tribunal summary press release and rewrite the line accurately.',
+      lines: [
+        'Line 1: Silver River contaminants formed an unbonded physical mixture of copper specks and Acid Emerald dye.',
+        'Line 2: Porous activated carbon removes dissolved Acid Emerald dye by melting the water into solid alloy blocks.',
+        'Line 3: Diffusion speed measurements confirmed the plume started flowing at 01:00 AM upstream.'
+      ],
+      wrongLine: 1,
+      acceptFix: ['adsorp', 'adsorb', 'surface', 'trap', 'bind', 'porous'],
+      model: 'Activated carbon traps dissolved dye molecules onto its porous surface through adsorption, leaving clean water flowing.',
+      feedback: 'Activated carbon cleans dye via surface adsorption — never by freezing water into metal alloys!'
+    },
+    {
+      id: 'c7_q6',
+      type: 'gap',
+      dir: 'claim-to-evidence',
+      obj: ['Ai', 'Di'],
+      prompt: 'Complete the final forensic case record.',
+      text: 'Separating insoluble solids uses {0}, recovering pure condensed water uses {1}, matching dissolved dyes uses {2}, and stripping dissolved dye from drinking water uses {3}.',
+      gaps: [
+        { accept: ['filtration'], placeholder: 'insoluble trap' },
+        { accept: ['distillation'], placeholder: 'boil & condense' },
+        { accept: ['chromatography'], placeholder: 'Rf strips' },
+        { accept: ['activated carbon', 'adsorption'], placeholder: 'carbon process' }
+      ],
+      model: 'filtration · distillation · chromatography · activated carbon',
+      feedback: 'Every mixture problem picks the exact physical separation tool matched to particle size, boiling point, or surface adsorption!'
+    },
+    {
+      id: 'c7_q7',
+      type: 'explain',
+      dir: 'claim-to-evidence',
+      obj: ['Aiii', 'Di', 'Dii'],
+      prompt: 'Present your complete final verdict explaining WHY Dye Works is guilty AND WHY mandatory closed-loop carbon treatment benefits Silver Valley sustainably.',
+      words: ['solution', 'Rf', '01:00 AM', 'activated carbon', 'SDG 6'],
+      minWords: 16,
+      checklist: [
+        'Cites multiple quantitative lab proofs convicting Dye Works (Rf = 0.65, 01:00 AM timing, zero settling)',
+        'Recommends closed-loop activated carbon treatment keeping river effluent safe (<1 ppm)',
+        'Evaluates environmental & social/economic balance (SDG 6 safe water + 85 town jobs saved)'
+      ],
+      model: 'Emerald Textile Dye Works discharged Acid Emerald solution at 01:00 AM, proved by chromatogram Rf = 0.65 (matching 5.2/8.0 cm) and 180 m ÷ 36 m/hr plume timing. Rather than closing the plant and cutting 85 jobs, mandating closed-loop activated carbon filtration removes dye via adsorption to restore SDG 6 clean drinking water and silver trout habitats sustainably.',
+      feedback: 'Outstanding unit synthesis — real quantitative forensic science integrated with sustainable solutions!'
+    }
+  ];
+
+  RIV.chapters.push({
+    id: 'ch7',
+    num: 7,
+    badge: '⚖️',
+    title: 'The Tribunal',
+    minutes: 30,
+    suspectEliminated: null,
+    goal: 'Synthesize all forensic evidence before the Tribunal, convict The Dye Works, and verify sustainable remediation.',
+    vocab: ['claim', 'evidence', 'reasoning', 'anomaly', 'SDG 6'],
+    misconceptions: [
+      'Relying on correlation (presence of copper) instead of chromatographic Rf isolation',
+      'Failing to back Tribunal claims with specific numeric evidence and units'
+    ],
+    stepsList: ['1. Evidence Matrix', '2. Open CER', '3. Final Verdict', '4. Unit Check'],
+    cerItems: [CER_ITEM],
+    questions: QUESTIONS,
+
+    renderScience(host, api) {
+      const store = api.store;
+      const st = store.get('ch7.sci', { m1: '', m2: '', m3: '', checked: false });
+      const save = () => store.set('ch7.sci', st);
+      const autoLog = RIV.widgets.createAutoLogger(api.recordRun);
+
+      host.innerHTML = `
+        <div id="ch7VanceBrief"></div>
+        <div id="ch7KeyWords"></div>
+        <div class="part-divider">📋 Part 2 · Verify the Master Evidence Matrix Before Tribunal</div>
+        <div class="noir-panel">
+          <div class="noir-head">
+            <span>Cross-Check All 6 Forensic Findings Against Suspects</span>
+            <span class="sh-pill ${st.checked ? 'done' : 'todo'}">${st.checked ? '✓ Dossier Verified' : 'Audit Matrix'}</span>
+          </div>
+          <div class="noir-body">
+            ${WAB.questions.renderDataTableHTML({
+              cols: ['Chapter Lab Test', 'Measured Outcome', 'Suspect Impact'],
+              rows: [
+                ['Ch 1 · Particle Class', 'Unbonded Mixture (H₂O + Cu + Dye)', 'Clears The Farm (NH₄NO₃ has no Cu)'],
+                ['Ch 2 · Tyndall & Settling', '0% settling, zero laser cone (Solution)', 'Clears Construction Silt (Suspension)'],
+                ['Ch 3 · Cooling Solubility', '0 g crystals at 15 °C', 'Clears Laundry Salt (30 g crystals at 15 °C)'],
+                ['Ch 4 · Chromatography', 'River Dye Rf = 0.65 (5.2 ÷ 8.0 cm)', 'Clears Recycler (Rf 0.85); Matches Dye Works'],
+                ['Ch 5 · Plume Diffusion', '180 m ÷ 36 m/hr = 5.0 hr flow', 'Pinpoints 01:00 AM Valve Opening'],
+                ['Ch 6 · Activated Carbon', '1.2 NTU & 0.4 ppm outlet', 'Restores Town Water Standard']
+              ]
+            })}
+            <div style="display:grid;gap:8px;margin-top:12px;background:var(--chip);padding:12px;border-radius:10px;border:1.5px solid var(--line)">
+              <label><strong>1. Which separation test gave the unique chemical match Rf = 0.65?</strong>
+                <select id="c7M1" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${st.checked ? 'disabled' : ''}>
+                  <option value="">Choose test...</option>
+                  <option value="chrom" ${st.m1 === 'chrom' ? 'selected' : ''}>Paper Chromatography</option>
+                  <option value="mag" ${st.m1 === 'mag' ? 'selected' : ''}>Magnetism</option>
+                </select>
+              </label>
+              <label><strong>2. What exact clock time did the diffusion plume calculation identify?</strong>
+                <select id="c7M2" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${st.checked ? 'disabled' : ''}>
+                  <option value="">Choose time...</option>
+                  <option value="01" ${st.m2 === '01' ? 'selected' : ''}>01:00 AM (5 hours before 06:00 AM discovery)</option>
+                  <option value="12" ${st.m2 === '12' ? 'selected' : ''}>12:00 PM noon</option>
+                </select>
+              </label>
+            </div>
+            <div class="auto-log-note">📓 Auditing this matrix automatically saves your consolidated case log in the Journal.</div>
+            <div id="c7ObsFb" style="margin-top:8px"></div>
+            <button type="button" class="btn primary mini" id="c7ObsBtn" style="margin-top:8px" ${st.checked ? 'disabled' : ''}>${st.checked ? '✓ Master Dossier Verified' : 'Verify Case Matrix'}</button>
+            <div id="c7NextWrap" style="margin-top:12px"></div>
+          </div>
+        </div>`;
+
+      RIV.teach.ch7SynthesisGuide(host.querySelector('#ch7VanceBrief'), store);
+      RIV.widgets.renderKeyWordsCard(host.querySelector('#ch7KeyWords'), [
+        { term: 'Converging Evidence', def: 'Multiple independent measurements (Rf, Tyndall, solubility, timing) pointing to one conclusion.' },
+        { term: 'Anomaly', def: 'An irregular outlier point differing clearly from the main pattern.' }
+      ]);
+
+      if (st.checked) {
+        store.set('progress.c_7.scienceDone', true);
+        host.querySelector('#c7ObsFb').innerHTML = `<div class="q-fb good"><strong>✓ Master Evidence Matrix Confirmed!</strong> Every link in the forensic chain holds cleanly!</div>`;
+        host.querySelector('#c7NextWrap').innerHTML = `<div class="sh-banner good"><span>✓ Ready for Tribunal Testimony! Draft your Open CER next.</span><button type="button" class="btn primary mini" id="c7ToCase">Next: 2. Open CER →</button></div>`;
+        host.querySelector('#c7ToCase').addEventListener('click', () => api.setStage('case'));
+      }
+
+      host.querySelector('#c7M1')?.addEventListener('change', e => { st.m1 = e.target.value; save(); });
+      host.querySelector('#c7M2')?.addEventListener('change', e => { st.m2 = e.target.value; save(); });
+      host.querySelector('#c7ObsBtn')?.addEventListener('click', () => {
+        if (st.m1 !== 'chrom' || st.m2 !== '01') {
+          host.querySelector('#c7ObsFb').innerHTML = `<div class="q-fb bad">Verify the exact rows in the Master Evidence Table above (Rf = 0.65 &amp; 01:00 AM).</div>`;
+          return;
+        }
+        st.checked = true; save();
+        autoLog('ch7:matrix', 'Ch 7 Master Forensic Matrix Verified', 'Confirmed Ch 1–6 converging evidence naming Acid Emerald Dye Works at 01:00 AM.', ['Rf 0.65', '01:00 AM']);
+        WAB.core.toast('Master Evidence Matrix verified!', 'good');
+        api.refreshProgress();
+      });
+    },
+
+    renderCaseFile(host, api) {
+      host.innerHTML = `<div id="c7GazHost"></div><div id="c7CerHost"></div><div id="c7CaseNext" style="margin-top:12px"></div>`;
+      const sc = WAB.scaffolding.createScaffoldController({ store: api.store, scopeKey: 'lv_ch7_cer', gradeMode: 'G78' });
+      const checkDone = () => {
+        const g = api.store.get('gazette.c7_gaz', {});
+        const cer = api.store.get('literacy.cer.c7_cer', {});
+        const ok = !!(g.sLocked && g.qLocked && cer.writeLocked);
+        api.store.set('progress.c_7.caseDone', ok);
+        if (ok) {
+          host.querySelector('#c7CaseNext').innerHTML = `<div class="sh-banner good"><span>✓ Final Gazette &amp; Open CER Complete! Deliver your Tribunal Verdict.</span><button type="button" class="btn primary mini" id="c7ToSolve">Next: 3. Final Verdict →</button></div>`;
+          host.querySelector('#c7ToSolve').addEventListener('click', () => api.setStage('solve'));
+        }
+      };
+
+      RIV.widgets.renderGazetteReader('#c7GazHost', {
+        id: 'c7_gaz',
+        store: api.store,
+        paperTitle: 'The Silver River Gazette — Final Tribunal Special',
+        headline: 'EMERGENCY TRIBUNAL CONVENES OVER SILVER RIVER',
+        dateline: 'Town Hall Special Edition',
+        paragraphs: [
+          'After seven forensic investigations, four upstream businesses — The Farm, Construction Site, Commercial Laundry, and Metal Recycler — have been publicly cleared by laboratory data.',
+          'Prosecutors now present the combined case linking Emerald Textile Dye Works’ Acid Emerald dye (Rf = 0.65) and 01:00 AM night-shift discharge directly to the downstream plume.',
+          'Viktor Krol has agreed to comply if the Tribunal specifies an engineering remedy that both protects town tap water permanently and avoids shutting down 85 jobs.'
+        ],
+        keyPrompt: 'identifies the two combined forensic findings linking Emerald Dye Works to the plume.',
+        sentences: [
+          'Four upstream businesses have been publicly cleared by laboratory data.',
+          'Prosecutors link Acid Emerald dye (Rf = 0.65) and the 01:00 AM discharge directly to Emerald Dye Works.',
+          'Town Hall seats filled an hour before morning proceedings began.',
+          'Viktor Krol attended the hearing with the factory legal team.'
+        ],
+        keyAnswer: 1,
+        keyWhy: 'Chemical identity (Rf = 0.65) paired with hydrodynamic timing (01:00 AM) proves both WHO and WHEN.',
+        question: {
+          prompt: 'Which combination of evidence forms an airtight Tribunal conviction?',
+          options: [
+            'Suspecting the closest building without running any bench separation or timing tests',
+            'Combining green solution optics (Ch 2), chromatogram Rf 0.65 match (Ch 4), and 01:00 AM timing (Ch 5)',
+            'Proving that dry copper wire contains only one kind of iron atom cleanly',
+            'Banning every factory from boiling clean distilled water inside winter months'
+          ],
+          answer: 1,
+          feedback: 'Independent tests from Chapters 2, 4, and 5 converge cleanly on Emerald Dye Works.'
+        },
+        onDone: checkDone
+      });
+
+      WAB.literacy.renderCERBuilder('#c7CerHost', {
+        ...CER_ITEM,
+        sentences: [
+          { text: 'Emerald Textile Dye Works released soluble Acid Emerald dye into Silver River at 01:00 AM.', role: 'claim', why: 'Direct Tribunal Claim naming culprit and time.' },
+          { text: 'Chromatography matched river dye and Acid Emerald at Rf = 0.65 (5.2 cm / 8.0 cm) while clearing Coolant (Rf = 0.85), and 180 m travel at 36 m/hr proves a 01:00 AM dump.', role: 'evidence', why: 'Specific quantitative data citing units from multiple chapters.' },
+          { text: 'Because only identical dissolved dye molecules travel at the same capillary ratio and random particle kinetic transport scales predictably, both source and hour are scientifically proven.', role: 'reasoning', why: 'Underlying chemical mechanism.' }
+        ],
+        critique: {
+          prompt: 'Which final Tribunal CER paragraph meets Mastery standard (multiple quantified data + mechanism)?',
+          paragraphs: [
+            'Dye Works did it because they make dye and nobody else uses green near the river.',
+            'Emerald Dye Works released Acid Emerald solution (zero settling, no Tyndall cone) at 01:00 AM, proved by Rf = 0.65 (5.2÷8.0 cm vs Recycler 0.85) and 180 m ÷ 36 m/hr = 5 hr timing.'
+          ],
+          strongIdx: 1,
+          why: 'Strong proves every element of the case using quantified units and optical/chromatographic mechanisms.'
+        },
+        starters: ['Verdict Claim:', 'Quantified Forensic Evidence:', 'Chemical Reasoning:']
+      }, { store: api.store, scaffold: sc, onUpdate: checkDone });
+      checkDone();
+    },
+
+    renderSolve(host, api) {
+      const st = api.store.get('ch7.solve', { culprit: null, remedy: null, solved: false });
+      const save = () => api.store.set('ch7.solve', st);
+
+      host.innerHTML = `
+        <div class="noir-panel">
+          <div class="noir-head">
+            <span>⚖️ Solve Stage 7 · Deliver Final Tribunal Verdict</span>
+            <span class="sh-pill ${st.solved ? 'done' : 'todo'}">${st.solved ? '✓ Case Closed & River Restored!' : 'Final Decision'}</span>
+          </div>
+          <div class="noir-body">
+            <div class="bp-box">${RIV.blueprints.render('ch7_tribunal')}</div>
+            <div style="display:grid;gap:12px">
+              <div>
+                <strong>1. Convict the guilty upstream business proven by Chapters 1–5:</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                  ${[
+                    ['farm', 'The Farm'],
+                    ['construction', 'Construction Site'],
+                    ['laundry', 'Commercial Laundry'],
+                    ['recycler', 'Metal Recycler'],
+                    ['dyeworks', 'Emerald Textile Dye Works']
+                  ].map(([id, nm]) => `<button type="button" class="btn mini ${st.culprit === id ? 'primary' : ''}" data-c7cul="${id}" ${st.solved ? 'disabled' : ''}>${nm}</button>`).join('')}
+                </div>
+              </div>
+              <div>
+                <strong>2. Mandate the sustainable engineering remedy verified in Ch 6 &amp; Side File:</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                  ${[
+                    ['fine', 'Small Fine + Continue Discharge'],
+                    ['retrofit', 'Closed-Loop Activated Carbon Filtration & Continuous Sensor Monitoring'],
+                    ['demolish', 'Permanent Shutdown']
+                  ].map(([id, nm]) => `<button type="button" class="btn mini ${st.remedy === id ? 'primary' : ''}" data-c7rem="${id}" ${st.solved ? 'disabled' : ''}>${nm}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+            <div id="c7SolveFb" style="margin-top:10px"></div>
+            ${!st.solved
+              ? `<button type="button" class="btn primary" id="c7SolveBtn" style="margin-top:10px">🔨 Strike Gavel: Deliver Verdict →</button>`
+              : `<div class="sh-banner good" style="margin-top:10px"><span>🎉 CASE CLOSED! Emerald Dye Works convicted, Closed-Loop Carbon installed, and Silver River runs sparkling clean again! Head to 4. Unit Check.</span><button type="button" class="btn primary mini" id="c7ToChk">Next: 4. Unit Check →</button></div>`}
+          </div>
+        </div>`;
+
+      host.querySelectorAll('[data-c7cul]').forEach(b => b.addEventListener('click', () => {
+        st.culprit = b.dataset.c7cul; save();
+        host.querySelectorAll('[data-c7cul]').forEach(x => x.classList.toggle('primary', x.dataset.c7cul === st.culprit));
+      }));
+      host.querySelectorAll('[data-c7rem]').forEach(b => b.addEventListener('click', () => {
+        st.remedy = b.dataset.c7rem; save();
+        host.querySelectorAll('[data-c7rem]').forEach(x => x.classList.toggle('primary', x.dataset.c7rem === st.remedy));
+      }));
+      host.querySelector('#c7SolveBtn')?.addEventListener('click', () => {
+        if (st.culprit !== 'dyeworks' || st.remedy !== 'retrofit') {
+          host.querySelector('#c7SolveFb').innerHTML = `<div class="q-fb bad">Verify who matched Rf = 0.65 @ 01:00 AM AND pick the sustainable Closed-Loop Activated Carbon Filtration remedy!</div>`;
+          return;
+        }
+        st.solved = true; save();
+        api.store.set('progress.c_7.solveDone', true);
+        WAB.core.toast('CASE CLOSED! Emerald Dye Works convicted and River Restored!', 'good');
+        api.refreshProgress();
+      });
+      host.querySelector('#c7ToChk')?.addEventListener('click', () => api.setStage('check'));
+    }
+  });
+})(window);
+
+
+/* === src/20-open-builders.js === */
+/* ==========================================================================
+   Case File: The Poisoned River — Forensic Open Lab & 3 Build Tasks
+   Open interactive Separation Pipeline & Filtration Engineering Builders:
+     - bt_separate : Isolate Industrial Sludge (Budget <= $180)
+     - bt_filter   : Village River Remediation Tower (NTU <= 2, ppm <= 1, Flow >= 45)
+     - bt_forensic : Closed-Loop Zero-Discharge Plant (Reuse >= 90%, <= 14 kWh)
+   Includes live chemistry solvers, SVG schematics (zero xmlns), scorecards,
+   paired MYP Year 3 questions, Build Sheets (Student/Blank/Key), and
+   verifyAllTasks() automated feasibility verifier.
+   Exposes window.RIV.openLab
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const RIV = global.RIV = global.RIV || {};
+
+  const PARTS = {
+    magnet: { id: 'magnet', name: 'Electromagnet', role: 'Pulls magnetic iron filings cleanly', cost: 35, energy: 2, color: '#f59e0b' },
+    gravel: { id: 'gravel', name: 'Coarse Gravel Bed', role: 'Pre-screens twigs, silt clumps & large Cu bits', cost: 25, energy: 0, color: '#94a3b8' },
+    sand:   { id: 'sand',   name: 'Fine Quartz Sand',  role: 'Traps fine mud grains to drop turbidity <= 2 NTU', cost: 40, energy: 0, color: '#fde68a' },
+    filter: { id: 'filter', name: 'Filter Paper Funnel', role: 'Separates insoluble Cu residue cleanly', cost: 30, energy: 0, color: '#38bdf8' },
+    carbon: { id: 'carbon', name: 'Activated Carbon',  role: 'Adsorbs dissolved Acid Emerald dye < 1 ppm', cost: 75, energy: 1, color: '#1e293b' },
+    distill:{ id: 'distill',name: 'Distillation Condenser', role: 'Boils & condenses 96% pure distilled H₂O', cost: 90, energy: 6, color: '#06b6d4' },
+    ro:     { id: 'ro',     name: 'RO Reuse Loop',     role: 'Returns 92% clean rinse water back to factory vats', cost: 110, energy: 5, color: '#22c55e' },
+    sensor: { id: 'sensor', name: 'Auto Sensor Valve', role: 'Locks outfall if dye rises above 1 ppm', cost: 45, energy: 1, color: '#a855f7' }
+  };
+
+  const TASKS = [
+    {
+      id: 'bt_separate',
+      title: 'Open Build Task: Isolate Industrial Sludge',
+      minutes: 20,
+      goal: 'Design an ordered physical separation chain (max $180) isolating magnetic iron, copper residue, and pure distilled water.',
+      brief: 'Mix tank contains water + iron filings + copper flakes + dissolved Acid Emerald. Add & order the exact units so magnetic iron is pulled out first, copper is filtered cleanly without clogging, and pure water is condensed at total cost <= $180.',
+      palette: ['magnet', 'filter', 'carbon', 'distill', 'gravel'],
+      defaultMods: ['magnet', 'filter'],
+      rubric: [['Ai — Separation design', 2], ['Aii — Cost & sequencing logic', 2]],
+      modelBuild: 'Order: [Electromagnet → Filter Paper Funnel → Distillation Condenser] (Cost $155, recovers Fe, Cu residue, and pure H₂O distillate).',
+      exampleResults: 'Iron removed: Yes · Copper trapped: Yes · Pure distillate collected: Yes · Cost: $155 (under $180 limit).',
+      vocab: ['magnetism', 'filtration', 'distillation', 'residue', 'distillate'],
+      questions: [
+        {
+          id: 'bt1_q1',
+          type: 'pick',
+          dir: 'question-to-method',
+          obj: ['Ai'],
+          prompt: 'Why must Filtration run BEFORE Distillation or Chromatography on sludge mixtures?',
+          text: 'Filtration traps {0} copper specks as residue so the {1} boils or climbs paper without clogging pores.',
+          picks: [
+            { options: ['insoluble', 'dissolved gaseous'], answer: 0 },
+            { options: ['residue', 'clear filtrate'], answer: 1 }
+          ],
+          model: 'insoluble · clear filtrate',
+          feedback: 'Removing insoluble solids first leaves clean filtrate for further separation.'
+        },
+        {
+          id: 'bt1_q2',
+          type: 'explain',
+          dir: 'method-to-variables',
+          obj: ['Aii'],
+          prompt: 'Explain which metal Electromagnet pulls out AND why Copper stays behind for filtration.',
+          words: ['magnet', 'iron', 'copper', 'mixture', 'residue'],
+          minWords: 10,
+          checklist: [
+            'Identifies iron as magnetic and pulled by the magnet',
+            'States copper is non-magnetic and separated on filter paper as residue'
+          ],
+          model: 'The electromagnet pulls out magnetic iron filings, whereas copper is non-magnetic and remains unbonded in the mixture until trapped as residue on filter paper.',
+          feedback: 'Magnetic vs non-magnetic property differences enable selective physical extraction!'
+        }
+      ],
+      solve(mods) {
+        const cost = mods.reduce((a, id) => a + (PARTS[id]?.cost || 0), 0);
+        const energy = mods.reduce((a, id) => a + (PARTS[id]?.energy || 0), 0);
+        const iMag = mods.indexOf('magnet');
+        const iFil = mods.indexOf('filter');
+        const iDist = mods.indexOf('distill');
+        const ironOk = iMag >= 0;
+        const cuOk = iFil >= 0 && (iDist < 0 || iFil < iDist);
+        const waterOk = iDist >= 0 && iFil >= 0 && iFil < iDist;
+        const budgetOk = cost <= 180;
+        return {
+          cost, energy,
+          metrics: { ironOk, cuOk, waterOk, budgetOk },
+          checks: [
+            { label: 'Magnetic Iron Extracted', pass: ironOk },
+            { label: 'Copper Filtered Before Distilling', pass: cuOk },
+            { label: 'Pure Distillate Water Collected', pass: waterOk },
+            { label: `Total Cost <= $180 (now $${cost})`, pass: budgetOk }
+          ]
+        };
+      }
+    },
+    {
+      id: 'bt_filter',
+      title: 'Open Build Task: Village Drinking Remediation Tower',
+      minutes: 25,
+      goal: 'Build a multi-stage filtration tower (max $240) dropping 85 NTU & 45 ppm down to <= 2 NTU & <= 1 ppm at >= 45 mL/min flow.',
+      brief: 'Silver River intake reads 85 NTU turbidity and 45 ppm emerald dye. Stack Coarse Gravel, Fine Quartz Sand, and Activated Carbon in top-to-bottom pore order so silt never chokes flow rate!',
+      palette: ['gravel', 'sand', 'carbon', 'filter', 'distill'],
+      defaultMods: ['gravel', 'sand'],
+      rubric: [['Bi — Experimental variables & criteria', 2], ['Di — Clean water application (SDG 6)', 2]],
+      modelBuild: 'Order: [Coarse Gravel → Fine Quartz Sand → Activated Carbon] (1.2 NTU, 0.4 ppm dye, 65 mL/min flow, Cost $140).',
+      exampleResults: 'Outlet Turbidity: 1.2 NTU · Outlet Dye: 0.4 ppm · Flow Rate: 65 mL/min · Cost: $140.',
+      vocab: ['turbidity', 'NTU', 'activated carbon', 'adsorption', 'SDG 6'],
+      questions: [
+        {
+          id: 'bt2_q1',
+          type: 'graph-pick',
+          dir: 'text-to-data',
+          obj: ['Cii'],
+          prompt: 'Which bar graph shows Turbidity (NTU) dropping steadily across Coarse Gravel (42 NTU) → Fine Sand (1.8 NTU) → Carbon (1.2 NTU)?',
+          axes: { xLabel: 'Stage', yLabel: 'Turbidity (NTU)', xTicks: ['Raw', 'Gravel', 'Sand', 'Carbon'], yTicks: ['0', '45', '90'] },
+          graphs: [
+            { kind: 'bar', points: [{ label: 'Raw', y: 0.94 }, { label: 'Grav', y: 0.47 }, { label: 'Sand', y: 0.04 }, { label: 'Carb', y: 0.02 }] },
+            { kind: 'bar', points: [{ label: 'Raw', y: 0.05 }, { label: 'Grav', y: 0.45 }, { label: 'Sand', y: 0.72 }, { label: 'Carb', y: 0.95 }] },
+            { kind: 'bar', points: [{ label: 'Raw', y: 0.9 }, { label: 'Grav', y: 0.9 }, { label: 'Sand', y: 0.9 }, { label: 'Carb', y: 0.02 }] },
+            { kind: 'line', points: [[0, 0.2], [0.5, 0.85], [1, 0.3]] }
+          ],
+          answer: 0,
+          model: 'Turbidity drops sharply through Gravel and Sand down below 2 NTU.',
+          feedback: 'Gravel removes large debris and Sand removes fine silt, halving and clearing turbidity cleanly!'
+        },
+        {
+          id: 'bt2_q2',
+          type: 'reason',
+          dir: 'data-to-text',
+          obj: ['Aii', 'Di'],
+          prompt: 'Why did placing Fine Sand ABOVE Coarse Gravel drop flow rate to 14 mL/min?',
+          answers: [
+            'Large twigs and clumps sit on top of fine sand pores first and plug the openings',
+            'Coarse gravel boils water backward upward through the top inlet nozzle'
+          ],
+          answerIdx: 0,
+          reasons: [
+            'Large insoluble debris clogs tiny upper pores unless coarse gravel intercepts big clumps first',
+            'Fine quartz grains dissolve into thick syrup when placed near top pipes',
+            'Carbon beads float out the top funnel whenever water touches clean quartz sand',
+            'Gravel makes dye molecules twice as large so they bounce upward quickly'
+          ],
+          reasonIdx: 0,
+          model: 'Gravel pre-screening protects fine sand pores from rapid surface clogging.',
+          feedback: 'Always sequence filter layers from largest pores (Coarse Gravel) down to finest pores (Sand → Carbon).'
+        }
+      ],
+      solve(mods) {
+        const cost = mods.reduce((a, id) => a + (PARTS[id]?.cost || 0), 0);
+        const energy = mods.reduce((a, id) => a + (PARTS[id]?.energy || 0), 0);
+        const hasG = mods.includes('gravel'), hasS = mods.includes('sand'), hasC = mods.includes('carbon'), hasD = mods.includes('distill');
+        const gIdx = mods.indexOf('gravel'), sIdx = mods.indexOf('sand'), cIdx = mods.indexOf('carbon');
+        const orderOk = hasG && hasS && gIdx < sIdx && (!hasC || sIdx < cIdx);
+        const ntu = (hasS && hasG) ? 1.2 : hasS ? 2.1 : hasG ? 42 : 85;
+        const ppm = hasC ? 0.4 : hasD ? 0.5 : 45;
+        const flow = !hasS ? (hasG ? 160 : 200) : !hasG ? 14 : gIdx > sIdx ? 18 : hasC ? 65 : 85;
+        return {
+          cost, energy,
+          metrics: { ntu, ppm, flow },
+          checks: [
+            { label: `Turbidity <= 2.0 NTU (now ${ntu})`, pass: ntu <= 2.0 },
+            { label: `Dissolved Dye <= 1.0 ppm (now ${ppm})`, pass: ppm <= 1.0 },
+            { label: `Flow >= 45 mL/min without clogging (now ${flow})`, pass: flow >= 45 && orderOk },
+            { label: `Budget <= $240 (now $${cost})`, pass: cost <= 240 }
+          ]
+        };
+      }
+    },
+    {
+      id: 'bt_forensic',
+      title: 'Open Build Task: Closed-Loop Zero-Discharge Dye Plant',
+      minutes: 20,
+      goal: 'Design an industrial closed-loop factory line achieving >= 90% rinse water reuse, < 1 ppm safety lock, using <= 14 kWh/batch.',
+      brief: 'Redesign Emerald Dye Works to eliminate future midnight spills cleanly: include an Activated Carbon bed, an RO Reuse Loop, and an Auto Sensor Valve while staying at or below 14 kWh per batch.',
+      palette: ['gravel', 'sand', 'carbon', 'ro', 'sensor', 'distill'],
+      defaultMods: ['carbon'],
+      rubric: [['Di — Real-world closed-loop solution', 2], ['Dii — Energy & economic trade-off analysis', 2]],
+      modelBuild: 'Order: [Activated Carbon → RO Reuse Loop → Auto Sensor Valve] (92% rinse reuse, 0.3 ppm dye, 7 kWh/batch).',
+      exampleResults: 'Reuse Rate: 92% · Outfall Safety: < 1 ppm Locked · Batch Energy: 7 kWh (under 14 kWh limit).',
+      vocab: ['adsorption', 'closed-loop', 'desalination', 'SDG 6', 'trade-off'],
+      questions: [
+        {
+          id: 'bt3_q1',
+          type: 'fix',
+          dir: 'claim-to-evidence',
+          obj: ['Dii'],
+          prompt: 'Spot the energy-cost flaw in a plant plan stacking 3 Distillation Condensers + RO together and state the cleaner fix.',
+          lines: [
+            'Line 1: Activated carbon removes most organic Acid Emerald colorant cleanly at 1 kWh.',
+            'Line 2: Running three Distillation Condensers ahead of carbon (18+ kWh) keeps energy ultra-low and cheap.',
+            'Line 3: An Auto Sensor Valve stops discharges if dye ever rises above 1 ppm.'
+          ],
+          wrongLine: 1,
+          acceptFix: ['high', 'energy', 'remove', 'carbon', 'ro', 'cost', 'heat'],
+          model: 'Line 2 wastes huge heat energy (~18 kWh); replace multiple boilers with Activated Carbon + RO Reuse Loop (~7 kWh).',
+          feedback: 'Repeatedly boiling water uses high electrical/fuel energy compared to adsorption + RO recycling.'
+        },
+        {
+          id: 'bt3_q2',
+          type: 'explain',
+          dir: 'evidence-to-claim',
+          obj: ['Di', 'Dii'],
+          prompt: 'Weigh one environmental benefit and one economic trade-off of installing this closed-loop dye retrofit.',
+          words: ['adsorption', 'closed-loop', 'SDG 6', 'jobs', 'energy'],
+          minWords: 12,
+          checklist: [
+            'Explains how carbon adsorption + RO loop stops toxic river spills (SDG 6)',
+            'Weighs community jobs kept vs upfront equipment / energy trade-offs'
+          ],
+          model: 'Closed-loop carbon adsorption and RO recycling eliminate river dye spills (advancing SDG 6 clean water) and preserve all 85 factory jobs, trading off modest capital and pump energy (~7 kWh) paid back by water reuse.',
+          feedback: 'Balanced real-world chemistry recommendation linking engineering specs cleanly to community impacts!'
+        }
+      ],
+      solve(mods) {
+        const cost = mods.reduce((a, id) => a + (PARTS[id]?.cost || 0), 0);
+        const energy = mods.reduce((a, id) => a + (PARTS[id]?.energy || 0), 0);
+        const hasC = mods.includes('carbon'), hasRO = mods.includes('ro'), hasSen = mods.includes('sensor');
+        const reuse = hasRO ? 92 : hasC ? 40 : 0;
+        return {
+          cost, energy,
+          metrics: { reuse, hasC, hasSen },
+          checks: [
+            { label: 'Activated Carbon Adsorbs Dye (< 1 ppm)', pass: hasC },
+            { label: `Water Reuse >= 90% (now ${reuse}%)`, pass: reuse >= 90 },
+            { label: 'Continuous Auto Sensor Valve Active', pass: hasSen },
+            { label: `Energy <= 14 kWh/batch (now ${energy} kWh)`, pass: energy <= 14 }
+          ]
+        };
+      }
+    }
+  ];
+
+  function buildSchematicSVG(mods) {
+    const W = 460, H = 132;
+    const boxes = mods.map((id, idx) => {
+      const p = PARTS[id];
+      const w = Math.min(92, Math.floor(420 / Math.max(1, mods.length)) - 8);
+      const x = 16 + idx * (w + 10);
+      return `
+        <rect x="${x}" y="32" width="${w}" height="68" rx="7" fill="${p ? p.color : '#334155'}" stroke="#0f172a" stroke-width="2"/>
+        <text x="${x + w / 2}" y="64" text-anchor="middle" font-size="9.5" font-weight="bold" fill="${id === 'sand' || id === 'gravel' ? '#0f172a' : '#fff'}">${WAB.core.esc((p?.name || id).split(' ').slice(0, 2).join(' '))}</text>
+        <text x="${x + w / 2}" y="84" text-anchor="middle" font-size="8.5" fill="${id === 'sand' || id === 'gravel' ? '#334155' : '#e2e8f0'}">$${p?.cost || 0}</text>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Open lab treatment chain diagram">
+      <rect width="${W}" height="${H}" rx="8" fill="#0b1220"/>
+      <text x="16" y="20" font-size="11" font-weight="bold" fill="#67e8f9">INLET (Mixed / Contaminated)  ──────────────▶  OUTLET</text>
+      ${mods.length ? boxes : `<text x="230" y="72" text-anchor="middle" font-size="11.5" fill="#94a3b8">Add units below to assemble your process chain</text>`}
+    </svg>`;
+  }
+
+  function render(container, api) {
+    const store = api.store;
+    let activeTaskId = store.get('openlab.activeTask', TASKS[0].id);
+
+    function draw() {
+      const task = TASKS.find(t => t.id === activeTaskId) || TASKS[0];
+      const mods = store.get(`openlab.mods.${task.id}`, task.defaultMods.slice());
+      const res = task.solve(mods);
+      const allPass = res.checks.every(c => c.pass);
+      const svgHTML = buildSchematicSVG(mods);
+      store.set(`openlab.svg.${task.id}`, svgHTML);
+
+      container.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <button type="button" class="btn mini" id="olBackBtn">← Case HQ</button>
+          <strong>⚗️ Forensic Open Lab — Separation &amp; Remediation Workbench</strong>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          ${TASKS.map(t => `<button type="button" class="btn mini ${t.id === task.id ? 'primary' : ''}" data-oltask="${t.id}">${WAB.core.esc(t.title.replace('Open Build Task: ', ''))}</button>`).join('')}
+        </div>
+
+        <div class="noir-panel">
+          <div class="noir-head">
+            <span>🛠️ ${WAB.core.esc(task.title)}</span>
+            <span class="sh-pill ${allPass ? 'done' : 'info'}">${allPass ? '✓ All Specs Passed!' : 'Building...'}</span>
+          </div>
+          <div class="noir-body">
+            <p>${WAB.core.esc(task.brief)}</p>
+            <div class="river-svg-shot" id="olSvgBox">${svgHTML}</div>
+
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">
+              <strong>Add Stage:</strong>
+              ${task.palette.map(pid => `<button type="button" class="btn mini soft" data-oladd="${pid}">+ ${WAB.core.esc(PARTS[pid].name)} ($${PARTS[pid].cost})</button>`).join('')}
+              <button type="button" class="btn mini" id="olUndoBtn">↩ Remove Last</button>
+              <button type="button" class="btn mini" id="olClearBtn">Clear</button>
+            </div>
+
+            ${mods.length ? `
+              <div style="display:grid;gap:6px;margin:8px 0">
+                ${mods.map((pid, idx) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--chip)">
+                    <span><strong>Step ${idx + 1}:</strong> ${WAB.core.esc(PARTS[pid].name)} — <span style="font-size:.86rem;color:var(--muted)">${WAB.core.esc(PARTS[pid].role)}</span></span>
+                    <div style="display:flex;gap:4px">
+                      <button type="button" class="btn mini" data-olup="${idx}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+                      <button type="button" class="btn mini" data-oldn="${idx}" ${idx === mods.length - 1 ? 'disabled' : ''}>▼</button>
+                      <button type="button" class="btn mini danger" data-oldel="${idx}">✕</button>
+                    </div>
+                  </div>`).join('')}
+              </div>` : ''}
+
+            <div class="build-checks">
+              ${res.checks.map(c => `<span class="build-chip ${c.pass ? 'pass' : ''}">${c.pass ? '✓' : '○'} ${WAB.core.esc(c.label)}</span>`).join('')}
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+              <span style="font-size:.88rem"><strong>Scorecard:</strong> Cost <strong>$${res.cost}</strong> ✅ · Energy <strong>${res.energy} kWh</strong> ⚠️</span>
+              <div style="display:flex;gap:8px">
+                <button type="button" class="btn primary mini" id="olSheetStu">📄 Make my build sheet</button>
+                <button type="button" class="btn mini" id="olSheetBlank">Blank sheet</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="olQsHost"></div>`;
+
+      const qHost = container.querySelector('#olQsHost');
+      task.questions.forEach(q => {
+        qHost.appendChild(WAB.questions.renderQuestionCard(q, { store, storePrefix: 'q', seed: 101 }));
+      });
+
+      const updateMods = next => { store.set(`openlab.mods.${task.id}`, next); draw(); };
+      container.querySelector('#olBackBtn').addEventListener('click', () => api.onBack && api.onBack());
+      container.querySelectorAll('[data-oltask]').forEach(b => b.addEventListener('click', () => {
+        activeTaskId = b.dataset.oltask;
+        store.set('openlab.activeTask', activeTaskId);
+        draw();
+      }));
+      container.querySelectorAll('[data-oladd]').forEach(b => b.addEventListener('click', () => {
+        if (mods.length >= 6) { WAB.core.toast('Max 6 modules per process chain.'); return; }
+        updateMods([...mods, b.dataset.oladd]);
+      }));
+      container.querySelector('#olUndoBtn').addEventListener('click', () => { if (mods.length) updateMods(mods.slice(0, -1)); });
+      container.querySelector('#olClearBtn').addEventListener('click', () => updateMods([]));
+      container.querySelectorAll('[data-olup]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.olup), a = mods.slice();
+        [a[i - 1], a[i]] = [a[i], a[i - 1]]; updateMods(a);
+      }));
+      container.querySelectorAll('[data-oldn]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.oldn), a = mods.slice();
+        [a[i + 1], a[i]] = [a[i], a[i + 1]]; updateMods(a);
+      }));
+      container.querySelectorAll('[data-oldel]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.oldel);
+        updateMods(mods.filter((_, idx) => idx !== i));
+      }));
+
+      const openSheet = mode => {
+        const sec = getBuildSections().find(s => s.id === task.id);
+        if (!sec) return;
+        WAB.worksheet.openWorksheet({
+          mode,
+          gradeMode: 'G78',
+          user: api.identity.getUser(),
+          appTitle: 'Case File: Forensic Open Lab',
+          sectionTitle: task.title,
+          steps: res.checks.map(c => ({ label: c.label, done: c.pass })),
+          questions: sec.questions,
+          extraBlocks: sec.extraBlocks,
+          store,
+          qPrefix: 'q'
+        });
+      };
+      container.querySelector('#olSheetStu').addEventListener('click', () => openSheet('student'));
+      container.querySelector('#olSheetBlank').addEventListener('click', () => openSheet('blank'));
+    }
+
+    draw();
+  }
+
+  function getBuildSections() {
+    return TASKS.map(task => ({
+      id: task.id,
+      num: null,
+      title: task.title,
+      minutes: task.minutes,
+      goal: task.goal,
+      vocab: task.vocab,
+      steps: ['Design process chain', 'Pass all 4 live checks', 'Answer Open Lab checks'],
+      questions: task.questions,
+      extraBlocks: [
+        {
+          title: 'Build Schematic & Live Results',
+          studentHTML: `<div class="river-svg-shot">${buildSchematicSVG(task.defaultMods)}</div><p>Compare against live checks passed in the sim.</p>`,
+          blankHTML: `<div style="height:125px;border:2px dashed #64748b;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#475569">Paste screenshot or sketch your separation / filtration chain here</div>`,
+          keyHTML: `<p><strong>Model Build:</strong> ${task.modelBuild}</p><p><strong>Example Results (students’ may differ cleanly):</strong> ${task.exampleResults}</p><p><strong>Rubric:</strong> ${task.rubric.map(r => `${r[0]} (${r[1]} marks)`).join(' · ')}</p>`
+        }
+      ]
+    }));
+  }
+
+  function verifyAllTasks() {
+    const errors = [];
+    const expected = {
+      bt_separate: ['magnet', 'filter', 'distill'],
+      bt_filter: ['gravel', 'sand', 'carbon'],
+      bt_forensic: ['carbon', 'ro', 'sensor']
+    };
+    TASKS.forEach(t => {
+      const r = t.solve(expected[t.id] || []);
+      const failed = r.checks.filter(c => !c.pass);
+      if (failed.length) errors.push(`[${t.id}] Feasibility failed: ${failed.map(f => f.label).join(', ')}`);
+    });
+    return { ok: errors.length === 0, checked: TASKS.length, errors };
+  }
+
+  RIV.openLab = { TASKS, PARTS, render, getBuildSections, verifyAllTasks };
+})(window);
+
+
 /* === src/25-chapters-registry.js === */
 /* ==========================================================================
    Case File: The Poisoned River — Case Files & Teacher Sections Registry

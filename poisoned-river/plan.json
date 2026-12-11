@@ -964,6 +964,1260 @@
           "feedback": "Exact scientific reasoning: proportions cancel strip length differences!"
         }
       ]
+    },
+    {
+      "id": "ch5",
+      "title": "Chapter 5: Midnight Dumping",
+      "questions": [
+        {
+          "id": "c5_q1",
+          "type": "pick",
+          "dir": "data-to-text",
+          "obj": [
+            "Ai",
+            "Cii"
+          ],
+          "prompt": "Choose the exact kinetic particle relationship observed across 8 °C to 40 °C water baths.",
+          "text": "As water temperature increases, particles gain {0} energy and collide {1} often, causing dye diffusion spread time to {2}.",
+          "picks": [
+            {
+              "options": [
+                "less",
+                "more kinetic"
+              ],
+              "answer": 1
+            },
+            {
+              "options": [
+                "more",
+                "less"
+              ],
+              "answer": 0
+            },
+            {
+              "options": [
+                "increase",
+                "decrease"
+              ],
+              "answer": 1
+            }
+          ],
+          "model": "more kinetic · more · decrease",
+          "feedback": "Warmer particles move faster, collide harder and more often, and spread out in fewer seconds."
+        },
+        {
+          "id": "c5_q2",
+          "type": "graph-pick",
+          "dir": "text-to-data",
+          "obj": [
+            "Aii",
+            "Cii"
+          ],
+          "prompt": "Which graph shows how Time to 80% Dye Spread changes as Water Temperature rises from 8 °C to 40 °C?",
+          "axes": {
+            "xLabel": "Temperature (°C)",
+            "yLabel": "Spread Time (s)",
+            "xTicks": [
+              "8",
+              "24",
+              "40"
+            ],
+            "yTicks": [
+              "0",
+              "15",
+              "30"
+            ]
+          },
+          "graphs": [
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.92
+                ],
+                [
+                  0.25,
+                  0.68
+                ],
+                [
+                  0.5,
+                  0.48
+                ],
+                [
+                  0.75,
+                  0.34
+                ],
+                [
+                  1,
+                  0.24
+                ]
+              ]
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.22
+                ],
+                [
+                  0.25,
+                  0.42
+                ],
+                [
+                  0.5,
+                  0.65
+                ],
+                [
+                  0.75,
+                  0.8
+                ],
+                [
+                  1,
+                  0.92
+                ]
+              ]
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.55
+                ],
+                [
+                  0.33,
+                  0.55
+                ],
+                [
+                  0.66,
+                  0.55
+                ],
+                [
+                  1,
+                  0.55
+                ]
+              ]
+            },
+            {
+              "kind": "bar",
+              "points": [
+                {
+                  "label": "8°",
+                  "y": 0.3
+                },
+                {
+                  "label": "24°",
+                  "y": 0.9
+                },
+                {
+                  "label": "40°",
+                  "y": 0.3
+                }
+              ]
+            }
+          ],
+          "answer": 0,
+          "model": "Time falls steadily downward as temperature increases from 8 °C to 40 °C.",
+          "feedback": "Higher temperature speeds diffusion, so the time required to reach 80% spread drops!"
+        },
+        {
+          "id": "c5_q3",
+          "type": "fix",
+          "dir": "question-to-method",
+          "obj": [
+            "Bi",
+            "Bii"
+          ],
+          "sure": true,
+          "prompt": "Spot the control-variable drift error in the technician’s repeat trial log (target 24.0 °C and 0.20 mL), then write the specific improvement.",
+          "lines": [
+            "Trial 1: Temp 24.0 °C, Drop Volume 0.20 mL → Spread time 16.8 s.",
+            "Trial 2: Temp 28.0 °C (+4 °C drift), Drop Volume 0.20 mL → Spread time 13.2 s.",
+            "Trial 3: Temp 24.1 °C, Drop Volume 0.20 mL → Spread time 17.0 s."
+          ],
+          "wrongLine": 1,
+          "acceptFix": [
+            "thermostat",
+            "water bath",
+            "24",
+            "control",
+            "temperature",
+            "drift",
+            "spotlight"
+          ],
+          "model": "Trial 2 drifted +4.0 °C above 24.0 °C; maintain temperature with a digital thermostatic water bath instead of an unshielded lamp.",
+          "feedback": "Line 2 suffered a +4.0 °C temperature drift that skewed diffusion speed — steady thermostatic water baths eliminate this error!"
+        },
+        {
+          "id": "c5_q4",
+          "type": "num",
+          "dir": "data-to-text",
+          "obj": [
+            "Aii",
+            "Cii"
+          ],
+          "prompt": "At Silver River’s night current speed of 36 m/hr, a concentrated dye plume was detected 180 m downstream from Emerald Dye Works at 06:00 AM. How many hours earlier did the dumping occur?",
+          "clue": "Divide plume distance (180 m) by river flow speed (36 m/hr).",
+          "answer": 5,
+          "tol": 0.1,
+          "unit": "hr",
+          "units": [
+            "hr",
+            "m",
+            "°C"
+          ],
+          "answerUnit": "hr",
+          "model": "180 m ÷ 36 m/hr = 5.0 hours earlier (06:00 AM − 5 hours = 01:00 AM).",
+          "feedback": "Time = Distance ÷ Speed = 180 ÷ 36 = 5.0 hours before 06:00 AM → 01:00 AM!"
+        },
+        {
+          "id": "c5_q5",
+          "type": "reason",
+          "dir": "method-to-variables",
+          "obj": [
+            "Aiii",
+            "Ciii"
+          ],
+          "prompt": "Which choice correctly identifies the Independent Variable (IV), Dependent Variable (DV), and a key Control Variable (CV) for the diffusion investigation?",
+          "answers": [
+            "IV: Water temperature (°C) · DV: Time to 80% spread (s) · CV: Dye drop volume (0.20 mL)",
+            "IV: Dye colour · DV: Beaker mass (g) · CV: Water temperature (°C)"
+          ],
+          "answerIdx": 0,
+          "reasons": [
+            "We deliberately varied temperature across trials, timed 80% spread as the outcome, and held drop volume fixed for a fair test",
+            "Changing drop volume and temperature together in every trial ensures results stay constant cleanly",
+            "Measuring beaker weight tells how quickly dissolved copper turns back into solid brass crystals",
+            "Cooling water gives molecules extra energy to stay clustered tight on the beaker floor"
+          ],
+          "reasonIdx": 0,
+          "model": "IV = Water temperature; DV = Time to 80% spread; CV = Fixed dye volume & water volume.",
+          "feedback": "Only one variable changes intentionally (Temperature = IV), one is measured (Time = DV), and all others stay held constant!"
+        },
+        {
+          "id": "c5_q6",
+          "type": "explain",
+          "dir": "question-to-method",
+          "obj": [
+            "Cii",
+            "Ciii"
+          ],
+          "prompt": "Evaluate how control variable drift (+4.0 °C in Trial 2 and extra drop volume in Trial 3) lowers confidence in the dataset, and quantify how using a digital bath + micropipette improves accuracy.",
+          "words": [
+            "control variable",
+            "drift",
+            "temperature",
+            "kinetic",
+            "error"
+          ],
+          "minWords": 14,
+          "checklist": [
+            "Names specific drift errors (+4.0 °C temp spike or excess 0.35 mL drop volume)",
+            "Explains why extra heat or excess dye falsely lowers spread time",
+            "Proposes digital water bath or micropipette and quantifies error reduction (e.g. shrinks ±3.8 s spread to ±0.2 s)"
+          ],
+          "model": "Trial 2 drifted +4.0 °C warmer, increasing kinetic energy and falsely cutting spread time by 3.6 s, while Trial 3’s extra 0.15 mL drop cut time by ~2.5 s. Using a ±0.2 °C digital water bath and fixed 0.20 mL micropipette removes control variable drift and shrinks timing scatter from ±3.8 s to within ±0.2 s.",
+          "feedback": "Strong evaluation naming exact drift mechanisms AND quantifying the apparatus improvement!"
+        }
+      ]
+    },
+    {
+      "id": "ch6",
+      "title": "Chapter 6: Clean the River",
+      "questions": [
+        {
+          "id": "c6_q1",
+          "type": "order",
+          "dir": "question-to-method",
+          "obj": [
+            "Bi",
+            "Bii"
+          ],
+          "prompt": "Order the multi-stage water remediation tower from TOP inlet to BOTTOM clean outlet so pores do not clog.",
+          "steps": [
+            "Top coarse gravel screen traps leaves, twigs, and large river debris.",
+            "Fine washed quartz sand layer removes tiny silt grains to drop turbidity below 2 NTU.",
+            "Porous activated carbon bed adsorbs dissolved emerald dye below 1 ppm.",
+            "Optional sterile mineral check verifies safe drinking-water standard (SDG 6)."
+          ],
+          "model": "Coarse Gravel → Fine Sand → Activated Carbon → Quality Check.",
+          "feedback": "Going largest pores → finest pores prevents silt from instantly choking the delicate activated carbon bed!"
+        },
+        {
+          "id": "c6_q2",
+          "type": "graph-pick",
+          "dir": "text-to-data",
+          "obj": [
+            "Cii"
+          ],
+          "prompt": "Which bar chart correctly shows how Dissolved Dye Concentration (ppm) behaves across stages: Raw (45 ppm), Gravel (45 ppm), Sand (45 ppm), and Carbon (0.4 ppm)?",
+          "axes": {
+            "xLabel": "Stage",
+            "yLabel": "Dye (ppm)",
+            "xTicks": [
+              "Raw",
+              "Gravel",
+              "Sand",
+              "Carbon"
+            ],
+            "yTicks": [
+              "0",
+              "25",
+              "50"
+            ]
+          },
+          "graphs": [
+            {
+              "kind": "bar",
+              "points": [
+                {
+                  "label": "Raw",
+                  "y": 0.9
+                },
+                {
+                  "label": "Grav",
+                  "y": 0.9
+                },
+                {
+                  "label": "Sand",
+                  "y": 0.9
+                },
+                {
+                  "label": "Carb",
+                  "y": 0.04
+                }
+              ]
+            },
+            {
+              "kind": "bar",
+              "points": [
+                {
+                  "label": "Raw",
+                  "y": 0.9
+                },
+                {
+                  "label": "Grav",
+                  "y": 0.5
+                },
+                {
+                  "label": "Sand",
+                  "y": 0.15
+                },
+                {
+                  "label": "Carb",
+                  "y": 0.02
+                }
+              ]
+            },
+            {
+              "kind": "bar",
+              "points": [
+                {
+                  "label": "Raw",
+                  "y": 0.05
+                },
+                {
+                  "label": "Grav",
+                  "y": 0.35
+                },
+                {
+                  "label": "Sand",
+                  "y": 0.65
+                },
+                {
+                  "label": "Carb",
+                  "y": 0.92
+                }
+              ]
+            },
+            {
+              "kind": "bar",
+              "points": [
+                {
+                  "label": "Raw",
+                  "y": 0.9
+                },
+                {
+                  "label": "Grav",
+                  "y": 0.1
+                },
+                {
+                  "label": "Sand",
+                  "y": 0.9
+                },
+                {
+                  "label": "Carb",
+                  "y": 0.1
+                }
+              ]
+            }
+          ],
+          "answer": 0,
+          "model": "Bar height stays flat at 45 ppm through Gravel & Sand, then plunges to 0.4 ppm only after Activated Carbon.",
+          "feedback": "Physical sieves (Gravel and Sand) cannot catch tiny dissolved dye ions — only Activated Carbon adsorption drops dye ppm!"
+        },
+        {
+          "id": "c6_q3",
+          "type": "reason",
+          "dir": "data-to-text",
+          "obj": [
+            "Aii",
+            "Aiii"
+          ],
+          "sure": true,
+          "dataTable": {
+            "cols": [
+              "Filtration Configuration",
+              "Turbidity (NTU)",
+              "Dissolved Dye (ppm)",
+              "Flow Rate (mL/min)"
+            ],
+            "rows": [
+              [
+                "Raw River Sample",
+                "85",
+                "45",
+                "—"
+              ],
+              [
+                "Coarse Gravel Only",
+                "42",
+                "45",
+                "180"
+              ],
+              [
+                "Gravel + Fine Sand",
+                "1.8",
+                "45",
+                "85"
+              ],
+              [
+                "Gravel + Sand + Activated Carbon",
+                "1.2",
+                "0.4",
+                "65"
+              ],
+              [
+                "Sand Only (clogged quickly)",
+                "2.1",
+                "45",
+                "14"
+              ]
+            ]
+          },
+          "prompt": "Inspect the Filtration Table above. Why did Gravel + Fine Sand drop turbidity to 1.8 NTU yet leave Dissolved Dye at 45 ppm?",
+          "answers": [
+            "Fine sand pores are small enough to trap mud grains, but far larger than dissolved dye molecules",
+            "Sand turns orange copper flakes directly into soluble bright green dye droplets"
+          ],
+          "answerIdx": 0,
+          "reasons": [
+            "Insoluble silt grains are physically larger than sand gaps, whereas dissolved dye ions pass right through until adsorbed onto carbon",
+            "Mud reacts chemically with sand to manufacture pure emerald pigment ions during dripping",
+            "Activated carbon melts sand particles slowly when clean water runs through at slow speed",
+            "Dissolved chemicals only settle by gravity after standing quietly for five minutes"
+          ],
+          "reasonIdx": 0,
+          "model": "Sand physically sieves large insoluble silt (NTU drops), while dissolved molecules require activated carbon adsorption.",
+          "feedback": "Particle size explains both numbers: silt gets sieved; dissolved dye passes through until adsorbed by activated carbon!"
+        },
+        {
+          "id": "c6_q4",
+          "type": "gap",
+          "dir": "question-to-method",
+          "obj": [
+            "Ai",
+            "Di"
+          ],
+          "prompt": "Complete how porous carbon purifies dissolved industrial toxins.",
+          "text": "Turbidity measures suspended cloudiness in {0}. Removing dissolved dye molecules without boiling relies on porous {1} charcoal beds that bind dye onto their huge surface area by {2}.",
+          "gaps": [
+            {
+              "accept": [
+                "ntu"
+              ],
+              "placeholder": "unit abbreviation"
+            },
+            {
+              "accept": [
+                "activated carbon",
+                "carbon",
+                "activated charcoal"
+              ],
+              "placeholder": "filter media"
+            },
+            {
+              "accept": [
+                "adsorption",
+                "adsorbing"
+              ],
+              "placeholder": "surface process"
+            }
+          ],
+          "model": "NTU · activated carbon · adsorption",
+          "feedback": "Turbidity uses NTU; activated carbon removes dissolved dye via surface adsorption."
+        },
+        {
+          "id": "c6_q5",
+          "type": "num",
+          "dir": "data-to-text",
+          "obj": [
+            "Cii"
+          ],
+          "prompt": "From Raw River water (85 NTU) to Gravel + Sand + Activated Carbon filtered water (1.2 NTU), how many total NTU of cloudiness were removed?",
+          "clue": "Subtract the final filtered turbidity (1.2 NTU) from the initial 85 NTU.",
+          "answer": 83.8,
+          "tol": 0.2,
+          "unit": "NTU",
+          "units": [
+            "NTU",
+            "ppm",
+            "mL"
+          ],
+          "answerUnit": "NTU",
+          "model": "85 − 1.2 = 83.8 NTU removed (over 98.5% clarity recovery).",
+          "feedback": "85 − 1.2 = 83.8 NTU removed by gravel + sand stages."
+        },
+        {
+          "id": "c6_q6",
+          "type": "explain",
+          "dir": "method-to-variables",
+          "obj": [
+            "Bii",
+            "Ciii"
+          ],
+          "prompt": "Explain BOTH what two control variables must stay constant across filtration runs AND the exact bench procedure used to maintain each one.",
+          "words": [
+            "control variable",
+            "volume",
+            "turbidity",
+            "cylinder",
+            "stir"
+          ],
+          "minWords": 14,
+          "checklist": [
+            "Names two concrete control variables (e.g. sample volume 250 mL, starting turbidity 85 NTU, column diameter)",
+            "Describes HOW sample volume is kept exact (using a 250 mL graduated cylinder)",
+            "Describes HOW starting stock suspension stays identical (stirring stock before pouring each trial)"
+          ],
+          "model": "Two essential control variables are starting sample volume (250 mL) and starting turbidity/concentration (85 NTU, 45 ppm). We maintain volume by pouring every test aliquot using the same graduated cylinder, and maintain uniform 85 NTU turbidity by thoroughly stirring the dirty river stock tank immediately before each pour.",
+          "feedback": "Excellent experimental design — naming HOW a control variable is maintained earns top precision!"
+        }
+      ]
+    },
+    {
+      "id": "side_d",
+      "title": "Side File: Jobs vs. The River",
+      "questions": [
+        {
+          "id": "sd_q1",
+          "type": "sort",
+          "dir": "article-to-factors",
+          "obj": [
+            "Dii"
+          ],
+          "prompt": "Classify each consequence from the Silver Valley debate into Environment, Society, or Economy.",
+          "groups": [
+            "Environment",
+            "Society",
+            "Economy"
+          ],
+          "items": [
+            {
+              "text": "Acid Emerald spikes kill downstream silver trout and damage river habitats",
+              "group": 0
+            },
+            {
+              "text": "Town households haul bottled water during two-day intake shutdown",
+              "group": 1
+            },
+            {
+              "text": "85 factory workers earn household income and carbon retrofit costs $180,000",
+              "group": 2
+            }
+          ],
+          "model": "Trout/habitats = Environment; Household water access/health = Society; Jobs & retrofit cost = Economy.",
+          "feedback": "Real-world policy weighs ecosystems (Environment), human communities (Society), and financial costs/employment (Economy)."
+        },
+        {
+          "id": "sd_q2",
+          "type": "mcq",
+          "dir": "claim-to-factors",
+          "obj": [
+            "Di",
+            "Dii"
+          ],
+          "sure": true,
+          "prompt": "Which conclusion best balances BOTH benefits and drawbacks for Silver Valley?",
+          "options": [
+            "Shut the plant permanently so zero trout die, ignoring unemployment for all 85 workers",
+            "Allow unlimited midnight dye dumping so the town shops save retrofit electricity money",
+            "Mandate a closed-loop activated carbon tower that keeps 85 local jobs while cutting effluent below 1 ppm",
+            "Use magnetic steel bars to filter green liquid dye free of charge with no electricity"
+          ],
+          "answer": 2,
+          "model": "Closed-loop activated carbon filtration solves water toxicity while protecting 85 community jobs.",
+          "feedback": "Strong impact reasoning balances ecological restoration (SDG 6 & 14) with community livelihoods (SDG 8 & 12)."
+        },
+        {
+          "id": "sd_q3",
+          "type": "reason",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Di",
+            "Dii"
+          ],
+          "prompt": "Does desalination / closed-loop water reuse solve BOTH clean river ecology and town economic stability?",
+          "answers": [
+            "No: recycling dye rinse water destroys factory equipment inside one week",
+            "Yes: carbon adsorption stops river pollution while recycled rinse water lowers factory water bills"
+          ],
+          "answerIdx": 1,
+          "reasons": [
+            "Porous carbon binds dye molecules cleanly and returns 92% of rinse water, paying back the $180,000 cost in 3 years",
+            "Boiled salt steam escapes into river clouds directly without changing dye concentration",
+            "Coarse gravel screens alone turn toxic emerald dye permanently into pure copper atoms",
+            "Allowing untreated discharge saves communities millions in municipal clinic water treatment"
+          ],
+          "reasonIdx": 0,
+          "model": "Yes: closed-loop carbon filtration halts toxic dumping and pays back its capital cost through 70% fresh-water savings.",
+          "feedback": "Evidence shows 92% water reuse cuts fresh water purchases by 70%, solving environmental and economic goals together!"
+        },
+        {
+          "id": "sd_q4",
+          "type": "pick",
+          "dir": "article-to-factors",
+          "obj": [
+            "Di",
+            "Dii"
+          ],
+          "prompt": "Match each UN Sustainable Development Goal to Silver Valley’s remediation plan.",
+          "text": "Restoring safe tap water for families directly supports {0}. Keeping all 85 workers safely employed supports {1}. Reusing 92% of factory water with zero dumping supports {2}.",
+          "picks": [
+            {
+              "options": [
+                "SDG 6 (Clean Water)",
+                "SDG 13 (Climate)"
+              ],
+              "answer": 0
+            },
+            {
+              "options": [
+                "SDG 8 (Decent Work)",
+                "SDG 2 (Zero Hunger)"
+              ],
+              "answer": 0
+            },
+            {
+              "options": [
+                "SDG 12 (Responsible Production)",
+                "SDG 4 (Education)"
+              ],
+              "answer": 0
+            }
+          ],
+          "model": "SDG 6 · SDG 8 · SDG 12",
+          "feedback": "Clean drinking water = SDG 6; fair livelihoods = SDG 8; closed-loop reuse = SDG 12."
+        },
+        {
+          "id": "sd_q5",
+          "type": "fix",
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Dii"
+          ],
+          "prompt": "Spot the unbalanced one-sided economic fallacy in Councilman Ray’s memo and correct it.",
+          "lines": [
+            "Line 1: Activated carbon adsorption traps Acid Emerald dye before factory effluent reaches Silver River.",
+            "Line 2: Because $180,000 costs money upfront, treating dye is always worse for the town than letting raw toxin flow into town drinking water.",
+            "Line 3: Monitoring outfall sensors guarantees continuous compliance after retrofit installation."
+          ],
+          "wrongLine": 1,
+          "acceptFix": [
+            "health",
+            "water",
+            "trout",
+            "pay",
+            "back",
+            "cost",
+            "safe",
+            "6",
+            "benefit"
+          ],
+          "model": "While $180,000 is a short-term cost, protecting safe drinking water, avoiding shutdowns, and 70% water-bill payback outweigh untreated pollution harm.",
+          "feedback": "Line 2 ignores massive health, drinking-intake, and ecosystem costs as well as the 3-year closed-loop payback!"
+        },
+        {
+          "id": "sd_q6",
+          "type": "explain",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Di",
+            "Dii",
+            "Diii"
+          ],
+          "prompt": "Write a real-world recommendation explaining how science addresses river dye pollution and weighing one benefit against one limitation.",
+          "words": [
+            "activated carbon",
+            "adsorption",
+            "benefit",
+            "cost",
+            "SDG 6"
+          ],
+          "minWords": 14,
+          "checklist": [
+            "Describes how activated carbon / filtration cleans dissolved dye safely",
+            "States an environmental or social benefit (e.g. safe drinking supply / SDG 6 / 85 jobs kept)",
+            "Evaluates a real economic or practical limitation ($180,000 capital cost or filter replacement energy)"
+          ],
+          "model": "Activated carbon towers remove dissolved Acid Emerald by surface adsorption and recycle 92% of factory rinse water. This delivers safe town drinking water (SDG 6) and preserves 85 local jobs, though its $180,000 capital cost and pump energy create a short-term economic limitation paid back in three years.",
+          "feedback": "Clear science-to-society explanation naming mechanism, benefit, and realistic limitation!"
+        }
+      ]
+    },
+    {
+      "id": "ch7",
+      "title": "Chapter 7: The Tribunal",
+      "questions": [
+        {
+          "id": "c7_q1",
+          "type": "sort",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Unit Synthesis Sort: Match each Silver River material to its scientific category.",
+          "groups": [
+            "Pure Element",
+            "Pure Compound",
+            "Solution",
+            "Suspension"
+          ],
+          "items": [
+            {
+              "text": "Copper wire specks (Cu atoms only)",
+              "group": 0
+            },
+            {
+              "text": "Ammonium nitrate fertiliser (NH₄NO₃ bonded salt)",
+              "group": 1
+            },
+            {
+              "text": "Acid Emerald river dye (uniformly dissolved, no Tyndall cone)",
+              "group": 2
+            },
+            {
+              "text": "Excavation silt runoff (settles into mud layer)",
+              "group": 3
+            }
+          ],
+          "model": "Cu = Element; NH₄NO₃ = Compound; Acid Emerald = Solution; Silt = Suspension.",
+          "feedback": "Elements have 1 atom type; compounds bond 2+ types; solutions stay uniformly dissolved; suspensions settle out."
+        },
+        {
+          "id": "c7_q2",
+          "type": "graph-pick",
+          "dir": "text-to-data",
+          "obj": [
+            "Cii"
+          ],
+          "prompt": "Over 4 minutes of continuous closed-loop Activated Carbon treatment, Silver River effluent drops steadily from 45 ppm dye down to 0.4 ppm and stays safe below 1 ppm. Which graph matches?",
+          "axes": {
+            "xLabel": "Treatment Time (min)",
+            "yLabel": "Dye Concentration (ppm)",
+            "xTicks": [
+              "0",
+              "2",
+              "4"
+            ],
+            "yTicks": [
+              "0",
+              "25",
+              "50"
+            ]
+          },
+          "graphs": [
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.9
+                ],
+                [
+                  0.33,
+                  0.42
+                ],
+                [
+                  0.66,
+                  0.14
+                ],
+                [
+                  1,
+                  0.03
+                ]
+              ]
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.05
+                ],
+                [
+                  0.33,
+                  0.35
+                ],
+                [
+                  0.66,
+                  0.72
+                ],
+                [
+                  1,
+                  0.92
+                ]
+              ]
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.9
+                ],
+                [
+                  0.33,
+                  0.9
+                ],
+                [
+                  0.66,
+                  0.9
+                ],
+                [
+                  1,
+                  0.9
+                ]
+              ]
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.2
+                ],
+                [
+                  0.33,
+                  0.9
+                ],
+                [
+                  0.66,
+                  0.2
+                ],
+                [
+                  1,
+                  0.9
+                ]
+              ]
+            }
+          ],
+          "answer": 0,
+          "model": "Exponentially falling curve dropping cleanly from 45 ppm down below 1 ppm.",
+          "feedback": "As activated carbon adsorbs dissolved dye molecules, effluent ppm falls smoothly toward near zero."
+        },
+        {
+          "id": "c7_q3",
+          "type": "reason",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Aiii"
+          ],
+          "sure": true,
+          "prompt": "Viktor Krol argued at the Tribunal: “Copper flakes floated in the river, so Metal Recycler must have leaked my green dye!” Why does chromatography defeat this claim?",
+          "answers": [
+            "Green dye and solid copper separated into two clean spots both giving Rf = 0.85 together",
+            "Chromatography isolates soluble dyes on Rf fingerprint — River Toxin gave Rf 0.65 (Dye Works), clearing Recycler (0.85)"
+          ],
+          "answerIdx": 1,
+          "reasons": [
+            "Because chromatography separates unbonded mixture components, Acid Emerald’s unique Rf = 0.65 proves it came directly from Dye Works regardless of copper silt nearby",
+            "Copper particles magnetically dissolve inside green dye solution to raise every dye Rf past 1.50 cleanly",
+            "Activated carbon converts soluble copper metal straight into oxygen gas bubbles during chromatography trials",
+            "Cooling warm dye effluent forces dissolved Metal Recycler coolants to evaporate silently through sand beds"
+          ],
+          "reasonIdx": 0,
+          "model": "Rf = 0.65 isolates and identifies Dye Works Acid Emerald independently of any insoluble copper particles.",
+          "feedback": "In a river mixture carrying multiple unbonded pollutants, chromatography pinpoints who owns the Acid Emerald pigment!"
+        },
+        {
+          "id": "c7_q4",
+          "type": "num",
+          "dir": "data-to-text",
+          "obj": [
+            "Aii"
+          ],
+          "prompt": "Town engineers distill a 500 g river sample (containing 22.5 g dissolved solids) using closed-loop distillation. What percentage concentration of pure H₂O mass is recovered as pure distillate if 477.5 g distils cleanly?",
+          "clue": "Divide pure distilled water mass (477.5 g) by total starting mass (500 g) × 100.",
+          "answer": 95.5,
+          "tol": 0.5,
+          "unit": "%",
+          "units": [
+            "%",
+            "g",
+            "ppm"
+          ],
+          "answerUnit": "%",
+          "model": "(477.5 ÷ 500) × 100 = 95.5% pure distilled water recovered.",
+          "feedback": "(477.5 ÷ 500) × 100 = 95.5% pure distillate!"
+        },
+        {
+          "id": "c7_q5",
+          "type": "fix",
+          "dir": "model-to-scenario",
+          "obj": [
+            "Ai",
+            "Aii"
+          ],
+          "prompt": "Spot the scientific error in this Tribunal summary press release and rewrite the line accurately.",
+          "lines": [
+            "Line 1: Silver River contaminants formed an unbonded physical mixture of copper specks and Acid Emerald dye.",
+            "Line 2: Porous activated carbon removes dissolved Acid Emerald dye by melting the water into solid alloy blocks.",
+            "Line 3: Diffusion speed measurements confirmed the plume started flowing at 01:00 AM upstream."
+          ],
+          "wrongLine": 1,
+          "acceptFix": [
+            "adsorp",
+            "adsorb",
+            "surface",
+            "trap",
+            "bind",
+            "porous"
+          ],
+          "model": "Activated carbon traps dissolved dye molecules onto its porous surface through adsorption, leaving clean water flowing.",
+          "feedback": "Activated carbon cleans dye via surface adsorption — never by freezing water into metal alloys!"
+        },
+        {
+          "id": "c7_q6",
+          "type": "gap",
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Ai",
+            "Di"
+          ],
+          "prompt": "Complete the final forensic case record.",
+          "text": "Separating insoluble solids uses {0}, recovering pure condensed water uses {1}, matching dissolved dyes uses {2}, and stripping dissolved dye from drinking water uses {3}.",
+          "gaps": [
+            {
+              "accept": [
+                "filtration"
+              ],
+              "placeholder": "insoluble trap"
+            },
+            {
+              "accept": [
+                "distillation"
+              ],
+              "placeholder": "boil & condense"
+            },
+            {
+              "accept": [
+                "chromatography"
+              ],
+              "placeholder": "Rf strips"
+            },
+            {
+              "accept": [
+                "activated carbon",
+                "adsorption"
+              ],
+              "placeholder": "carbon process"
+            }
+          ],
+          "model": "filtration · distillation · chromatography · activated carbon",
+          "feedback": "Every mixture problem picks the exact physical separation tool matched to particle size, boiling point, or surface adsorption!"
+        },
+        {
+          "id": "c7_q7",
+          "type": "explain",
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Aiii",
+            "Di",
+            "Dii"
+          ],
+          "prompt": "Present your complete final verdict explaining WHY Dye Works is guilty AND WHY mandatory closed-loop carbon treatment benefits Silver Valley sustainably.",
+          "words": [
+            "solution",
+            "Rf",
+            "01:00 AM",
+            "activated carbon",
+            "SDG 6"
+          ],
+          "minWords": 16,
+          "checklist": [
+            "Cites multiple quantitative lab proofs convicting Dye Works (Rf = 0.65, 01:00 AM timing, zero settling)",
+            "Recommends closed-loop activated carbon treatment keeping river effluent safe (<1 ppm)",
+            "Evaluates environmental & social/economic balance (SDG 6 safe water + 85 town jobs saved)"
+          ],
+          "model": "Emerald Textile Dye Works discharged Acid Emerald solution at 01:00 AM, proved by chromatogram Rf = 0.65 (matching 5.2/8.0 cm) and 180 m ÷ 36 m/hr plume timing. Rather than closing the plant and cutting 85 jobs, mandating closed-loop activated carbon filtration removes dye via adsorption to restore SDG 6 clean drinking water and silver trout habitats sustainably.",
+          "feedback": "Outstanding unit synthesis — real quantitative forensic science integrated with sustainable solutions!"
+        }
+      ]
+    },
+    {
+      "id": "bt_separate",
+      "title": "Open Build Task: Isolate Industrial Sludge",
+      "questions": [
+        {
+          "id": "bt1_q1",
+          "type": "pick",
+          "dir": "question-to-method",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Why must Filtration run BEFORE Distillation or Chromatography on sludge mixtures?",
+          "text": "Filtration traps {0} copper specks as residue so the {1} boils or climbs paper without clogging pores.",
+          "picks": [
+            {
+              "options": [
+                "insoluble",
+                "dissolved gaseous"
+              ],
+              "answer": 0
+            },
+            {
+              "options": [
+                "residue",
+                "clear filtrate"
+              ],
+              "answer": 1
+            }
+          ],
+          "model": "insoluble · clear filtrate",
+          "feedback": "Removing insoluble solids first leaves clean filtrate for further separation."
+        },
+        {
+          "id": "bt1_q2",
+          "type": "explain",
+          "dir": "method-to-variables",
+          "obj": [
+            "Aii"
+          ],
+          "prompt": "Explain which metal Electromagnet pulls out AND why Copper stays behind for filtration.",
+          "words": [
+            "magnet",
+            "iron",
+            "copper",
+            "mixture",
+            "residue"
+          ],
+          "minWords": 10,
+          "checklist": [
+            "Identifies iron as magnetic and pulled by the magnet",
+            "States copper is non-magnetic and separated on filter paper as residue"
+          ],
+          "model": "The electromagnet pulls out magnetic iron filings, whereas copper is non-magnetic and remains unbonded in the mixture until trapped as residue on filter paper.",
+          "feedback": "Magnetic vs non-magnetic property differences enable selective physical extraction!"
+        }
+      ]
+    },
+    {
+      "id": "bt_filter",
+      "title": "Open Build Task: Village Drinking Remediation Tower",
+      "questions": [
+        {
+          "id": "bt2_q1",
+          "type": "graph-pick",
+          "dir": "text-to-data",
+          "obj": [
+            "Cii"
+          ],
+          "prompt": "Which bar graph shows Turbidity (NTU) dropping steadily across Coarse Gravel (42 NTU) → Fine Sand (1.8 NTU) → Carbon (1.2 NTU)?",
+          "axes": {
+            "xLabel": "Stage",
+            "yLabel": "Turbidity (NTU)",
+            "xTicks": [
+              "Raw",
+              "Gravel",
+              "Sand",
+              "Carbon"
+            ],
+            "yTicks": [
+              "0",
+              "45",
+              "90"
+            ]
+          },
+          "graphs": [
+            {
+              "kind": "bar",
+              "points": [
+                {
+                  "label": "Raw",
+                  "y": 0.94
+                },
+                {
+                  "label": "Grav",
+                  "y": 0.47
+                },
+                {
+                  "label": "Sand",
+                  "y": 0.04
+                },
+                {
+                  "label": "Carb",
+                  "y": 0.02
+                }
+              ]
+            },
+            {
+              "kind": "bar",
+              "points": [
+                {
+                  "label": "Raw",
+                  "y": 0.05
+                },
+                {
+                  "label": "Grav",
+                  "y": 0.45
+                },
+                {
+                  "label": "Sand",
+                  "y": 0.72
+                },
+                {
+                  "label": "Carb",
+                  "y": 0.95
+                }
+              ]
+            },
+            {
+              "kind": "bar",
+              "points": [
+                {
+                  "label": "Raw",
+                  "y": 0.9
+                },
+                {
+                  "label": "Grav",
+                  "y": 0.9
+                },
+                {
+                  "label": "Sand",
+                  "y": 0.9
+                },
+                {
+                  "label": "Carb",
+                  "y": 0.02
+                }
+              ]
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.2
+                ],
+                [
+                  0.5,
+                  0.85
+                ],
+                [
+                  1,
+                  0.3
+                ]
+              ]
+            }
+          ],
+          "answer": 0,
+          "model": "Turbidity drops sharply through Gravel and Sand down below 2 NTU.",
+          "feedback": "Gravel removes large debris and Sand removes fine silt, halving and clearing turbidity cleanly!"
+        },
+        {
+          "id": "bt2_q2",
+          "type": "reason",
+          "dir": "data-to-text",
+          "obj": [
+            "Aii",
+            "Di"
+          ],
+          "prompt": "Why did placing Fine Sand ABOVE Coarse Gravel drop flow rate to 14 mL/min?",
+          "answers": [
+            "Large twigs and clumps sit on top of fine sand pores first and plug the openings",
+            "Coarse gravel boils water backward upward through the top inlet nozzle"
+          ],
+          "answerIdx": 0,
+          "reasons": [
+            "Large insoluble debris clogs tiny upper pores unless coarse gravel intercepts big clumps first",
+            "Fine quartz grains dissolve into thick syrup when placed near top pipes",
+            "Carbon beads float out the top funnel whenever water touches clean quartz sand",
+            "Gravel makes dye molecules twice as large so they bounce upward quickly"
+          ],
+          "reasonIdx": 0,
+          "model": "Gravel pre-screening protects fine sand pores from rapid surface clogging.",
+          "feedback": "Always sequence filter layers from largest pores (Coarse Gravel) down to finest pores (Sand → Carbon)."
+        }
+      ]
+    },
+    {
+      "id": "bt_forensic",
+      "title": "Open Build Task: Closed-Loop Zero-Discharge Dye Plant",
+      "questions": [
+        {
+          "id": "bt3_q1",
+          "type": "fix",
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Dii"
+          ],
+          "prompt": "Spot the energy-cost flaw in a plant plan stacking 3 Distillation Condensers + RO together and state the cleaner fix.",
+          "lines": [
+            "Line 1: Activated carbon removes most organic Acid Emerald colorant cleanly at 1 kWh.",
+            "Line 2: Running three Distillation Condensers ahead of carbon (18+ kWh) keeps energy ultra-low and cheap.",
+            "Line 3: An Auto Sensor Valve stops discharges if dye ever rises above 1 ppm."
+          ],
+          "wrongLine": 1,
+          "acceptFix": [
+            "high",
+            "energy",
+            "remove",
+            "carbon",
+            "ro",
+            "cost",
+            "heat"
+          ],
+          "model": "Line 2 wastes huge heat energy (~18 kWh); replace multiple boilers with Activated Carbon + RO Reuse Loop (~7 kWh).",
+          "feedback": "Repeatedly boiling water uses high electrical/fuel energy compared to adsorption + RO recycling."
+        },
+        {
+          "id": "bt3_q2",
+          "type": "explain",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Di",
+            "Dii"
+          ],
+          "prompt": "Weigh one environmental benefit and one economic trade-off of installing this closed-loop dye retrofit.",
+          "words": [
+            "adsorption",
+            "closed-loop",
+            "SDG 6",
+            "jobs",
+            "energy"
+          ],
+          "minWords": 12,
+          "checklist": [
+            "Explains how carbon adsorption + RO loop stops toxic river spills (SDG 6)",
+            "Weighs community jobs kept vs upfront equipment / energy trade-offs"
+          ],
+          "model": "Closed-loop carbon adsorption and RO recycling eliminate river dye spills (advancing SDG 6 clean water) and preserve all 85 factory jobs, trading off modest capital and pump energy (~7 kWh) paid back by water reuse.",
+          "feedback": "Balanced real-world chemistry recommendation linking engineering specs cleanly to community impacts!"
+        }
+      ]
     }
   ]
 }
