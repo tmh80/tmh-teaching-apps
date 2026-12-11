@@ -325,7 +325,8 @@
             if (p.x > box.x + box.w - 14) { p.x = box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
             const topLiq = box.y + box.h * 0.45;
             if (p.y < topLiq) {
-              if (temp >= 70 && Math.random() < (temp >= 100 ? 0.09 : 0.025)) {
+              const evapProb = temp >= 100 ? 0.18 : 0.03 + ((temp - 70) / 30) * 0.11;
+              if (temp >= 70 && Math.random() < evapProb) {
                 p.evap = true;
                 p.vy = -55 - Math.random() * 40;
               } else {
@@ -504,13 +505,14 @@
         ctx.strokeStyle = '#93c5fd';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(box.x, box.y + 26);
+        ctx.moveTo(box.x, box.y + 24);
         ctx.lineTo(box.x + box.w * 0.55, box.y + 8);
-        ctx.lineTo(box.x + box.w, box.y + 34);
+        ctx.lineTo(box.x + box.w, box.y + 28);
         ctx.stroke();
         ctx.fillStyle = '#bae6fd';
         ctx.font = 'bold 12px system-ui, sans-serif';
-        ctx.fillText(`Cool lid · Fresh drops: ${freshDrops}`, box.x + 12, box.y + 24);
+        ctx.textAlign = 'left';
+        ctx.fillText(`Cool lid · Fresh drops: ${freshDrops}`, box.x + 12, box.y + 42);
       }
 
       // Heating flame bar at vessel bottom when hot

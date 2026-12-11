@@ -118,8 +118,101 @@ def run():
         assert "Beginning" in t_txt and "Mastering" in t_txt, "Teacher page must display G6 bands"
         page.screenshot(path=f"{SHOT_DIR}/app_teacher_desktop.png")
 
-        # Mobile 390x844 Light & Dark checks
+        # Interactive Question Engine Check (covering all 11 types)
         page.evaluate("window.__stranded.setUser('Maya Student', '6A', false)")
+        page.evaluate("window.__stranded.go('chapter', 1, 'check')")
+        page.wait_for_timeout(150)
+        # c1_q1 sort
+        for i in range(4):
+            page.locator(f"#qcard-c1_q1 [data-sort-item='{i}']").first.click()
+        page.click("#qCheck-c1_q1")
+        assert "Answer locked." in page.locator("#qcard-c1_q1").inner_text()
+        # c1_q2 mcq + sure
+        page.locator("#qcard-c1_q2 [data-opt='0']").click()
+        page.locator("#qcard-c1_q2 [data-sure='Certain']").click()
+        page.click("#qCheck-c1_q2")
+        assert "Answer locked." in page.locator("#qcard-c1_q2").inner_text()
+        # c1_q3 gap with synonyms
+        page.locator("#qcard-c1_q3 [data-gap='0']").fill("reversible")
+        page.locator("#qcard-c1_q3 [data-gap='1']").fill("chemical")
+        page.click("#qCheck-c1_q3")
+        assert "2 of 2 pts" in page.locator("#qcard-c1_q3").inner_text()
+        # c1_q4 reason
+        page.locator("#qcard-c1_q4 [data-ra='1']").click()
+        page.locator("#qcard-c1_q4 [data-rr='1']").click()
+        page.click("#qCheck-c1_q4")
+        assert "2 of 2 pts" in page.locator("#qcard-c1_q4").inner_text()
+        # c1_q5 pick
+        page.locator("#qcard-c1_q5 [data-pick='0']").select_option("0")
+        page.locator("#qcard-c1_q5 [data-pick='1']").select_option("1")
+        page.locator("#qcard-c1_q5 [data-pick='2']").select_option("2")
+        page.click("#qCheck-c1_q5")
+        assert "3 of 3 pts" in page.locator("#qcard-c1_q5").inner_text()
+        # c1_q6 explain
+        page.fill("#qExp-c1_q6", "Melting chocolate is a reversible physical change with no new substance, whereas burning wood is an irreversible chemical change.")
+        page.click("#qCheck-c1_q6")
+        assert "Model answer:" in page.locator("#qcard-c1_q6").inner_text()
+
+        # Test order (Ch 3), fix (Ch 4), num (Ch 5), graph-pick + tick (Ch 7)
+        if 3 in ch_nums:
+            page.evaluate("window.__stranded.go('chapter', 3, 'check')")
+            page.wait_for_timeout(120)
+            page.locator("#qcard-c3_q1 [data-ord-dn='0']").click()
+            page.click("#qCheck-c3_q1")
+            assert "Answer locked." in page.locator("#qcard-c3_q1").inner_text()
+        if 4 in ch_nums:
+            page.evaluate("window.__stranded.go('chapter', 4, 'check')")
+            page.wait_for_timeout(120)
+            page.locator("#qcard-c4_q4 [data-fl='1']").click()
+            page.fill("#qFixTxt-c4_q4", "It is an irreversible chemical change.")
+            page.click("#qCheck-c4_q4")
+            assert "2 of 2 pts" in page.locator("#qcard-c4_q4").inner_text()
+        if 5 in ch_nums:
+            page.evaluate("window.__stranded.go('chapter', 5, 'check')")
+            page.wait_for_timeout(120)
+            page.fill("#qNum-c5_q5", "6.8")
+            page.select_option("#qUnit-c5_q5", "cm")
+            page.click("#qCheck-c5_q5")
+            assert "2 of 2 pts" in page.locator("#qcard-c5_q5").inner_text()
+        if 7 in ch_nums:
+            page.evaluate("window.__stranded.go('chapter', 7, 'check')")
+            page.wait_for_timeout(120)
+            page.locator("#qcard-c7_q2 [data-opt='0']").click()
+            page.click("#qCheck-c7_q2")
+            assert "1 of 1 pts" in page.locator("#qcard-c7_q2").inner_text()
+            page.locator("#qcard-c7_q5 [data-tickopt='0']").click()
+            page.locator("#qcard-c7_q5 [data-tickopt='1']").click()
+            page.click("#qCheck-c7_q5")
+            assert "2 of 2 pts" in page.locator("#qcard-c7_q5").inner_text()
+
+        # Test Sandbox Mode actions + Undo
+        page.evaluate("window.__stranded.go('sandbox')")
+        page.wait_for_timeout(200)
+        check_no_overflow(page, "sandbox_desktop")
+        sb_txt = page.locator("#appContent").inner_text()
+        check_text_clean(sb_txt, "student")
+        assert "Water:" in sb_txt and "Food:" in sb_txt and "Energy:" in sb_txt
+        page.locator("[data-sbch]").first.click()
+        page.wait_for_timeout(120)
+        assert not page.locator("#sbUndoBtn").is_disabled(), "Undo should enable after action"
+        page.screenshot(path=f"{SHOT_DIR}/app_sandbox_desktop.png")
+        page.click("#sbUndoBtn")
+        page.wait_for_timeout(100)
+
+        # Test Workbench live Solar Still checks turn all green
+        page.evaluate("window.__stranded.go('workbench')")
+        page.wait_for_timeout(200)
+        check_no_overflow(page, "workbench_desktop")
+        wb_txt = page.locator("#appContent").inner_text()
+        check_text_clean(wb_txt, "student")
+        assert "Camp Chemistry Workbench" in wb_txt
+        page.click("#wbRunStep")
+        page.wait_for_timeout(180)
+        checks_txt = page.locator("#wbChecksHost").inner_text()
+        assert "○" not in checks_txt, f"Expected all Solar Still checks green, got: {checks_txt}"
+        page.screenshot(path=f"{SHOT_DIR}/app_workbench_desktop.png")
+
+        # Mobile 390x844 Light & Dark checks
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("window.__stranded.go('home')")
         page.wait_for_timeout(200)
@@ -130,6 +223,11 @@ def run():
         page.wait_for_timeout(150)
         check_no_overflow(page, "home_mobile_dark")
         page.screenshot(path=f"{SHOT_DIR}/app_home_mobile_dark.png")
+
+        page.evaluate("window.__stranded.go('sandbox')")
+        page.wait_for_timeout(180)
+        check_no_overflow(page, "sandbox_mobile_dark")
+        page.screenshot(path=f"{SHOT_DIR}/app_sandbox_mobile_dark.png")
 
         if ch_nums:
             page.evaluate(f"window.__stranded.go('chapter', {ch_nums[-1]}, 'learn')")
