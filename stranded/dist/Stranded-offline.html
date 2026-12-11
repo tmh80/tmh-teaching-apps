@@ -4540,8 +4540,8 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
       return [
         li(e.type, 'Graph type chosen'),
         li(e.title, 'Graph has a title'),
-        li(e.xl, g.type === 'bar' ? 'x-axis has a label' : 'x-axis label includes units in parentheses ( ) e.g. (min)'),
-        li(e.yl, 'y-axis label includes units in parentheses ( ) e.g. (°C)'),
+        li(e.xl, g.type === 'bar' ? 'x-axis has a label' : 'x-axis label includes units in parentheses ( ) e.g. (unit)'),
+        li(e.yl, 'y-axis label includes units in parentheses ( ) e.g. (unit)'),
         li(e.valid && e.fits && e.total > 0, 'All data fits on the axes'),
         li(e.total > 0 && e.placed === e.total, `All data plotted (${e.placed} of ${e.total})`),
         li(e.total > 0 && e.accurate === e.total, 'Every point/bar is accurate (green ring)')
@@ -4566,7 +4566,7 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
             </div>
             <div class="gm-step">
               <h4>2 · Title and axis labels</h4>
-              <input class="gm-inp" data-gmf="title" value="${esc(g.title)}" placeholder="Title e.g. Temperature vs Time" style="margin-bottom:6px">
+              <input class="gm-inp" data-gmf="title" value="${esc(g.title)}" placeholder="Write a clear graph title (Y vs X)" style="margin-bottom:6px">
               <div class="gm-row2">
                 <input class="gm-inp" data-gmf="xl" value="${esc(g.xl)}" placeholder="x-axis label (unit)">
                 <input class="gm-inp" data-gmf="yl" value="${esc(g.yl)}" placeholder="y-axis label (unit)">
@@ -5659,13 +5659,13 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
           ${bank ? `<div class="q-words">${cfg.words.map(w => `<span class="q-wchip">${esc(w)}</span>`).join('')}</div>` : `<p style="font-size:.86rem;color:var(--muted)"><em>Challenge: write your full prediction from your own science ideas (no word bank!).</em></p>`}
           <div style="display:grid;gap:8px;margin:10px 0">
             <label><strong>If</strong> (what you change — independent variable):
-              <input type="text" data-hf="ifPart" value="${esc(st.ifPart)}" placeholder="${bank ? 'e.g. I increase the dish surface area...' : 'Write what you will change...'}" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+              <input type="text" data-hf="ifPart" value="${esc(st.ifPart)}" placeholder="Write what you will change..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
             </label>
             <label><strong>then</strong> (what happens to what you measure — dependent variable):
-              <input type="text" data-hf="thenPart" value="${esc(st.thenPart)}" placeholder="${bank ? 'e.g. more water will evaporate in 10 minutes...' : 'Write what will happen to your measurement...'}" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+              <input type="text" data-hf="thenPart" value="${esc(st.thenPart)}" placeholder="Write what will happen to your measurement..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
             </label>
             <label><strong>because</strong> (science rule using particles):
-              <textarea data-hf="becausePart" class="lit-textarea" style="min-height:72px;margin-top:3px" placeholder="${bank ? 'e.g. more surface water particles are exposed to the air and can escape...' : 'Explain your prediction using particle ideas...'}">${esc(st.becausePart)}</textarea>
+              <textarea data-hf="becausePart" class="lit-textarea" style="min-height:72px;margin-top:3px" placeholder="Explain your prediction using particle ideas...">${esc(st.becausePart)}</textarea>
             </label>
           </div>
           <button type="button" class="btn primary mini" id="hypCheck">Check & compare my prediction</button>
@@ -5797,10 +5797,10 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
           <p>${esc(cfg.prompt)}</p>
           <div class="q-words">${(cfg.words || ['control variable', 'fair test', 'accurate', 'repeat']).map(w => `<span class="q-wchip">${esc(w)}</span>`).join('')}</div>
           <label style="display:block;margin-top:8px"><strong>1. One limitation (what made this test harder or less accurate):</strong>
-            <textarea data-ev="limitation" class="lit-textarea" style="min-height:70px;margin-top:4px" placeholder="e.g. A sudden sea breeze blew over some dishes faster than others...">${esc(st.limitation)}</textarea>
+            <textarea data-ev="limitation" class="lit-textarea" style="min-height:70px;margin-top:4px" placeholder="Describe one factor in the test that was hard to control or measure accurately...">${esc(st.limitation)}</textarea>
           </label>
           <label style="display:block;margin-top:8px"><strong>2. One improvement (how to fix it next time):</strong>
-            <textarea data-ev="improvement" class="lit-textarea" style="min-height:70px;margin-top:4px" placeholder="e.g. Put wind shields around all dishes so airflow stays a fair control variable...">${esc(st.improvement)}</textarea>
+            <textarea data-ev="improvement" class="lit-textarea" style="min-height:70px;margin-top:4px" placeholder="Describe one specific change that would make the test fairer or more accurate...">${esc(st.improvement)}</textarea>
           </label>
           <button type="button" class="btn primary mini" id="evCheck" style="margin-top:8px">Submit evaluation</button>
           ${st.checked ? `<div class="q-fb info" style="margin-top:10px"><strong>Example evaluation:</strong> ${esc(cfg.model)}</div>` : ''}
@@ -6086,13 +6086,13 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
             </div>
             <div style="display:grid;gap:8px">
               <label>Chocolate in 38 °C sun — what state did it change into?
-                <input type="text" data-c1obs="choc" value="${esc(st.obs.choc)}" placeholder="e.g. liquid / melted" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c1obs="choc" value="${esc(st.obs.choc)}" placeholder="Describe what state you saw..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>Seawater heated until water evaporates — what solid stays behind?
-                <input type="text" data-c1obs="sea" value="${esc(st.obs.sea)}" placeholder="e.g. salt" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c1obs="sea" value="${esc(st.obs.sea)}" placeholder="Name the solid left behind..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>Driftwood heated by fire sparks — what new substances are made?
-                <input type="text" data-c1obs="wood" value="${esc(st.obs.wood)}" placeholder="e.g. ash and smoke" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c1obs="wood" value="${esc(st.obs.wood)}" placeholder="Describe what new substances formed..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
             <button type="button" class="btn primary mini" id="c1ObsCheckBtn" style="margin-top:10px">Check my observations</button>
@@ -6164,14 +6164,20 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
         host.querySelector('#c1ObsCheckBtn')?.addEventListener('click', () => {
           const c = st.obs.choc.toLowerCase(), s = st.obs.sea.toLowerCase(), w = st.obs.wood.toLowerCase();
           if (!c.trim() || !s.trim() || !w.trim()) { toast('Type all three observations first.'); return; }
-          const ok = (c.includes('liquid') || c.includes('melt')) && s.includes('salt') && (w.includes('ash') || w.includes('smoke') || w.includes('char') || w.includes('burn'));
-          if (!ok) { toast('Check your notes: mention liquid/melted for chocolate, salt for seawater, and ash/smoke for wood.', 'bad'); return; }
+          const cOk = c.includes('liquid') || c.includes('melt') || c.includes('runny');
+          const sOk = s.includes('salt') || s.includes('crystal');
+          const wOk = w.includes('ash') || w.includes('smoke') || w.includes('char') || w.includes('burn') || w.includes('gas') || w.includes('soot') || w.includes('carbon');
+          const missed = [];
+          if (!cOk) missed.push('Chocolate');
+          if (!sOk) missed.push('Seawater');
+          if (!wOk) missed.push('Driftwood');
+          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Run that item on the Beach Bench above!`, 'bad'); return; }
           st.obsChecked = true; save(); renderBench();
         });
         host.querySelector('#c1KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c1KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['irreversible', 'not reversible'])) {
-            toast('Hint: what is the opposite of reversible? Starts with "irr..."', 'bad'); return;
+            toast('Not quite — what is the opposite of a reversible change? Check the Glossary if stuck!', 'bad'); return;
           }
           st.keyLocked = true; save(); renderBench();
         });
@@ -6535,13 +6541,13 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
             </div>
             <div style="display:grid;gap:8px">
               <label>At −10 °C (ice), how are the water particles moving?
-                <input type="text" data-c2obs="ice" value="${esc(st.obs.ice)}" placeholder="e.g. vibrating in fixed rows" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c2obs="ice" value="${esc(st.obs.ice)}" placeholder="Describe how the solid particles are arranged and moving..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>At 110 °C (steam), how are the water particles arranged and moving?
-                <input type="text" data-c2obs="steam" value="${esc(st.obs.steam)}" placeholder="e.g. far apart and moving fast" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c2obs="steam" value="${esc(st.obs.steam)}" placeholder="Describe the spacing and movement of the gas particles..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>Heat sugar above 185 °C, then cool it back to 25 °C — what happened?
-                <input type="text" data-c2obs="sugarBurn" value="${esc(st.obs.sugarBurn)}" placeholder="e.g. burned/charred into black carbon (irreversible)" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c2obs="sugarBurn" value="${esc(st.obs.sugarBurn)}" placeholder="Describe what happened to the heated sugar..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
             <button type="button" class="btn primary mini" id="c2ObsBtn" style="margin-top:10px">Check particle notes</button>
@@ -6628,10 +6634,14 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
         host.querySelector('#c2ObsBtn')?.addEventListener('click', () => {
           const a = st.obs.ice.toLowerCase(), b = st.obs.steam.toLowerCase(), c = st.obs.sugarBurn.toLowerCase();
           if (!a.trim() || !b.trim() || !c.trim()) { toast('Type all three observations first.'); return; }
-          const ok = (a.includes('vibrat') || a.includes('shak') || a.includes('row') || a.includes('grid') || a.includes('close'))
-            && (b.includes('far') || b.includes('fast') || b.includes('spread') || b.includes('gas'))
-            && (c.includes('burn') || c.includes('char') || c.includes('black') || c.includes('carbon') || c.includes('irrevers'));
-          if (!ok) { toast('Check your notes: describe vibrating in ice, fast/far apart in steam, and burning/black carbon for sugar.', 'bad'); return; }
+          const aOk = a.includes('vibrat') || a.includes('shak') || a.includes('row') || a.includes('grid') || a.includes('close') || a.includes('tight') || a.includes('pack') || a.includes('fixed') || a.includes('still') || a.includes('order');
+          const bOk = b.includes('far') || b.includes('fast') || b.includes('spread') || b.includes('gas') || b.includes('fly') || b.includes('bounce') || b.includes('free') || b.includes('apart') || b.includes('everywhere');
+          const cOk = c.includes('burn') || c.includes('char') || c.includes('black') || c.includes('carbon') || c.includes('irrevers') || c.includes('smoke') || c.includes('new') || c.includes('chemical') || c.includes('dark');
+          const missed = [];
+          if (!aOk) missed.push('Ice');
+          if (!bOk) missed.push('Steam');
+          if (!cOk) missed.push('Hot sugar');
+          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Inspect that substance on the Particle Bench!`, 'bad'); return; }
           st.obsChecked = true; save(); draw();
         });
         host.querySelectorAll('[data-c2key]').forEach(b => b.addEventListener('click', () => { st.keyChoice = Number(b.dataset.c2key); save(); draw(); }));
@@ -7037,13 +7047,13 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
             </div>
             <div style="display:grid;gap:8px">
               <label>1. What did the balance show for 100 g water + 12 g dissolved salt (in g)?
-                <input type="text" data-c3obs="mass" value="${esc(st.obs.mass)}" placeholder="e.g. 112 g" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c3obs="mass" value="${esc(st.obs.mass)}" placeholder="Type the total mass in grams (g)..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>2. When heated seawater hits 90–100 °C under the cool lid, which particles evaporate and condense as fresh water?
-                <input type="text" data-c3obs="pure" value="${esc(st.obs.pure)}" placeholder="e.g. water particles (salt stays behind)" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c3obs="pure" value="${esc(st.obs.pure)}" placeholder="Explain which particles evaporate and which stay behind..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>3. How can you recycle messy wax scraps into a straight new candle without making a new substance?
-                <input type="text" data-c3obs="wax" value="${esc(st.obs.wax)}" placeholder="e.g. melt it and cool in a mould" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c3obs="wax" value="${esc(st.obs.wax)}" placeholder="Describe how to reshape the wax using a physical change..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
             <button type="button" class="btn primary mini" id="c3ObsBtn" style="margin-top:10px">Check observations</button>
@@ -7107,15 +7117,20 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
         host.querySelector('#c3ObsBtn')?.addEventListener('click', () => {
           const m = st.obs.mass.toLowerCase(), p = st.obs.pure.toLowerCase(), w = st.obs.wax.toLowerCase();
           if (!m.trim() || !p.trim() || !w.trim()) { toast('Type all three observations first.'); return; }
-          if (!m.includes('112') || !p.includes('water') || !(w.includes('melt') || w.includes('cool') || w.includes('mould') || w.includes('mold'))) {
-            toast('Check your notes: write 112 g for mass, water particles for fresh drops, and melt/cool/mould for wax.', 'bad'); return;
-          }
+          const mOk = m.includes('112');
+          const pOk = p.includes('water') || p.includes('vapour') || p.includes('vapor') || p.includes('steam') || p.includes('h2o');
+          const wOk = w.includes('melt') || w.includes('cool') || w.includes('mould') || w.includes('mold') || w.includes('heat') || w.includes('warm') || w.includes('pour') || w.includes('liquid') || w.includes('solid');
+          const missed = [];
+          if (!mOk) missed.push('Mass');
+          if (!pOk) missed.push('Fresh drops');
+          if (!wOk) missed.push('Wax');
+          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Test it on the Still Bench above!`, 'bad'); return; }
           st.obsChecked = true; save(); draw();
         });
         host.querySelector('#c3KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c3KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['evaporate', 'evaporates', 'turn into gas', 'boil'])) {
-            toast('Hint: turning from liquid to gas at the surface starts with "evap...".', 'bad'); return;
+            toast('Not quite — what is the name for liquid turning into gas at the surface? Check the Glossary if stuck!', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });
@@ -7537,13 +7552,13 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
             </div>
             <div style="display:grid;gap:8px">
               <label>1. Egg heated above 65 °C — what permanent change did you see?
-                <input type="text" data-c4obs="egg" value="${esc(st.obs.egg)}" placeholder="e.g. turned solid white (new mesh)" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c4obs="egg" value="${esc(st.obs.egg)}" placeholder="Describe how the heated egg changed..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>2. Driftwood at 220 °C (burning / combustion with oxygen) — what clues show a chemical reaction happened?
-                <input type="text" data-c4obs="wood" value="${esc(st.obs.wood)}" placeholder="e.g. ash, smoke gas, heat and light" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c4obs="wood" value="${esc(st.obs.wood)}" placeholder="List the clues of chemical change you observed..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>3. Wet iron knife in sea air — how do you stop orange rust forming?
-                <input type="text" data-c4obs="rust" value="${esc(st.obs.rust)}" placeholder="e.g. keep it dry away from saltwater" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c4obs="rust" value="${esc(st.obs.rust)}" placeholder="Explain how to protect the iron blade..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
             <button type="button" class="btn primary mini" id="c4ObsBtn" style="margin-top:10px">Check observations</button>
@@ -7605,17 +7620,20 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
         host.querySelector('#c4ObsBtn')?.addEventListener('click', () => {
           const e = st.obs.egg.toLowerCase(), w = st.obs.wood.toLowerCase(), r = st.obs.rust.toLowerCase();
           if (!e.trim() || !w.trim() || !r.trim()) { toast('Type all three observations first.'); return; }
-          if (!(e.includes('solid') || e.includes('white') || e.includes('cook'))
-            || !(w.includes('ash') || w.includes('smoke') || w.includes('gas') || w.includes('heat') || w.includes('flame'))
-            || !(r.includes('dry') || r.includes('salt') || r.includes('water') || r.includes('shelter'))) {
-            toast('Mention solid white egg, ash/smoke/heat for wood, and keeping the knife dry away from saltwater.', 'bad'); return;
-          }
+          const eOk = e.includes('solid') || e.includes('white') || e.includes('cook') || e.includes('firm') || e.includes('hard') || e.includes('mesh') || e.includes('protein') || e.includes('irrevers');
+          const wOk = w.includes('ash') || w.includes('smoke') || w.includes('gas') || w.includes('heat') || w.includes('flame') || w.includes('light') || w.includes('burn') || w.includes('char') || w.includes('fire') || w.includes('black');
+          const rOk = r.includes('dry') || r.includes('salt') || r.includes('water') || r.includes('shelter') || r.includes('wipe') || r.includes('shield') || r.includes('inside') || r.includes('moisture');
+          const missed = [];
+          if (!eOk) missed.push('Egg');
+          if (!wOk) missed.push('Driftwood');
+          if (!rOk) missed.push('Iron knife');
+          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Test it on the Campfire & Rust Bench!`, 'bad'); return; }
           st.obsChecked = true; save(); draw();
         });
         host.querySelector('#c4KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c4KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['chemical change', 'chemical reaction', 'irreversible'])) {
-            toast('Hint: two words — a "chemical ..."', 'bad'); return;
+            toast('Not quite — what kind of change creates brand-new substances? Check the Glossary if stuck!', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });
@@ -8099,7 +8117,7 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
         host.querySelector('#c5KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c5KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['carbon dioxide', 'co2'])) {
-            toast('Hint: two-word gas produced by baking soda + acid (CO₂).', 'bad'); return;
+            toast('Not quite — check your Step 2 bench note or Glossary for the name of the gas released!', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });
@@ -8531,7 +8549,7 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
         host.querySelector('#c6KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c6KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['one', '1', 'a single'])) {
-            toast('Hint: how many independent variables should you change at a time? (1 or one)', 'bad'); return;
+            toast('Not quite — think about how many independent variables a fair test changes at a time.', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });
@@ -8672,7 +8690,7 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
 
       STR.widgets.renderEvaluationCard('#c6EvalHost', {
         id: 'ch6_still_eval',
-        prompt: 'Identify one practical limitation from the Still Trial (for example, shifting island wind or reading cylinder lines) and suggest one concrete improvement.',
+        prompt: 'Identify one practical limitation from the Still Trial (something hard to control or measure outdoors) and suggest one concrete improvement.',
         words: ['control variable', 'fair test', 'accurate', 'wind', 'repeat'],
         model: 'Limitation: Island breeze gusts blew faster across some dishes than others during the 10-minute wait. Improvement: Put cardboard windshields around all three dishes so air speed stays a steady control variable.'
       }, { store, onUpdate: checkAllDone });
@@ -8711,11 +8729,11 @@ html[data-theme="dark"] .ws-sheet .sh-data-table td {
           const t1 = parseNum(r.t1), t2 = parseNum(r.t2), t3 = parseNum(r.t3), avg = parseNum(r.avg);
           if ([t1, t2, t3, avg].some(isNaN)) { toast(`Fill in all 3 trials and the average for ${g.name}.`, 'bad'); return; }
           if (!near(t1, g.trials[0], 1.2) || !near(t2, g.trials[1], 1.2) || !near(t3, g.trials[2], 1.2)) {
-            toast(`Read the graduated cylinder carefully for ${g.name} (expected around ${g.base} mL).`, 'bad'); return;
+            toast(`Re-check your graduated cylinder reading for ${g.name} — look closely at the scale lines.`, 'bad'); return;
           }
           const expectedAvg = (t1 + t2 + t3) / 3;
           if (!near(avg, expectedAvg, 0.3)) {
-            toast(`Check your average calculation for ${g.name}: (${t1} + ${t2} + ${t3}) ÷ 3 = ${expectedAvg.toFixed(1)} mL.`, 'bad'); return;
+            toast(`Re-check your average for ${g.name}: add your three trials together and divide by 3 using the Calculator.`, 'bad'); return;
           }
         }
         trialTbl.checked = true;

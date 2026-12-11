@@ -112,13 +112,13 @@
             </div>
             <div style="display:grid;gap:8px">
               <label>1. What did the balance show for 100 g water + 12 g dissolved salt (in g)?
-                <input type="text" data-c3obs="mass" value="${esc(st.obs.mass)}" placeholder="e.g. 112 g" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c3obs="mass" value="${esc(st.obs.mass)}" placeholder="Type the total mass in grams (g)..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>2. When heated seawater hits 90–100 °C under the cool lid, which particles evaporate and condense as fresh water?
-                <input type="text" data-c3obs="pure" value="${esc(st.obs.pure)}" placeholder="e.g. water particles (salt stays behind)" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c3obs="pure" value="${esc(st.obs.pure)}" placeholder="Explain which particles evaporate and which stay behind..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>3. How can you recycle messy wax scraps into a straight new candle without making a new substance?
-                <input type="text" data-c3obs="wax" value="${esc(st.obs.wax)}" placeholder="e.g. melt it and cool in a mould" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c3obs="wax" value="${esc(st.obs.wax)}" placeholder="Describe how to reshape the wax using a physical change..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
             <button type="button" class="btn primary mini" id="c3ObsBtn" style="margin-top:10px">Check observations</button>
@@ -182,15 +182,20 @@
         host.querySelector('#c3ObsBtn')?.addEventListener('click', () => {
           const m = st.obs.mass.toLowerCase(), p = st.obs.pure.toLowerCase(), w = st.obs.wax.toLowerCase();
           if (!m.trim() || !p.trim() || !w.trim()) { toast('Type all three observations first.'); return; }
-          if (!m.includes('112') || !p.includes('water') || !(w.includes('melt') || w.includes('cool') || w.includes('mould') || w.includes('mold'))) {
-            toast('Check your notes: write 112 g for mass, water particles for fresh drops, and melt/cool/mould for wax.', 'bad'); return;
-          }
+          const mOk = m.includes('112');
+          const pOk = p.includes('water') || p.includes('vapour') || p.includes('vapor') || p.includes('steam') || p.includes('h2o');
+          const wOk = w.includes('melt') || w.includes('cool') || w.includes('mould') || w.includes('mold') || w.includes('heat') || w.includes('warm') || w.includes('pour') || w.includes('liquid') || w.includes('solid');
+          const missed = [];
+          if (!mOk) missed.push('Mass');
+          if (!pOk) missed.push('Fresh drops');
+          if (!wOk) missed.push('Wax');
+          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Test it on the Still Bench above!`, 'bad'); return; }
           st.obsChecked = true; save(); draw();
         });
         host.querySelector('#c3KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c3KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['evaporate', 'evaporates', 'turn into gas', 'boil'])) {
-            toast('Hint: turning from liquid to gas at the surface starts with "evap...".', 'bad'); return;
+            toast('Not quite — what is the name for liquid turning into gas at the surface? Check the Glossary if stuck!', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });

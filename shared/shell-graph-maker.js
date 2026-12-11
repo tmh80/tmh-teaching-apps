@@ -347,8 +347,8 @@
       return [
         li(e.type, 'Graph type chosen'),
         li(e.title, 'Graph has a title'),
-        li(e.xl, g.type === 'bar' ? 'x-axis has a label' : 'x-axis label includes units in parentheses ( ) e.g. (min)'),
-        li(e.yl, 'y-axis label includes units in parentheses ( ) e.g. (°C)'),
+        li(e.xl, g.type === 'bar' ? 'x-axis has a label' : 'x-axis label includes units in parentheses ( ) e.g. (unit)'),
+        li(e.yl, 'y-axis label includes units in parentheses ( ) e.g. (unit)'),
         li(e.valid && e.fits && e.total > 0, 'All data fits on the axes'),
         li(e.total > 0 && e.placed === e.total, `All data plotted (${e.placed} of ${e.total})`),
         li(e.total > 0 && e.accurate === e.total, 'Every point/bar is accurate (green ring)')
@@ -373,7 +373,7 @@
             </div>
             <div class="gm-step">
               <h4>2 · Title and axis labels</h4>
-              <input class="gm-inp" data-gmf="title" value="${esc(g.title)}" placeholder="Title e.g. Temperature vs Time" style="margin-bottom:6px">
+              <input class="gm-inp" data-gmf="title" value="${esc(g.title)}" placeholder="Write a clear graph title (Y vs X)" style="margin-bottom:6px">
               <div class="gm-row2">
                 <input class="gm-inp" data-gmf="xl" value="${esc(g.xl)}" placeholder="x-axis label (unit)">
                 <input class="gm-inp" data-gmf="yl" value="${esc(g.yl)}" placeholder="y-axis label (unit)">

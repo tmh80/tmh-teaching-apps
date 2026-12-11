@@ -109,13 +109,13 @@
             </div>
             <div style="display:grid;gap:8px">
               <label>At −10 °C (ice), how are the water particles moving?
-                <input type="text" data-c2obs="ice" value="${esc(st.obs.ice)}" placeholder="e.g. vibrating in fixed rows" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c2obs="ice" value="${esc(st.obs.ice)}" placeholder="Describe how the solid particles are arranged and moving..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>At 110 °C (steam), how are the water particles arranged and moving?
-                <input type="text" data-c2obs="steam" value="${esc(st.obs.steam)}" placeholder="e.g. far apart and moving fast" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c2obs="steam" value="${esc(st.obs.steam)}" placeholder="Describe the spacing and movement of the gas particles..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>Heat sugar above 185 °C, then cool it back to 25 °C — what happened?
-                <input type="text" data-c2obs="sugarBurn" value="${esc(st.obs.sugarBurn)}" placeholder="e.g. burned/charred into black carbon (irreversible)" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c2obs="sugarBurn" value="${esc(st.obs.sugarBurn)}" placeholder="Describe what happened to the heated sugar..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
             <button type="button" class="btn primary mini" id="c2ObsBtn" style="margin-top:10px">Check particle notes</button>
@@ -202,10 +202,14 @@
         host.querySelector('#c2ObsBtn')?.addEventListener('click', () => {
           const a = st.obs.ice.toLowerCase(), b = st.obs.steam.toLowerCase(), c = st.obs.sugarBurn.toLowerCase();
           if (!a.trim() || !b.trim() || !c.trim()) { toast('Type all three observations first.'); return; }
-          const ok = (a.includes('vibrat') || a.includes('shak') || a.includes('row') || a.includes('grid') || a.includes('close'))
-            && (b.includes('far') || b.includes('fast') || b.includes('spread') || b.includes('gas'))
-            && (c.includes('burn') || c.includes('char') || c.includes('black') || c.includes('carbon') || c.includes('irrevers'));
-          if (!ok) { toast('Check your notes: describe vibrating in ice, fast/far apart in steam, and burning/black carbon for sugar.', 'bad'); return; }
+          const aOk = a.includes('vibrat') || a.includes('shak') || a.includes('row') || a.includes('grid') || a.includes('close') || a.includes('tight') || a.includes('pack') || a.includes('fixed') || a.includes('still') || a.includes('order');
+          const bOk = b.includes('far') || b.includes('fast') || b.includes('spread') || b.includes('gas') || b.includes('fly') || b.includes('bounce') || b.includes('free') || b.includes('apart') || b.includes('everywhere');
+          const cOk = c.includes('burn') || c.includes('char') || c.includes('black') || c.includes('carbon') || c.includes('irrevers') || c.includes('smoke') || c.includes('new') || c.includes('chemical') || c.includes('dark');
+          const missed = [];
+          if (!aOk) missed.push('Ice');
+          if (!bOk) missed.push('Steam');
+          if (!cOk) missed.push('Hot sugar');
+          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Inspect that substance on the Particle Bench!`, 'bad'); return; }
           st.obsChecked = true; save(); draw();
         });
         host.querySelectorAll('[data-c2key]').forEach(b => b.addEventListener('click', () => { st.keyChoice = Number(b.dataset.c2key); save(); draw(); }));

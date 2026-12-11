@@ -218,7 +218,7 @@
         host.querySelector('#c5KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c5KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['carbon dioxide', 'co2'])) {
-            toast('Hint: two-word gas produced by baking soda + acid (CO₂).', 'bad'); return;
+            toast('Not quite — check your Step 2 bench note or Glossary for the name of the gas released!', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });

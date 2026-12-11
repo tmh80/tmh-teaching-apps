@@ -105,13 +105,13 @@
             </div>
             <div style="display:grid;gap:8px">
               <label>Chocolate in 38 °C sun — what state did it change into?
-                <input type="text" data-c1obs="choc" value="${esc(st.obs.choc)}" placeholder="e.g. liquid / melted" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c1obs="choc" value="${esc(st.obs.choc)}" placeholder="Describe what state you saw..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>Seawater heated until water evaporates — what solid stays behind?
-                <input type="text" data-c1obs="sea" value="${esc(st.obs.sea)}" placeholder="e.g. salt" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c1obs="sea" value="${esc(st.obs.sea)}" placeholder="Name the solid left behind..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>Driftwood heated by fire sparks — what new substances are made?
-                <input type="text" data-c1obs="wood" value="${esc(st.obs.wood)}" placeholder="e.g. ash and smoke" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c1obs="wood" value="${esc(st.obs.wood)}" placeholder="Describe what new substances formed..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
             <button type="button" class="btn primary mini" id="c1ObsCheckBtn" style="margin-top:10px">Check my observations</button>
@@ -183,14 +183,20 @@
         host.querySelector('#c1ObsCheckBtn')?.addEventListener('click', () => {
           const c = st.obs.choc.toLowerCase(), s = st.obs.sea.toLowerCase(), w = st.obs.wood.toLowerCase();
           if (!c.trim() || !s.trim() || !w.trim()) { toast('Type all three observations first.'); return; }
-          const ok = (c.includes('liquid') || c.includes('melt')) && s.includes('salt') && (w.includes('ash') || w.includes('smoke') || w.includes('char') || w.includes('burn'));
-          if (!ok) { toast('Check your notes: mention liquid/melted for chocolate, salt for seawater, and ash/smoke for wood.', 'bad'); return; }
+          const cOk = c.includes('liquid') || c.includes('melt') || c.includes('runny');
+          const sOk = s.includes('salt') || s.includes('crystal');
+          const wOk = w.includes('ash') || w.includes('smoke') || w.includes('char') || w.includes('burn') || w.includes('gas') || w.includes('soot') || w.includes('carbon');
+          const missed = [];
+          if (!cOk) missed.push('Chocolate');
+          if (!sOk) missed.push('Seawater');
+          if (!wOk) missed.push('Driftwood');
+          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Run that item on the Beach Bench above!`, 'bad'); return; }
           st.obsChecked = true; save(); renderBench();
         });
         host.querySelector('#c1KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c1KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['irreversible', 'not reversible'])) {
-            toast('Hint: what is the opposite of reversible? Starts with "irr..."', 'bad'); return;
+            toast('Not quite — what is the opposite of a reversible change? Check the Glossary if stuck!', 'bad'); return;
           }
           st.keyLocked = true; save(); renderBench();
         });

@@ -194,7 +194,7 @@
         host.querySelector('#c6KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c6KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['one', '1', 'a single'])) {
-            toast('Hint: how many independent variables should you change at a time? (1 or one)', 'bad'); return;
+            toast('Not quite — think about how many independent variables a fair test changes at a time.', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });
@@ -335,7 +335,7 @@
 
       STR.widgets.renderEvaluationCard('#c6EvalHost', {
         id: 'ch6_still_eval',
-        prompt: 'Identify one practical limitation from the Still Trial (for example, shifting island wind or reading cylinder lines) and suggest one concrete improvement.',
+        prompt: 'Identify one practical limitation from the Still Trial (something hard to control or measure outdoors) and suggest one concrete improvement.',
         words: ['control variable', 'fair test', 'accurate', 'wind', 'repeat'],
         model: 'Limitation: Island breeze gusts blew faster across some dishes than others during the 10-minute wait. Improvement: Put cardboard windshields around all three dishes so air speed stays a steady control variable.'
       }, { store, onUpdate: checkAllDone });
@@ -374,11 +374,11 @@
           const t1 = parseNum(r.t1), t2 = parseNum(r.t2), t3 = parseNum(r.t3), avg = parseNum(r.avg);
           if ([t1, t2, t3, avg].some(isNaN)) { toast(`Fill in all 3 trials and the average for ${g.name}.`, 'bad'); return; }
           if (!near(t1, g.trials[0], 1.2) || !near(t2, g.trials[1], 1.2) || !near(t3, g.trials[2], 1.2)) {
-            toast(`Read the graduated cylinder carefully for ${g.name} (expected around ${g.base} mL).`, 'bad'); return;
+            toast(`Re-check your graduated cylinder reading for ${g.name} — look closely at the scale lines.`, 'bad'); return;
           }
           const expectedAvg = (t1 + t2 + t3) / 3;
           if (!near(avg, expectedAvg, 0.3)) {
-            toast(`Check your average calculation for ${g.name}: (${t1} + ${t2} + ${t3}) ÷ 3 = ${expectedAvg.toFixed(1)} mL.`, 'bad'); return;
+            toast(`Re-check your average for ${g.name}: add your three trials together and divide by 3 using the Calculator.`, 'bad'); return;
           }
         }
         trialTbl.checked = true;

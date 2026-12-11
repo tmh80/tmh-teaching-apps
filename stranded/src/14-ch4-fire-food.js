@@ -153,13 +153,13 @@
             </div>
             <div style="display:grid;gap:8px">
               <label>1. Egg heated above 65 °C — what permanent change did you see?
-                <input type="text" data-c4obs="egg" value="${esc(st.obs.egg)}" placeholder="e.g. turned solid white (new mesh)" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c4obs="egg" value="${esc(st.obs.egg)}" placeholder="Describe how the heated egg changed..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>2. Driftwood at 220 °C (burning / combustion with oxygen) — what clues show a chemical reaction happened?
-                <input type="text" data-c4obs="wood" value="${esc(st.obs.wood)}" placeholder="e.g. ash, smoke gas, heat and light" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c4obs="wood" value="${esc(st.obs.wood)}" placeholder="List the clues of chemical change you observed..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
               <label>3. Wet iron knife in sea air — how do you stop orange rust forming?
-                <input type="text" data-c4obs="rust" value="${esc(st.obs.rust)}" placeholder="e.g. keep it dry away from saltwater" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+                <input type="text" data-c4obs="rust" value="${esc(st.obs.rust)}" placeholder="Explain how to protect the iron blade..." style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
               </label>
             </div>
             <button type="button" class="btn primary mini" id="c4ObsBtn" style="margin-top:10px">Check observations</button>
@@ -221,17 +221,20 @@
         host.querySelector('#c4ObsBtn')?.addEventListener('click', () => {
           const e = st.obs.egg.toLowerCase(), w = st.obs.wood.toLowerCase(), r = st.obs.rust.toLowerCase();
           if (!e.trim() || !w.trim() || !r.trim()) { toast('Type all three observations first.'); return; }
-          if (!(e.includes('solid') || e.includes('white') || e.includes('cook'))
-            || !(w.includes('ash') || w.includes('smoke') || w.includes('gas') || w.includes('heat') || w.includes('flame'))
-            || !(r.includes('dry') || r.includes('salt') || r.includes('water') || r.includes('shelter'))) {
-            toast('Mention solid white egg, ash/smoke/heat for wood, and keeping the knife dry away from saltwater.', 'bad'); return;
-          }
+          const eOk = e.includes('solid') || e.includes('white') || e.includes('cook') || e.includes('firm') || e.includes('hard') || e.includes('mesh') || e.includes('protein') || e.includes('irrevers');
+          const wOk = w.includes('ash') || w.includes('smoke') || w.includes('gas') || w.includes('heat') || w.includes('flame') || w.includes('light') || w.includes('burn') || w.includes('char') || w.includes('fire') || w.includes('black');
+          const rOk = r.includes('dry') || r.includes('salt') || r.includes('water') || r.includes('shelter') || r.includes('wipe') || r.includes('shield') || r.includes('inside') || r.includes('moisture');
+          const missed = [];
+          if (!eOk) missed.push('Egg');
+          if (!wOk) missed.push('Driftwood');
+          if (!rOk) missed.push('Iron knife');
+          if (missed.length) { toast(`Re-check your observation for: ${missed.join(', ')}. Test it on the Campfire & Rust Bench!`, 'bad'); return; }
           st.obsChecked = true; save(); draw();
         });
         host.querySelector('#c4KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c4KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['chemical change', 'chemical reaction', 'irreversible'])) {
-            toast('Hint: two words — a "chemical ..."', 'bad'); return;
+            toast('Not quite — what kind of change creates brand-new substances? Check the Glossary if stuck!', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });

@@ -99,13 +99,13 @@
           ${bank ? `<div class="q-words">${cfg.words.map(w => `<span class="q-wchip">${esc(w)}</span>`).join('')}</div>` : `<p style="font-size:.86rem;color:var(--muted)"><em>Challenge: write your full prediction from your own science ideas (no word bank!).</em></p>`}
           <div style="display:grid;gap:8px;margin:10px 0">
             <label><strong>If</strong> (what you change — independent variable):
-              <input type="text" data-hf="ifPart" value="${esc(st.ifPart)}" placeholder="${bank ? 'e.g. I increase the dish surface area...' : 'Write what you will change...'}" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+              <input type="text" data-hf="ifPart" value="${esc(st.ifPart)}" placeholder="Write what you will change..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
             </label>
             <label><strong>then</strong> (what happens to what you measure — dependent variable):
-              <input type="text" data-hf="thenPart" value="${esc(st.thenPart)}" placeholder="${bank ? 'e.g. more water will evaporate in 10 minutes...' : 'Write what will happen to your measurement...'}" style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
+              <input type="text" data-hf="thenPart" value="${esc(st.thenPart)}" placeholder="Write what will happen to your measurement..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
             </label>
             <label><strong>because</strong> (science rule using particles):
-              <textarea data-hf="becausePart" class="lit-textarea" style="min-height:72px;margin-top:3px" placeholder="${bank ? 'e.g. more surface water particles are exposed to the air and can escape...' : 'Explain your prediction using particle ideas...'}">${esc(st.becausePart)}</textarea>
+              <textarea data-hf="becausePart" class="lit-textarea" style="min-height:72px;margin-top:3px" placeholder="Explain your prediction using particle ideas...">${esc(st.becausePart)}</textarea>
             </label>
           </div>
           <button type="button" class="btn primary mini" id="hypCheck">Check & compare my prediction</button>
@@ -237,10 +237,10 @@
           <p>${esc(cfg.prompt)}</p>
           <div class="q-words">${(cfg.words || ['control variable', 'fair test', 'accurate', 'repeat']).map(w => `<span class="q-wchip">${esc(w)}</span>`).join('')}</div>
           <label style="display:block;margin-top:8px"><strong>1. One limitation (what made this test harder or less accurate):</strong>
-            <textarea data-ev="limitation" class="lit-textarea" style="min-height:70px;margin-top:4px" placeholder="e.g. A sudden sea breeze blew over some dishes faster than others...">${esc(st.limitation)}</textarea>
+            <textarea data-ev="limitation" class="lit-textarea" style="min-height:70px;margin-top:4px" placeholder="Describe one factor in the test that was hard to control or measure accurately...">${esc(st.limitation)}</textarea>
           </label>
           <label style="display:block;margin-top:8px"><strong>2. One improvement (how to fix it next time):</strong>
-            <textarea data-ev="improvement" class="lit-textarea" style="min-height:70px;margin-top:4px" placeholder="e.g. Put wind shields around all dishes so airflow stays a fair control variable...">${esc(st.improvement)}</textarea>
+            <textarea data-ev="improvement" class="lit-textarea" style="min-height:70px;margin-top:4px" placeholder="Describe one specific change that would make the test fairer or more accurate...">${esc(st.improvement)}</textarea>
           </label>
           <button type="button" class="btn primary mini" id="evCheck" style="margin-top:8px">Submit evaluation</button>
           ${st.checked ? `<div class="q-fb info" style="margin-top:10px"><strong>Example evaluation:</strong> ${esc(cfg.model)}</div>` : ''}

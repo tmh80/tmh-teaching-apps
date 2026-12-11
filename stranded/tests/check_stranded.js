@@ -66,9 +66,10 @@ chapters.forEach(ch => {
   }
 });
 
-// 2. Grade 6 rule: ZERO 1-8 or /8 anywhere in Stranded source, plus check UK/US ambiguous words
+// 2. Grade 6 rule: ZERO 1-8 or /8 anywhere in Stranded source, plus check UK/US ambiguous words & leaking placeholders
 const FORBIDDEN_G6 = [/\/8\b/, /\b1[–-]8\b/, /\b[1357][–-][2468]\b/];
 const AMBIGUOUS_WORDS = [/\btorch\b/i, /\bpetrol\b/i];
+const LEAKING_PLACEHOLDER = /placeholder\s*=\s*"[^"]*(?:e\.g\.|for example)/i;
 
 for (const f of srcFiles) {
   const txt = fs.readFileSync(path.join(SRC, f), 'utf8');
@@ -76,6 +77,8 @@ for (const f of srcFiles) {
     const m = txt.match(re);
     if (m) errors.push(`[${f}] Forbidden numeric scale "${m[0]}" found — Grade 6 must use Beginning/Developing/Proficient/Mastering only!`);
   });
+  const pm = txt.match(LEAKING_PLACEHOLDER);
+  if (pm) errors.push(`[${f}] Answer-leaking placeholder "${pm[0]}" found — use neutral prompts without "e.g." or "for example"!`);
   AMBIGUOUS_WORDS.forEach(re => {
     const m = txt.match(re);
     if (m) warnings.push(`[${f}] UK/US ambiguous word "${m[0]}" found.`);
