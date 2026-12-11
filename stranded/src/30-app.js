@@ -15,6 +15,13 @@
   let campCtrl = null;
   let campLighting = store.get('ui.lighting', 'day');
   let teacherCtrl = null;
+  let cleanups = [];
+  function runCleanups() {
+    while (cleanups.length) {
+      try { cleanups.pop()(); } catch (e) {}
+    }
+    if (campCtrl) { try { campCtrl.destroy(); } catch (e) {} campCtrl = null; }
+  }
 
   /* ---- Theme Toggle (Light / Island Dusk Dark) ---- */
   function applyTheme(theme) {
@@ -374,7 +381,7 @@
         <button type="button" class="btn mini" id="chBackHome">← Island Map</button>
         <div style="display:flex;align-items:center;gap:8px">
           ${STR.sprites.imgHTML(ch.sprite || 'bottle', ch.title, 2)}
-          <strong>Chapter ${ch.num}: ${esc(ch.title)}</strong>
+          <strong class="no-gloss">Chapter ${ch.num}: ${esc(ch.title)}</strong>
           <span class="sh-pill info">approx. ${ch.minutes || 25} min</span>
         </div>
       </div>
@@ -428,6 +435,7 @@
       journal,
       identity,
       recordRun,
+      onCleanup: fn => { if (typeof fn === 'function') cleanups.push(fn); },
       markDone: stg => { setStageDone(ch.num, stg, true); render(); },
       setStage: stg => { activeStage = stg; render(); },
       openWorksheet: m => openChapterWorksheet(ch, m),
@@ -554,10 +562,11 @@
 
   function render() {
     if (!identity.hasAccess()) return;
+    runCleanups();
     if (activeView === 'home') renderHome();
     else if (activeView === 'chapter') renderChapter();
-    else if (activeView === 'sandbox' && STR.sandbox) STR.sandbox.renderSurvival($('#appContent'), { store, journal, identity, isUnlocked, onBack: () => { activeView = 'home'; render(); } });
-    else if (activeView === 'workbench' && STR.sandbox) STR.sandbox.renderWorkbench($('#appContent'), { store, journal, identity, onBack: () => { activeView = 'home'; render(); } });
+    else if (activeView === 'sandbox' && STR.sandbox) STR.sandbox.renderSurvival($('#appContent'), { store, journal, identity, isUnlocked, onCleanup: fn => cleanups.push(fn), onBack: () => { activeView = 'home'; render(); } });
+    else if (activeView === 'workbench' && STR.sandbox) STR.sandbox.renderWorkbench($('#appContent'), { store, journal, identity, onCleanup: fn => cleanups.push(fn), onBack: () => { activeView = 'home'; render(); } });
     else if (activeView === 'teacher') renderTeacher();
     else renderHome();
     glossary.scan(document.querySelector('#mainRoot'));

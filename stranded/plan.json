@@ -187,6 +187,326 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ch2_particle_lens",
+      "title": "Chapter 2: The Particle Lens",
+      "questions": [
+        {
+          "id": "c2_q1",
+          "type": "graph-pick",
+          "dir": "text-to-data",
+          "obj": [
+            "Ci",
+            "Aiii"
+          ],
+          "prompt": "<strong>Words → Graph:</strong> Maya warms solid ice from −10 °C. It stays flat while melting at 0 °C, warms smoothly as liquid water, stays flat while boiling at 100 °C, then rises as steam. Which heating curve matches?",
+          "axes": {
+            "xLabel": "Time (min)",
+            "yLabel": "Temp (°C)",
+            "xTicks": [
+              "0",
+              "5",
+              "10"
+            ],
+            "yTicks": [
+              "-10",
+              "0",
+              "100"
+            ]
+          },
+          "graphs": [
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.05
+                ],
+                [
+                  0.18,
+                  0.18
+                ],
+                [
+                  0.38,
+                  0.18
+                ],
+                [
+                  0.58,
+                  0.78
+                ],
+                [
+                  0.82,
+                  0.78
+                ],
+                [
+                  1,
+                  0.96
+                ]
+              ],
+              "alt": "Heating curve with two flat plateaus at 0 °C and 100 °C"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.05
+                ],
+                [
+                  0.25,
+                  0.28
+                ],
+                [
+                  0.5,
+                  0.52
+                ],
+                [
+                  0.75,
+                  0.75
+                ],
+                [
+                  1,
+                  0.96
+                ]
+              ],
+              "alt": "Straight rising line with no plateaus"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.96
+                ],
+                [
+                  0.22,
+                  0.78
+                ],
+                [
+                  0.42,
+                  0.78
+                ],
+                [
+                  0.64,
+                  0.18
+                ],
+                [
+                  0.84,
+                  0.18
+                ],
+                [
+                  1,
+                  0.05
+                ]
+              ],
+              "alt": "Cooling curve going downward with plateaus"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0,
+                  0.5
+                ],
+                [
+                  0.3,
+                  0.5
+                ],
+                [
+                  0.6,
+                  0.5
+                ],
+                [
+                  1,
+                  0.5
+                ]
+              ],
+              "alt": "Single flat horizontal line across the middle"
+            }
+          ],
+          "answer": 0,
+          "model": "The upward heating curve with two flat horizontal plateaus (at 0 °C for melting and 100 °C for boiling).",
+          "feedback": "Phase changes create flat plateaus while energy separates particles instead of raising temperature."
+        },
+        {
+          "id": "c2_q2",
+          "type": "reason",
+          "sure": true,
+          "dir": "model-to-scenario",
+          "obj": [
+            "Aii"
+          ],
+          "prompt": "<strong>Who is right?</strong> Three students look through the Brass Particle Lens while ice melts into liquid water.",
+          "voices": [
+            {
+              "name": "Maya",
+              "say": "Each water particle stays the same size, but moves faster and slides freely."
+            },
+            {
+              "name": "Leo",
+              "say": "Each ice particle melts into a softer, bigger liquid particle."
+            },
+            {
+              "name": "Sam",
+              "say": "Heat turns water particles into empty air gaps with fewer particles left."
+            }
+          ],
+          "answers": [
+            "Maya is right",
+            "Leo is right",
+            "Sam is right"
+          ],
+          "answerIdx": 0,
+          "reasons": [
+            "Individual particles do not melt or grow; only their speed and spacing change",
+            "Solid particles always melt inside when temperature rises above 0 °C",
+            "Melting destroys half of the solid particles to leave room for liquid"
+          ],
+          "reasonIdx": 0,
+          "model": "Maya is right because individual particles do not melt or grow; added heat only increases their speed and spacing.",
+          "feedback": "Particles themselves stay identical in solid, liquid, and gas states — only how fast they move and how tightly they are packed changes."
+        },
+        {
+          "id": "c2_q3",
+          "type": "fix",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "<strong>Spot the mistake:</strong> A student wrote notes about boiling pure water over a fire. Tap the wrong line and write a correct replacement.",
+          "lines": [
+            "Liquid water particles move faster as the pot warms up to 100 °C.",
+            "While boiling at 100 °C, the temperature keeps shooting up to 140 °C in the liquid.",
+            "At the boiling point, added heat energy separates particles into steam gas."
+          ],
+          "wrongLine": 1,
+          "acceptFix": [
+            "100",
+            "flat",
+            "same",
+            "constant",
+            "plateau",
+            "stays"
+          ],
+          "model": "Line 2 should say: While boiling, the temperature stays flat at 100 °C until all the liquid turns to steam.",
+          "feedback": "During boiling, pure water stays at a steady 100 °C plateau because heat breaks attractions between liquid particles."
+        },
+        {
+          "id": "c2_q4",
+          "type": "tick",
+          "dir": "data-to-text",
+          "obj": [
+            "Cii",
+            "Aii"
+          ],
+          "prompt": "Look at the island heating table below. Tick <strong>all</strong> true statements supported by the data.",
+          "dataTable": {
+            "title": "Heating Mystery Island Wax",
+            "cols": [
+              "Time (min)",
+              "Temperature (°C)",
+              "Observation"
+            ],
+            "rows": [
+              [
+                "0",
+                "22",
+                "Hard solid wax"
+              ],
+              [
+                "3",
+                "55",
+                "Starting to melt"
+              ],
+              [
+                "6",
+                "55",
+                "Half solid, half liquid"
+              ],
+              [
+                "9",
+                "78",
+                "Clear liquid"
+              ]
+            ]
+          },
+          "options": [
+            "The melting point of this wax is 55 °C.",
+            "Between 3 min and 6 min, heat energy went into melting the solid instead of raising temperature.",
+            "At 9 minutes the wax particles were locked in tight fixed rows.",
+            "Heating melted the wax into a brand-new substance that cannot freeze again."
+          ],
+          "answers": [
+            0,
+            1
+          ],
+          "model": "True: the melting point is 55 °C, and between 3 and 6 min heat energy melted the solid while temperature stayed flat.",
+          "feedback": "The flat plateau at 55 °C tells us the melting point; melting is reversible and liquid particles slide rather than staying locked."
+        },
+        {
+          "id": "c2_q5",
+          "type": "gap",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Complete the particle rules for heating solids and sugar:",
+          "text": "Inside a cold solid, particles are packed tightly and {0} in place. Adding heat energy makes particles move {1}. However, overheating sugar above 185 °C causes an {2} chemical change into black carbon.",
+          "gaps": [
+            {
+              "accept": [
+                "vibrate",
+                "vibrating",
+                "shake"
+              ]
+            },
+            {
+              "accept": [
+                "faster",
+                "speed up",
+                "quicker"
+              ]
+            },
+            {
+              "accept": [
+                "irreversible",
+                "not reversible"
+              ]
+            }
+          ],
+          "model": "vibrate; faster; irreversible.",
+          "feedback": "Solid particles vibrate in place; heat speeds them up; overheating sugar causes an irreversible chemical charring reaction."
+        },
+        {
+          "id": "c2_q6",
+          "type": "explain",
+          "dir": "data-to-text",
+          "obj": [
+            "Aii",
+            "Cii"
+          ],
+          "prompt": "Explain how a heating curve shows melting and boiling, and explain why heating sugar to 200 °C behaves differently from heating ice to 110 °C.",
+          "words": [
+            "plateau",
+            "heat energy",
+            "particles",
+            "physical change",
+            "chemical change"
+          ],
+          "starters": [
+            "On a heating curve, flat plateaus show…",
+            "Sugar at 200 °C is different because…"
+          ],
+          "minWords": 14,
+          "model": "Flat plateaus at 0 °C and 100 °C show melting and boiling because heat energy breaks attractions between particles instead of raising temperature. Heating ice to 110 °C is a physical change (reversible), whereas heating sugar to 200 °C causes a chemical change that chars it irreversibly into black carbon and smoke.",
+          "checklist": [
+            "Links flat plateaus to melting/boiling where heat separates particles",
+            "Notes temperature stays constant during a phase change",
+            "Contrasts reversible physical change (water) with irreversible chemical burning (sugar)"
+          ]
+        }
+      ]
     }
   ]
 }
