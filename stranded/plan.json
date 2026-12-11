@@ -1179,6 +1179,268 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ch6_still_trial",
+      "title": "Chapter 6: The Still Trial",
+      "questions": [
+        {
+          "id": "c6_q1",
+          "type": "graph-pick",
+          "dir": "text-to-data",
+          "obj": [
+            "Ci",
+            "Aiii"
+          ],
+          "prompt": "<strong>Words → Graph:</strong> As dish surface area increases from 30 cm² to 90 cm² at 45 °C, average water evaporated in 10 minutes rises steadily from 14 mL to 42 mL. Which graph matches?",
+          "axes": {
+            "xLabel": "Surface area (cm²)",
+            "yLabel": "Evaporated (mL)",
+            "xTicks": [
+              "30",
+              "60",
+              "90"
+            ],
+            "yTicks": [
+              "0",
+              "25",
+              "50"
+            ]
+          },
+          "graphs": [
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0.1,
+                  0.28
+                ],
+                [
+                  0.5,
+                  0.56
+                ],
+                [
+                  0.9,
+                  0.84
+                ]
+              ],
+              "alt": "Steady upward linear rise from 14 to 42 mL"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0.1,
+                  0.84
+                ],
+                [
+                  0.5,
+                  0.56
+                ],
+                [
+                  0.9,
+                  0.28
+                ]
+              ],
+              "alt": "Steady downward drop from 42 to 14 mL"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0.1,
+                  0.5
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  0.9,
+                  0.5
+                ]
+              ],
+              "alt": "Flat horizontal line at 25 mL"
+            },
+            {
+              "kind": "line",
+              "points": [
+                [
+                  0.1,
+                  0.2
+                ],
+                [
+                  0.5,
+                  0.85
+                ],
+                [
+                  0.9,
+                  0.22
+                ]
+              ],
+              "alt": "Peaks in the middle then drops back down"
+            }
+          ],
+          "answer": 0,
+          "model": "The graph rising steadily from lower-left (30 cm², 14 mL) to upper-right (90 cm², 42 mL).",
+          "feedback": "Wider surface area lets more water particles escape per minute, producing a steady upward trend."
+        },
+        {
+          "id": "c6_q2",
+          "type": "reason",
+          "sure": true,
+          "dir": "question-to-method",
+          "obj": [
+            "Bi",
+            "Aiii"
+          ],
+          "prompt": "<strong>Who is right?</strong> Leo tests a wide tray in hot sunshine against a narrow tray in cool shade to save time.",
+          "voices": [
+            {
+              "name": "Maya",
+              "say": "Leo changed two variables at once, so his test cannot prove which factor mattered."
+            },
+            {
+              "name": "Leo",
+              "say": "Changing both at once saves time and still gives a fair conclusion about dish width."
+            },
+            {
+              "name": "Sam",
+              "say": "His test is fair as long as he uses two different starting volumes of seawater too."
+            }
+          ],
+          "answers": [
+            "Maya is right",
+            "Leo is right",
+            "Sam is right"
+          ],
+          "answerIdx": 0,
+          "reasons": [
+            "A fair test changes only one independent variable while keeping control variables constant",
+            "Changing more variables at once always makes conclusions stronger and faster",
+            "Starting volumes never affect how long water takes to evaporate"
+          ],
+          "reasonIdx": 0,
+          "model": "Maya is right because a fair test changes only one independent variable at a time while holding control variables steady.",
+          "feedback": "If both width and temperature change, you cannot tell which one caused the faster evaporation."
+        },
+        {
+          "id": "c6_q3",
+          "type": "num",
+          "dir": "data-to-text",
+          "obj": [
+            "Ci",
+            "Aii"
+          ],
+          "prompt": "Use your calculator to calculate the mean volume evaporated across three repeat trials: <strong>26 mL</strong>, <strong>29 mL</strong>, and <strong>26 mL</strong>.",
+          "answer": 27,
+          "tol": 0.1,
+          "units": [
+            "mL",
+            "cm²",
+            "°C"
+          ],
+          "answerUnit": "mL",
+          "clue": "Add 26 + 29 + 26, then divide by 3.",
+          "model": "(26 + 29 + 26) ÷ 3 = 81 ÷ 3 = 27 mL.",
+          "feedback": "81 ÷ 3 = 27 mL."
+        },
+        {
+          "id": "c6_q4",
+          "type": "fix",
+          "dir": "method-to-variables",
+          "obj": [
+            "Bi",
+            "Bii"
+          ],
+          "prompt": "<strong>Spot the mistake:</strong> A student wrote this report for a temperature investigation. Tap the flawed line and fix it.",
+          "lines": [
+            "Independent variable: Water temperature (25 °C, 45 °C, 65 °C).",
+            "Dish 1 (25 °C) sat inside a still box; Dish 3 (65 °C) sat in front of a strong blowing fan.",
+            "All three dishes started with 100 mL of water and had the same 60 cm² width."
+          ],
+          "wrongLine": 1,
+          "acceptFix": [
+            "same",
+            "fan",
+            "wind",
+            "airflow",
+            "control",
+            "no fan",
+            "still"
+          ],
+          "model": "Line 2 should keep airflow the same (all dishes in still air or equal wind) so only temperature changes.",
+          "feedback": "Adding a fan only to Dish 3 turns airflow into a second changing variable instead of a control variable."
+        },
+        {
+          "id": "c6_q5",
+          "type": "order",
+          "dir": "question-to-method",
+          "obj": [
+            "Bi"
+          ],
+          "prompt": "Order the steps of running a fair evaporation investigation from start to finish:",
+          "steps": [
+            "Choose one independent variable to change and list control variables to keep equal.",
+            "Write an \"If... then... because...\" prediction using particle theory.",
+            "Measure and run three repeat trials for every group while keeping controls constant.",
+            "Calculate averages and drag points onto a labelled graph with units.",
+            "Identify one practical limitation and suggest one improvement."
+          ],
+          "model": "Choose IV/CVs → Predict → Run 3 trials → Graph averages → Evaluate.",
+          "feedback": "Good investigations plan controls and predictions before collecting trials, graphing, and evaluating."
+        },
+        {
+          "id": "c6_q6",
+          "type": "explain",
+          "dir": "data-to-text",
+          "obj": [
+            "Aii",
+            "Cii"
+          ],
+          "prompt": "Use the evaporation data below to explain how dish surface area affects evaporation rate, and state one limitation and one improvement for testing stills outdoors.",
+          "dataTable": {
+            "title": "Evaporation After 10 Minutes at 45 °C",
+            "cols": [
+              "Dish surface area (cm²)",
+              "Average water evaporated (mL)"
+            ],
+            "rows": [
+              [
+                "30",
+                "14"
+              ],
+              [
+                "60",
+                "28"
+              ],
+              [
+                "90",
+                "42"
+              ]
+            ]
+          },
+          "words": [
+            "surface area",
+            "evaporation rate",
+            "particles",
+            "limitation",
+            "improvement"
+          ],
+          "starters": [
+            "As surface area increased from 30 cm² to 90 cm²…",
+            "This happens because particles…",
+            "One limitation outdoors is… which can be improved by…"
+          ],
+          "minWords": 16,
+          "model": "As dish surface area increased from 30 cm² to 90 cm², the average water evaporated tripled from 14 mL to 42 mL, increasing evaporation rate. Wider trays expose more surface water particles to the air at once so more can escape per minute. One outdoor limitation is gusty wind changing airflow; placing equal windbreaks around each tray improves control.",
+          "checklist": [
+            "Describes the trend using specific numbers with units (e.g. 14 mL at 30 cm² to 42 mL at 90 cm²)",
+            "Explains using particle theory (more surface particles exposed to escape)",
+            "States one valid limitation and one matching improvement"
+          ]
+        }
+      ]
     }
   ]
 }
