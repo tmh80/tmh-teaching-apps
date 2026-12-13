@@ -131,7 +131,7 @@
               <button type="button" class="btn mini" id="strIntroBack" disabled>◀ Back</button>
               <button type="button" class="btn mini" id="strIntroReplay">↻ Replay</button>
             </div>
-            <button type="button" class="btn primary" id="strIntroNext">Next ▶</button>
+            <button type="button" class="btn primary" id="strIntroNext">Next Scene ▶</button>
           </div>
         </div>
       </div>`;
@@ -154,7 +154,6 @@
     let lastTs = performance.now();
     let rafId = null;
     let closed = false;
-    let autoPlay = true;
 
     function syncUI() {
       const s = SCENES[idx];
@@ -163,7 +162,7 @@
       bg.querySelector('#strIntroCap').textContent = s.caption;
       bg.querySelector('#strIntroBack').disabled = idx === 0;
       const nextBtn = bg.querySelector('#strIntroNext');
-      nextBtn.textContent = idx === SCENES.length - 1 ? '🏝️ Enter Camp →' : 'Next ▶';
+      nextBtn.textContent = idx === SCENES.length - 1 ? '🏝️ Enter Camp →' : 'Next Scene ▶';
       bg.querySelectorAll('[data-sdot]').forEach((d, di) => d.classList.toggle('on', di === idx));
     }
 
@@ -303,11 +302,6 @@
       const dt = Math.min(0.08, (now - lastTs) / 1000);
       lastTs = now;
       drawFrame(dt);
-      if (autoPlay && sceneTime >= 4.2 && idx < SCENES.length - 1) {
-        idx++;
-        sceneTime = 0;
-        syncUI();
-      }
       rafId = requestAnimationFrame(tick);
     }
 
@@ -321,19 +315,16 @@
 
     bg.querySelector('#strIntroSkip').addEventListener('click', finish);
     bg.querySelector('#strIntroBack').addEventListener('click', () => {
-      autoPlay = false;
       if (idx > 0) { idx--; sceneTime = 0; syncUI(); }
     });
     bg.querySelector('#strIntroReplay').addEventListener('click', () => {
-      idx = 0; sceneTime = 0; autoPlay = true; syncUI();
+      idx = 0; sceneTime = 0; syncUI();
     });
     bg.querySelector('#strIntroNext').addEventListener('click', () => {
-      autoPlay = false;
       if (idx < SCENES.length - 1) { idx++; sceneTime = 0; syncUI(); }
       else finish();
     });
     bg.querySelectorAll('[data-sdot]').forEach(dot => dot.addEventListener('click', () => {
-      autoPlay = false;
       idx = Number(dot.dataset.sdot);
       sceneTime = 0;
       syncUI();
