@@ -112,7 +112,7 @@ def run():
             created.append(key_pdf)
 
         # Sample completed Ch 1 student worksheet, intentionally tested under Dark/Dusk mode
-        page.evaluate("window.__stranded.setUser('Maya Chen', '6A', false)")
+        page.evaluate("window.__stranded.setUser('Jordan Lee', '6A', false)")
         page.evaluate("window.__stranded.setStageDone(1, 'learn', true)")
         page.evaluate("window.__stranded.setStageDone(1, 'activity', true)")
         page.evaluate("window.__stranded.setStageDone(1, 'build', true)")

@@ -105,7 +105,7 @@
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Sam found baking soda from the ferry pantry! Before baking, let <strong>Leo</strong> explain why lime juice fizzes at room temperature and how fair-test variables work—then measure all 4 dough batches!”
+            <strong>Tara & Arthur:</strong> “Paola found baking soda from the ferry pantry! Before baking, let <strong>Arthur</strong> explain why lime juice fizzes at room temperature and how fair-test variables work—then measure all 4 dough batches!”
           </div>
           <div id="c5LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(5, ['chemical reaction', 'carbon dioxide', 'independent variable', 'dependent variable', 'control variable'])}
@@ -243,7 +243,7 @@
         host.querySelector('#c5KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c5KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['carbon dioxide', 'co2'])) {
-            toast('Not quite — check Leo\'s guide or Key Words for the name of the gas released!', 'bad'); return;
+            toast('Not quite — check Arthur\'s guide or Key Words for the name of the gas released!', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });
@@ -274,7 +274,7 @@
       STR.widgets.renderVariableTagger('#c5VarsHost', {
         id: 'ch5_bread_vars',
         title: 'Tag the Island Bread Variables',
-        prompt: 'Tag each factor in Maya\'s baking soda experiment as Independent Variable (IV), Dependent Variable (DV), or Control Variable (CV):',
+        prompt: 'Tag each factor in Tara\'s baking soda experiment as Independent Variable (IV), Dependent Variable (DV), or Control Variable (CV):',
         items: [
           { label: 'Amount of baking soda (0, 1, 2, or 3 spoons)', role: 0 },
           { label: 'Height of the baked bread loaf (cm)', role: 1 },
@@ -378,7 +378,7 @@
         type: 'pick',
         dir: 'evidence-to-claim',
         obj: ['Aii'],
-        prompt: 'Choose the best scientific terms to explain what happened inside Maya\'s bread bowl:',
+        prompt: 'Choose the best scientific terms to explain what happened inside Tara\'s bread bowl:',
         text: 'Fizzing bubbles at room temperature prove a {0} happened between baking soda and lime acid. The gas inside the bubbles is {1}, and baking the risen bread creates an {2} change.',
         picks: [
           [['physical change', 'chemical reaction', 'melting change'], 1],
@@ -394,13 +394,13 @@
         sure: true,
         dir: 'claim-to-evidence',
         obj: ['Aii', 'Aiii'],
-        prompt: '<strong>Who is right?</strong> At 24 °C (cool room temperature), Maya pours lime juice onto baking soda and lots of bubbles rush upward.',
+        prompt: '<strong>Who is right?</strong> At 24 °C (cool room temperature), Tara pours lime juice onto baking soda and lots of bubbles rush upward.',
         voices: [
-          { name: 'Maya', say: 'Any time you see bubbles in a cup, the liquid must be boiling at 100 °C.' },
-          { name: 'Zoe', say: 'Those bubbles are carbon dioxide gas formed by a chemical reaction, not boiling.' },
-          { name: 'Sam', say: 'Solid baking soda simply melted into clear liquid droplets.' }
+          { name: 'Tara', say: 'Any time you see bubbles in a cup, the liquid must be boiling at 100 °C.' },
+          { name: 'Paola', say: 'Those bubbles are carbon dioxide gas formed by a chemical reaction, not boiling.' },
+          { name: 'Arthur', say: 'Solid baking soda simply melted into clear liquid droplets.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Paola is right', 'Arthur is right'],
         answerIdx: 1,
         reasons: [
           'Cold lime juice always freezes solid powder into sweet white sugar crystals',
@@ -409,7 +409,7 @@
           'Adding wet lime juice simply pushes trapped air pockets out from inside dry baking soda'
         ],
         reasonIdx: 1,
-        model: 'Zoe is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.',
+        model: 'Paola is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.',
         feedback: 'Boiling requires reaching a liquid\'s boiling point (100 °C for water), whereas acid + baking soda produces CO₂ gas chemically at cool temperatures.'
       },
       {

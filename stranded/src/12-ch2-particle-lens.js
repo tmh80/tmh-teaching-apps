@@ -60,7 +60,7 @@
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Leo pulled a brass magnifier from our field-trip crate so we can zoom right down onto <strong>particles</strong>! Explore Leo's particle rules first, then test water and sugar across temperatures.”
+            <strong>Tara & Arthur:</strong> “Arthur pulled a brass magnifier from our field-trip crate so we can zoom right down onto <strong>particles</strong>! Explore Arthur's particle rules first, then test water and sugar across temperatures.”
           </div>
           <div id="c2LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(2, ['particle', 'vibrate', 'melting point', 'boiling point', 'plateau'])}
@@ -275,13 +275,13 @@
         <div class="wood-panel">
           <div class="wood-head"><span>📈 Skill Activity: Reading a Heating Curve</span></div>
           <div class="wood-body">
-            <p>Maya heated a cup of crushed ice over steady embers and measured the temperature every 2 minutes. Use what Leo showed you above to read the flat plateaus at the <strong>melting point</strong> (0 °C) and <strong>boiling point</strong> (100 °C)!</p>
+            <p>Tara heated a cup of crushed ice over steady embers and measured the temperature every 2 minutes. Use what Arthur showed you above to read the flat plateaus at the <strong>melting point</strong> (0 °C) and <strong>boiling point</strong> (100 °C)!</p>
             <div class="bench-grid">
               <div>
                 <div class="sh-data-table-wrap">
                   <table class="sh-data-table">
                     <caption>Heating pure water from ice to steam (melting point 0 °C, boiling point 100 °C)</caption>
-                    <thead><tr><th>Time (min)</th><th>Temp (°C)</th><th>What Maya saw</th></tr></thead>
+                    <thead><tr><th>Time (min)</th><th>Temp (°C)</th><th>What Tara saw</th></tr></thead>
                     <tbody>
                       <tr><td>0</td><td>-10</td><td>Solid ice</td></tr>
                       <tr><td>2</td><td>0</td><td>Ice starting to melt</td></tr>
@@ -357,7 +357,7 @@
             </div>
             <div class="wood-body">
               <div class="bp-box" id="c2BuildBlueprint">${STR.blueprints ? STR.blueprints.render('ch2_guide', st) : ''}</div>
-              <p>Complete all three panels of Leo's Camp Particle Field Guide so your whole class can unlock the portable Particle Viewer in the top bar!</p>
+              <p>Complete all three panels of Arthur's Camp Particle Field Guide so your whole class can unlock the portable Particle Viewer in the top bar!</p>
               <div style="display:grid;gap:10px;margin:12px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Solid Matter Panel (Ice at −10 °C):</strong>
                   <select id="c2bSolid" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
@@ -432,7 +432,7 @@
         type: 'graph-pick',
         dir: 'text-to-data',
         obj: ['Ci', 'Aiii'],
-        prompt: '<strong>Words → Graph:</strong> Maya warms solid ice from −10 °C. It stays flat while melting at 0 °C, warms smoothly as liquid water, stays flat while boiling at 100 °C, then rises as steam. Which heating curve matches?',
+        prompt: '<strong>Words → Graph:</strong> Tara warms solid ice from −10 °C. It stays flat while melting at 0 °C, warms smoothly as liquid water, stays flat while boiling at 100 °C, then rises as steam. Which heating curve matches?',
         axes: { xLabel: 'Time (min)', yLabel: 'Temp (°C)', xTicks: ['0', '5', '10'], yTicks: ['-10', '0', '100'] },
         graphs: [
           { kind: 'line', points: [[0, 0.05], [0.18, 0.18], [0.38, 0.18], [0.58, 0.78], [0.82, 0.78], [1.0, 0.96]], alt: 'Heating curve with two flat plateaus at 0 °C and 100 °C' },
@@ -452,11 +452,11 @@
         obj: ['Aii'],
         prompt: '<strong>Who is right?</strong> Three students look through the Particle Viewer while ice melts into liquid water.',
         voices: [
-          { name: 'Maya', say: 'Each water particle stays the same size, but moves faster and slides freely.' },
-          { name: 'Zoe', say: 'Each ice particle melts into a softer, bigger liquid particle.' },
-          { name: 'Sam', say: 'Heat turns water particles into empty air gaps with fewer particles left.' }
+          { name: 'Tara', say: 'Each water particle stays the same size, but moves faster and slides freely.' },
+          { name: 'Paola', say: 'Each ice particle melts into a softer, bigger liquid particle.' },
+          { name: 'Arthur', say: 'Heat turns water particles into empty air gaps with fewer particles left.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Paola is right', 'Arthur is right'],
         answerIdx: 0,
         reasons: [
           'Individual particles do not melt or grow; only their speed and spacing change',
@@ -465,7 +465,7 @@
           'Solid water particles themselves soften and swell larger when temperature rises above 0 °C'
         ],
         reasonIdx: 0,
-        model: 'Maya is right because individual particles do not melt or grow; added heat only increases their speed and spacing.',
+        model: 'Tara is right because individual particles do not melt or grow; added heat only increases their speed and spacing.',
         feedback: 'Particles themselves stay identical in solid, liquid, and gas states — only how fast they move and how tightly they are packed changes.'
       },
       {

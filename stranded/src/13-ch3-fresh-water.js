@@ -61,7 +61,7 @@
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “We cannot drink salty seawater! First let's check <strong>Leo's notebook</strong> on where dissolved salt goes and how a solar still works—then test seawater and wax on the camp bench.”
+            <strong>Tara & Arthur:</strong> “We cannot drink salty seawater! First let's check <strong>Arthur's notebook</strong> on where dissolved salt goes and how a solar still works—then test seawater and wax on the camp bench.”
           </div>
           <div id="c3LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(3, ['dissolve', 'solute', 'solvent', 'evaporate', 'condense'])}
@@ -76,7 +76,7 @@
               <strong>Step 1 · Predict before stirring</strong>
               <span class="sh-pill ${st.predictLocked ? 'done' : 'todo'}">${st.predictLocked ? '✓ Locked in' : 'To do'}</span>
             </div>
-            <p>Maya places 100 g of fresh water and 12 g of solid salt on a digital scale, then stirs until the salt dissolves completely. What will the scale read?</p>
+            <p>Tara places 100 g of fresh water and 12 g of solid salt on a digital scale, then stirs until the salt dissolves completely. What will the scale read?</p>
             <div class="q-opts">
               ${[
                 '200 g — stirring doubles the liquid mass inside the beaker.',
@@ -248,10 +248,10 @@
           STR.scenes.renderDiscoveryBeat(host.querySelector('#c3DiscHost'), {
             id: 'ch3_manual',
             store,
-            speaker: 'Classmate Maya',
+            speaker: 'Classmate Tara',
             sprite: 'solar_still',
             title: '📦 Waterproof Ferry Supply Case · Washed Ashore',
-            message: '“Look what Leo found wedged between the rocks from our SS Science Explorer supply locker! Pop open this waterproof survival crate before we run out of drinking water.”',
+            message: '“Look what Arthur found wedged between the rocks from our SS Science Explorer supply locker! Pop open this waterproof survival crate before we run out of drinking water.”',
             detail: 'Click below to unlatch the waterproof ferry crate and pull out Page 14 of the Survival Manual on desalination and solar stills.',
             btnId: 'c3OpenCrateBtn',
             buttonLabel: '📦 Unlatch waterproof crate & read manual',
@@ -440,13 +440,13 @@
         sure: true,
         dir: 'model-to-scenario',
         obj: ['Aii'],
-        prompt: '<strong>Who is right?</strong> Leo dissolves 15 g of salt into 150 g of water until the solution looks completely clear.',
+        prompt: '<strong>Who is right?</strong> Your class dissolves 15 g of salt into 150 g of water until the solution looks completely clear.',
         voices: [
-          { name: 'Maya', say: 'The cup still weighs 165 g because the salt particles spread out between water particles.' },
-          { name: 'Zoe', say: 'The cup weighs 150 g because the salt vanished when it became invisible.' },
-          { name: 'Sam', say: 'The cup weighs 135 g because dissolving destroys solid particles.' }
+          { name: 'Tara', say: 'The cup still weighs 165 g because the salt particles spread out between water particles.' },
+          { name: 'Paola', say: 'The cup weighs 150 g because the salt vanished when it became invisible.' },
+          { name: 'Arthur', say: 'The cup weighs 135 g because dissolving destroys solid particles.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Paola is right', 'Arthur is right'],
         answerIdx: 0,
         reasons: [
           'Dissolving spreads solute particles evenly without destroying their mass',
@@ -455,7 +455,7 @@
           'Once dissolved crystals become invisible to our eyes, they no longer push down on a scale'
         ],
         reasonIdx: 0,
-        model: 'Maya is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.',
+        model: 'Tara is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.',
         feedback: 'Even when salt dissolves invisibly, its particles are still there and keep all 15 g of mass.'
       },
       {

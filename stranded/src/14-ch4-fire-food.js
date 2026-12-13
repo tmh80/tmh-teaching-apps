@@ -102,7 +102,7 @@
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Our class needs hot food and rust-free tools! First check <strong>Leo's notebook</strong> on the clues that prove a chemical reaction happened, then test eggs, driftwood, and our iron knife.”
+            <strong>Tara & Arthur:</strong> “Our class needs hot food and rust-free tools! First check <strong>Arthur's notebook</strong> on the clues that prove a chemical reaction happened, then test eggs, driftwood, and our iron knife.”
           </div>
           <div id="c4LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(4, ['chemical change', 'reactant', 'product', 'combustion', 'rust'])}
@@ -117,7 +117,7 @@
               <strong>Step 1 · Predict before testing</strong>
               <span class="sh-pill ${st.predictLocked ? 'done' : 'todo'}">${st.predictLocked ? '✓ Locked in' : 'To do'}</span>
             </div>
-            <p>Maya heats a raw egg to 85 °C until it turns firm and white, then lets it cool back to 22 °C. What will happen?</p>
+            <p>Tara heats a raw egg to 85 °C until it turns firm and white, then lets it cool back to 22 °C. What will happen?</p>
             <div class="q-opts">
               ${[
                 'It will turn into salty ocean water and evaporate away at 22 °C.',
@@ -290,7 +290,7 @@
         <div class="wood-panel">
           <div class="wood-head"><span>📊 Part 1 · Make a Campfire Heating & Cooling Graph</span><span id="c4GrPill" class="sh-pill todo">To do</span></div>
           <div class="wood-body">
-            <p>Maya timed a driftwood campfire as it burned hotter up to 6 minutes, then cooled down as the embers turned to ash. Plot all 6 points from the table below!</p>
+            <p>Tara timed a driftwood campfire as it burned hotter up to 6 minutes, then cooled down as the embers turned to ash. Plot all 6 points from the table below!</p>
             <div class="sh-data-table-wrap">
               <table class="sh-data-table">
                 <caption>Campfire Rock Temperature Over Time</caption>
@@ -430,7 +430,7 @@
         type: 'graph-pick',
         dir: 'text-to-data',
         obj: ['Ci', 'Aiii'],
-        prompt: '<strong>Words → Graph:</strong> Maya burns dry driftwood for 6 minutes until the temperature peaks at 185 °C, then lets the embers cool steadily to 45 °C. Which graph matches?',
+        prompt: '<strong>Words → Graph:</strong> Tara burns dry driftwood for 6 minutes until the temperature peaks at 185 °C, then lets the embers cool steadily to 45 °C. Which graph matches?',
         axes: { xLabel: 'Time (min)', yLabel: 'Temp (°C)', xTicks: ['0', '6', '10'], yTicks: ['20', '100', '185'] },
         graphs: [
           { kind: 'line', points: [[0, 0.08], [0.25, 0.42], [0.6, 0.96], [0.8, 0.58], [1.0, 0.22]], alt: 'Rises to 185 °C peak at 6 min then cools down' },
@@ -464,13 +464,13 @@
         sure: true,
         dir: 'claim-to-evidence',
         obj: ['Aii', 'Aiii'],
-        prompt: '<strong>Who is right?</strong> Maya notices flaky orange crust covering an iron knife left near salty waves.',
+        prompt: '<strong>Who is right?</strong> Tara notices flaky orange crust covering an iron knife left near salty waves.',
         voices: [
-          { name: 'Maya', say: 'That orange crust is just ocean mud sitting on the metal.' },
-          { name: 'Zoe', say: 'The iron reacted with oxygen and saltwater to form a brand-new substance called rust.' },
-          { name: 'Sam', say: 'Hot sunshine melted the silver iron into orange liquid.' }
+          { name: 'Tara', say: 'That orange crust is just ocean mud sitting on the metal.' },
+          { name: 'Paola', say: 'The iron reacted with oxygen and saltwater to form a brand-new substance called rust.' },
+          { name: 'Arthur', say: 'Hot sunshine melted the silver iron into orange liquid.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Paola is right', 'Arthur is right'],
         answerIdx: 1,
         reasons: [
           'Sunshine on a beach is hot enough to melt solid iron tools',
@@ -479,7 +479,7 @@
           'Salty sea air simply stains the outer layer of the silver iron darker without forming a new substance'
         ],
         reasonIdx: 1,
-        model: 'Zoe is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.',
+        model: 'Paola is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.',
         feedback: 'Rust is iron oxide — a permanent new substance formed by a slow chemical reaction between iron, oxygen, and water.'
       },
       {
@@ -487,7 +487,7 @@
         type: 'fix',
         dir: 'evidence-to-claim',
         obj: ['Cii'],
-        prompt: '<strong>Spot the mistake:</strong> Sam wrote this conclusion about burning driftwood. Tap the wrong line and fix it.',
+        prompt: '<strong>Spot the mistake:</strong> Paola wrote this conclusion about burning driftwood. Tap the wrong line and fix it.',
         lines: [
           'Wood reacts with oxygen when heated to 200 °C and releases heat and light.',
           'The grey ash left in the fire pit is a reversible change that turns back to wood when cooled.',
@@ -503,7 +503,7 @@
         type: 'gap',
         dir: 'data-to-text',
         obj: ['Ai'],
-        prompt: 'Use Maya\'s knife storage table below to complete the summary sentence:',
+        prompt: 'Use Tara\'s knife storage table below to complete the summary sentence:',
         dataTable: {
           title: 'Iron Knife Test After 5 Days',
           cols: ['Knife Spot', 'Saltwater Spray', 'Knife Surface'],
@@ -522,11 +522,11 @@
         type: 'explain',
         dir: 'claim-to-evidence',
         obj: ['Ai', 'Aiii'],
-        prompt: 'What evidence from your campfire and knife tests proves that cooking an egg and rusting a knife are chemical changes, and how can Maya keep her tools rust-free?',
+        prompt: 'What evidence from your campfire and knife tests proves that cooking an egg and rusting a knife are chemical changes, and how can Tara keep her tools rust-free?',
         words: ['chemical change', 'new substance', 'irreversible', 'evidence', 'rust'],
-        starters: ['The evidence showing these are chemical changes is…', 'Maya can prevent rust by…'],
+        starters: ['The evidence showing these are chemical changes is…', 'Tara can prevent rust by…'],
         minWords: 14,
-        model: 'Cooking an egg permanently changes clear runny liquid into a firm white solid, and rusting turns shiny grey iron into flaky orange rust. Neither can be reversed back to the original material because new substances formed. Maya can keep her tools rust-free by wiping them dry and storing them inside the shelter away from saltwater.',
+        model: 'Cooking an egg permanently changes clear runny liquid into a firm white solid, and rusting turns shiny grey iron into flaky orange rust. Neither can be reversed back to the original material because new substances formed. Tara can keep her tools rust-free by wiping them dry and storing them inside the shelter away from saltwater.',
         checklist: [
           'Gives observable evidence (permanent white solid egg, flaky orange rust)',
           'States new substances formed and changes are irreversible',

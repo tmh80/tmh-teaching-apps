@@ -89,7 +89,7 @@
       {
         title: `1 · ${stuCls} Science Field Trip!`,
         badge: 'Chapter 0 · Setting Sail',
-        caption: `All aboard the ferry "SS Science Explorer"! Your ${stuCls} science class—including classmates Maya, Leo, and Sam—set off for a sunny coastal reef survey.`
+        caption: `All aboard the ferry "SS Science Explorer"! Your ${stuCls} science class—including classmates Tara, Arthur, and Paola—set off for a sunny coastal reef survey.`
       },
       {
         title: '2 · Sudden Tropical Squall!',
@@ -99,12 +99,12 @@
       {
         title: '3 · Washed Ashore Together',
         badge: 'Everyone made it safely!',
-        caption: 'At dawn your ferry rested on the reef. You, Maya, Leo, and Sam scrambled safely ashore alongside floating lab crates, snacks, and a drifting glass bottle.'
+        caption: 'At dawn your ferry rested on the reef. You, Tara, Arthur, and Paola scrambled safely ashore alongside floating lab crates, snacks, and a drifting glass bottle.'
       },
       {
         title: '4 · Your Class Survival Mission',
         badge: 'Teamwork + Chemistry',
-        caption: `Classmate Maya (Camp Coordinator) is checking supplies while Leo—your class's science whiz who saved his waterproof chemistry notebook—walks everyone through each science rule before you experiment! Together with Sam, use chemistry to survive and signal rescue.`
+        caption: `Classmate Tara (Camp Coordinator) is checking supplies while Arthur—your class's science whiz who saved his waterproof chemistry notebook—walks everyone through each science rule before you experiment! Together with Paola, use chemistry to survive and signal rescue.`
       }
     ];
 
@@ -281,7 +281,7 @@
           ctx.drawImage(SPR.still, 254, 160, 48, 48);
           ctx.globalAlpha = 1;
         }
-        // Maya waving + classmates Leo & Sam
+        // Tara waving + classmates Arthur & Paola
         const mSp = !rm && Math.sin(sceneTime * 4) > 0 && SPR.mayaWave ? SPR.mayaWave : SPR.maya;
         if (mSp && mSp.complete) ctx.drawImage(mSp, 182, 168, 48, 48);
         drawKid(ctx, 350, 178, '#16a34a', '#1e2420', rm ? 0 : 2);
@@ -289,12 +289,12 @@
         // Role tags
         ctx.fillStyle = 'rgba(30,25,21,0.72)';
         ctx.fillRect(156, 220, 102, 20);
-        ctx.fillRect(340, 214, 92, 20);
+        ctx.fillRect(332, 214, 108, 20);
         ctx.fillStyle = '#fff9ec';
         ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Classmate Maya', 207, 234);
-        ctx.fillText('Leo & Sam', 386, 228);
+        ctx.fillText('Classmate Tara', 207, 234);
+        ctx.fillText('Arthur & Paola', 386, 228);
       }
     }
 
@@ -351,7 +351,7 @@
 
     hostEl.innerHTML = `
       <div class="sh-speech">
-        <strong>Classmate Maya:</strong> “Hey ${esc(userName)}, look down at the water's edge! The tide just pushed a corked glass bottle up onto the wet sand—and there's a rolled paper note sealed inside!”
+        <strong>Classmate Tara:</strong> “Hey ${esc(userName)}, look down at the water's edge! The tide just pushed a corked glass bottle up onto the wet sand—and there's a rolled paper note sealed inside!”
       </div>
       <div class="wood-panel">
         <div class="wood-head">
@@ -494,7 +494,7 @@
     const spr = cfg.sprite && STR.sprites ? STR.sprites.imgHTML(cfg.sprite, cfg.title, 4) : '';
     hostEl.innerHTML = `
       <div class="sh-speech">
-        <strong>${esc(cfg.speaker || 'Classmate Maya')}:</strong> ${esc(cfg.message)}
+        <strong>${esc(cfg.speaker || 'Classmate Tara')}:</strong> ${esc(cfg.message)}
       </div>
       <div class="wood-panel">
         <div class="wood-head">

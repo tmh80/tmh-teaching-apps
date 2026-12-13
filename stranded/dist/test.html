@@ -937,7 +937,7 @@ html[data-theme="dark"] .kw-badge {
   background: #132632;
 }
 
-/* ---- Peer Science Mentor (Leo) Interactive Lesson Card ---- */
+/* ---- Peer Science Mentor (Arthur) Interactive Lesson Card ---- */
 .leo-lesson {
   background: linear-gradient(180deg, rgba(240, 250, 245, .96), rgba(252, 249, 238, .98));
   border: 2px solid #2e7d5b;
@@ -6179,7 +6179,7 @@ window.__WAB_TEST_MODE = true;
         }
       });
 
-      // Classmates Leo & Sam scouting camp alongside Class Coordinator Maya
+      // Classmates Arthur & Paola scouting camp alongside Class Coordinator Tara
       const wv = Math.round(Math.sin(t * 3.4));
       [[264, 106, '#16a34a', '#1e2420'], [342, 126, '#f59e0b', '#92400e']].forEach(([kx, ky, shirt, hair]) => {
         ctx.fillStyle = hair; ctx.fillRect(kx + 3, ky, 10, 4);
@@ -6190,7 +6190,7 @@ window.__WAB_TEST_MODE = true;
         ctx.fillStyle = '#3c4d63'; ctx.fillRect(kx + 3, ky + 18, 4, 5); ctx.fillRect(kx + 9, ky + 18, 4, 5);
       });
 
-      // Classmate Maya standing near camp centre
+      // Classmate Tara standing near camp centre
       const maya = SPR.maya_happy;
       if (maya && maya.complete) {
         const bob = Math.round(Math.sin(t * 3) * 1.5);
@@ -6799,7 +6799,7 @@ window.__WAB_TEST_MODE = true;
       {
         title: `1 · ${stuCls} Science Field Trip!`,
         badge: 'Chapter 0 · Setting Sail',
-        caption: `All aboard the ferry "SS Science Explorer"! Your ${stuCls} science class—including classmates Maya, Leo, and Sam—set off for a sunny coastal reef survey.`
+        caption: `All aboard the ferry "SS Science Explorer"! Your ${stuCls} science class—including classmates Tara, Arthur, and Paola—set off for a sunny coastal reef survey.`
       },
       {
         title: '2 · Sudden Tropical Squall!',
@@ -6809,12 +6809,12 @@ window.__WAB_TEST_MODE = true;
       {
         title: '3 · Washed Ashore Together',
         badge: 'Everyone made it safely!',
-        caption: 'At dawn your ferry rested on the reef. You, Maya, Leo, and Sam scrambled safely ashore alongside floating lab crates, snacks, and a drifting glass bottle.'
+        caption: 'At dawn your ferry rested on the reef. You, Tara, Arthur, and Paola scrambled safely ashore alongside floating lab crates, snacks, and a drifting glass bottle.'
       },
       {
         title: '4 · Your Class Survival Mission',
         badge: 'Teamwork + Chemistry',
-        caption: `Classmate Maya (Camp Coordinator) is checking supplies while Leo—your class's science whiz who saved his waterproof chemistry notebook—walks everyone through each science rule before you experiment! Together with Sam, use chemistry to survive and signal rescue.`
+        caption: `Classmate Tara (Camp Coordinator) is checking supplies while Arthur—your class's science whiz who saved his waterproof chemistry notebook—walks everyone through each science rule before you experiment! Together with Paola, use chemistry to survive and signal rescue.`
       }
     ];
 
@@ -6991,7 +6991,7 @@ window.__WAB_TEST_MODE = true;
           ctx.drawImage(SPR.still, 254, 160, 48, 48);
           ctx.globalAlpha = 1;
         }
-        // Maya waving + classmates Leo & Sam
+        // Tara waving + classmates Arthur & Paola
         const mSp = !rm && Math.sin(sceneTime * 4) > 0 && SPR.mayaWave ? SPR.mayaWave : SPR.maya;
         if (mSp && mSp.complete) ctx.drawImage(mSp, 182, 168, 48, 48);
         drawKid(ctx, 350, 178, '#16a34a', '#1e2420', rm ? 0 : 2);
@@ -6999,12 +6999,12 @@ window.__WAB_TEST_MODE = true;
         // Role tags
         ctx.fillStyle = 'rgba(30,25,21,0.72)';
         ctx.fillRect(156, 220, 102, 20);
-        ctx.fillRect(340, 214, 92, 20);
+        ctx.fillRect(332, 214, 108, 20);
         ctx.fillStyle = '#fff9ec';
         ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Classmate Maya', 207, 234);
-        ctx.fillText('Leo & Sam', 386, 228);
+        ctx.fillText('Classmate Tara', 207, 234);
+        ctx.fillText('Arthur & Paola', 386, 228);
       }
     }
 
@@ -7061,7 +7061,7 @@ window.__WAB_TEST_MODE = true;
 
     hostEl.innerHTML = `
       <div class="sh-speech">
-        <strong>Classmate Maya:</strong> “Hey ${esc(userName)}, look down at the water's edge! The tide just pushed a corked glass bottle up onto the wet sand—and there's a rolled paper note sealed inside!”
+        <strong>Classmate Tara:</strong> “Hey ${esc(userName)}, look down at the water's edge! The tide just pushed a corked glass bottle up onto the wet sand—and there's a rolled paper note sealed inside!”
       </div>
       <div class="wood-panel">
         <div class="wood-head">
@@ -7204,7 +7204,7 @@ window.__WAB_TEST_MODE = true;
     const spr = cfg.sprite && STR.sprites ? STR.sprites.imgHTML(cfg.sprite, cfg.title, 4) : '';
     hostEl.innerHTML = `
       <div class="sh-speech">
-        <strong>${esc(cfg.speaker || 'Classmate Maya')}:</strong> ${esc(cfg.message)}
+        <strong>${esc(cfg.speaker || 'Classmate Tara')}:</strong> ${esc(cfg.message)}
       </div>
       <div class="wood-panel">
         <div class="wood-head">
@@ -7230,7 +7230,7 @@ window.__WAB_TEST_MODE = true;
 
 /* === src/05-learn-and-blueprints.js === */
 /* ==========================================================================
-   Stranded — Peer Science Mentor (Leo) Interactive Lessons & Build Blueprints
+   Stranded — Peer Science Mentor (Arthur) Interactive Lessons & Build Blueprints
    Exposes window.STR.teach and window.STR.blueprints
    ========================================================================== */
 (function (global) {
@@ -7239,12 +7239,12 @@ window.__WAB_TEST_MODE = true;
 
   function leoAvatarHTML(size = 2) {
     if (STR.sprites && STR.sprites.imgHTML) {
-      return STR.sprites.imgHTML('leo_teach', 'Leo — Class Science Whiz', size);
+      return STR.sprites.imgHTML('leo_teach', 'Arthur — Class Science Whiz', size);
     }
     return '🧑‍🔬';
   }
 
-  /* ---- Reusable Interactive Step-by-Step Leo Lesson Widget ---- */
+  /* ---- Reusable Interactive Step-by-Step Arthur Lesson Widget ---- */
   function renderLeoLesson(container, cfg, opts = {}) {
     const { $, esc } = WAB.core;
     const el = typeof container === 'string' ? $(container) : container;
@@ -7277,7 +7277,7 @@ window.__WAB_TEST_MODE = true;
               ${leoAvatarHTML(2)}
               <div>
                 <div>${esc(cfg.title)}</div>
-                <div style="font-size:.8rem;font-weight:500;opacity:.9">${esc(cfg.subtitle || 'Explore with Leo first before you test & answer!')}</div>
+                <div style="font-size:.8rem;font-weight:500;opacity:.9">${esc(cfg.subtitle || 'Explore with Arthur first before you test & answer!')}</div>
               </div>
             </div>
             <span class="sh-pill ${allSeen ? 'done' : 'info'}">${seenCount} of ${steps.length} explored${allSeen ? ' ✓' : ''}</span>
@@ -7336,7 +7336,7 @@ window.__WAB_TEST_MODE = true;
   function ch1Basics(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch1_basics',
-      title: "Part 1 · Learn the Basics with Leo's Notebook",
+      title: "Part 1 · Learn the Basics with Arthur's Notebook",
       subtitle: 'Tap the states and containers to see how solids, liquids, and gases behave before testing on the bench.',
       defaultSub: { state: 'solid', cont: 'jar', proc: 'melt' },
       steps: [
@@ -7384,7 +7384,7 @@ window.__WAB_TEST_MODE = true;
                 <line x1="165" y1="116" x2="215" y2="116" stroke="#5c3818" stroke-width="2"/>
                 <line x1="165" y1="132" x2="215" y2="132" stroke="#5c3818" stroke-width="2"/>
                 <text x="190" y="92" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#451a03">100 cm³ Wood Block</text>`;
-              textHTML = `<strong>Leo:</strong> “A <strong>solid</strong> keeps its <strong>fixed shape</strong> AND its <strong>fixed volume</strong>! Even if you move this 100 cm³ wood block from a tall jar into a wide bowl, it does not flatten out or grow bigger.”`;
+              textHTML = `<strong>Arthur:</strong> “A <strong>solid</strong> keeps its <strong>fixed shape</strong> AND its <strong>fixed volume</strong>! Even if you move this 100 cm³ wood block from a tall jar into a wide bowl, it does not flatten out or grow bigger.”`;
               chips = ['Shape: FIXED', 'Volume: FIXED', 'Particles: Tight rows vibrating'];
             } else if (st === 'liquid') {
               const liqPath = isJar
@@ -7396,7 +7396,7 @@ window.__WAB_TEST_MODE = true;
                 <path d="${liqPath}" fill="#60a5fa" opacity="0.72"/>
                 <line x1="${isJar ? 127 : 72}" y1="${markY}" x2="${markX}" y2="${markY}" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 3"/>
                 <text x="${isJar ? 268 : 190}" y="${isJar ? 98 : 119}" text-anchor="${isJar ? 'start' : 'middle'}" font-size="11.5" font-weight="bold" fill="#1e3a8a">Still 100 mL!</text>`;
-              textHTML = `<strong>Leo:</strong> “A <strong>liquid</strong> has a <strong>fixed volume</strong> (still 100 mL!), so it never disappears or expands to fill the top air—but it flows smoothly so its <strong>shape changes</strong> to match the bottom of whichever container holds it.”`;
+              textHTML = `<strong>Arthur:</strong> “A <strong>liquid</strong> has a <strong>fixed volume</strong> (still 100 mL!), so it never disappears or expands to fill the top air—but it flows smoothly so its <strong>shape changes</strong> to match the bottom of whichever container holds it.”`;
               chips = ['Shape: Takes container bottom', 'Volume: FIXED (100 mL)', 'Particles: Close & sliding'];
             } else {
               const pts = isJar
@@ -7406,7 +7406,7 @@ window.__WAB_TEST_MODE = true;
                 <circle cx="${x}" cy="${y}" r="6.5" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.5"/>
                 <line x1="${x}" y1="${y}" x2="${x + (i % 2 ? 12 : -12)}" y2="${y + (i % 3 ? -10 : 10)}" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>
               `).join('') + `<text x="190" y="${lidY - 8}" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0369a1">Spreads out everywhere inside!</text>`;
-              textHTML = `<strong>Leo:</strong> “A <strong>gas</strong> has NO fixed shape and NO fixed volume! Its fast-moving particles bounce apart until the gas <strong>expands to fill the entire shape and volume</strong> of any closed space.”`;
+              textHTML = `<strong>Arthur:</strong> “A <strong>gas</strong> has NO fixed shape and NO fixed volume! Its fast-moving particles bounce apart until the gas <strong>expands to fill the entire shape and volume</strong> of any closed space.”`;
               chips = ['Shape: Fills whole container', 'Volume: Expands to fill space', 'Particles: Far apart & fast'];
             }
 
@@ -7441,7 +7441,7 @@ window.__WAB_TEST_MODE = true;
             const p = sub.proc || 'melt';
             if (p === 'melt') {
               return {
-                textHTML: `<strong>Leo:</strong> “Melting turns a solid bar into warm liquid chocolate—but every particle is <strong>still chocolate</strong>! Cool it in shade and it turns back into a solid bar. That makes melting a <strong>reversible physical change</strong>.”`,
+                textHTML: `<strong>Arthur:</strong> “Melting turns a solid bar into warm liquid chocolate—but every particle is <strong>still chocolate</strong>! Cool it in shade and it turns back into a solid bar. That makes melting a <strong>reversible physical change</strong>.”`,
                 chips: ['New substance? NO', 'Reversible? YES (cool it)', 'Physical Change'],
                 svg: `<svg viewBox="0 0 380 170">
                   <rect width="380" height="170" rx="8" fill="#f8fafc"/>
@@ -7462,7 +7462,7 @@ window.__WAB_TEST_MODE = true;
             }
             if (p === 'evap') {
               return {
-                textHTML: `<strong>Leo:</strong> “When seawater boils or evaporates, the liquid water just turns into gas vapour—while white salt crystals stay in the pan. Neither substance changed into anything new, so it is a <strong>physical change</strong>!”`,
+                textHTML: `<strong>Arthur:</strong> “When seawater boils or evaporates, the liquid water just turns into gas vapour—while white salt crystals stay in the pan. Neither substance changed into anything new, so it is a <strong>physical change</strong>!”`,
                 chips: ['New substance? NO', 'Reversible? YES (condense)', 'Physical Change'],
                 svg: `<svg viewBox="0 0 380 170">
                   <rect width="380" height="170" rx="8" fill="#f8fafc"/>
@@ -7482,7 +7482,7 @@ window.__WAB_TEST_MODE = true;
               };
             }
             return {
-              textHTML: `<strong>Leo:</strong> “Watch out with fire! Burning wood reacts with oxygen in the air to produce <strong>grey ash, smoke, heat, and light</strong>. Cooling grey ash can NEVER turn it back into wood—that is an <strong>irreversible chemical change</strong>.”`,
+              textHTML: `<strong>Arthur:</strong> “Watch out with fire! Burning wood reacts with oxygen in the air to produce <strong>grey ash, smoke, heat, and light</strong>. Cooling grey ash can NEVER turn it back into wood—that is an <strong>irreversible chemical change</strong>.”`,
               chips: ['New substances? YES (ash + smoke)', 'Reversible? NO (cannot un-burn)', 'Chemical Change'],
               svg: `<svg viewBox="0 0 380 170">
                 <rect width="380" height="170" rx="8" fill="#f8fafc"/>
@@ -7508,7 +7508,7 @@ window.__WAB_TEST_MODE = true;
   function ch2Particles(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch2_particles',
-      title: "Part 1 · Leo's Particle Theory Field Guide",
+      title: "Part 1 · Arthur's Particle Theory Field Guide",
       subtitle: 'See how tiny particles actually arrange and move before zooming in with the Particle Bench.',
       defaultSub: { viewState: 'solid' },
       steps: [
@@ -7537,14 +7537,14 @@ window.__WAB_TEST_MODE = true;
                 const x = 115 + c * 28, y = 78 + r * 26;
                 dots += `<circle cx="${x}" cy="${y}" r="10" fill="#3a9bdc" stroke="#0c4a6e" stroke-width="2"/>`;
               }
-              cap = '<strong>Leo:</strong> “Inside a solid, particles touch closely in neat fixed rows. They cannot swap spots—they just <strong>vibrate in place</strong>!”';
+              cap = '<strong>Arthur:</strong> “Inside a solid, particles touch closely in neat fixed rows. They cannot swap spots—they just <strong>vibrate in place</strong>!”';
               chips = ['Fixed rows', 'Vibrate in place', 'Same particle size'];
             } else if (st === 'liquid') {
               const pts = [[110, 128], [134, 122], [158, 130], [184, 124], [210, 132], [238, 124], [262, 130], [122, 102], [148, 98], [174, 104], [202, 98], [228, 103], [252, 99]];
               pts.forEach(([x, y]) => {
                 dots += `<circle cx="${x}" cy="${y}" r="10" fill="#3a9bdc" stroke="#0c4a6e" stroke-width="2"/>`;
               });
-              cap = '<strong>Leo:</strong> “Adding heat lets particles break out of rigid rows. They stay close together at the bottom, <strong>sliding randomly past one another</strong>!”';
+              cap = '<strong>Arthur:</strong> “Adding heat lets particles break out of rigid rows. They stay close together at the bottom, <strong>sliding randomly past one another</strong>!”';
               chips = ['Close together', 'Slide past one another', 'Flows cleanly'];
             } else {
               const pts = [[74, 48], [142, 68], [226, 44], [304, 72], [108, 114], [190, 96], [272, 126], [312, 132], [154, 140]];
@@ -7552,7 +7552,7 @@ window.__WAB_TEST_MODE = true;
                 dots += `<circle cx="${x}" cy="${y}" r="10" fill="#3a9bdc" stroke="#0c4a6e" stroke-width="2"/>
                   <line x1="${x}" y1="${y}" x2="${x + (i % 2 ? 16 : -16)}" y2="${y - 12}" stroke="#0284c7" stroke-width="2"/>`;
               });
-              cap = '<strong>Leo:</strong> “In steam gas, water particles have high energy—they move very fast and bounce <strong>far apart to fill the whole space</strong>!”';
+              cap = '<strong>Arthur:</strong> “In steam gas, water particles have high energy—they move very fast and bounce <strong>far apart to fill the whole space</strong>!”';
               chips = ['Far apart', 'Fast speed in all directions', 'Fills container'];
             }
             return {
@@ -7567,11 +7567,11 @@ window.__WAB_TEST_MODE = true;
           }
         },
         {
-          tab: "2 · Leo's Golden Rule",
+          tab: "2 · Arthur's Golden Rule",
           heading: 'Particles NEVER melt, soften, or swell bigger!',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “Big Grade 6 trap alert! When ice melts into liquid and boils into steam, each individual H₂O particle stays the <strong>exact same size and kind</strong>. Heating only changes how <em>fast</em> particles move and how <em>far apart</em> they spread.”`,
+              textHTML: `<strong>Arthur:</strong> “Big Grade 6 trap alert! When ice melts into liquid and boils into steam, each individual H₂O particle stays the <strong>exact same size and kind</strong>. Heating only changes how <em>fast</em> particles move and how <em>far apart</em> they spread.”`,
               chips: ['Same particle diameter', 'Only speed & spacing change', 'Zero mass lost'],
               svg: `<svg viewBox="0 0 380 170">
                 <rect width="380" height="170" rx="8" fill="#f8fafc"/>
@@ -7602,7 +7602,7 @@ window.__WAB_TEST_MODE = true;
   function ch2HeatingCurve(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch2_curve_guide',
-      title: "Leo's Heating Curve Guide · Why Does the Graph Go Flat?",
+      title: "Arthur's Heating Curve Guide · Why Does the Graph Go Flat?",
       subtitle: 'Tap each stage 1–5 along the curve BEFORE answering the graph question below.',
       defaultSub: { stop: '2' },
       steps: [
@@ -7626,11 +7626,11 @@ window.__WAB_TEST_MODE = true;
           render(sub) {
             const st = String(sub.stop || '2');
             const info = {
-              '1': { x1: 52, y1: 142, x2: 112, y2: 122, speedPct: 100, breakPct: 0, msg: '<strong>Leo (Stage 1 · Sloped up):</strong> Fire energy goes straight into making ice particles vibrate faster, so the thermometer rises from −10 °C to 0 °C.' },
-              '2': { x1: 112, y1: 122, x2: 172, y2: 122, speedPct: 0, breakPct: 100, msg: '<strong>Leo (Stage 2 · FLAT Melting Plateau at 0 °C):</strong> Look! Temperature pauses flat at 0 °C even while heating continues—because 100% of heat energy is spent breaking rigid solid holds so particles can slide into liquid!' },
-              '3': { x1: 172, y1: 122, x2: 248, y2: 46, speedPct: 100, breakPct: 0, msg: '<strong>Leo (Stage 3 · Steep slope up):</strong> Once every ice crystal has melted into liquid water, added heat speeds the liquid particles up again from 0 °C to 100 °C.' },
-              '4': { x1: 248, y1: 46, x2: 308, y2: 46, speedPct: 0, breakPct: 100, msg: '<strong>Leo (Stage 4 · FLAT Boiling Plateau at 100 °C):</strong> Even over roaring embers, water stays flat at 100 °C! Heat energy goes into breaking liquid attractions so water particles separate into fast steam gas.' },
-              '5': { x1: 308, y1: 46, x2: 348, y2: 26, speedPct: 100, breakPct: 0, msg: '<strong>Leo (Stage 5 · Sloped up):</strong> After all liquid has boiled into steam gas, extra heat makes the free gas particles fly even faster above 100 °C.' }
+              '1': { x1: 52, y1: 142, x2: 112, y2: 122, speedPct: 100, breakPct: 0, msg: '<strong>Arthur (Stage 1 · Sloped up):</strong> Fire energy goes straight into making ice particles vibrate faster, so the thermometer rises from −10 °C to 0 °C.' },
+              '2': { x1: 112, y1: 122, x2: 172, y2: 122, speedPct: 0, breakPct: 100, msg: '<strong>Arthur (Stage 2 · FLAT Melting Plateau at 0 °C):</strong> Look! Temperature pauses flat at 0 °C even while heating continues—because 100% of heat energy is spent breaking rigid solid holds so particles can slide into liquid!' },
+              '3': { x1: 172, y1: 122, x2: 248, y2: 46, speedPct: 100, breakPct: 0, msg: '<strong>Arthur (Stage 3 · Steep slope up):</strong> Once every ice crystal has melted into liquid water, added heat speeds the liquid particles up again from 0 °C to 100 °C.' },
+              '4': { x1: 248, y1: 46, x2: 308, y2: 46, speedPct: 0, breakPct: 100, msg: '<strong>Arthur (Stage 4 · FLAT Boiling Plateau at 100 °C):</strong> Even over roaring embers, water stays flat at 100 °C! Heat energy goes into breaking liquid attractions so water particles separate into fast steam gas.' },
+              '5': { x1: 308, y1: 46, x2: 348, y2: 26, speedPct: 100, breakPct: 0, msg: '<strong>Arthur (Stage 5 · Sloped up):</strong> After all liquid has boiled into steam gas, extra heat makes the free gas particles fly even faster above 100 °C.' }
             }[st];
 
             const svg = `
@@ -7668,8 +7668,8 @@ window.__WAB_TEST_MODE = true;
   function ch3Dissolving(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch3_dissolving',
-      title: "Part 1 · Learn Dissolving & Desalination with Leo",
-      subtitle: 'Check the scale and still steps with Leo before testing seawater on the bench.',
+      title: "Part 1 · Learn Dissolving & Desalination with Arthur",
+      subtitle: 'Check the scale and still steps with Arthur before testing seawater on the bench.',
       defaultSub: { stir: 'before', stillStep: '1' },
       steps: [
         {
@@ -7693,8 +7693,8 @@ window.__WAB_TEST_MODE = true;
               : [[164, 114], [178, 112], [192, 114], [206, 112], [170, 104], [186, 104], [200, 104]].map(([x, y]) => `<rect x="${x}" y="${y}" width="8" height="8" fill="#fff" stroke="#475569" stroke-width="1.5"/>`).join('');
             return {
               textHTML: after
-                ? `<strong>Leo:</strong> “The solid crystals broke into single <strong>solute</strong> particles hidden between water <strong>solvent</strong> particles! You cannot see them—but the scale still reads <strong>112 g</strong> because every salt particle kept its mass.”`
-                : `<strong>Leo:</strong> “We placed 100 g of fresh water and 12 g of salt grains on the scale. Together they weigh <strong>112 g</strong>. Tap <em>After Stirring</em> to see what happens when it dissolves!”`,
+                ? `<strong>Arthur:</strong> “The solid crystals broke into single <strong>solute</strong> particles hidden between water <strong>solvent</strong> particles! You cannot see them—but the scale still reads <strong>112 g</strong> because every salt particle kept its mass.”`
+                : `<strong>Arthur:</strong> “We placed 100 g of fresh water and 12 g of salt grains on the scale. Together they weigh <strong>112 g</strong>. Tap <em>After Stirring</em> to see what happens when it dissolves!”`,
               chips: ['100 g water + 12 g salt = 112 g', 'Salt = Solute · Water = Solvent'],
               svg: `<svg viewBox="0 0 380 175">
                 <rect width="380" height="175" rx="8" fill="#f8fafc"/>
@@ -7726,10 +7726,10 @@ window.__WAB_TEST_MODE = true;
           render(sub) {
             const k = sub.stillStep || '1';
             const msg = k === '1'
-              ? `<strong>Leo (Step 1 · Evaporation):</strong> “Sunlight heats seawater inside the pit. Lighter water particles escape into the air as pure gas vapour, while dissolved salt has too high a boiling point and stays behind!”`
+              ? `<strong>Arthur (Step 1 · Evaporation):</strong> “Sunlight heats seawater inside the pit. Lighter water particles escape into the air as pure gas vapour, while dissolved salt has too high a boiling point and stays behind!”`
               : k === '2'
-              ? `<strong>Leo (Step 2 · Condensation):</strong> “Warm water vapour rises, hits the cooler clear plastic cover, slows down, and <strong>condenses</strong> back into liquid droplets of pure fresh water!”`
-              : `<strong>Leo (Step 3 · Collection):</strong> “A small stone in the centre tilts the plastic sheet like a funnel, guiding every pure fresh drop cleanly into the dry catch cup—zero salt inside!”`;
+              ? `<strong>Arthur (Step 2 · Condensation):</strong> “Warm water vapour rises, hits the cooler clear plastic cover, slows down, and <strong>condenses</strong> back into liquid droplets of pure fresh water!”`
+              : `<strong>Arthur (Step 3 · Collection):</strong> “A small stone in the centre tilts the plastic sheet like a funnel, guiding every pure fresh drop cleanly into the dry catch cup—zero salt inside!”`;
             return {
               textHTML: msg,
               chips: ['Evaporates: Water only', 'Condenses on cool cover', 'Salt crystals stay in pit'],
@@ -7758,8 +7758,8 @@ window.__WAB_TEST_MODE = true;
   function ch4Clues(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch4_clues',
-      title: "Part 1 · Leo's Clues for Spotting Chemical Reactions",
-      subtitle: 'Tap each island reaction clue with Leo before running your Campfire & Rust Bench.',
+      title: "Part 1 · Arthur's Clues for Spotting Chemical Reactions",
+      subtitle: 'Tap each island reaction clue with Arthur before running your Campfire & Rust Bench.',
       defaultSub: { clue: 'egg', rule: 'reactants' },
       steps: [
         {
@@ -7781,7 +7781,7 @@ window.__WAB_TEST_MODE = true;
             const c = sub.clue || 'egg';
             if (c === 'egg') {
               return {
-                textHTML: `<strong>Leo:</strong> “A raw clear egg turns into a <strong>firm white solid</strong> at 65–85 °C—and cooling never turns it raw again! Heat permanently linked its protein molecules into a new solid mesh.”`,
+                textHTML: `<strong>Arthur:</strong> “A raw clear egg turns into a <strong>firm white solid</strong> at 65–85 °C—and cooling never turns it raw again! Heat permanently linked its protein molecules into a new solid mesh.”`,
                 chips: ['Clue: Permanent colour/texture change', 'Irreversible chemical change'],
                 svg: `<svg viewBox="0 0 380 165">
                   <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -7798,7 +7798,7 @@ window.__WAB_TEST_MODE = true;
             }
             if (c === 'fire') {
               return {
-                textHTML: `<strong>Leo:</strong> “Combustion (burning) makes wood <strong>reactants</strong> combine with <strong>oxygen (O₂)</strong> to release heat, bright light, rising smoke gas, and grey ash <strong>products</strong>.”`,
+                textHTML: `<strong>Arthur:</strong> “Combustion (burning) makes wood <strong>reactants</strong> combine with <strong>oxygen (O₂)</strong> to release heat, bright light, rising smoke gas, and grey ash <strong>products</strong>.”`,
                 chips: ['Clue: Heat + light + smoke gas', 'Reactants: Wood + Oxygen'],
                 svg: `<svg viewBox="0 0 380 165">
                   <rect width="380" height="165" rx="8" fill="#1e293b"/>
@@ -7810,7 +7810,7 @@ window.__WAB_TEST_MODE = true;
               };
             }
             return {
-              textHTML: `<strong>Leo:</strong> “That orange crust on our ferry knife is NOT sea mud! Iron metal slowly reacted with <strong>oxygen and salty moisture</strong> to form brittle orange <strong>rust (iron oxide)</strong>. Keep iron clean & dry to block rust!”`,
+              textHTML: `<strong>Arthur:</strong> “That orange crust on our ferry knife is NOT sea mud! Iron metal slowly reacted with <strong>oxygen and salty moisture</strong> to form brittle orange <strong>rust (iron oxide)</strong>. Keep iron clean & dry to block rust!”`,
               chips: ['Rust = New substance (iron oxide)', 'Needs: Iron + Oxygen + Water'],
               svg: `<svg viewBox="0 0 380 165">
                 <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -7829,7 +7829,7 @@ window.__WAB_TEST_MODE = true;
           heading: 'Starting materials vs. brand-new substances',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “Every chemical reaction starts with <strong>reactants</strong> (like raw iron + oxygen + water) and rearranges their particles into new <strong>products</strong> (like flaky rust) with completely different properties.”`,
+              textHTML: `<strong>Arthur:</strong> “Every chemical reaction starts with <strong>reactants</strong> (like raw iron + oxygen + water) and rearranges their particles into new <strong>products</strong> (like flaky rust) with completely different properties.”`,
               chips: ['Reactants = what you start with', 'Products = brand-new things made'],
               svg: `<svg viewBox="0 0 380 165">
                 <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -7853,7 +7853,7 @@ window.__WAB_TEST_MODE = true;
   function ch5FizzVars(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch5_fizz_vars',
-      title: "Part 1 · Leo's Guide to Gas Reactions & Fair-Test Variables",
+      title: "Part 1 · Arthur's Guide to Gas Reactions & Fair-Test Variables",
       subtitle: 'Learn the difference between boiling and fizzing—plus how IV, DV, and Control Variables work.',
       defaultSub: { mode: 'fizz', vtype: 'iv' },
       steps: [
@@ -7875,8 +7875,8 @@ window.__WAB_TEST_MODE = true;
             const fizz = (sub.mode || 'fizz') === 'fizz';
             return {
               textHTML: fizz
-                ? `<strong>Leo:</strong> “Wait—this bowl is cool at <strong>24 °C</strong>, nowhere near 100 °C! Those bubbles are NOT steam from boiling; sour lime acid reacts chemically with baking soda to create a brand-new gas: <strong>carbon dioxide (CO₂)</strong>!”`
-                : `<strong>Leo:</strong> “Plain water only bubbles throughout when heated all the way to its <strong>100 °C boiling point</strong> (that is a reversible physical change into water vapour gas).”`,
+                ? `<strong>Arthur:</strong> “Wait—this bowl is cool at <strong>24 °C</strong>, nowhere near 100 °C! Those bubbles are NOT steam from boiling; sour lime acid reacts chemically with baking soda to create a brand-new gas: <strong>carbon dioxide (CO₂)</strong>!”`
+                : `<strong>Arthur:</strong> “Plain water only bubbles throughout when heated all the way to its <strong>100 °C boiling point</strong> (that is a reversible physical change into water vapour gas).”`,
               chips: fizz ? ['Happens at 24 °C', 'New CO₂ gas product', 'Chemical Reaction'] : ['Requires 100 °C heat', 'Steam (still H₂O)', 'Physical Change'],
               svg: `<svg viewBox="0 0 380 165">
                 <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -7907,9 +7907,9 @@ window.__WAB_TEST_MODE = true;
           render(sub) {
             const vt = sub.vtype || 'iv';
             const copy = {
-              iv: `<strong>Leo (IV — Independent Variable):</strong> “This is the <strong>ONE factor I deliberately change</strong> across batches: the number of spoons of baking soda (0, 1, 2, or 3 spoons).”`,
-              dv: `<strong>Leo (DV — Dependent Variable):</strong> “This is what <strong>Depends on the test—the result I measure</strong>: the baked loaf height in centimetres (cm) on our zoomed ruler!”`,
-              cv: `<strong>Leo (Control Variables):</strong> “Keep everything else identical—<strong>120 g flour, 30 mL lime juice, 180 °C oven</strong>—so only baking soda can explain why a loaf rises higher!”`
+              iv: `<strong>Arthur (IV — Independent Variable):</strong> “This is the <strong>ONE factor I deliberately change</strong> across batches: the number of spoons of baking soda (0, 1, 2, or 3 spoons).”`,
+              dv: `<strong>Arthur (DV — Dependent Variable):</strong> “This is what <strong>Depends on the test—the result I measure</strong>: the baked loaf height in centimetres (cm) on our zoomed ruler!”`,
+              cv: `<strong>Arthur (Control Variables):</strong> “Keep everything else identical—<strong>120 g flour, 30 mL lime juice, 180 °C oven</strong>—so only baking soda can explain why a loaf rises higher!”`
             }[vt];
             return {
               textHTML: copy,
@@ -7942,7 +7942,7 @@ window.__WAB_TEST_MODE = true;
   function ch6FairRate(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch6_fair_rate',
-      title: "Part 1 · Leo's Fair-Testing & Average Rate Notes",
+      title: "Part 1 · Arthur's Fair-Testing & Average Rate Notes",
       subtitle: 'Review the fair-test rule and worked rate calculation before investigating our upgraded solar still.',
       defaultSub: { testView: 'fair' },
       steps: [
@@ -7964,8 +7964,8 @@ window.__WAB_TEST_MODE = true;
             const fair = (sub.testView || 'fair') === 'fair';
             return {
               textHTML: fair
-                ? `<strong>Leo:</strong> “In a <strong>fair test</strong>, we change ONLY surface area (narrow vs. wide tray) and keep temperature at <strong>45 °C for both trays</strong>. Now any extra fresh water must come from wider surface area!”`
-                : `<strong>Leo:</strong> “Watch! If Tray 2 is BOTH wider AND hotter than Tray 1, nobody can prove whether extra evaporation came from width or temperature.”`,
+                ? `<strong>Arthur:</strong> “In a <strong>fair test</strong>, we change ONLY surface area (narrow vs. wide tray) and keep temperature at <strong>45 °C for both trays</strong>. Now any extra fresh water must come from wider surface area!”`
+                : `<strong>Arthur:</strong> “Watch! If Tray 2 is BOTH wider AND hotter than Tray 1, nobody can prove whether extra evaporation came from width or temperature.”`,
               chips: ['Only 1 IV changes', 'Keep temperature & volume constant'],
               svg: `<svg viewBox="0 0 380 165">
                 <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -7984,7 +7984,7 @@ window.__WAB_TEST_MODE = true;
           heading: 'How to average 3 trials and find mL per minute',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “We repeat 3 trials to catch random wind gusts! First add the 3 trials and divide by 3 for the <strong>mean</strong>. Then divide mL by 10 minutes to calculate <strong>evaporation rate</strong> (mL/min).”`,
+              textHTML: `<strong>Arthur:</strong> “We repeat 3 trials to catch random wind gusts! First add the 3 trials and divide by 3 for the <strong>mean</strong>. Then divide mL by 10 minutes to calculate <strong>evaporation rate</strong> (mL/min).”`,
               chips: ['Mean = (T1 + T2 + T3) ÷ 3', 'Rate = mL ÷ minutes'],
               svg: `<svg viewBox="0 0 380 165">
                 <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -8006,7 +8006,7 @@ window.__WAB_TEST_MODE = true;
   function ch7Recap(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch7_recap',
-      title: "Part 1 · Leo's Whole-Unit Chemistry Summary",
+      title: "Part 1 · Arthur's Whole-Unit Chemistry Summary",
       subtitle: 'Quickly review all 4 Grade 6 ideas before prepping the 4 signal stations.',
       steps: [
         {
@@ -8014,7 +8014,7 @@ window.__WAB_TEST_MODE = true;
           heading: 'Solids, Liquids & Gases (Shape + Volume)',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “<strong>Solids</strong> keep fixed shape and volume; <strong>liquids</strong> keep fixed volume while flowing to match the bottom of their container; <strong>gases</strong> expand to fill any space.”`,
+              textHTML: `<strong>Arthur:</strong> “<strong>Solids</strong> keep fixed shape and volume; <strong>liquids</strong> keep fixed volume while flowing to match the bottom of their container; <strong>gases</strong> expand to fill any space.”`,
               chips: ['Fixed shape & vol: Solid', 'Fixed vol only: Liquid', 'Fills space: Gas'],
               svg: `<svg viewBox="0 0 380 140">
                 <rect width="380" height="140" rx="8" fill="#f8fafc"/>
@@ -8030,7 +8030,7 @@ window.__WAB_TEST_MODE = true;
           heading: 'Same tiny particles moving at different speeds',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “Remember our Golden Rule: heating speeds particles up and pushes them further apart, while cooling slows them down. Individual particles NEVER melt or grow!”`,
+              textHTML: `<strong>Arthur:</strong> “Remember our Golden Rule: heating speeds particles up and pushes them further apart, while cooling slows them down. Individual particles NEVER melt or grow!”`,
               chips: ['Heat → faster movement', '0 °C melt · 100 °C boil plateau'],
               svg: `<svg viewBox="0 0 380 140">
                 <rect width="380" height="140" rx="8" fill="#0f2330"/>
@@ -8045,7 +8045,7 @@ window.__WAB_TEST_MODE = true;
           heading: 'Same substance · Recoverable (Reversible)',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “Melting wax, dissolving salt, evaporating seawater, and condensing fresh water drops are ALL <strong>physical changes</strong>—nothing new is formed and mass stays conserved!”`,
+              textHTML: `<strong>Arthur:</strong> “Melting wax, dissolving salt, evaporating seawater, and condensing fresh water drops are ALL <strong>physical changes</strong>—nothing new is formed and mass stays conserved!”`,
               chips: ['No new substance', 'Salt stays dissolved (112 g)', 'Reversible'],
               svg: `<svg viewBox="0 0 380 140">
                 <rect width="380" height="140" rx="8" fill="#f0f9ff"/>
@@ -8060,7 +8060,7 @@ window.__WAB_TEST_MODE = true;
           heading: 'Particles rearrange into permanent new products',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “Burning wood into ash + smoke, cooking raw egg white solid, rusting iron knives, and lime + baking soda creating CO₂ are <strong>irreversible chemical reactions</strong>!”`,
+              textHTML: `<strong>Arthur:</strong> “Burning wood into ash + smoke, cooking raw egg white solid, rusting iron knives, and lime + baking soda creating CO₂ are <strong>irreversible chemical reactions</strong>!”`,
               chips: ['New products formed', 'Clues: heat/light/gas/colour', 'Irreversible'],
               svg: `<svg viewBox="0 0 380 140">
                 <rect width="380" height="140" rx="8" fill="#fef2f2"/>
@@ -8109,7 +8109,7 @@ window.__WAB_TEST_MODE = true;
       const sOk = st.solid === 'tight_vibrate';
       const lOk = st.liquid === 'close_slide';
       const gOk = st.gas === 'far_fast';
-      return `<div class="bp-cap">📐 Reference Diagram: Leo's 3-Panel Camp Particle Field Guide</div>
+      return `<div class="bp-cap">📐 Reference Diagram: Arthur's 3-Panel Camp Particle Field Guide</div>
       <svg viewBox="0 0 460 190" role="img" aria-label="Particle guide reference blueprint">
         <rect width="460" height="190" rx="8" fill="#162936"/>
         <rect x="18" y="18" width="132" height="154" rx="8" fill="#1e3a4c" stroke="${sOk ? '#22c55e' : '#d4a64a'}" stroke-width="2.5"/>
@@ -8325,7 +8325,7 @@ window.__WAB_TEST_MODE = true;
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Welcome to Camp! Before experimenting, <strong>Leo (your class science whiz)</strong> will walk you through how solids, liquids, gases, and physical vs. chemical changes work. Explore his notebook first, then apply what you learned below!”
+            <strong>Tara & Arthur:</strong> “Welcome to Camp! Before experimenting, <strong>Arthur (your class science whiz)</strong> will walk you through how solids, liquids, gases, and physical vs. chemical changes work. Explore his notebook first, then apply what you learned below!”
           </div>
           <div id="c1LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(1, ['solid', 'liquid', 'gas', 'physical change', 'chemical change', 'reversible', 'irreversible'])}
@@ -8678,7 +8678,7 @@ window.__WAB_TEST_MODE = true;
         sure: true,
         dir: 'model-to-scenario',
         obj: ['Aii'],
-        prompt: 'Maya leaves a chocolate bar on a sunny rock and it turns into a shiny puddle. Which statement describes this change accurately?',
+        prompt: 'Tara leaves a chocolate bar on a sunny rock and it turns into a shiny puddle. Which statement describes this change accurately?',
         options: [
           'It is a physical change because the chocolate only changed state from solid to liquid.',
           'It is a chemical change because the chocolate formed a brand-new liquid substance.',
@@ -8708,13 +8708,13 @@ window.__WAB_TEST_MODE = true;
         type: 'reason',
         dir: 'model-to-scenario',
         obj: ['Aiii'],
-        prompt: '<strong>Who is right?</strong> Maya, Zoe, and Sam are arguing about heat and changes on the beach.',
+        prompt: '<strong>Who is right?</strong> Tara, Arthur, and Paola are arguing about heat and changes on the beach.',
         voices: [
-          { name: 'Maya', say: 'Every change caused by heat is permanent and cannot be undone.' },
-          { name: 'Zoe', say: 'Melting wax with heat can be undone by cooling, while burning wood cannot.' },
-          { name: 'Sam', say: 'Both melting wax and burning wood can be reversed if you cool them down.' }
+          { name: 'Tara', say: 'Every change caused by heat is permanent and cannot be undone.' },
+          { name: 'Arthur', say: 'Melting wax with heat can be undone by cooling, while burning wood cannot.' },
+          { name: 'Paola', say: 'Both melting wax and burning wood can be reversed if you cool them down.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Arthur is right', 'Paola is right'],
         answerIdx: 1,
         reasons: [
           'All solids shrink away into invisible gas every time sunlight touches them',
@@ -8723,7 +8723,7 @@ window.__WAB_TEST_MODE = true;
           'Cooling any hot material always turns it back into what it started as'
         ],
         reasonIdx: 1,
-        model: 'Zoe is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).',
+        model: 'Arthur is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).',
         feedback: 'Heat can cause both reversible physical changes (melting) and irreversible chemical changes (burning).'
       },
       {
@@ -8827,7 +8827,7 @@ window.__WAB_TEST_MODE = true;
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Leo pulled a brass magnifier from our field-trip crate so we can zoom right down onto <strong>particles</strong>! Explore Leo's particle rules first, then test water and sugar across temperatures.”
+            <strong>Tara & Arthur:</strong> “Arthur pulled a brass magnifier from our field-trip crate so we can zoom right down onto <strong>particles</strong>! Explore Arthur's particle rules first, then test water and sugar across temperatures.”
           </div>
           <div id="c2LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(2, ['particle', 'vibrate', 'melting point', 'boiling point', 'plateau'])}
@@ -9042,13 +9042,13 @@ window.__WAB_TEST_MODE = true;
         <div class="wood-panel">
           <div class="wood-head"><span>📈 Skill Activity: Reading a Heating Curve</span></div>
           <div class="wood-body">
-            <p>Maya heated a cup of crushed ice over steady embers and measured the temperature every 2 minutes. Use what Leo showed you above to read the flat plateaus at the <strong>melting point</strong> (0 °C) and <strong>boiling point</strong> (100 °C)!</p>
+            <p>Tara heated a cup of crushed ice over steady embers and measured the temperature every 2 minutes. Use what Arthur showed you above to read the flat plateaus at the <strong>melting point</strong> (0 °C) and <strong>boiling point</strong> (100 °C)!</p>
             <div class="bench-grid">
               <div>
                 <div class="sh-data-table-wrap">
                   <table class="sh-data-table">
                     <caption>Heating pure water from ice to steam (melting point 0 °C, boiling point 100 °C)</caption>
-                    <thead><tr><th>Time (min)</th><th>Temp (°C)</th><th>What Maya saw</th></tr></thead>
+                    <thead><tr><th>Time (min)</th><th>Temp (°C)</th><th>What Tara saw</th></tr></thead>
                     <tbody>
                       <tr><td>0</td><td>-10</td><td>Solid ice</td></tr>
                       <tr><td>2</td><td>0</td><td>Ice starting to melt</td></tr>
@@ -9124,7 +9124,7 @@ window.__WAB_TEST_MODE = true;
             </div>
             <div class="wood-body">
               <div class="bp-box" id="c2BuildBlueprint">${STR.blueprints ? STR.blueprints.render('ch2_guide', st) : ''}</div>
-              <p>Complete all three panels of Leo's Camp Particle Field Guide so your whole class can unlock the portable Particle Viewer in the top bar!</p>
+              <p>Complete all three panels of Arthur's Camp Particle Field Guide so your whole class can unlock the portable Particle Viewer in the top bar!</p>
               <div style="display:grid;gap:10px;margin:12px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Solid Matter Panel (Ice at −10 °C):</strong>
                   <select id="c2bSolid" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
@@ -9199,7 +9199,7 @@ window.__WAB_TEST_MODE = true;
         type: 'graph-pick',
         dir: 'text-to-data',
         obj: ['Ci', 'Aiii'],
-        prompt: '<strong>Words → Graph:</strong> Maya warms solid ice from −10 °C. It stays flat while melting at 0 °C, warms smoothly as liquid water, stays flat while boiling at 100 °C, then rises as steam. Which heating curve matches?',
+        prompt: '<strong>Words → Graph:</strong> Tara warms solid ice from −10 °C. It stays flat while melting at 0 °C, warms smoothly as liquid water, stays flat while boiling at 100 °C, then rises as steam. Which heating curve matches?',
         axes: { xLabel: 'Time (min)', yLabel: 'Temp (°C)', xTicks: ['0', '5', '10'], yTicks: ['-10', '0', '100'] },
         graphs: [
           { kind: 'line', points: [[0, 0.05], [0.18, 0.18], [0.38, 0.18], [0.58, 0.78], [0.82, 0.78], [1.0, 0.96]], alt: 'Heating curve with two flat plateaus at 0 °C and 100 °C' },
@@ -9219,11 +9219,11 @@ window.__WAB_TEST_MODE = true;
         obj: ['Aii'],
         prompt: '<strong>Who is right?</strong> Three students look through the Particle Viewer while ice melts into liquid water.',
         voices: [
-          { name: 'Maya', say: 'Each water particle stays the same size, but moves faster and slides freely.' },
-          { name: 'Zoe', say: 'Each ice particle melts into a softer, bigger liquid particle.' },
-          { name: 'Sam', say: 'Heat turns water particles into empty air gaps with fewer particles left.' }
+          { name: 'Tara', say: 'Each water particle stays the same size, but moves faster and slides freely.' },
+          { name: 'Paola', say: 'Each ice particle melts into a softer, bigger liquid particle.' },
+          { name: 'Arthur', say: 'Heat turns water particles into empty air gaps with fewer particles left.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Paola is right', 'Arthur is right'],
         answerIdx: 0,
         reasons: [
           'Individual particles do not melt or grow; only their speed and spacing change',
@@ -9232,7 +9232,7 @@ window.__WAB_TEST_MODE = true;
           'Solid water particles themselves soften and swell larger when temperature rises above 0 °C'
         ],
         reasonIdx: 0,
-        model: 'Maya is right because individual particles do not melt or grow; added heat only increases their speed and spacing.',
+        model: 'Tara is right because individual particles do not melt or grow; added heat only increases their speed and spacing.',
         feedback: 'Particles themselves stay identical in solid, liquid, and gas states — only how fast they move and how tightly they are packed changes.'
       },
       {
@@ -9374,7 +9374,7 @@ window.__WAB_TEST_MODE = true;
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “We cannot drink salty seawater! First let's check <strong>Leo's notebook</strong> on where dissolved salt goes and how a solar still works—then test seawater and wax on the camp bench.”
+            <strong>Tara & Arthur:</strong> “We cannot drink salty seawater! First let's check <strong>Arthur's notebook</strong> on where dissolved salt goes and how a solar still works—then test seawater and wax on the camp bench.”
           </div>
           <div id="c3LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(3, ['dissolve', 'solute', 'solvent', 'evaporate', 'condense'])}
@@ -9389,7 +9389,7 @@ window.__WAB_TEST_MODE = true;
               <strong>Step 1 · Predict before stirring</strong>
               <span class="sh-pill ${st.predictLocked ? 'done' : 'todo'}">${st.predictLocked ? '✓ Locked in' : 'To do'}</span>
             </div>
-            <p>Maya places 100 g of fresh water and 12 g of solid salt on a digital scale, then stirs until the salt dissolves completely. What will the scale read?</p>
+            <p>Tara places 100 g of fresh water and 12 g of solid salt on a digital scale, then stirs until the salt dissolves completely. What will the scale read?</p>
             <div class="q-opts">
               ${[
                 '200 g — stirring doubles the liquid mass inside the beaker.',
@@ -9561,10 +9561,10 @@ window.__WAB_TEST_MODE = true;
           STR.scenes.renderDiscoveryBeat(host.querySelector('#c3DiscHost'), {
             id: 'ch3_manual',
             store,
-            speaker: 'Classmate Maya',
+            speaker: 'Classmate Tara',
             sprite: 'solar_still',
             title: '📦 Waterproof Ferry Supply Case · Washed Ashore',
-            message: '“Look what Leo found wedged between the rocks from our SS Science Explorer supply locker! Pop open this waterproof survival crate before we run out of drinking water.”',
+            message: '“Look what Arthur found wedged between the rocks from our SS Science Explorer supply locker! Pop open this waterproof survival crate before we run out of drinking water.”',
             detail: 'Click below to unlatch the waterproof ferry crate and pull out Page 14 of the Survival Manual on desalination and solar stills.',
             btnId: 'c3OpenCrateBtn',
             buttonLabel: '📦 Unlatch waterproof crate & read manual',
@@ -9753,13 +9753,13 @@ window.__WAB_TEST_MODE = true;
         sure: true,
         dir: 'model-to-scenario',
         obj: ['Aii'],
-        prompt: '<strong>Who is right?</strong> Leo dissolves 15 g of salt into 150 g of water until the solution looks completely clear.',
+        prompt: '<strong>Who is right?</strong> Your class dissolves 15 g of salt into 150 g of water until the solution looks completely clear.',
         voices: [
-          { name: 'Maya', say: 'The cup still weighs 165 g because the salt particles spread out between water particles.' },
-          { name: 'Zoe', say: 'The cup weighs 150 g because the salt vanished when it became invisible.' },
-          { name: 'Sam', say: 'The cup weighs 135 g because dissolving destroys solid particles.' }
+          { name: 'Tara', say: 'The cup still weighs 165 g because the salt particles spread out between water particles.' },
+          { name: 'Paola', say: 'The cup weighs 150 g because the salt vanished when it became invisible.' },
+          { name: 'Arthur', say: 'The cup weighs 135 g because dissolving destroys solid particles.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Paola is right', 'Arthur is right'],
         answerIdx: 0,
         reasons: [
           'Dissolving spreads solute particles evenly without destroying their mass',
@@ -9768,7 +9768,7 @@ window.__WAB_TEST_MODE = true;
           'Once dissolved crystals become invisible to our eyes, they no longer push down on a scale'
         ],
         reasonIdx: 0,
-        model: 'Maya is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.',
+        model: 'Tara is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.',
         feedback: 'Even when salt dissolves invisibly, its particles are still there and keep all 15 g of mass.'
       },
       {
@@ -9945,7 +9945,7 @@ window.__WAB_TEST_MODE = true;
         const sp = WAB.particles.SUBSTANCES[sub];
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Our class needs hot food and rust-free tools! First check <strong>Leo's notebook</strong> on the clues that prove a chemical reaction happened, then test eggs, driftwood, and our iron knife.”
+            <strong>Tara & Arthur:</strong> “Our class needs hot food and rust-free tools! First check <strong>Arthur's notebook</strong> on the clues that prove a chemical reaction happened, then test eggs, driftwood, and our iron knife.”
           </div>
           <div id="c4LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(4, ['chemical change', 'reactant', 'product', 'combustion', 'rust'])}
@@ -9960,7 +9960,7 @@ window.__WAB_TEST_MODE = true;
               <strong>Step 1 · Predict before testing</strong>
               <span class="sh-pill ${st.predictLocked ? 'done' : 'todo'}">${st.predictLocked ? '✓ Locked in' : 'To do'}</span>
             </div>
-            <p>Maya heats a raw egg to 85 °C until it turns firm and white, then lets it cool back to 22 °C. What will happen?</p>
+            <p>Tara heats a raw egg to 85 °C until it turns firm and white, then lets it cool back to 22 °C. What will happen?</p>
             <div class="q-opts">
               ${[
                 'It will turn into salty ocean water and evaporate away at 22 °C.',
@@ -10133,7 +10133,7 @@ window.__WAB_TEST_MODE = true;
         <div class="wood-panel">
           <div class="wood-head"><span>📊 Part 1 · Make a Campfire Heating & Cooling Graph</span><span id="c4GrPill" class="sh-pill todo">To do</span></div>
           <div class="wood-body">
-            <p>Maya timed a driftwood campfire as it burned hotter up to 6 minutes, then cooled down as the embers turned to ash. Plot all 6 points from the table below!</p>
+            <p>Tara timed a driftwood campfire as it burned hotter up to 6 minutes, then cooled down as the embers turned to ash. Plot all 6 points from the table below!</p>
             <div class="sh-data-table-wrap">
               <table class="sh-data-table">
                 <caption>Campfire Rock Temperature Over Time</caption>
@@ -10273,7 +10273,7 @@ window.__WAB_TEST_MODE = true;
         type: 'graph-pick',
         dir: 'text-to-data',
         obj: ['Ci', 'Aiii'],
-        prompt: '<strong>Words → Graph:</strong> Maya burns dry driftwood for 6 minutes until the temperature peaks at 185 °C, then lets the embers cool steadily to 45 °C. Which graph matches?',
+        prompt: '<strong>Words → Graph:</strong> Tara burns dry driftwood for 6 minutes until the temperature peaks at 185 °C, then lets the embers cool steadily to 45 °C. Which graph matches?',
         axes: { xLabel: 'Time (min)', yLabel: 'Temp (°C)', xTicks: ['0', '6', '10'], yTicks: ['20', '100', '185'] },
         graphs: [
           { kind: 'line', points: [[0, 0.08], [0.25, 0.42], [0.6, 0.96], [0.8, 0.58], [1.0, 0.22]], alt: 'Rises to 185 °C peak at 6 min then cools down' },
@@ -10307,13 +10307,13 @@ window.__WAB_TEST_MODE = true;
         sure: true,
         dir: 'claim-to-evidence',
         obj: ['Aii', 'Aiii'],
-        prompt: '<strong>Who is right?</strong> Maya notices flaky orange crust covering an iron knife left near salty waves.',
+        prompt: '<strong>Who is right?</strong> Tara notices flaky orange crust covering an iron knife left near salty waves.',
         voices: [
-          { name: 'Maya', say: 'That orange crust is just ocean mud sitting on the metal.' },
-          { name: 'Zoe', say: 'The iron reacted with oxygen and saltwater to form a brand-new substance called rust.' },
-          { name: 'Sam', say: 'Hot sunshine melted the silver iron into orange liquid.' }
+          { name: 'Tara', say: 'That orange crust is just ocean mud sitting on the metal.' },
+          { name: 'Paola', say: 'The iron reacted with oxygen and saltwater to form a brand-new substance called rust.' },
+          { name: 'Arthur', say: 'Hot sunshine melted the silver iron into orange liquid.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Paola is right', 'Arthur is right'],
         answerIdx: 1,
         reasons: [
           'Sunshine on a beach is hot enough to melt solid iron tools',
@@ -10322,7 +10322,7 @@ window.__WAB_TEST_MODE = true;
           'Salty sea air simply stains the outer layer of the silver iron darker without forming a new substance'
         ],
         reasonIdx: 1,
-        model: 'Zoe is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.',
+        model: 'Paola is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.',
         feedback: 'Rust is iron oxide — a permanent new substance formed by a slow chemical reaction between iron, oxygen, and water.'
       },
       {
@@ -10330,7 +10330,7 @@ window.__WAB_TEST_MODE = true;
         type: 'fix',
         dir: 'evidence-to-claim',
         obj: ['Cii'],
-        prompt: '<strong>Spot the mistake:</strong> Sam wrote this conclusion about burning driftwood. Tap the wrong line and fix it.',
+        prompt: '<strong>Spot the mistake:</strong> Paola wrote this conclusion about burning driftwood. Tap the wrong line and fix it.',
         lines: [
           'Wood reacts with oxygen when heated to 200 °C and releases heat and light.',
           'The grey ash left in the fire pit is a reversible change that turns back to wood when cooled.',
@@ -10346,7 +10346,7 @@ window.__WAB_TEST_MODE = true;
         type: 'gap',
         dir: 'data-to-text',
         obj: ['Ai'],
-        prompt: 'Use Maya\'s knife storage table below to complete the summary sentence:',
+        prompt: 'Use Tara\'s knife storage table below to complete the summary sentence:',
         dataTable: {
           title: 'Iron Knife Test After 5 Days',
           cols: ['Knife Spot', 'Saltwater Spray', 'Knife Surface'],
@@ -10365,11 +10365,11 @@ window.__WAB_TEST_MODE = true;
         type: 'explain',
         dir: 'claim-to-evidence',
         obj: ['Ai', 'Aiii'],
-        prompt: 'What evidence from your campfire and knife tests proves that cooking an egg and rusting a knife are chemical changes, and how can Maya keep her tools rust-free?',
+        prompt: 'What evidence from your campfire and knife tests proves that cooking an egg and rusting a knife are chemical changes, and how can Tara keep her tools rust-free?',
         words: ['chemical change', 'new substance', 'irreversible', 'evidence', 'rust'],
-        starters: ['The evidence showing these are chemical changes is…', 'Maya can prevent rust by…'],
+        starters: ['The evidence showing these are chemical changes is…', 'Tara can prevent rust by…'],
         minWords: 14,
-        model: 'Cooking an egg permanently changes clear runny liquid into a firm white solid, and rusting turns shiny grey iron into flaky orange rust. Neither can be reversed back to the original material because new substances formed. Maya can keep her tools rust-free by wiping them dry and storing them inside the shelter away from saltwater.',
+        model: 'Cooking an egg permanently changes clear runny liquid into a firm white solid, and rusting turns shiny grey iron into flaky orange rust. Neither can be reversed back to the original material because new substances formed. Tara can keep her tools rust-free by wiping them dry and storing them inside the shelter away from saltwater.',
         checklist: [
           'Gives observable evidence (permanent white solid egg, flaky orange rust)',
           'States new substances formed and changes are irreversible',
@@ -10491,7 +10491,7 @@ window.__WAB_TEST_MODE = true;
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Sam found baking soda from the ferry pantry! Before baking, let <strong>Leo</strong> explain why lime juice fizzes at room temperature and how fair-test variables work—then measure all 4 dough batches!”
+            <strong>Tara & Arthur:</strong> “Paola found baking soda from the ferry pantry! Before baking, let <strong>Arthur</strong> explain why lime juice fizzes at room temperature and how fair-test variables work—then measure all 4 dough batches!”
           </div>
           <div id="c5LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(5, ['chemical reaction', 'carbon dioxide', 'independent variable', 'dependent variable', 'control variable'])}
@@ -10629,7 +10629,7 @@ window.__WAB_TEST_MODE = true;
         host.querySelector('#c5KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
         host.querySelector('#c5KeyBtn')?.addEventListener('click', () => {
           if (!WAB.questions.matchSynonym(st.keyGap, ['carbon dioxide', 'co2'])) {
-            toast('Not quite — check Leo\'s guide or Key Words for the name of the gas released!', 'bad'); return;
+            toast('Not quite — check Arthur\'s guide or Key Words for the name of the gas released!', 'bad'); return;
           }
           st.keyLocked = true; save(); draw();
         });
@@ -10660,7 +10660,7 @@ window.__WAB_TEST_MODE = true;
       STR.widgets.renderVariableTagger('#c5VarsHost', {
         id: 'ch5_bread_vars',
         title: 'Tag the Island Bread Variables',
-        prompt: 'Tag each factor in Maya\'s baking soda experiment as Independent Variable (IV), Dependent Variable (DV), or Control Variable (CV):',
+        prompt: 'Tag each factor in Tara\'s baking soda experiment as Independent Variable (IV), Dependent Variable (DV), or Control Variable (CV):',
         items: [
           { label: 'Amount of baking soda (0, 1, 2, or 3 spoons)', role: 0 },
           { label: 'Height of the baked bread loaf (cm)', role: 1 },
@@ -10764,7 +10764,7 @@ window.__WAB_TEST_MODE = true;
         type: 'pick',
         dir: 'evidence-to-claim',
         obj: ['Aii'],
-        prompt: 'Choose the best scientific terms to explain what happened inside Maya\'s bread bowl:',
+        prompt: 'Choose the best scientific terms to explain what happened inside Tara\'s bread bowl:',
         text: 'Fizzing bubbles at room temperature prove a {0} happened between baking soda and lime acid. The gas inside the bubbles is {1}, and baking the risen bread creates an {2} change.',
         picks: [
           [['physical change', 'chemical reaction', 'melting change'], 1],
@@ -10780,13 +10780,13 @@ window.__WAB_TEST_MODE = true;
         sure: true,
         dir: 'claim-to-evidence',
         obj: ['Aii', 'Aiii'],
-        prompt: '<strong>Who is right?</strong> At 24 °C (cool room temperature), Maya pours lime juice onto baking soda and lots of bubbles rush upward.',
+        prompt: '<strong>Who is right?</strong> At 24 °C (cool room temperature), Tara pours lime juice onto baking soda and lots of bubbles rush upward.',
         voices: [
-          { name: 'Maya', say: 'Any time you see bubbles in a cup, the liquid must be boiling at 100 °C.' },
-          { name: 'Zoe', say: 'Those bubbles are carbon dioxide gas formed by a chemical reaction, not boiling.' },
-          { name: 'Sam', say: 'Solid baking soda simply melted into clear liquid droplets.' }
+          { name: 'Tara', say: 'Any time you see bubbles in a cup, the liquid must be boiling at 100 °C.' },
+          { name: 'Paola', say: 'Those bubbles are carbon dioxide gas formed by a chemical reaction, not boiling.' },
+          { name: 'Arthur', say: 'Solid baking soda simply melted into clear liquid droplets.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Paola is right', 'Arthur is right'],
         answerIdx: 1,
         reasons: [
           'Cold lime juice always freezes solid powder into sweet white sugar crystals',
@@ -10795,7 +10795,7 @@ window.__WAB_TEST_MODE = true;
           'Adding wet lime juice simply pushes trapped air pockets out from inside dry baking soda'
         ],
         reasonIdx: 1,
-        model: 'Zoe is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.',
+        model: 'Paola is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.',
         feedback: 'Boiling requires reaching a liquid\'s boiling point (100 °C for water), whereas acid + baking soda produces CO₂ gas chemically at cool temperatures.'
       },
       {
@@ -10996,7 +10996,7 @@ window.__WAB_TEST_MODE = true;
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Our class needs much more fresh water every day! Explore <strong>Leo's fair-test and rate notes</strong> first, then compare Test A and Test B below.”
+            <strong>Tara & Arthur:</strong> “Our class needs much more fresh water every day! Explore <strong>Arthur's fair-test and rate notes</strong> first, then compare Test A and Test B below.”
           </div>
           <div id="c6LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(6, ['fair test', 'surface area', 'evaporation rate', 'mean', 'limitation'])}
@@ -11032,7 +11032,7 @@ window.__WAB_TEST_MODE = true;
               <strong>Step 2 · Quick Check on Unfair Tests</strong>
               <span class="sh-pill ${st.brokenLocked ? 'done' : 'todo'}">${st.brokenLocked ? '✓ Done' : 'To do'}</span>
             </div>
-            <p>Why couldn't Maya draw a valid conclusion from Test A?</p>
+            <p>Why couldn't Tara draw a valid conclusion from Test A?</p>
             <div class="q-opts">
               ${WAB.core.shuffled([
                 'Because valid solar stills can only evaporate rainwater at freezing temperatures below 0 °C.',
@@ -11388,13 +11388,13 @@ window.__WAB_TEST_MODE = true;
         sure: true,
         dir: 'question-to-method',
         obj: ['Bi', 'Aiii'],
-        prompt: '<strong>Who is right?</strong> Zoe tests a wide tray in hot sunshine against a narrow tray in cool shade to save time.',
+        prompt: '<strong>Who is right?</strong> Paola tests a wide tray in hot sunshine against a narrow tray in cool shade to save time.',
         voices: [
-          { name: 'Maya', say: 'Zoe changed two variables at once, so her test cannot prove which factor mattered.' },
-          { name: 'Zoe', say: 'Changing both at once saves time and still gives a fair conclusion about dish width.' },
-          { name: 'Sam', say: 'Her test is fair as long as she uses two different starting volumes of seawater too.' }
+          { name: 'Tara', say: 'Paola changed two variables at once, so her test cannot prove which factor mattered.' },
+          { name: 'Paola', say: 'Changing both at once saves time and still gives a fair conclusion about dish width.' },
+          { name: 'Arthur', say: 'Her test is fair as long as she uses two different starting volumes of seawater too.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Paola is right', 'Arthur is right'],
         answerIdx: 0,
         reasons: [
           'A fair test changes only one independent variable while keeping control variables constant',
@@ -11403,7 +11403,7 @@ window.__WAB_TEST_MODE = true;
           'Testing a wide hot tray against a narrow cool tray saves time and still isolates the better tray'
         ],
         reasonIdx: 0,
-        model: 'Maya is right because a fair test changes only one independent variable at a time while holding control variables steady.',
+        model: 'Tara is right because a fair test changes only one independent variable at a time while holding control variables steady.',
         feedback: 'If both width and temperature change, you cannot tell which one caused the faster evaporation.'
       },
       {
@@ -11564,7 +11564,7 @@ window.__WAB_TEST_MODE = true;
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Sam spotted a coastguard rescue boat near the reef! Review <strong>Leo's whole-unit summary</strong> first, then check off our 4 rescue prep stations together.”
+            <strong>Tara & Arthur:</strong> “Paola spotted a coastguard rescue boat near the reef! Review <strong>Arthur's whole-unit summary</strong> first, then check off our 4 rescue prep stations together.”
           </div>
           <div id="c7LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(7, ['particle theory', 'physical change', 'chemical change', 'reversible', 'irreversible'])}
@@ -11587,7 +11587,7 @@ window.__WAB_TEST_MODE = true;
                 <div>
                   <h3 style="margin-top:0">${esc(s.name)}</h3>
                   <p>${esc(s.prompt)}</p>
-                  <p><strong>Which kind of chemistry change is Maya using here?</strong></p>
+                  <p><strong>Which kind of chemistry change is Tara using here?</strong></p>
                   <div class="q-opts">
                     ${[
                       'Physical change (state change or separation — no new substance)',
@@ -11673,7 +11673,7 @@ window.__WAB_TEST_MODE = true;
           STR.scenes.renderDiscoveryBeat(host.querySelector('#c7DiscHost'), {
             id: 'ch7_log',
             store,
-            speaker: 'Classmate Maya',
+            speaker: 'Classmate Tara',
             sprite: 'maya_celebrating',
             title: '📖 Class Field-Trip Logbook · Ready for Review',
             message: '“Before we light the cliffside rescue beacon for our Grade 6 class, open our camp logbook so we can check all our chemistry evidence together!”',
@@ -11804,7 +11804,7 @@ window.__WAB_TEST_MODE = true;
               ${allOk ? `
                 <div class="sh-banner good" style="margin-top:12px">
                   <div style="display:flex;align-items:center;gap:12px">
-                    ${STR.sprites.imgHTML('maya_celebrating', 'Maya celebrating', 3)}
+                    ${STR.sprites.imgHTML('maya_celebrating', 'Tara celebrating', 3)}
                     <div><strong>RESCUE BOAT SPOTTED!</strong><br>Your beacon shines across the dusk water! Complete the final Unit Check to save your Grade 6 worksheet.</div>
                   </div>
                   <button type="button" class="btn primary mini" id="c7ToCheck">Start Unit Check →</button>
@@ -11887,13 +11887,13 @@ window.__WAB_TEST_MODE = true;
         sure: true,
         dir: 'model-to-scenario',
         obj: ['Aii', 'Aiii'],
-        prompt: '<strong>Who is right?</strong> Maya, Leo, and Sam review particle theory before boarding the rescue boat.',
+        prompt: '<strong>Who is right?</strong> Tara, Arthur, and Paola review particle theory before boarding the rescue boat.',
         voices: [
-          { name: 'Maya', say: 'Heating water to steam melts the individual water particles so each one grows larger.' },
-          { name: 'Zoe', say: 'Every water particle stays the same size; heating makes them move faster and spread far apart.' },
-          { name: 'Sam', say: 'Heating water to 100 °C is a chemical reaction that splits water into black ash.' }
+          { name: 'Tara', say: 'Heating water to steam melts the individual water particles so each one grows larger.' },
+          { name: 'Arthur', say: 'Every water particle stays the same size; heating makes them move faster and spread far apart.' },
+          { name: 'Paola', say: 'Heating water to 100 °C is a chemical reaction that splits water into black ash.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Arthur is right', 'Paola is right'],
         answerIdx: 1,
         reasons: [
           'Heating water at camp turns clear droplets into solid black driftwood ash',
@@ -11902,7 +11902,7 @@ window.__WAB_TEST_MODE = true;
           'Individual particles themselves swell larger when heated from liquid into gas'
         ],
         reasonIdx: 1,
-        model: 'Zoe is right because physical state changes only change particle speed and spacing without altering the particles themselves.',
+        model: 'Arthur is right because physical state changes only change particle speed and spacing without altering the particles themselves.',
         feedback: 'Particles never melt, swell, or vanish during physical changes.'
       },
       {
@@ -11998,7 +11998,7 @@ window.__WAB_TEST_MODE = true;
       name: 'Seawater Jug',
       sprite: 'seawater_jug',
       minCh: 1,
-      prompt: 'How should Maya get clean drinking water from this seawater jug?',
+      prompt: 'How should Tara get clean drinking water from this seawater jug?',
       choices: [
         { label: 'Heat gently in the Solar Still (90–100 °C) so water evaporates and condenses on the cool lid.', ok: true, dW: 28, dF: 0, dE: -8, msg: 'Fresh water separated! Pure water evaporated and condensed while salt stayed behind.' },
         { label: 'Drink the salty seawater straight from the jug to save time.', ok: false, dW: -16, dF: 0, dE: -5, msg: 'Warning: high salt pulls water out of your body cells. Always separate salt first!' },
@@ -12009,7 +12009,7 @@ window.__WAB_TEST_MODE = true;
       name: 'Emergency Chocolate Bar',
       sprite: 'chocolate',
       minCh: 1,
-      prompt: 'It is 38 °C on the beach sand! What should Maya do with this chocolate?',
+      prompt: 'It is 38 °C on the beach sand! What should Tara do with this chocolate?',
       choices: [
         { label: 'Store it inside the 20 °C shaded shelter so it stays solid and snack on half.', ok: true, dW: 0, dF: 18, dE: 16, msg: 'Smart! Keeping chocolate below its 34 °C melting point keeps it solid and tasty.' },
         { label: 'Leave it on the hot sand and try to burn the melted puddle at 220 °C.', ok: false, dW: 0, dF: -5, dE: -8, msg: 'Overheating turns sugar and cocoa into bitter black char (irreversible chemical change)!' }
@@ -12039,10 +12039,10 @@ window.__WAB_TEST_MODE = true;
       name: 'Fresh Reef Fish',
       sprite: 'raw_fish',
       minCh: 4,
-      prompt: 'Unlocked by Fire Pit! How should Maya prepare this raw fish safely?',
+      prompt: 'Unlocked by Fire Pit! How should Tara prepare this raw fish safely?',
       choices: [
         { label: 'Cook over the Stone Fire Pit until proteins turn firm and white (chemical change).', ok: true, dW: -4, dF: 32, dE: 18, msg: 'Delicious cooked fish! Cooking irreversibly links protein particles safely.' },
-        { label: 'Leave it sitting raw on a sunny rock all afternoon.', ok: false, dW: -6, dF: -12, dE: -10, msg: 'Raw spoiled fish makes Maya ill! Cooking kills germs and changes proteins safely.' }
+        { label: 'Leave it sitting raw on a sunny rock all afternoon.', ok: false, dW: -6, dF: -12, dE: -10, msg: 'Raw spoiled fish makes Tara ill! Cooking kills germs and changes proteins safely.' }
       ]
     },
     egg: {
@@ -12145,7 +12145,7 @@ window.__WAB_TEST_MODE = true;
         st.energy = 50;
         st.tide = generateTideLoot(isUnlocked);
         selectedUid = st.tide[0]?.uid || null;
-        lastFeedback = '🌅 Maya fainted from low supplies and woke up the next morning (fail-forward!). Tip: purify seawater early and store food in cool shade.';
+        lastFeedback = '🌅 Tara fainted from low supplies and woke up the next morning (fail-forward!). Tip: purify seawater early and store food in cool shade.';
         journal.addNote(`Day ${st.day} Survival Tip`, lastFeedback);
         toast('Morning recovery! Supplies partially restored.', 'bad');
       }
@@ -12695,7 +12695,7 @@ window.__WAB_TEST_MODE = true;
     store,
     storeKey: 'tourDismissed',
     cards: [
-      { title: 'Welcome to Your Class Camp!', body: 'Your Grade 6 class field-trip ferry washed ashore during a storm! You are Lead Camp Chemist, working with classmate Maya (Camp Coordinator), Leo, and Sam.' },
+      { title: 'Welcome to Your Class Camp!', body: 'Your Grade 6 class field-trip ferry washed ashore during a storm! You are Lead Camp Chemist, working with classmate Tara (Camp Coordinator), Arthur, and Paola.' },
       { title: '4 Steps Every Chapter', body: 'Each chapter rotates: 1. Learn in the lab (check Key Words to Know first!), 2. Practise a science skill, 3. Build for camp, and 4. Check your ideas to save a worksheet PDF.' },
       { title: 'Journal & Glossary', body: 'Tap any dotted word for a meaning. Open 📓 Journal anytime to see your experiment runs, notes, and science vocabulary.' },
       { title: 'Need a Calculator?', body: 'Use the 🧮 Calculator in the bottom-right corner whenever you need to calculate averages or evaporation rates.' }
@@ -12867,14 +12867,14 @@ window.__WAB_TEST_MODE = true;
             </div>
             <div>
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-                ${STR.sprites.imgHTML('maya_happy', 'Classmate Maya', 3)}
-                ${STR.sprites.imgHTML('leo_teach', 'Leo — Class Science Whiz', 3)}
+                ${STR.sprites.imgHTML('maya_happy', 'Classmate Tara', 3)}
+                ${STR.sprites.imgHTML('leo_teach', 'Arthur — Class Science Whiz', 3)}
                 <div>
                   <h1 style="margin:0;font-size:1.5rem">Stranded!</h1>
                   <div style="font-size:.9rem;color:var(--muted)">${esc(u.cls || 'Grade 6')} Kitchen Chemistry Field Trip</div>
                 </div>
               </div>
-              <p>A storm beached your class ferry with classmates <strong>Maya (Camp Coordinator)</strong>, <strong>Leo (Class Science Whiz)</strong>, and <strong>Sam</strong>! Learn each chemistry rule with Leo first, then run tests on the camp bench, follow the build blueprints, and signal a rescue boat.</p>
+              <p>A storm beached your class ferry with classmates <strong>Tara (Camp Coordinator)</strong>, <strong>Arthur (Class Science Whiz)</strong>, and <strong>Paola</strong>! Learn each chemistry rule with Arthur first, then run tests on the camp bench, follow the build blueprints, and signal a rescue boat.</p>
               <div class="stamp-row" aria-label="Chapter Stamps">
                 ${chapters.map(ch => `<span class="stamp-chip ${isUnlocked(ch.num) ? 'earned' : ''}">${isUnlocked(ch.num) ? '✓' : '○'} Ch ${ch.num}</span>`).join('')}
               </div>

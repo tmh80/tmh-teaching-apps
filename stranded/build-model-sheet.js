@@ -51,7 +51,7 @@ ${css}
   <section class="wood-panel">
     <div class="wood-head"><span>1. Explorer Character & Pixel Sprite Atlas (16×16 strict integer scaling)</span></div>
     <div class="wood-body">
-      <h3>Maya Expressions</h3>
+      <h3>Tara Expressions</h3>
       <div class="ms-grid" id="msMayaGrid" style="margin-bottom:14px"></div>
       <h3>Camp Structures & Washed-Up Items</h3>
       <div class="ms-grid" id="msItemGrid"></div>

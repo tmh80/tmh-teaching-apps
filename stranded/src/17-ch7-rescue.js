@@ -81,7 +81,7 @@
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Sam spotted a coastguard rescue boat near the reef! Review <strong>Leo's whole-unit summary</strong> first, then check off our 4 rescue prep stations together.”
+            <strong>Tara & Arthur:</strong> “Paola spotted a coastguard rescue boat near the reef! Review <strong>Arthur's whole-unit summary</strong> first, then check off our 4 rescue prep stations together.”
           </div>
           <div id="c7LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(7, ['particle theory', 'physical change', 'chemical change', 'reversible', 'irreversible'])}
@@ -104,7 +104,7 @@
                 <div>
                   <h3 style="margin-top:0">${esc(s.name)}</h3>
                   <p>${esc(s.prompt)}</p>
-                  <p><strong>Which kind of chemistry change is Maya using here?</strong></p>
+                  <p><strong>Which kind of chemistry change is Tara using here?</strong></p>
                   <div class="q-opts">
                     ${[
                       'Physical change (state change or separation — no new substance)',
@@ -190,7 +190,7 @@
           STR.scenes.renderDiscoveryBeat(host.querySelector('#c7DiscHost'), {
             id: 'ch7_log',
             store,
-            speaker: 'Classmate Maya',
+            speaker: 'Classmate Tara',
             sprite: 'maya_celebrating',
             title: '📖 Class Field-Trip Logbook · Ready for Review',
             message: '“Before we light the cliffside rescue beacon for our Grade 6 class, open our camp logbook so we can check all our chemistry evidence together!”',
@@ -321,7 +321,7 @@
               ${allOk ? `
                 <div class="sh-banner good" style="margin-top:12px">
                   <div style="display:flex;align-items:center;gap:12px">
-                    ${STR.sprites.imgHTML('maya_celebrating', 'Maya celebrating', 3)}
+                    ${STR.sprites.imgHTML('maya_celebrating', 'Tara celebrating', 3)}
                     <div><strong>RESCUE BOAT SPOTTED!</strong><br>Your beacon shines across the dusk water! Complete the final Unit Check to save your Grade 6 worksheet.</div>
                   </div>
                   <button type="button" class="btn primary mini" id="c7ToCheck">Start Unit Check →</button>
@@ -404,13 +404,13 @@
         sure: true,
         dir: 'model-to-scenario',
         obj: ['Aii', 'Aiii'],
-        prompt: '<strong>Who is right?</strong> Maya, Leo, and Sam review particle theory before boarding the rescue boat.',
+        prompt: '<strong>Who is right?</strong> Tara, Arthur, and Paola review particle theory before boarding the rescue boat.',
         voices: [
-          { name: 'Maya', say: 'Heating water to steam melts the individual water particles so each one grows larger.' },
-          { name: 'Zoe', say: 'Every water particle stays the same size; heating makes them move faster and spread far apart.' },
-          { name: 'Sam', say: 'Heating water to 100 °C is a chemical reaction that splits water into black ash.' }
+          { name: 'Tara', say: 'Heating water to steam melts the individual water particles so each one grows larger.' },
+          { name: 'Arthur', say: 'Every water particle stays the same size; heating makes them move faster and spread far apart.' },
+          { name: 'Paola', say: 'Heating water to 100 °C is a chemical reaction that splits water into black ash.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Arthur is right', 'Paola is right'],
         answerIdx: 1,
         reasons: [
           'Heating water at camp turns clear droplets into solid black driftwood ash',
@@ -419,7 +419,7 @@
           'Individual particles themselves swell larger when heated from liquid into gas'
         ],
         reasonIdx: 1,
-        model: 'Zoe is right because physical state changes only change particle speed and spacing without altering the particles themselves.',
+        model: 'Arthur is right because physical state changes only change particle speed and spacing without altering the particles themselves.',
         feedback: 'Particles never melt, swell, or vanish during physical changes.'
       },
       {

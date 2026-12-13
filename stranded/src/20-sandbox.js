@@ -15,7 +15,7 @@
       name: 'Seawater Jug',
       sprite: 'seawater_jug',
       minCh: 1,
-      prompt: 'How should Maya get clean drinking water from this seawater jug?',
+      prompt: 'How should Tara get clean drinking water from this seawater jug?',
       choices: [
         { label: 'Heat gently in the Solar Still (90–100 °C) so water evaporates and condenses on the cool lid.', ok: true, dW: 28, dF: 0, dE: -8, msg: 'Fresh water separated! Pure water evaporated and condensed while salt stayed behind.' },
         { label: 'Drink the salty seawater straight from the jug to save time.', ok: false, dW: -16, dF: 0, dE: -5, msg: 'Warning: high salt pulls water out of your body cells. Always separate salt first!' },
@@ -26,7 +26,7 @@
       name: 'Emergency Chocolate Bar',
       sprite: 'chocolate',
       minCh: 1,
-      prompt: 'It is 38 °C on the beach sand! What should Maya do with this chocolate?',
+      prompt: 'It is 38 °C on the beach sand! What should Tara do with this chocolate?',
       choices: [
         { label: 'Store it inside the 20 °C shaded shelter so it stays solid and snack on half.', ok: true, dW: 0, dF: 18, dE: 16, msg: 'Smart! Keeping chocolate below its 34 °C melting point keeps it solid and tasty.' },
         { label: 'Leave it on the hot sand and try to burn the melted puddle at 220 °C.', ok: false, dW: 0, dF: -5, dE: -8, msg: 'Overheating turns sugar and cocoa into bitter black char (irreversible chemical change)!' }
@@ -56,10 +56,10 @@
       name: 'Fresh Reef Fish',
       sprite: 'raw_fish',
       minCh: 4,
-      prompt: 'Unlocked by Fire Pit! How should Maya prepare this raw fish safely?',
+      prompt: 'Unlocked by Fire Pit! How should Tara prepare this raw fish safely?',
       choices: [
         { label: 'Cook over the Stone Fire Pit until proteins turn firm and white (chemical change).', ok: true, dW: -4, dF: 32, dE: 18, msg: 'Delicious cooked fish! Cooking irreversibly links protein particles safely.' },
-        { label: 'Leave it sitting raw on a sunny rock all afternoon.', ok: false, dW: -6, dF: -12, dE: -10, msg: 'Raw spoiled fish makes Maya ill! Cooking kills germs and changes proteins safely.' }
+        { label: 'Leave it sitting raw on a sunny rock all afternoon.', ok: false, dW: -6, dF: -12, dE: -10, msg: 'Raw spoiled fish makes Tara ill! Cooking kills germs and changes proteins safely.' }
       ]
     },
     egg: {
@@ -162,7 +162,7 @@
         st.energy = 50;
         st.tide = generateTideLoot(isUnlocked);
         selectedUid = st.tide[0]?.uid || null;
-        lastFeedback = '🌅 Maya fainted from low supplies and woke up the next morning (fail-forward!). Tip: purify seawater early and store food in cool shade.';
+        lastFeedback = '🌅 Tara fainted from low supplies and woke up the next morning (fail-forward!). Tip: purify seawater early and store food in cool shade.';
         journal.addNote(`Day ${st.day} Survival Tip`, lastFeedback);
         toast('Morning recovery! Supplies partially restored.', 'bad');
       }

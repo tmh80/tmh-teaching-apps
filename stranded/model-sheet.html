@@ -477,7 +477,7 @@ body.journal-open .sh-main { margin-right: 0; }
 .gm-checklist li.no { color: var(--muted); }
 
 @media print {
-  body { background: #fff !important; color: #111 !important; }
+  html, body { background: #fff !important; color: #111 !important; }
   body[data-ws="1"] > *:not(.ws-overlay) { display: none !important; }
   .ws-overlay { position: static; background: #fff; padding: 0; overflow: visible; }
   .ws-bar, .sh-calc-fab, .sh-toast, .sh-gloss-pop, .no-print { display: none !important; }
@@ -777,8 +777,26 @@ html[data-theme="dark"] .sh-pill.todo {
 .ws-sheet, .ws-sheet * {
   font-family: var(--f-body);
 }
+html[data-theme="dark"] .ws-sheet,
+html[data-theme="dark"] .ws-sheet .sh-data-table,
+html[data-theme="dark"] .ws-sheet .sh-data-table td {
+  background: #fff !important;
+  color: #111 !important;
+  border-color: #ccd !important;
+}
 .sh-data-table td, input[type="number"], .sh-calc-disp {
   font-family: var(--f-num);
+}
+
+/* Home hero responsive grid */
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 14px;
+  align-items: center;
+}
+@media (max-width: 820px) {
+  .home-hero-grid { grid-template-columns: 1fr; }
 }
 
 /* Responsive safeguards */
@@ -788,6 +806,304 @@ html[data-theme="dark"] .sh-pill.todo {
   .sh-progress-bar { top: 0; position: static; }
   .stage-tab { flex: 1 1 44%; font-size: .88rem; padding: 8px 6px; }
 }
+
+/* Key Words to Know card */
+.kw-card {
+  background: var(--parchment);
+  border: 2px solid var(--parchment-edge);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 10px rgba(38, 26, 12, .08);
+}
+.kw-card > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--ink);
+}
+.kw-card > summary::-webkit-details-marker { display: none; }
+.kw-hint {
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.kw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.kw-item {
+  background: var(--panel);
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: .9rem;
+  line-height: 1.4;
+}
+.kw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.kw-badge {
+  font-size: .7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+html[data-theme="dark"] .kw-badge {
+  color: var(--accent-dark);
+}
+
+/* Animated Intro Cutscene Modal & Interactive Bottle Shoreline */
+.story-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: rgba(14, 22, 28, .72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.story-modal {
+  width: min(640px, 100%);
+  max-height: 94vh;
+  overflow: auto;
+  background: var(--panel);
+  color: var(--ink);
+  border: 3px solid var(--wood);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.story-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 600 / 280;
+  display: block;
+  border-radius: 10px;
+  border: 2px solid var(--brass);
+  background: #132632;
+}
+.story-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.story-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--wood);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.story-dot.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.15);
+}
+.bottle-scene-wrap {
+  position: relative;
+  margin: 10px 0;
+  border-radius: 12px;
+  border: 2px solid var(--brass);
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow .18s;
+}
+.bottle-scene-wrap:hover {
+  box-shadow: 0 0 0 3px rgba(36, 111, 140, .28);
+}
+.bottle-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 560 / 195;
+  display: block;
+  background: #132632;
+}
+
+/* ---- Peer Science Mentor (Arthur) Interactive Lesson Card ---- */
+.leo-lesson {
+  background: linear-gradient(180deg, rgba(240, 250, 245, .96), rgba(252, 249, 238, .98));
+  border: 2px solid #2e7d5b;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(30, 36, 32, .08);
+}
+[data-theme="dark"] .leo-lesson {
+  background: linear-gradient(180deg, #1b2d26, #1d2622);
+  border-color: #4aa37b;
+}
+.leo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: #225c42;
+  color: #f8fafc;
+}
+[data-theme="dark"] .leo-head {
+  background: #174431;
+}
+.leo-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.leo-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 10px 14px 0;
+}
+.leo-tab {
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #9dc6b3;
+  background: rgba(255, 255, 255, .75);
+  color: #1d4736;
+  cursor: pointer;
+}
+[data-theme="dark"] .leo-tab {
+  background: #233830;
+  border-color: #427a61;
+  color: #d6efe3;
+}
+.leo-tab.on {
+  background: #225c42;
+  color: #fff;
+  border-color: #225c42;
+}
+[data-theme="dark"] .leo-tab.on {
+  background: #3d9970;
+  color: #0e1c16;
+  border-color: #3d9970;
+}
+.leo-body {
+  padding: 12px 14px 14px;
+}
+.leo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 14px;
+  align-items: center;
+}
+@media (max-width: 780px) {
+  .leo-grid { grid-template-columns: 1fr; }
+}
+.leo-demo-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.leo-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.leo-chip {
+  font-size: .82rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(34, 92, 66, .12);
+  color: #1a4d37;
+  border: 1px solid rgba(34, 92, 66, .25);
+}
+[data-theme="dark"] .leo-chip {
+  background: rgba(74, 163, 123, .18);
+  color: #cceee0;
+  border-color: rgba(74, 163, 123, .38);
+}
+.leo-svg-wrap {
+  background: #ffffff;
+  border: 1.5px solid #b8d3c6;
+  border-radius: 12px;
+  padding: 8px;
+}
+[data-theme="dark"] .leo-svg-wrap {
+  background: #f5f8fb;
+  border-color: #4a7865;
+}
+.leo-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---- Chapter Part Dividers, Auto-Journal Note & Build Blueprints ---- */
+.part-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0 10px;
+  padding: 7px 12px;
+  border-left: 4px solid var(--accent);
+  background: rgba(36, 111, 140, .09);
+  border-radius: 0 8px 8px 0;
+  font-weight: 800;
+  font-size: .95rem;
+}
+[data-theme="dark"] .part-divider {
+  background: rgba(74, 159, 194, .14);
+}
+.auto-log-note {
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--good);
+  margin-top: 6px;
+}
+.bp-box {
+  background: #f7fbff;
+  border: 2px solid var(--brass);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+[data-theme="dark"] .bp-box {
+  background: #eef5fc;
+  border-color: #c89f4b;
+}
+.bp-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.bp-cap {
+  font-size: .84rem;
+  font-weight: 700;
+  color: #29455c;
+  margin-bottom: 6px;
+}
+
+
 
 .ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
 .ms-tile {
@@ -809,7 +1125,7 @@ html[data-theme="dark"] .sh-pill.todo {
   <section class="wood-panel">
     <div class="wood-head"><span>1. Explorer Character & Pixel Sprite Atlas (16×16 strict integer scaling)</span></div>
     <div class="wood-body">
-      <h3>Maya Expressions</h3>
+      <h3>Tara Expressions</h3>
       <div class="ms-grid" id="msMayaGrid" style="margin-bottom:14px"></div>
       <h3>Camp Structures & Washed-Up Items</h3>
       <div class="ms-grid" id="msItemGrid"></div>
@@ -1215,9 +1531,10 @@ html[data-theme="dark"] .sh-pill.todo {
       defaultTemp: 22,
       legend: [['#3a9bdc', 'Water particle (H₂O)']],
       describe(T) {
-        if (T < 0) return { phase: 'Solid (Ice)', change: 'Physical · Reversible', note: 'Water particles sit in a neat grid and vibrate in place.' };
-        if (T < 100) return { phase: 'Liquid (Water)', change: 'Physical · Reversible', note: 'Water particles stay close together and slide past one another.' };
-        return { phase: 'Gas (Steam)', change: 'Physical · Reversible', note: 'Water particles move fast and spread far apart to fill the space.' };
+        if (T < 0) return { phase: 'Solid (Ice)', change: 'Physical · Reversible', note: 'Water particles sit in a neat grid and vibrate gently in place.' };
+        if (T < 75) return { phase: 'Liquid (Water)', change: 'Physical · Reversible', note: 'Water particles stay close together and slide smoothly past one another.' };
+        if (T < 100) return { phase: 'Hot Liquid (Evaporating)', change: 'Physical · Reversible', note: 'Particles move faster; the fastest surface particles escape upward as water vapour.' };
+        return { phase: 'Boiling → Gas (Steam)', change: 'Physical · Reversible', note: 'Particles have enough energy to separate smoothly and spread across the whole space.' };
       }
     },
     chocolate: {
@@ -1287,7 +1604,7 @@ html[data-theme="dark"] .sh-pill.todo {
       legend: [['#f1f5f9', 'Baking soda'], ['#84cc16', 'Lime acid'], ['#38bdf8', 'CO₂ gas bubble']],
       describe(T, st) {
         if (st.reacted) return { phase: 'Fizzing Reaction (CO₂ Gas)', change: 'Chemical · Irreversible', note: 'Particles rearranged into new substances and rising carbon dioxide gas bubbles!' };
-        return { phase: 'Unmixed Reactants', change: 'Ready to mix', note: 'Mix or warm the baking soda and lime juice to trigger a chemical change.' };
+        return { phase: 'Unmixed Reactants', change: 'Ready to mix', note: 'Press Mix / React to mix the baking soda and lime juice and trigger a chemical change.' };
       }
     },
     iron_rust: {
@@ -1340,6 +1657,87 @@ html[data-theme="dark"] .sh-pill.todo {
         const speed = T >= 45 ? 'rapidly' : T >= 22 ? 'steadily' : 'slowly';
         return { phase: 'Spreading Solution', change: 'Physical Mixing', note: `Dye particles spread ${speed} through collisions with moving water particles.` };
       }
+    },
+    pure_element_cu: {
+      name: 'Copper Metal Flakes (Cu)',
+      kind: 'g78_element',
+      minTemp: 15,
+      maxTemp: 100,
+      defaultTemp: 20,
+      legend: [['#ea580c', 'Copper atom (Cu)']],
+      describe() {
+        return { phase: 'Pure Element (Solid Lattice)', change: '1 type of atom only', note: 'Every particle is the exact same copper atom packed in a fixed metallic lattice.' };
+      }
+    },
+    pure_element_o2: {
+      name: 'Oxygen Gas (O₂)',
+      kind: 'g78_diatomic',
+      minTemp: 5,
+      maxTemp: 80,
+      defaultTemp: 20,
+      legend: [['#ef4444', 'Bonded O₂ molecule (same atom type)']],
+      describe() {
+        return { phase: 'Pure Element (Gas Molecules)', change: '1 type of atom (bonded pairs)', note: 'Each molecule has two identical oxygen atoms chemically joined together — still one element!' };
+      }
+    },
+    pure_compound_h2o: {
+      name: 'Pure Distilled Water (H₂O)',
+      kind: 'g78_compound_h2o',
+      minTemp: 5,
+      maxTemp: 90,
+      defaultTemp: 20,
+      legend: [['#ef4444', 'Oxygen'], ['#e2e8f0', 'Hydrogen (bonded H₂O)']],
+      describe() {
+        return { phase: 'Pure Compound (Liquid)', change: '2+ atoms chemically bonded', note: 'Every particle is an identical H₂O molecule: one oxygen bonded to two hydrogens in a fixed ratio.' };
+      }
+    },
+    pure_compound_nh4no3: {
+      name: 'Farm Fertiliser (NH₄NO₃ Compound)',
+      kind: 'g78_compound_fert',
+      minTemp: 15,
+      maxTemp: 80,
+      defaultTemp: 20,
+      legend: [['#3b82f6', 'Nitrogen'], ['#ef4444', 'Oxygen'], ['#e2e8f0', 'Hydrogen']],
+      describe() {
+        return { phase: 'Pure Compound (Crystals)', change: 'Fixed ratio · Chemically bonded', note: 'Different atoms chemically bonded into repeating fertiliser units — a pure compound, unlike the metal flakes.' };
+      }
+    },
+    river_mixture: {
+      name: 'Silver River Sample (Mixture)',
+      kind: 'g78_mixture',
+      minTemp: 10,
+      maxTemp: 80,
+      defaultTemp: 18,
+      legend: [['#38bdf8', 'H₂O molecule'], ['#ea580c', 'Copper flake'], ['#22c55e', 'Green dye particle']],
+      describe() {
+        return { phase: 'Mixture (Unbonded Substances)', change: 'Physically separable', note: 'Water molecules, copper flakes, and green dye sit side by side without bonding chemically.' };
+      }
+    },
+    suspension_mud: {
+      name: 'Construction Mud Runoff (Suspension)',
+      kind: 'g78_suspension',
+      minTemp: 10,
+      maxTemp: 40,
+      defaultTemp: 18,
+      legend: [['#38bdf8', 'Water'], ['#92400e', 'Large heavy silt grain']],
+      describe(T, st) {
+        return {
+          phase: st.settleMin >= 15 ? 'Settled Mud Suspension' : 'Cloudy Mud Suspension',
+          change: 'Heterogeneous · Settles on standing',
+          note: st.settleMin >= 15 ? 'Heavy insoluble silt grains sank to the bottom; blocks light before settling and leaves sediment behind.' : 'Large mud particles scatter the light beam heavily and slowly sink under gravity.'
+        };
+      }
+    },
+    colloid_tyndall: {
+      name: 'Soap / Milk Colloid (Tyndall Test)',
+      kind: 'g78_colloid',
+      minTemp: 10,
+      maxTemp: 40,
+      defaultTemp: 18,
+      legend: [['#38bdf8', 'Water'], ['#fde047', 'Medium suspended droplet']],
+      describe() {
+        return { phase: 'Colloid (Stays Suspended)', change: 'Tyndall beam VISIBLE · Never settles', note: 'Medium droplets stay floating indefinitely without settling, scattering a bright Tyndall laser beam.' };
+      }
     }
   };
 
@@ -1357,6 +1755,10 @@ html[data-theme="dark"] .sh-pill.todo {
     let paused = !!opts.paused;
     let condenser = !!opts.condenser;
     let dry = !!opts.dry;
+    let beamOn = !!opts.beamOn;
+    let settleMin = opts.settleMin || 0;
+    let elapsedSec = 0;
+    let spreadPct = 0;
     let burned = false;
     let reacted = false;
     let freshDrops = 0;
@@ -1374,6 +1776,8 @@ html[data-theme="dark"] .sh-pill.todo {
       reacted = false;
       freshDrops = 0;
       saltRecovered = 0;
+      elapsedSec = 0;
+      spreadPct = 0;
       particles = [];
       gases = [];
       const cols = 8, rows = 5;
@@ -1447,12 +1851,115 @@ html[data-theme="dark"] .sh-pill.todo {
         for (let i = 0; i < 14; i++) {
           particles.push({
             kind: 'dye', r: 7,
-            x: box.x + 26 + Math.random() * 44,
-            y: box.y + box.h * 0.4 + Math.random() * 44,
-            vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30
+            x: box.x + 22 + Math.random() * 24,
+            y: box.y + box.h * 0.36 + Math.random() * 38,
+            vx: (Math.random() * 0.65 + 0.15) * 48,
+            vy: (Math.random() - 0.5) * 42
+          });
+        }
+      } else if (subId === 'pure_element_cu') {
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 8; c++) {
+            const hx = x0 + c * sx + (r % 2 ? sx * 0.35 : 0);
+            const hy = yBottom - r * 18;
+            particles.push({ kind: 'copper', r: 7.8, x: hx, y: hy, hx, hy, vx: 0, vy: 0 });
+          }
+        }
+      } else if (subId === 'pure_element_o2') {
+        for (let i = 0; i < 12; i++) {
+          particles.push({
+            kind: 'o2_pair', r: 6.2,
+            x: box.x + 28 + Math.random() * (box.w - 56),
+            y: box.y + 24 + Math.random() * (box.h - 48),
+            vx: (Math.random() - 0.5) * 110, vy: (Math.random() - 0.5) * 110,
+            ang: Math.random() * Math.PI * 2
+          });
+        }
+      } else if (subId === 'pure_compound_h2o') {
+        for (let i = 0; i < 16; i++) {
+          particles.push({
+            kind: 'h2o_mol', r: 6.4,
+            x: box.x + 28 + Math.random() * (box.w - 56),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 58, vy: (Math.random() - 0.5) * 58,
+            ang: Math.random() * Math.PI * 2
+          });
+        }
+      } else if (subId === 'pure_compound_nh4no3') {
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 5; c++) {
+            const hx = box.x + 64 + c * ((box.w - 128) / 4);
+            const hy = yBottom - 10 - r * 30;
+            particles.push({ kind: 'fert_unit', r: 6.5, x: hx, y: hy, hx, hy, vx: 0, vy: 0 });
+          }
+        }
+      } else if (subId === 'river_mixture') {
+        for (let i = 0; i < 14; i++) {
+          particles.push({
+            kind: 'h2o_mol', r: 5.6,
+            x: box.x + 26 + Math.random() * (box.w - 52),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 55, vy: (Math.random() - 0.5) * 55,
+            ang: Math.random() * Math.PI * 2
+          });
+        }
+        for (let i = 0; i < 7; i++) {
+          particles.push({
+            kind: 'copper', r: 5.8,
+            x: box.x + 32 + Math.random() * (box.w - 64),
+            y: yBottom - Math.random() * 24,
+            hx: box.x + 32 + Math.random() * (box.w - 64),
+            hy: yBottom - Math.random() * 14,
+            vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 18
+          });
+        }
+        for (let i = 0; i < 9; i++) {
+          particles.push({
+            kind: 'dye', r: 6.2,
+            x: box.x + 26 + Math.random() * (box.w - 52),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 60
+          });
+        }
+      } else if (subId === 'suspension_mud') {
+        for (let i = 0; i < 20; i++) {
+          particles.push({
+            kind: 'water', r: 5.5,
+            x: box.x + 24 + Math.random() * (box.w - 48),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 52, vy: (Math.random() - 0.5) * 52
+          });
+        }
+        for (let i = 0; i < 14; i++) {
+          particles.push({
+            kind: 'silt', r: 9.5 + (i % 3) * 1.5,
+            x: box.x + 32 + Math.random() * (box.w - 64),
+            initY: box.y + box.h * 0.36 + (i / 14) * (box.h * 0.45),
+            y: box.y + box.h * 0.36 + (i / 14) * (box.h * 0.45),
+            vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 12
+          });
+        }
+      } else if (subId === 'colloid_tyndall') {
+        for (let i = 0; i < 20; i++) {
+          particles.push({
+            kind: 'water', r: 5.5,
+            x: box.x + 24 + Math.random() * (box.w - 48),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 56, vy: (Math.random() - 0.5) * 56
+          });
+        }
+        for (let i = 0; i < 14; i++) {
+          particles.push({
+            kind: 'colloid', r: 7.4,
+            x: box.x + 26 + Math.random() * (box.w - 52),
+            y: box.y + box.h * 0.36 + Math.random() * (box.h * 0.54),
+            vx: (Math.random() - 0.5) * 34, vy: (Math.random() - 0.5) * 34
           });
         }
       } else {
+        const spec = SUBSTANCES[subId] || SUBSTANCES.water;
+        const initMelted = temp >= (spec.meltTemp ?? 999);
+        const initGas = temp >= (spec.boilTemp ?? 999);
         let idx = 0;
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
@@ -1461,10 +1968,16 @@ html[data-theme="dark"] .sh-pill.todo {
             particles.push({
               kind: subId,
               r: subId === 'chocolate' || subId === 'wood_fire' ? 8.5 : 7.2,
-              x: hx, y: hy, hx, hy,
+              x: initGas ? box.x + 20 + Math.random() * (box.w - 40) : initMelted ? box.x + 22 + Math.random() * (box.w - 44) : hx,
+              y: initGas ? box.y + 18 + Math.random() * (box.h - 34) : initMelted ? box.y + box.h * 0.5 + Math.random() * (box.h * 0.42) : hy,
+              hx, hy,
               vx: (Math.random() - 0.5) * 40,
               vy: (Math.random() - 0.5) * 40,
-              phaseOffset: idx * 0.65
+              phaseOffset: idx * 0.65,
+              meltFrac: (idx % 10) / 10,
+              evapFrac: ((idx * 7) % 40) / 40,
+              meltT: initMelted ? 1 : 0,
+              gasT: initGas ? 1 : 0
             });
             idx++;
           }
@@ -1521,7 +2034,8 @@ html[data-theme="dark"] .sh-pill.todo {
             if (p.x > box.x + box.w - 14) { p.x = box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
             const topLiq = box.y + box.h * 0.45;
             if (p.y < topLiq) {
-              if (temp >= 70 && Math.random() < (temp >= 100 ? 0.09 : 0.025)) {
+              const evapProb = temp >= 100 ? 0.18 : 0.03 + ((temp - 70) / 30) * 0.11;
+              if (temp >= 70 && Math.random() < evapProb) {
                 p.evap = true;
                 p.vy = -55 - Math.random() * 40;
               } else {
@@ -1591,7 +2105,10 @@ html[data-theme="dark"] .sh-pill.todo {
           }
         });
       } else if (subId === 'dye_diffusion') {
-        const spd = 0.5 + (temp / 25);
+        elapsedSec += dt;
+        const spd = 0.4 + Math.max(0.1, temp / 22);
+        let rightFracSum = 0;
+        let dyeCount = 0;
         particles.forEach(p => {
           p.x += p.vx * spd * dt;
           p.y += p.vy * spd * dt;
@@ -1599,13 +2116,50 @@ html[data-theme="dark"] .sh-pill.todo {
           if (p.x > box.x + box.w - 12) { p.x = box.x + box.w - 12; p.vx = -Math.abs(p.vx); }
           if (p.y < box.y + 12) { p.y = box.y + 12; p.vy = Math.abs(p.vy); }
           if (p.y > box.y + box.h - 12) { p.y = box.y + box.h - 12; p.vy = -Math.abs(p.vy); }
+          if (p.kind === 'dye') {
+            dyeCount++;
+            rightFracSum += (p.x - (box.x + 18)) / Math.max(1, box.w - 36);
+          }
+        });
+        const avgPos = dyeCount ? (rightFracSum / dyeCount) * 185 : 0;
+        const timeTarget = Math.min(100, elapsedSec * (2.5 + temp * 0.42));
+        spreadPct = Math.max(0, Math.min(100, Math.round(Math.max(spreadPct, Math.min(100, avgPos * 0.45 + timeTarget * 0.55)))));
+      } else if (subId === 'pure_element_cu' || subId === 'pure_compound_nh4no3') {
+        const vib = 0.8 + Math.max(0, temp - 15) * 0.03;
+        particles.forEach(p => {
+          p.x = p.hx + (Math.random() - 0.5) * vib;
+          p.y = p.hy + (Math.random() - 0.5) * vib;
+        });
+      } else if (subId === 'pure_element_o2' || subId === 'pure_compound_h2o' || subId === 'river_mixture' || subId === 'colloid_tyndall' || subId === 'suspension_mud') {
+        const topLiq = subId === 'pure_element_o2' ? box.y + 18 : box.y + box.h * 0.34;
+        const sf = subId === 'pure_element_o2' ? Math.max(0.7, temp / 22) : Math.max(0.55, temp / 24);
+        const sRatio = Math.max(0, Math.min(1, settleMin / 30));
+        particles.forEach(p => {
+          if (p.kind === 'silt') {
+            const targetY = (p.initY || (box.y + box.h * 0.5)) * (1 - sRatio) + (box.y + box.h - 14 - (p.r % 3) * 4) * sRatio;
+            p.x += p.vx * (1 - sRatio * 0.85) * dt;
+            p.y += (targetY - p.y) * Math.min(1, 5 * dt) + p.vy * (1 - sRatio * 0.85) * dt;
+            if (p.x < box.x + 16) { p.x = box.x + 16; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 16) { p.x = box.x + box.w - 16; p.vx = -Math.abs(p.vx); }
+            p.y = Math.max(topLiq + 4, Math.min(box.y + box.h - 12, p.y));
+          } else {
+            p.x += p.vx * sf * dt;
+            p.y += p.vy * sf * dt;
+            if (p.ang != null) p.ang += 1.4 * sf * dt;
+            if (p.x < box.x + 16) { p.x = box.x + 16; p.vx = Math.abs(p.vx); }
+            if (p.x > box.x + box.w - 16) { p.x = box.x + box.w - 16; p.vx = -Math.abs(p.vx); }
+            if (p.y < topLiq) { p.y = topLiq; p.vy = Math.abs(p.vy); }
+            if (p.y > box.y + box.h - 14) { p.y = box.y + box.h - 14; p.vy = -Math.abs(p.vy); }
+          }
         });
       } else {
-        const meltT = spec.meltTemp ?? 999;
-        const boilT = spec.boilTemp ?? 999;
+        const meltThreshold = spec.meltTemp ?? 999;
+        const boilThreshold = spec.boilTemp ?? 999;
         const isCharred = (subId === 'sugar' || subId === 'wood_fire' || subId === 'cooking_egg') && burned;
-        const isGas = !isCharred && temp >= boilT;
-        const isLiquid = !isCharred && !isGas && temp >= meltT;
+        const baseRef = meltThreshold < 500 ? Math.min(0, meltThreshold - 20) : 0;
+        const speedScale = 0.45 + Math.max(0, temp - baseRef) / 140;
+        const targetMelt = meltThreshold >= 500 ? 0 : temp < meltThreshold - 2 ? 0 : temp > meltThreshold + 4 ? 1 : (temp - (meltThreshold - 2)) / 6;
+        const evapTarget = boilThreshold >= 500 || temp < boilThreshold - 25 ? 0 : temp < boilThreshold ? ((temp - (boilThreshold - 25)) / 24) * 0.48 : 1;
 
         particles.forEach(p => {
           if (p.kind === 'oxygen') {
@@ -1615,39 +2169,46 @@ html[data-theme="dark"] .sh-pill.todo {
             if (p.y < box.y + 12 || p.y > box.y + box.h - 16) p.vy *= -1;
             return;
           }
+          const wantsMelt = !isCharred && targetMelt > (p.meltFrac || 0) * 0.85;
+          p.meltT = wantsMelt ? Math.min(1, (p.meltT || 0) + dt * 1.8) : Math.max(0, (p.meltT || 0) - dt * 1.8);
+
           if (isCharred) {
+            p.gasT = Math.max(0, (p.gasT || 0) - dt * 2);
             const j = subId === 'wood_fire' && temp >= 180 ? 4 : 1.5;
             p.x = p.hx + (Math.random() - 0.5) * j;
             p.y = p.hy + (Math.random() - 0.5) * j;
-          } else if (isGas) {
-            const gSpd = 120 * heatFactor;
-            if (Math.hypot(p.vx, p.vy) < 40) {
-              p.vx = (Math.random() - 0.5) * gSpd * 2;
-              p.vy = (Math.random() - 0.5) * gSpd * 2;
+          } else if (p.meltT < 0.5) {
+            p.gasT = Math.max(0, (p.gasT || 0) - dt * 2);
+            const vib = 1.0 + Math.max(0, (temp - (meltThreshold - 25)) / 18) * 1.4;
+            const pull = Math.min(1, 7 * dt);
+            p.x += (p.hx - p.x) * pull + (Math.random() - 0.5) * vib * 0.85;
+            p.y += (p.hy - p.y) * pull + (Math.random() - 0.5) * vib * 0.85;
+          } else {
+            const wantsGas = evapTarget > (p.evapFrac || 0);
+            p.gasT = wantsGas ? Math.min(1, (p.gasT || 0) + dt * 0.65) : Math.max(0, (p.gasT || 0) - dt * 0.8);
+            const g = p.gasT;
+            const jitter = 180 * (1 - g * 0.65) * speedScale * dt;
+            p.vx += (Math.random() - 0.5) * jitter;
+            p.vy += (Math.random() - 0.5) * jitter;
+            if (wantsGas && p.y > box.y + box.h * 0.42) p.vy -= 45 * dt;
+            if (!wantsGas && p.y < box.y + box.h * 0.48) p.vy += 65 * dt;
+            const maxS = (52 * (1 - g) + 92 * g) * speedScale;
+            const spLen = Math.hypot(p.vx, p.vy);
+            if (spLen > maxS) {
+              p.vx = (p.vx / spLen) * maxS;
+              p.vy = (p.vy / spLen) * maxS;
+            } else if (g > 0.5 && spLen < maxS * 0.45) {
+              const ang = Math.random() * Math.PI * 2;
+              p.vx += Math.cos(ang) * maxS * 0.35;
+              p.vy += Math.sin(ang) * maxS * 0.35;
             }
-            p.x += p.vx * dt * 1.4;
-            p.y += p.vy * dt * 1.4;
-            if (p.x < box.x + 12) { p.x = box.x + 12; p.vx = Math.abs(p.vx); }
-            if (p.x > box.x + box.w - 12) { p.x = box.x + box.w - 12; p.vx = -Math.abs(p.vx); }
-            if (p.y < box.y + 12) { p.y = box.y + 12; p.vy = Math.abs(p.vy); }
-            if (p.y > box.y + box.h - 12) { p.y = box.y + box.h - 12; p.vy = -Math.abs(p.vy); }
-          } else if (isLiquid) {
-            p.vx += (Math.random() - 0.5) * 180 * heatFactor * dt;
-            p.vy += (Math.random() - 0.5) * 180 * heatFactor * dt;
-            const maxL = 68 * heatFactor;
-            p.vx = Math.max(-maxL, Math.min(maxL, p.vx));
-            p.vy = Math.max(-maxL, Math.min(maxL, p.vy));
             p.x += p.vx * dt;
             p.y += p.vy * dt;
-            const topLiq = box.y + box.h * 0.46;
+            const topBound = (box.y + box.h * 0.46) * (1 - g) + (box.y + 12) * g;
             if (p.x < box.x + 14) { p.x = box.x + 14; p.vx = Math.abs(p.vx); }
             if (p.x > box.x + box.w - 14) { p.x = box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
-            if (p.y < topLiq) { p.y = topLiq; p.vy = Math.abs(p.vy); }
+            if (p.y < topBound) { p.y = topBound; p.vy = Math.abs(p.vy); }
             if (p.y > box.y + box.h - 10) { p.y = box.y + box.h - 10; p.vy = -Math.abs(p.vy); }
-          } else {
-            const vib = 1.2 + Math.max(0, (temp + 20) / 35);
-            p.x = p.hx + (Math.random() - 0.5) * vib;
-            p.y = p.hy + (Math.random() - 0.5) * vib;
           }
         });
 
@@ -1672,13 +2233,13 @@ html[data-theme="dark"] .sh-pill.todo {
       const desc = spec.describe(temp, stInfo);
 
       // Background
-      ctx.fillStyle = theme === 'noir-lab' ? '#0b1520' : '#132632';
+      ctx.fillStyle = (theme === 'noir-lab' || theme === 'forensic-cyan') ? '#0b1220' : '#132632';
       ctx.fillRect(0, 0, W, H);
 
       // Vessel / Lens interior
       ctx.save();
-      ctx.fillStyle = '#193242';
-      ctx.strokeStyle = theme === 'brass-lens' ? '#d4a64a' : '#38bdf8';
+      ctx.fillStyle = theme === 'forensic-cyan' ? '#0f1b2e' : '#193242';
+      ctx.strokeStyle = theme === 'brass-lens' ? '#d4a64a' : theme === 'forensic-cyan' ? '#06b6d4' : '#38bdf8';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.roundRect(box.x, box.y, box.w, box.h, 14);
@@ -1686,13 +2247,54 @@ html[data-theme="dark"] .sh-pill.todo {
       ctx.stroke();
       ctx.clip();
 
-      // Liquid background tint if liquid / solution
-      if (subId === 'seawater' || subId === 'dye_diffusion' || (spec.meltTemp != null && temp >= spec.meltTemp && temp < (spec.boilTemp || 999) && !burned)) {
-        ctx.fillStyle = subId === 'chocolate' ? 'rgba(107, 59, 35, 0.28)'
-          : subId === 'wax' ? 'rgba(229, 200, 107, 0.22)'
-          : subId === 'sugar' ? 'rgba(217, 119, 6, 0.25)'
-          : 'rgba(56, 189, 248, 0.14)';
-        ctx.fillRect(box.x, box.y + box.h * 0.44, box.w, box.h * 0.56);
+      // Liquid background tint if liquid / solution (scales smoothly as particles evaporate)
+      const isG78Liq = subId === 'pure_compound_h2o' || subId === 'river_mixture' || subId === 'suspension_mud' || subId === 'colloid_tyndall';
+      const liqFrac = subId === 'seawater' || subId === 'dye_diffusion' || isG78Liq
+        ? 1
+        : particles.filter(p => (p.meltT || 0) >= 0.45 && (p.gasT || 0) < 0.65).length / (particles.length || 1);
+      if ((subId === 'seawater' || subId === 'dye_diffusion' || isG78Liq || (spec.meltTemp != null && !burned)) && liqFrac > 0.04) {
+        const a = Math.max(0, Math.min(1, liqFrac));
+        ctx.fillStyle = subId === 'chocolate' ? `rgba(107, 59, 35, ${(0.28 * a).toFixed(3)})`
+          : subId === 'wax' ? `rgba(229, 200, 107, ${(0.22 * a).toFixed(3)})`
+          : subId === 'sugar' ? `rgba(217, 119, 6, ${(0.25 * a).toFixed(3)})`
+          : subId === 'river_mixture' ? `rgba(34, 197, 94, 0.14)`
+          : subId === 'suspension_mud' ? `rgba(180, 83, 9, ${settleMin >= 15 ? '0.09' : '0.26'})`
+          : subId === 'colloid_tyndall' ? `rgba(250, 204, 21, 0.14)`
+          : `rgba(56, 189, 248, ${(0.14 * a).toFixed(3)})`;
+        const topY = isG78Liq ? box.y + box.h * 0.34 : box.y + box.h * 0.44;
+        ctx.fillRect(box.x, topY, box.w, box.y + box.h - topY);
+      }
+
+      // Tyndall laser beam visualization when active
+      if (beamOn) {
+        const beamY = box.y + box.h * 0.58;
+        const scatters = subId === 'colloid_tyndall' || (subId === 'suspension_mud' && settleMin < 15);
+        if (scatters) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
+          ctx.fillRect(box.x, beamY - 11, box.w, 22);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(box.x, beamY);
+          ctx.lineTo(box.x + box.w, beamY);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
+          ctx.setLineDash([5, 6]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(box.x, beamY);
+          ctx.lineTo(box.x + box.w, beamY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        const tyTxt = scatters ? '⚡ Tyndall beam SCATTERED (visible path)' : '— Solution: Beam passes unseen (no Tyndall cone)';
+        ctx.fillStyle = 'rgba(11, 18, 32, 0.88)';
+        ctx.fillRect(box.x + 8, box.y + 8, 286, 20);
+        ctx.fillStyle = scatters ? '#fde047' : '#94a3b8';
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(tyTxt, box.x + 14, box.y + 22);
       }
 
       // Optional condenser lid for Solar Still
@@ -1700,13 +2302,14 @@ html[data-theme="dark"] .sh-pill.todo {
         ctx.strokeStyle = '#93c5fd';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(box.x, box.y + 26);
+        ctx.moveTo(box.x, box.y + 24);
         ctx.lineTo(box.x + box.w * 0.55, box.y + 8);
-        ctx.lineTo(box.x + box.w, box.y + 34);
+        ctx.lineTo(box.x + box.w, box.y + 28);
         ctx.stroke();
         ctx.fillStyle = '#bae6fd';
         ctx.font = 'bold 12px system-ui, sans-serif';
-        ctx.fillText(`Cool lid · Fresh drops: ${freshDrops}`, box.x + 12, box.y + 24);
+        ctx.textAlign = 'left';
+        ctx.fillText(`Cool lid · Fresh drops: ${freshDrops}`, box.x + 12, box.y + 42);
       }
 
       // Heating flame bar at vessel bottom when hot
@@ -1729,6 +2332,40 @@ html[data-theme="dark"] .sh-pill.todo {
 
       // Draw main particles
       particles.forEach(p => {
+        if (p.kind === 'o2_pair') {
+          const dx = Math.cos(p.ang || 0) * 5.2, dy = Math.sin(p.ang || 0) * 5.2;
+          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.5;
+          [[-dx, -dy], [dx, dy]].forEach(([ox, oy]) => {
+            ctx.beginPath(); ctx.arc(p.x + ox, p.y + oy, 5.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          return;
+        }
+        if (p.kind === 'h2o_mol') {
+          const a = p.ang || 0;
+          const h1x = p.x + Math.cos(a + 0.9) * 6.5, h1y = p.y + Math.sin(a + 0.9) * 6.5;
+          const h2x = p.x + Math.cos(a - 0.9) * 6.5, h2y = p.y + Math.sin(a - 0.9) * 6.5;
+          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 5.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+          [[h1x, h1y], [h2x, h2y]].forEach(([hx, hy]) => {
+            ctx.beginPath(); ctx.arc(hx, hy, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          return;
+        }
+        if (p.kind === 'fert_unit') {
+          ctx.fillStyle = '#3b82f6'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d';
+          [[-6.8, 0], [6.8, 0]].forEach(([ox, oy]) => {
+            ctx.beginPath(); ctx.arc(p.x + ox, p.y + oy, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b';
+          [[0, -6.6], [0, 6.6]].forEach(([ox, oy]) => {
+            ctx.beginPath(); ctx.arc(p.x + ox, p.y + oy, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          return;
+        }
+
         let fill = '#3a9bdc';
         let stroke = '#0c4a6e';
         if (p.kind === 'salt') { fill = '#f8fafc'; stroke = '#94a3b8'; }
@@ -1744,6 +2381,9 @@ html[data-theme="dark"] .sh-pill.todo {
         else if (p.kind === 'wood_fire') { fill = burned ? '#9ca3af' : '#92400e'; stroke = '#451a03'; }
         else if (p.kind === 'cooking_egg') { fill = burned ? '#fef3c7' : '#facc15'; stroke = burned ? '#d97706' : '#a16207'; }
         else if (p.kind === 'dye') { fill = '#22c55e'; stroke = '#14532d'; }
+        else if (p.kind === 'copper') { fill = '#ea580c'; stroke = '#7c2d12'; }
+        else if (p.kind === 'silt') { fill = '#92400e'; stroke = '#451a03'; }
+        else if (p.kind === 'colloid') { fill = '#fde047'; stroke = '#a16207'; }
 
         ctx.fillStyle = fill;
         ctx.strokeStyle = stroke;
@@ -1817,7 +2457,7 @@ html[data-theme="dark"] .sh-pill.todo {
           ctx.fill();
           ctx.fillStyle = '#e2e8f0';
           ctx.fillText(lbl, lx + 15, H - 14);
-          lx += Math.min(160, ctx.measureText(lbl).width + 32);
+          lx += ctx.measureText(lbl).width + 22;
         });
       }
     }
@@ -1843,6 +2483,10 @@ html[data-theme="dark"] .sh-pill.todo {
         reacted,
         dry,
         condenser,
+        beamOn,
+        settleMin,
+        elapsedSec: Math.round(elapsedSec * 10) / 10,
+        spreadPct,
         waterLeft,
         freshDrops,
         saltRecovered,
@@ -1873,6 +2517,8 @@ html[data-theme="dark"] .sh-pill.todo {
       setPaused(p) { paused = !!p; draw(); onChange(getState()); },
       setCondenser(c) { condenser = !!c; draw(); onChange(getState()); },
       setDry(d) { dry = !!d; initParticles(); draw(); onChange(getState()); },
+      setBeam(b) { beamOn = !!b; draw(); onChange(getState()); },
+      setSettleMin(m) { settleMin = Math.max(0, Math.min(30, Number(m) || 0)); step(0.05); draw(); onChange(getState()); },
       triggerReaction() { reacted = true; onChange(getState()); },
       step(dt) { step(dt || 0.05); draw(); onChange(getState()); },
       reset() { initParticles(); draw(); onChange(getState()); },
@@ -1988,6 +2634,24 @@ html[data-theme="dark"] .sh-pill.todo {
       '.kbkbbbbbbbbkbk.',
       '..kkBBBBBBBBkk..',
       '....kBBBBBBk....',
+      '....kddddddk....',
+      '....kddkkddk....',
+      '....kdd..ddk....',
+      '....kDD..DDk....',
+      '................'
+    ],
+    leo_teach: [
+      '.....HHHHHH.....',
+      '....hHHHHHHh....',
+      '....hssssssk....',
+      '...ksskkkkssk...',
+      '...kskckkcksk...',
+      '...kssssssssk...',
+      '....ksskkssk....',
+      '....kssssssk....',
+      '...kggggggggk...',
+      '..ksgGGGGGGgpp..',
+      '..kkgGGGGGGkpk..',
       '....kddddddk....',
       '....kddkkddk....',
       '....kdd..ddk....',
@@ -2451,11 +3115,26 @@ html[data-theme="dark"] .sh-pill.todo {
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(500, 96, 38, 18);
 
-      // Washed-up shore items along south beach
+      // Beached field-trip ferry hull resting on the west sandbar
+      ctx.save();
+      ctx.translate(42, 226);
+      ctx.rotate(-0.18);
+      ctx.fillStyle = '#1f5f8b';
+      ctx.fillRect(-18, -5, 36, 10);
+      ctx.fillStyle = '#b93829';
+      ctx.fillRect(-16, 4, 32, 4);
+      ctx.fillStyle = '#f8f2e4';
+      ctx.fillRect(-11, -14, 22, 9);
+      ctx.fillStyle = '#b8862d';
+      ctx.fillRect(-5, -20, 10, 6);
+      ctx.restore();
+
+      // Washed-up shore items along south beach (bottle gently bobs in tide!)
       (washItems || []).slice(0, 5).forEach((item, idx) => {
         const sp = SPR[item];
         const ix = 120 + idx * 78;
-        const iy = 266 + (idx % 2) * 8;
+        const bobB = item === 'bottle' ? Math.round(Math.sin(t * 3) * 2) : 0;
+        const iy = 266 + (idx % 2) * 8 + bobB;
         if (sp && sp.complete) ctx.drawImage(sp, ix, iy, 32, 32);
       });
 
@@ -2481,7 +3160,18 @@ html[data-theme="dark"] .sh-pill.todo {
         }
       });
 
-      // Maya standing near camp centre
+      // Classmates Arthur & Paola scouting camp alongside Class Coordinator Tara
+      const wv = Math.round(Math.sin(t * 3.4));
+      [[264, 106, '#16a34a', '#1e2420'], [342, 126, '#f59e0b', '#92400e']].forEach(([kx, ky, shirt, hair]) => {
+        ctx.fillStyle = hair; ctx.fillRect(kx + 3, ky, 10, 4);
+        ctx.fillStyle = '#f3c39b'; ctx.fillRect(kx + 3, ky + 4, 10, 6);
+        ctx.fillStyle = '#1e2420'; ctx.fillRect(kx + 5, ky + 6, 2, 2); ctx.fillRect(kx + 9, ky + 6, 2, 2);
+        ctx.fillStyle = shirt; ctx.fillRect(kx + 2, ky + 10, 12, 8);
+        ctx.fillRect(kx - 1, ky + 10 + wv, 3, 4); ctx.fillRect(kx + 14, ky + 10 - wv, 3, 4);
+        ctx.fillStyle = '#3c4d63'; ctx.fillRect(kx + 3, ky + 18, 4, 5); ctx.fillRect(kx + 9, ky + 18, 4, 5);
+      });
+
+      // Classmate Tara standing near camp centre
       const maya = SPR.maya_happy;
       if (maya && maya.complete) {
         const bob = Math.round(Math.sin(t * 3) * 1.5);
@@ -2520,6 +3210,12 @@ html[data-theme="dark"] .sh-pill.todo {
       const r = canvas.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width * W;
       const y = (e.clientY - r.top) / r.height * H;
+      if (opts.onBottleClick && (washItems || []).includes('bottle')) {
+        const bIdx = washItems.indexOf('bottle');
+        const bx = 120 + bIdx * 78 + 16;
+        const by = 266 + (bIdx % 2) * 8 + 16;
+        if (Math.hypot(x - bx, y - by) <= 28) { opts.onBottleClick(); return; }
+      }
       const hit = HOTSPOTS.find(h => Math.hypot(x - h.x, y - h.y) <= 32);
       if (hit) onHotspot(hit.ch, hit);
     });

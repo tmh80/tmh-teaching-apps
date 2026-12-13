@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Stranded — Peer Science Mentor (Leo) Interactive Lessons & Build Blueprints
+   Stranded — Peer Science Mentor (Arthur) Interactive Lessons & Build Blueprints
    Exposes window.STR.teach and window.STR.blueprints
    ========================================================================== */
 (function (global) {
@@ -8,12 +8,12 @@
 
   function leoAvatarHTML(size = 2) {
     if (STR.sprites && STR.sprites.imgHTML) {
-      return STR.sprites.imgHTML('leo_teach', 'Leo — Class Science Whiz', size);
+      return STR.sprites.imgHTML('leo_teach', 'Arthur — Class Science Whiz', size);
     }
     return '🧑‍🔬';
   }
 
-  /* ---- Reusable Interactive Step-by-Step Leo Lesson Widget ---- */
+  /* ---- Reusable Interactive Step-by-Step Arthur Lesson Widget ---- */
   function renderLeoLesson(container, cfg, opts = {}) {
     const { $, esc } = WAB.core;
     const el = typeof container === 'string' ? $(container) : container;
@@ -46,7 +46,7 @@
               ${leoAvatarHTML(2)}
               <div>
                 <div>${esc(cfg.title)}</div>
-                <div style="font-size:.8rem;font-weight:500;opacity:.9">${esc(cfg.subtitle || 'Explore with Leo first before you test & answer!')}</div>
+                <div style="font-size:.8rem;font-weight:500;opacity:.9">${esc(cfg.subtitle || 'Explore with Arthur first before you test & answer!')}</div>
               </div>
             </div>
             <span class="sh-pill ${allSeen ? 'done' : 'info'}">${seenCount} of ${steps.length} explored${allSeen ? ' ✓' : ''}</span>
@@ -105,7 +105,7 @@
   function ch1Basics(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch1_basics',
-      title: "Part 1 · Learn the Basics with Leo's Notebook",
+      title: "Part 1 · Learn the Basics with Arthur's Notebook",
       subtitle: 'Tap the states and containers to see how solids, liquids, and gases behave before testing on the bench.',
       defaultSub: { state: 'solid', cont: 'jar', proc: 'melt' },
       steps: [
@@ -153,7 +153,7 @@
                 <line x1="165" y1="116" x2="215" y2="116" stroke="#5c3818" stroke-width="2"/>
                 <line x1="165" y1="132" x2="215" y2="132" stroke="#5c3818" stroke-width="2"/>
                 <text x="190" y="92" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#451a03">100 cm³ Wood Block</text>`;
-              textHTML = `<strong>Leo:</strong> “A <strong>solid</strong> keeps its <strong>fixed shape</strong> AND its <strong>fixed volume</strong>! Even if you move this 100 cm³ wood block from a tall jar into a wide bowl, it does not flatten out or grow bigger.”`;
+              textHTML = `<strong>Arthur:</strong> “A <strong>solid</strong> keeps its <strong>fixed shape</strong> AND its <strong>fixed volume</strong>! Even if you move this 100 cm³ wood block from a tall jar into a wide bowl, it does not flatten out or grow bigger.”`;
               chips = ['Shape: FIXED', 'Volume: FIXED', 'Particles: Tight rows vibrating'];
             } else if (st === 'liquid') {
               const liqPath = isJar
@@ -165,7 +165,7 @@
                 <path d="${liqPath}" fill="#60a5fa" opacity="0.72"/>
                 <line x1="${isJar ? 127 : 72}" y1="${markY}" x2="${markX}" y2="${markY}" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 3"/>
                 <text x="${isJar ? 268 : 190}" y="${isJar ? 98 : 119}" text-anchor="${isJar ? 'start' : 'middle'}" font-size="11.5" font-weight="bold" fill="#1e3a8a">Still 100 mL!</text>`;
-              textHTML = `<strong>Leo:</strong> “A <strong>liquid</strong> has a <strong>fixed volume</strong> (still 100 mL!), so it never disappears or expands to fill the top air—but it flows smoothly so its <strong>shape changes</strong> to match the bottom of whichever container holds it.”`;
+              textHTML = `<strong>Arthur:</strong> “A <strong>liquid</strong> has a <strong>fixed volume</strong> (still 100 mL!), so it never disappears or expands to fill the top air—but it flows smoothly so its <strong>shape changes</strong> to match the bottom of whichever container holds it.”`;
               chips = ['Shape: Takes container bottom', 'Volume: FIXED (100 mL)', 'Particles: Close & sliding'];
             } else {
               const pts = isJar
@@ -175,7 +175,7 @@
                 <circle cx="${x}" cy="${y}" r="6.5" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.5"/>
                 <line x1="${x}" y1="${y}" x2="${x + (i % 2 ? 12 : -12)}" y2="${y + (i % 3 ? -10 : 10)}" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>
               `).join('') + `<text x="190" y="${lidY - 8}" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0369a1">Spreads out everywhere inside!</text>`;
-              textHTML = `<strong>Leo:</strong> “A <strong>gas</strong> has NO fixed shape and NO fixed volume! Its fast-moving particles bounce apart until the gas <strong>expands to fill the entire shape and volume</strong> of any closed space.”`;
+              textHTML = `<strong>Arthur:</strong> “A <strong>gas</strong> has NO fixed shape and NO fixed volume! Its fast-moving particles bounce apart until the gas <strong>expands to fill the entire shape and volume</strong> of any closed space.”`;
               chips = ['Shape: Fills whole container', 'Volume: Expands to fill space', 'Particles: Far apart & fast'];
             }
 
@@ -210,7 +210,7 @@
             const p = sub.proc || 'melt';
             if (p === 'melt') {
               return {
-                textHTML: `<strong>Leo:</strong> “Melting turns a solid bar into warm liquid chocolate—but every particle is <strong>still chocolate</strong>! Cool it in shade and it turns back into a solid bar. That makes melting a <strong>reversible physical change</strong>.”`,
+                textHTML: `<strong>Arthur:</strong> “Melting turns a solid bar into warm liquid chocolate—but every particle is <strong>still chocolate</strong>! Cool it in shade and it turns back into a solid bar. That makes melting a <strong>reversible physical change</strong>.”`,
                 chips: ['New substance? NO', 'Reversible? YES (cool it)', 'Physical Change'],
                 svg: `<svg viewBox="0 0 380 170">
                   <rect width="380" height="170" rx="8" fill="#f8fafc"/>
@@ -231,7 +231,7 @@
             }
             if (p === 'evap') {
               return {
-                textHTML: `<strong>Leo:</strong> “When seawater boils or evaporates, the liquid water just turns into gas vapour—while white salt crystals stay in the pan. Neither substance changed into anything new, so it is a <strong>physical change</strong>!”`,
+                textHTML: `<strong>Arthur:</strong> “When seawater boils or evaporates, the liquid water just turns into gas vapour—while white salt crystals stay in the pan. Neither substance changed into anything new, so it is a <strong>physical change</strong>!”`,
                 chips: ['New substance? NO', 'Reversible? YES (condense)', 'Physical Change'],
                 svg: `<svg viewBox="0 0 380 170">
                   <rect width="380" height="170" rx="8" fill="#f8fafc"/>
@@ -251,7 +251,7 @@
               };
             }
             return {
-              textHTML: `<strong>Leo:</strong> “Watch out with fire! Burning wood reacts with oxygen in the air to produce <strong>grey ash, smoke, heat, and light</strong>. Cooling grey ash can NEVER turn it back into wood—that is an <strong>irreversible chemical change</strong>.”`,
+              textHTML: `<strong>Arthur:</strong> “Watch out with fire! Burning wood reacts with oxygen in the air to produce <strong>grey ash, smoke, heat, and light</strong>. Cooling grey ash can NEVER turn it back into wood—that is an <strong>irreversible chemical change</strong>.”`,
               chips: ['New substances? YES (ash + smoke)', 'Reversible? NO (cannot un-burn)', 'Chemical Change'],
               svg: `<svg viewBox="0 0 380 170">
                 <rect width="380" height="170" rx="8" fill="#f8fafc"/>
@@ -277,7 +277,7 @@
   function ch2Particles(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch2_particles',
-      title: "Part 1 · Leo's Particle Theory Field Guide",
+      title: "Part 1 · Arthur's Particle Theory Field Guide",
       subtitle: 'See how tiny particles actually arrange and move before zooming in with the Particle Bench.',
       defaultSub: { viewState: 'solid' },
       steps: [
@@ -306,14 +306,14 @@
                 const x = 115 + c * 28, y = 78 + r * 26;
                 dots += `<circle cx="${x}" cy="${y}" r="10" fill="#3a9bdc" stroke="#0c4a6e" stroke-width="2"/>`;
               }
-              cap = '<strong>Leo:</strong> “Inside a solid, particles touch closely in neat fixed rows. They cannot swap spots—they just <strong>vibrate in place</strong>!”';
+              cap = '<strong>Arthur:</strong> “Inside a solid, particles touch closely in neat fixed rows. They cannot swap spots—they just <strong>vibrate in place</strong>!”';
               chips = ['Fixed rows', 'Vibrate in place', 'Same particle size'];
             } else if (st === 'liquid') {
               const pts = [[110, 128], [134, 122], [158, 130], [184, 124], [210, 132], [238, 124], [262, 130], [122, 102], [148, 98], [174, 104], [202, 98], [228, 103], [252, 99]];
               pts.forEach(([x, y]) => {
                 dots += `<circle cx="${x}" cy="${y}" r="10" fill="#3a9bdc" stroke="#0c4a6e" stroke-width="2"/>`;
               });
-              cap = '<strong>Leo:</strong> “Adding heat lets particles break out of rigid rows. They stay close together at the bottom, <strong>sliding randomly past one another</strong>!”';
+              cap = '<strong>Arthur:</strong> “Adding heat lets particles break out of rigid rows. They stay close together at the bottom, <strong>sliding randomly past one another</strong>!”';
               chips = ['Close together', 'Slide past one another', 'Flows cleanly'];
             } else {
               const pts = [[74, 48], [142, 68], [226, 44], [304, 72], [108, 114], [190, 96], [272, 126], [312, 132], [154, 140]];
@@ -321,7 +321,7 @@
                 dots += `<circle cx="${x}" cy="${y}" r="10" fill="#3a9bdc" stroke="#0c4a6e" stroke-width="2"/>
                   <line x1="${x}" y1="${y}" x2="${x + (i % 2 ? 16 : -16)}" y2="${y - 12}" stroke="#0284c7" stroke-width="2"/>`;
               });
-              cap = '<strong>Leo:</strong> “In steam gas, water particles have high energy—they move very fast and bounce <strong>far apart to fill the whole space</strong>!”';
+              cap = '<strong>Arthur:</strong> “In steam gas, water particles have high energy—they move very fast and bounce <strong>far apart to fill the whole space</strong>!”';
               chips = ['Far apart', 'Fast speed in all directions', 'Fills container'];
             }
             return {
@@ -336,11 +336,11 @@
           }
         },
         {
-          tab: "2 · Leo's Golden Rule",
+          tab: "2 · Arthur's Golden Rule",
           heading: 'Particles NEVER melt, soften, or swell bigger!',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “Big Grade 6 trap alert! When ice melts into liquid and boils into steam, each individual H₂O particle stays the <strong>exact same size and kind</strong>. Heating only changes how <em>fast</em> particles move and how <em>far apart</em> they spread.”`,
+              textHTML: `<strong>Arthur:</strong> “Big Grade 6 trap alert! When ice melts into liquid and boils into steam, each individual H₂O particle stays the <strong>exact same size and kind</strong>. Heating only changes how <em>fast</em> particles move and how <em>far apart</em> they spread.”`,
               chips: ['Same particle diameter', 'Only speed & spacing change', 'Zero mass lost'],
               svg: `<svg viewBox="0 0 380 170">
                 <rect width="380" height="170" rx="8" fill="#f8fafc"/>
@@ -371,7 +371,7 @@
   function ch2HeatingCurve(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch2_curve_guide',
-      title: "Leo's Heating Curve Guide · Why Does the Graph Go Flat?",
+      title: "Arthur's Heating Curve Guide · Why Does the Graph Go Flat?",
       subtitle: 'Tap each stage 1–5 along the curve BEFORE answering the graph question below.',
       defaultSub: { stop: '2' },
       steps: [
@@ -395,11 +395,11 @@
           render(sub) {
             const st = String(sub.stop || '2');
             const info = {
-              '1': { x1: 52, y1: 142, x2: 112, y2: 122, speedPct: 100, breakPct: 0, msg: '<strong>Leo (Stage 1 · Sloped up):</strong> Fire energy goes straight into making ice particles vibrate faster, so the thermometer rises from −10 °C to 0 °C.' },
-              '2': { x1: 112, y1: 122, x2: 172, y2: 122, speedPct: 0, breakPct: 100, msg: '<strong>Leo (Stage 2 · FLAT Melting Plateau at 0 °C):</strong> Look! Temperature pauses flat at 0 °C even while heating continues—because 100% of heat energy is spent breaking rigid solid holds so particles can slide into liquid!' },
-              '3': { x1: 172, y1: 122, x2: 248, y2: 46, speedPct: 100, breakPct: 0, msg: '<strong>Leo (Stage 3 · Steep slope up):</strong> Once every ice crystal has melted into liquid water, added heat speeds the liquid particles up again from 0 °C to 100 °C.' },
-              '4': { x1: 248, y1: 46, x2: 308, y2: 46, speedPct: 0, breakPct: 100, msg: '<strong>Leo (Stage 4 · FLAT Boiling Plateau at 100 °C):</strong> Even over roaring embers, water stays flat at 100 °C! Heat energy goes into breaking liquid attractions so water particles separate into fast steam gas.' },
-              '5': { x1: 308, y1: 46, x2: 348, y2: 26, speedPct: 100, breakPct: 0, msg: '<strong>Leo (Stage 5 · Sloped up):</strong> After all liquid has boiled into steam gas, extra heat makes the free gas particles fly even faster above 100 °C.' }
+              '1': { x1: 52, y1: 142, x2: 112, y2: 122, speedPct: 100, breakPct: 0, msg: '<strong>Arthur (Stage 1 · Sloped up):</strong> Fire energy goes straight into making ice particles vibrate faster, so the thermometer rises from −10 °C to 0 °C.' },
+              '2': { x1: 112, y1: 122, x2: 172, y2: 122, speedPct: 0, breakPct: 100, msg: '<strong>Arthur (Stage 2 · FLAT Melting Plateau at 0 °C):</strong> Look! Temperature pauses flat at 0 °C even while heating continues—because 100% of heat energy is spent breaking rigid solid holds so particles can slide into liquid!' },
+              '3': { x1: 172, y1: 122, x2: 248, y2: 46, speedPct: 100, breakPct: 0, msg: '<strong>Arthur (Stage 3 · Steep slope up):</strong> Once every ice crystal has melted into liquid water, added heat speeds the liquid particles up again from 0 °C to 100 °C.' },
+              '4': { x1: 248, y1: 46, x2: 308, y2: 46, speedPct: 0, breakPct: 100, msg: '<strong>Arthur (Stage 4 · FLAT Boiling Plateau at 100 °C):</strong> Even over roaring embers, water stays flat at 100 °C! Heat energy goes into breaking liquid attractions so water particles separate into fast steam gas.' },
+              '5': { x1: 308, y1: 46, x2: 348, y2: 26, speedPct: 100, breakPct: 0, msg: '<strong>Arthur (Stage 5 · Sloped up):</strong> After all liquid has boiled into steam gas, extra heat makes the free gas particles fly even faster above 100 °C.' }
             }[st];
 
             const svg = `
@@ -437,8 +437,8 @@
   function ch3Dissolving(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch3_dissolving',
-      title: "Part 1 · Learn Dissolving & Desalination with Leo",
-      subtitle: 'Check the scale and still steps with Leo before testing seawater on the bench.',
+      title: "Part 1 · Learn Dissolving & Desalination with Arthur",
+      subtitle: 'Check the scale and still steps with Arthur before testing seawater on the bench.',
       defaultSub: { stir: 'before', stillStep: '1' },
       steps: [
         {
@@ -462,8 +462,8 @@
               : [[164, 114], [178, 112], [192, 114], [206, 112], [170, 104], [186, 104], [200, 104]].map(([x, y]) => `<rect x="${x}" y="${y}" width="8" height="8" fill="#fff" stroke="#475569" stroke-width="1.5"/>`).join('');
             return {
               textHTML: after
-                ? `<strong>Leo:</strong> “The solid crystals broke into single <strong>solute</strong> particles hidden between water <strong>solvent</strong> particles! You cannot see them—but the scale still reads <strong>112 g</strong> because every salt particle kept its mass.”`
-                : `<strong>Leo:</strong> “We placed 100 g of fresh water and 12 g of salt grains on the scale. Together they weigh <strong>112 g</strong>. Tap <em>After Stirring</em> to see what happens when it dissolves!”`,
+                ? `<strong>Arthur:</strong> “The solid crystals broke into single <strong>solute</strong> particles hidden between water <strong>solvent</strong> particles! You cannot see them—but the scale still reads <strong>112 g</strong> because every salt particle kept its mass.”`
+                : `<strong>Arthur:</strong> “We placed 100 g of fresh water and 12 g of salt grains on the scale. Together they weigh <strong>112 g</strong>. Tap <em>After Stirring</em> to see what happens when it dissolves!”`,
               chips: ['100 g water + 12 g salt = 112 g', 'Salt = Solute · Water = Solvent'],
               svg: `<svg viewBox="0 0 380 175">
                 <rect width="380" height="175" rx="8" fill="#f8fafc"/>
@@ -495,10 +495,10 @@
           render(sub) {
             const k = sub.stillStep || '1';
             const msg = k === '1'
-              ? `<strong>Leo (Step 1 · Evaporation):</strong> “Sunlight heats seawater inside the pit. Lighter water particles escape into the air as pure gas vapour, while dissolved salt has too high a boiling point and stays behind!”`
+              ? `<strong>Arthur (Step 1 · Evaporation):</strong> “Sunlight heats seawater inside the pit. Lighter water particles escape into the air as pure gas vapour, while dissolved salt has too high a boiling point and stays behind!”`
               : k === '2'
-              ? `<strong>Leo (Step 2 · Condensation):</strong> “Warm water vapour rises, hits the cooler clear plastic cover, slows down, and <strong>condenses</strong> back into liquid droplets of pure fresh water!”`
-              : `<strong>Leo (Step 3 · Collection):</strong> “A small stone in the centre tilts the plastic sheet like a funnel, guiding every pure fresh drop cleanly into the dry catch cup—zero salt inside!”`;
+              ? `<strong>Arthur (Step 2 · Condensation):</strong> “Warm water vapour rises, hits the cooler clear plastic cover, slows down, and <strong>condenses</strong> back into liquid droplets of pure fresh water!”`
+              : `<strong>Arthur (Step 3 · Collection):</strong> “A small stone in the centre tilts the plastic sheet like a funnel, guiding every pure fresh drop cleanly into the dry catch cup—zero salt inside!”`;
             return {
               textHTML: msg,
               chips: ['Evaporates: Water only', 'Condenses on cool cover', 'Salt crystals stay in pit'],
@@ -527,8 +527,8 @@
   function ch4Clues(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch4_clues',
-      title: "Part 1 · Leo's Clues for Spotting Chemical Reactions",
-      subtitle: 'Tap each island reaction clue with Leo before running your Campfire & Rust Bench.',
+      title: "Part 1 · Arthur's Clues for Spotting Chemical Reactions",
+      subtitle: 'Tap each island reaction clue with Arthur before running your Campfire & Rust Bench.',
       defaultSub: { clue: 'egg', rule: 'reactants' },
       steps: [
         {
@@ -550,7 +550,7 @@
             const c = sub.clue || 'egg';
             if (c === 'egg') {
               return {
-                textHTML: `<strong>Leo:</strong> “A raw clear egg turns into a <strong>firm white solid</strong> at 65–85 °C—and cooling never turns it raw again! Heat permanently linked its protein molecules into a new solid mesh.”`,
+                textHTML: `<strong>Arthur:</strong> “A raw clear egg turns into a <strong>firm white solid</strong> at 65–85 °C—and cooling never turns it raw again! Heat permanently linked its protein molecules into a new solid mesh.”`,
                 chips: ['Clue: Permanent colour/texture change', 'Irreversible chemical change'],
                 svg: `<svg viewBox="0 0 380 165">
                   <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -567,7 +567,7 @@
             }
             if (c === 'fire') {
               return {
-                textHTML: `<strong>Leo:</strong> “Combustion (burning) makes wood <strong>reactants</strong> combine with <strong>oxygen (O₂)</strong> to release heat, bright light, rising smoke gas, and grey ash <strong>products</strong>.”`,
+                textHTML: `<strong>Arthur:</strong> “Combustion (burning) makes wood <strong>reactants</strong> combine with <strong>oxygen (O₂)</strong> to release heat, bright light, rising smoke gas, and grey ash <strong>products</strong>.”`,
                 chips: ['Clue: Heat + light + smoke gas', 'Reactants: Wood + Oxygen'],
                 svg: `<svg viewBox="0 0 380 165">
                   <rect width="380" height="165" rx="8" fill="#1e293b"/>
@@ -579,7 +579,7 @@
               };
             }
             return {
-              textHTML: `<strong>Leo:</strong> “That orange crust on our ferry knife is NOT sea mud! Iron metal slowly reacted with <strong>oxygen and salty moisture</strong> to form brittle orange <strong>rust (iron oxide)</strong>. Keep iron clean & dry to block rust!”`,
+              textHTML: `<strong>Arthur:</strong> “That orange crust on our ferry knife is NOT sea mud! Iron metal slowly reacted with <strong>oxygen and salty moisture</strong> to form brittle orange <strong>rust (iron oxide)</strong>. Keep iron clean & dry to block rust!”`,
               chips: ['Rust = New substance (iron oxide)', 'Needs: Iron + Oxygen + Water'],
               svg: `<svg viewBox="0 0 380 165">
                 <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -598,7 +598,7 @@
           heading: 'Starting materials vs. brand-new substances',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “Every chemical reaction starts with <strong>reactants</strong> (like raw iron + oxygen + water) and rearranges their particles into new <strong>products</strong> (like flaky rust) with completely different properties.”`,
+              textHTML: `<strong>Arthur:</strong> “Every chemical reaction starts with <strong>reactants</strong> (like raw iron + oxygen + water) and rearranges their particles into new <strong>products</strong> (like flaky rust) with completely different properties.”`,
               chips: ['Reactants = what you start with', 'Products = brand-new things made'],
               svg: `<svg viewBox="0 0 380 165">
                 <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -622,7 +622,7 @@
   function ch5FizzVars(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch5_fizz_vars',
-      title: "Part 1 · Leo's Guide to Gas Reactions & Fair-Test Variables",
+      title: "Part 1 · Arthur's Guide to Gas Reactions & Fair-Test Variables",
       subtitle: 'Learn the difference between boiling and fizzing—plus how IV, DV, and Control Variables work.',
       defaultSub: { mode: 'fizz', vtype: 'iv' },
       steps: [
@@ -644,8 +644,8 @@
             const fizz = (sub.mode || 'fizz') === 'fizz';
             return {
               textHTML: fizz
-                ? `<strong>Leo:</strong> “Wait—this bowl is cool at <strong>24 °C</strong>, nowhere near 100 °C! Those bubbles are NOT steam from boiling; sour lime acid reacts chemically with baking soda to create a brand-new gas: <strong>carbon dioxide (CO₂)</strong>!”`
-                : `<strong>Leo:</strong> “Plain water only bubbles throughout when heated all the way to its <strong>100 °C boiling point</strong> (that is a reversible physical change into water vapour gas).”`,
+                ? `<strong>Arthur:</strong> “Wait—this bowl is cool at <strong>24 °C</strong>, nowhere near 100 °C! Those bubbles are NOT steam from boiling; sour lime acid reacts chemically with baking soda to create a brand-new gas: <strong>carbon dioxide (CO₂)</strong>!”`
+                : `<strong>Arthur:</strong> “Plain water only bubbles throughout when heated all the way to its <strong>100 °C boiling point</strong> (that is a reversible physical change into water vapour gas).”`,
               chips: fizz ? ['Happens at 24 °C', 'New CO₂ gas product', 'Chemical Reaction'] : ['Requires 100 °C heat', 'Steam (still H₂O)', 'Physical Change'],
               svg: `<svg viewBox="0 0 380 165">
                 <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -676,9 +676,9 @@
           render(sub) {
             const vt = sub.vtype || 'iv';
             const copy = {
-              iv: `<strong>Leo (IV — Independent Variable):</strong> “This is the <strong>ONE factor I deliberately change</strong> across batches: the number of spoons of baking soda (0, 1, 2, or 3 spoons).”`,
-              dv: `<strong>Leo (DV — Dependent Variable):</strong> “This is what <strong>Depends on the test—the result I measure</strong>: the baked loaf height in centimetres (cm) on our zoomed ruler!”`,
-              cv: `<strong>Leo (Control Variables):</strong> “Keep everything else identical—<strong>120 g flour, 30 mL lime juice, 180 °C oven</strong>—so only baking soda can explain why a loaf rises higher!”`
+              iv: `<strong>Arthur (IV — Independent Variable):</strong> “This is the <strong>ONE factor I deliberately change</strong> across batches: the number of spoons of baking soda (0, 1, 2, or 3 spoons).”`,
+              dv: `<strong>Arthur (DV — Dependent Variable):</strong> “This is what <strong>Depends on the test—the result I measure</strong>: the baked loaf height in centimetres (cm) on our zoomed ruler!”`,
+              cv: `<strong>Arthur (Control Variables):</strong> “Keep everything else identical—<strong>120 g flour, 30 mL lime juice, 180 °C oven</strong>—so only baking soda can explain why a loaf rises higher!”`
             }[vt];
             return {
               textHTML: copy,
@@ -711,7 +711,7 @@
   function ch6FairRate(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch6_fair_rate',
-      title: "Part 1 · Leo's Fair-Testing & Average Rate Notes",
+      title: "Part 1 · Arthur's Fair-Testing & Average Rate Notes",
       subtitle: 'Review the fair-test rule and worked rate calculation before investigating our upgraded solar still.',
       defaultSub: { testView: 'fair' },
       steps: [
@@ -733,8 +733,8 @@
             const fair = (sub.testView || 'fair') === 'fair';
             return {
               textHTML: fair
-                ? `<strong>Leo:</strong> “In a <strong>fair test</strong>, we change ONLY surface area (narrow vs. wide tray) and keep temperature at <strong>45 °C for both trays</strong>. Now any extra fresh water must come from wider surface area!”`
-                : `<strong>Leo:</strong> “Watch! If Tray 2 is BOTH wider AND hotter than Tray 1, nobody can prove whether extra evaporation came from width or temperature.”`,
+                ? `<strong>Arthur:</strong> “In a <strong>fair test</strong>, we change ONLY surface area (narrow vs. wide tray) and keep temperature at <strong>45 °C for both trays</strong>. Now any extra fresh water must come from wider surface area!”`
+                : `<strong>Arthur:</strong> “Watch! If Tray 2 is BOTH wider AND hotter than Tray 1, nobody can prove whether extra evaporation came from width or temperature.”`,
               chips: ['Only 1 IV changes', 'Keep temperature & volume constant'],
               svg: `<svg viewBox="0 0 380 165">
                 <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -753,7 +753,7 @@
           heading: 'How to average 3 trials and find mL per minute',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “We repeat 3 trials to catch random wind gusts! First add the 3 trials and divide by 3 for the <strong>mean</strong>. Then divide mL by 10 minutes to calculate <strong>evaporation rate</strong> (mL/min).”`,
+              textHTML: `<strong>Arthur:</strong> “We repeat 3 trials to catch random wind gusts! First add the 3 trials and divide by 3 for the <strong>mean</strong>. Then divide mL by 10 minutes to calculate <strong>evaporation rate</strong> (mL/min).”`,
               chips: ['Mean = (T1 + T2 + T3) ÷ 3', 'Rate = mL ÷ minutes'],
               svg: `<svg viewBox="0 0 380 165">
                 <rect width="380" height="165" rx="8" fill="#f8fafc"/>
@@ -775,7 +775,7 @@
   function ch7Recap(host, store, onUpdate) {
     renderLeoLesson(host, {
       id: 'ch7_recap',
-      title: "Part 1 · Leo's Whole-Unit Chemistry Summary",
+      title: "Part 1 · Arthur's Whole-Unit Chemistry Summary",
       subtitle: 'Quickly review all 4 Grade 6 ideas before prepping the 4 signal stations.',
       steps: [
         {
@@ -783,7 +783,7 @@
           heading: 'Solids, Liquids & Gases (Shape + Volume)',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “<strong>Solids</strong> keep fixed shape and volume; <strong>liquids</strong> keep fixed volume while flowing to match the bottom of their container; <strong>gases</strong> expand to fill any space.”`,
+              textHTML: `<strong>Arthur:</strong> “<strong>Solids</strong> keep fixed shape and volume; <strong>liquids</strong> keep fixed volume while flowing to match the bottom of their container; <strong>gases</strong> expand to fill any space.”`,
               chips: ['Fixed shape & vol: Solid', 'Fixed vol only: Liquid', 'Fills space: Gas'],
               svg: `<svg viewBox="0 0 380 140">
                 <rect width="380" height="140" rx="8" fill="#f8fafc"/>
@@ -799,7 +799,7 @@
           heading: 'Same tiny particles moving at different speeds',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “Remember our Golden Rule: heating speeds particles up and pushes them further apart, while cooling slows them down. Individual particles NEVER melt or grow!”`,
+              textHTML: `<strong>Arthur:</strong> “Remember our Golden Rule: heating speeds particles up and pushes them further apart, while cooling slows them down. Individual particles NEVER melt or grow!”`,
               chips: ['Heat → faster movement', '0 °C melt · 100 °C boil plateau'],
               svg: `<svg viewBox="0 0 380 140">
                 <rect width="380" height="140" rx="8" fill="#0f2330"/>
@@ -814,7 +814,7 @@
           heading: 'Same substance · Recoverable (Reversible)',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “Melting wax, dissolving salt, evaporating seawater, and condensing fresh water drops are ALL <strong>physical changes</strong>—nothing new is formed and mass stays conserved!”`,
+              textHTML: `<strong>Arthur:</strong> “Melting wax, dissolving salt, evaporating seawater, and condensing fresh water drops are ALL <strong>physical changes</strong>—nothing new is formed and mass stays conserved!”`,
               chips: ['No new substance', 'Salt stays dissolved (112 g)', 'Reversible'],
               svg: `<svg viewBox="0 0 380 140">
                 <rect width="380" height="140" rx="8" fill="#f0f9ff"/>
@@ -829,7 +829,7 @@
           heading: 'Particles rearrange into permanent new products',
           render() {
             return {
-              textHTML: `<strong>Leo:</strong> “Burning wood into ash + smoke, cooking raw egg white solid, rusting iron knives, and lime + baking soda creating CO₂ are <strong>irreversible chemical reactions</strong>!”`,
+              textHTML: `<strong>Arthur:</strong> “Burning wood into ash + smoke, cooking raw egg white solid, rusting iron knives, and lime + baking soda creating CO₂ are <strong>irreversible chemical reactions</strong>!”`,
               chips: ['New products formed', 'Clues: heat/light/gas/colour', 'Irreversible'],
               svg: `<svg viewBox="0 0 380 140">
                 <rect width="380" height="140" rx="8" fill="#fef2f2"/>
@@ -878,7 +878,7 @@
       const sOk = st.solid === 'tight_vibrate';
       const lOk = st.liquid === 'close_slide';
       const gOk = st.gas === 'far_fast';
-      return `<div class="bp-cap">📐 Reference Diagram: Leo's 3-Panel Camp Particle Field Guide</div>
+      return `<div class="bp-cap">📐 Reference Diagram: Arthur's 3-Panel Camp Particle Field Guide</div>
       <svg viewBox="0 0 460 190" role="img" aria-label="Particle guide reference blueprint">
         <rect width="460" height="190" rx="8" fill="#162936"/>
         <rect x="18" y="18" width="132" height="154" rx="8" fill="#1e3a4c" stroke="${sOk ? '#22c55e' : '#d4a64a'}" stroke-width="2.5"/>
