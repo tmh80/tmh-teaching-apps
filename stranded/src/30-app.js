@@ -269,8 +269,8 @@
                 </div>
               </div>
               <p>A storm beached your class ferry with classmates <strong>Tara (Camp Coordinator)</strong>, <strong>Arthur (Class Science Whiz)</strong>, and <strong>Paola</strong>! Learn each chemistry rule with Arthur first, then run tests on the camp bench, follow the build blueprints, and signal a rescue boat.</p>
-              <div class="stamp-row" aria-label="Chapter Stamps">
-                ${chapters.map(ch => `<span class="stamp-chip ${isUnlocked(ch.num) ? 'earned' : ''}">${isUnlocked(ch.num) ? '✓' : '○'} Ch ${ch.num}</span>`).join('')}
+              <div class="stamp-row" role="navigation" aria-label="Jump to Chapter">
+                ${chapters.map(ch => `<button type="button" class="stamp-chip ${isUnlocked(ch.num) ? 'earned' : ''}" data-open-ch="${ch.num}" title="Open Chapter ${ch.num}: ${esc(ch.title)}">${isUnlocked(ch.num) ? '✓' : '○'} Ch ${ch.num}</button>`).join('')}
               </div>
             </div>
           </div>
