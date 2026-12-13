@@ -1454,10 +1454,11 @@ window.__WAB_TEST_MODE = true;
       }
     }
 
+    const api = { getUser, isTeacher, hasAccess, teacherCode, openGate: () => renderGate(true), renderWhoChip };
     if (!hasAccess()) renderGate(false);
-    else onReady(getUser());
+    else Promise.resolve().then(() => onReady(getUser()));
 
-    return { getUser, isTeacher, hasAccess, teacherCode, openGate: () => renderGate(true), renderWhoChip };
+    return api;
   }
 
   WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, toast, createStore, makeDraggable, dragPlace, initIdentityGate };
