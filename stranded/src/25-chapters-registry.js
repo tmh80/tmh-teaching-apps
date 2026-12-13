@@ -13,6 +13,7 @@
   }
 
   function getChapter(num) {
+    if (num == null || num === '') return null;
     return STR.chapters.find(c => c.num === Number(num)) || null;
   }
 

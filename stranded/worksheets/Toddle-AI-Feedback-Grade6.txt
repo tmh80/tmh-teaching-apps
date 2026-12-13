@@ -32,6 +32,13 @@ Band descriptors:
 
 WRITTEN ANSWER KEY
 
+=== Chapter 0: Island Chemistry Starter ===
+Q1 (Sort it, 4m, A i): Solid: fixed shape/volume + rigid wood. Liquid: fits bottom while keeping volume. Gas: fills whole space.
+Q2 (Choose one, 1m, A ii): Only the shape of the water changes to match the wide pan; its volume remains 100 mL.
+Q3 (Fill the gaps, 2m, A i): physical (or reversible); chemical (or irreversible).
+Q4 (Answer and reason, 2m, A ii, A iii): Arthur is right because particles never melt or grow larger; heat simply helps them move faster and slide past one another.
+Q5 (Explain it, 3m, A i, A iii): Melting chocolate is a reversible physical change because its particles stay the same substance and only speed up to slide when warm. Burning driftwood is an irreversible chemical change because wood and oxygen particles rearrange into brand-new substances like grey ash and smoke.
+
 === Chapter 1: Washed Up ===
 Q1 (Sort it, 4m, A i): Driftwood and cool chocolate are solids; seawater is a liquid; water vapour is a gas.
 Q2 (Choose one, 1m, A ii): It is a physical change because the chocolate only changed state from solid to liquid.

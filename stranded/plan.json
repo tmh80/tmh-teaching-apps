@@ -1,6 +1,159 @@
 {
   "sections": [
     {
+      "id": "ch0_starter",
+      "title": "Chapter 0: Island Chemistry Starter",
+      "questions": [
+        {
+          "id": "c0_q1",
+          "type": "sort",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Match each particle and container behaviour to Solid, Liquid, or Gas:",
+          "groups": [
+            "Solid",
+            "Liquid",
+            "Gas"
+          ],
+          "items": [
+            {
+              "text": "Fixed shape and fixed volume; particles vibrate in place",
+              "group": 0
+            },
+            {
+              "text": "Flows to match the bottom of a bowl while keeping volume",
+              "group": 1
+            },
+            {
+              "text": "Fast particles spread far apart to fill the whole jar",
+              "group": 2
+            },
+            {
+              "text": "Rigid block of dry wood placed on the beach",
+              "group": 0
+            }
+          ],
+          "model": "Solid: fixed shape/volume + rigid wood. Liquid: fits bottom while keeping volume. Gas: fills whole space.",
+          "feedback": "Tightly vibrating rows make solids rigid; sliding particles let liquids pour; fast spaced-out particles let gases fill any container."
+        },
+        {
+          "id": "c0_q2",
+          "type": "mcq",
+          "sure": true,
+          "dir": "model-to-scenario",
+          "obj": [
+            "Aii"
+          ],
+          "prompt": "Tara pours 100 mL of fresh water from a tall narrow glass bottle into a wide shallow metal pan. What changes?",
+          "options": [
+            "Only the shape of the water changes, while the volume stays fixed at 100 mL.",
+            "Both the shape and the volume expand until water fills the empty room air.",
+            "Water particles soften into gas bubbles and shrink the volume down to 50 mL.",
+            "Nothing changes because liquids always hold one rigid tall column shape."
+          ],
+          "answer": 0,
+          "model": "Only the shape of the water changes to match the wide pan; its volume remains 100 mL.",
+          "feedback": "Liquids have a fixed volume (still 100 mL) because particles stay close together, even as they slide into a new shape."
+        },
+        {
+          "id": "c0_q3",
+          "type": "gap",
+          "dir": "evidence-to-claim",
+          "obj": [
+            "Ai"
+          ],
+          "prompt": "Complete the starter rule comparing island changes:",
+          "text": "Melting candle wax is a {0} change because the particles stay the same and cooling turns it solid again. Burning dry wood into ash is a {1} change because brand-new substances are formed.",
+          "gaps": [
+            {
+              "accept": [
+                "physical",
+                "reversible"
+              ]
+            },
+            {
+              "accept": [
+                "chemical",
+                "irreversible"
+              ]
+            }
+          ],
+          "model": "physical (or reversible); chemical (or irreversible).",
+          "feedback": "Physical changes keep the same substance; chemical changes rearrange particles into permanent new products."
+        },
+        {
+          "id": "c0_q4",
+          "type": "reason",
+          "sure": true,
+          "dir": "claim-to-evidence",
+          "obj": [
+            "Aii",
+            "Aiii"
+          ],
+          "prompt": "<strong>Who is right?</strong> Tara, Arthur, and Paola watch solid butter melt into liquid inside a warm camp pan.",
+          "voices": [
+            {
+              "name": "Tara",
+              "say": "Heat melted the individual butter particles into brand-new soft drops."
+            },
+            {
+              "name": "Arthur",
+              "say": "Every butter particle stayed the same size; warming just made them slide past each other."
+            },
+            {
+              "name": "Paola",
+              "say": "Heating butter in a pan turned half the particles into dark wood ash."
+            }
+          ],
+          "answers": [
+            "Tara is right",
+            "Arthur is right",
+            "Paola is right"
+          ],
+          "answerIdx": 1,
+          "reasons": [
+            "Melting turns solid butter particles into completely different smoky ash particles",
+            "Particles keep the exact same size during melting and slide again as liquid",
+            "Cold pans destroy half of the butter particles before melting begins",
+            "Every individual butter particle softens and swells bigger at 35 °C"
+          ],
+          "reasonIdx": 1,
+          "model": "Arthur is right because particles never melt or grow larger; heat simply helps them move faster and slide past one another.",
+          "feedback": "Individual particles keep the same size and identity in solids, liquids, and gases—only motion and spacing change."
+        },
+        {
+          "id": "c0_q5",
+          "type": "explain",
+          "dir": "scenario-to-model",
+          "obj": [
+            "Ai",
+            "Aiii"
+          ],
+          "prompt": "Use particle ideas to explain why melting chocolate in the sun is a physical change, while burning driftwood over sparks is a chemical change.",
+          "words": [
+            "particles",
+            "same substance",
+            "new substance",
+            "reversible",
+            "irreversible"
+          ],
+          "starters": [
+            "Melting chocolate is a physical change because…",
+            "Burning driftwood is a chemical change because…"
+          ],
+          "minWords": 12,
+          "model": "Melting chocolate is a reversible physical change because its particles stay the same substance and only speed up to slide when warm. Burning driftwood is an irreversible chemical change because wood and oxygen particles rearrange into brand-new substances like grey ash and smoke.",
+          "checklist": [
+            "States chocolate particles stay the same substance and can cool back (reversible)",
+            "States burning creates new substances (ash/smoke) that cannot turn back into wood",
+            "Uses particle wording accurately without claiming particles melt"
+          ]
+        }
+      ]
+    },
+    {
       "id": "ch1_washed_up",
       "title": "Chapter 1: Washed Up",
       "questions": [

@@ -12,6 +12,7 @@
     'solid': 'A state of matter with a fixed shape and volume where particles are packed tightly and vibrate in place.',
     'liquid': 'A state of matter that flows to fit the bottom of its container, with particles close together sliding past one another.',
     'gas': 'A state of matter that spreads out to fill all available space, with particles far apart moving very fast.',
+    'volume': 'The amount of 3D space that a solid, liquid, or gas takes up (measured in mL or cm³).',
     'particle': 'An invisibly tiny piece of matter; everything around you is made of moving particles.',
     'particle theory': 'The scientific model explaining that all matter is made of tiny moving particles with spaces between them.',
     'vibrate': 'To shake back and forth in place, like particles locked inside a solid.',
@@ -62,11 +63,11 @@
   };
 
   const MISCONCEPTIONS = [
-    { id: 'm_melt_chem', name: 'Melting is a chemical change because the shape changed', chapters: [1, 2, 7] },
-    { id: 'm_part_melt', name: 'Particles themselves melt, swell, or change colour when heated', chapters: [2, 7] },
+    { id: 'm_melt_chem', name: 'Melting is a chemical change because the shape changed', chapters: [0, 1, 2, 7] },
+    { id: 'm_part_melt', name: 'Particles themselves melt, swell, or change colour when heated', chapters: [0, 2, 7] },
     { id: 'm_salt_vanish', name: 'Dissolving makes salt or sugar vanish forever', chapters: [3, 7] },
     { id: 'm_evap_gone', name: 'Evaporated water is destroyed instead of turning into gas particles', chapters: [3, 6] },
-    { id: 'm_all_heat_chem', name: 'All changes caused by heating are irreversible chemical changes', chapters: [1, 4, 7] },
+    { id: 'm_all_heat_chem', name: 'All changes caused by heating are irreversible chemical changes', chapters: [0, 1, 4, 7] },
     { id: 'm_rust_dirt', name: 'Rust is just wet dirt sitting on metal rather than a new substance', chapters: [4, 7] },
     { id: 'm_bubbles_boil', name: 'All bubbles in a mixture mean the liquid is boiling', chapters: [5, 7] },
     { id: 'm_two_vars', name: 'Changing two variables at once saves time and still gives a valid conclusion', chapters: [5, 6] }

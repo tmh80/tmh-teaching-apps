@@ -843,8 +843,45 @@
     }, { store, onUpdate });
   }
 
-  /* ---- Build Challenge Reference Blueprints (All 7 Chapters) ---- */
+  /* ---- Build Challenge Reference Blueprints (Chapters 0–7) ---- */
   function renderBlueprint(id, st = {}) {
+    if (id === 'ch0_fieldcard') {
+      const pOk = st.particles === 'same_faster';
+      const sOk = st.states === 'shape_only';
+      const cOk = st.changes === 'new_substances';
+      return `<div class="bp-cap">📐 Reference Diagram: Arthur's 3-Rule Chemistry Starter Card</div>
+      <svg viewBox="0 0 460 190" role="img" aria-label="Chapter 0 chemistry starter reference blueprint">
+        <rect width="460" height="190" rx="8" fill="#162936"/>
+        <rect x="18" y="18" width="132" height="154" rx="8" fill="#1e3a4c" stroke="${pOk ? '#22c55e' : '#d4a64a'}" stroke-width="2.5"/>
+        <rect x="164" y="18" width="132" height="154" rx="8" fill="#1e3a4c" stroke="${sOk ? '#22c55e' : '#d4a64a'}" stroke-width="2.5"/>
+        <rect x="310" y="18" width="132" height="154" rx="8" fill="#1e3a4c" stroke="${cOk ? '#22c55e' : '#d4a64a'}" stroke-width="2.5"/>
+        <text x="84" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#fde047">1. Particle Rule</text>
+        <circle cx="62" cy="82" r="10" fill="#3a9bdc" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="104" cy="82" r="10" fill="#3a9bdc" stroke="#fff" stroke-width="1.5"/>
+        <line x1="76" y1="82" x2="90" y2="82" stroke="#93c5fd" stroke-width="2"/>
+        <text x="84" y="120" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Same size always</text>
+        <text x="84" y="136" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Heat = faster +</text>
+        <text x="84" y="150" text-anchor="middle" font-size="9.5" fill="#93c5fd">wider spacing</text>
+
+        <text x="230" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#fde047">2. States Rule</text>
+        <rect x="184" y="56" width="24" height="36" rx="3" fill="none" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="187" y="70" width="18" height="20" fill="#38bdf8"/>
+        <rect x="220" y="72" width="60" height="20" rx="3" fill="none" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="223" y="81" width="54" height="9" fill="#38bdf8"/>
+        <text x="230" y="120" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Solid: fixed shape/vol</text>
+        <text x="230" y="136" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Liquid: fixed vol</text>
+        <text x="230" y="150" text-anchor="middle" font-size="9.5" fill="#93c5fd">Gas: fills space</text>
+
+        <text x="376" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#fde047">3. Changes Rule</text>
+        <rect x="330" y="56" width="92" height="22" rx="4" fill="#14532d" stroke="#22c55e"/>
+        <text x="376" y="71" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#bbf7d0">Physical: Undoable</text>
+        <rect x="330" y="86" width="92" height="22" rx="4" fill="#7f1d1d" stroke="#ef4444"/>
+        <text x="376" y="101" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fecaca">Chemical: New!</text>
+        <text x="376" y="132" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Physical = same stuff</text>
+        <text x="376" y="148" text-anchor="middle" font-size="9.5" fill="#93c5fd">Chemical = new product</text>
+      </svg>`;
+    }
+
     if (id === 'ch1_shelter') {
       const hasFrame = st.frame === 'driftwood';
       const hasRoof = st.roof === 'palm';

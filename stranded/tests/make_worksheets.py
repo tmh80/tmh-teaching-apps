@@ -79,7 +79,7 @@ def run():
             page.click("#shTourClose")
 
         chapters = page.evaluate("window.__stranded.registry.getChapters().map(c => ({num: c.num, title: c.title}))")
-        assert len(chapters) == 7, f"Expected 7 chapters, got {len(chapters)}"
+        assert len(chapters) == 8, f"Expected 8 chapters (0-7), got {len(chapters)}"
 
         created = []
         for ch in chapters:
@@ -96,7 +96,7 @@ def run():
             created.append(key_pdf)
 
         # Open Builder Tasks Blank & Key PDFs
-        build_secs = page.evaluate("window.__stranded.registry.getSections().filter(s => !s.num).map(s => ({id: s.id, title: s.title}))")
+        build_secs = page.evaluate("window.__stranded.registry.getSections().filter(s => s.num == null).map(s => ({id: s.id, title: s.title}))")
         assert len(build_secs) == 3, f"Expected 3 Open Build Task sections, got {len(build_secs)}"
         for idx, bsec in enumerate(build_secs, start=1):
             clean_title = bsec["title"].replace("Open Build Task:", "").strip()
