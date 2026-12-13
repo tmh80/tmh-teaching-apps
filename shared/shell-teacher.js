@@ -102,6 +102,7 @@
       '- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.',
       '- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.',
       '- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.',
+      '- Written answers include a "Student self-check" box showing which checklist items the student ticked in blue. Judge the actual written answer against the key — and briefly note if their self-marking was accurate or overly generous.',
       '- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.',
       '- A blank question scores 0 with a kind note saying what is missing.'
     ];

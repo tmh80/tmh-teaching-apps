@@ -370,12 +370,18 @@
   }
 
   /* ---- Worksheet Extra-Block Helpers ---- */
-  function getHypothesisBlock(store, id, title, model) {
+  function getHypothesisBlock(store, id, title, model, checklist) {
     const { esc } = WAB.core;
     const st = store.get(`hyp.${id}`, {});
+    const list = (Array.isArray(checklist) && checklist.length)
+      ? checklist
+      : ['Names what changes (IV)', 'Predicts what happens to the measurement (DV)', 'Explains why using particle theory'];
+    const selfCheckHTML = (WAB.worksheet && WAB.worksheet.renderSelfCheckHTML)
+      ? WAB.worksheet.renderSelfCheckHTML(list, st.ticks, st.checked)
+      : '';
     return {
       title: title || 'Prediction / Hypothesis',
-      studentHTML: `<div class="ws-blue"><strong>If</strong> ${esc(st.ifPart || '____')}, <strong>then</strong> ${esc(st.thenPart || '____')}, <strong>because</strong> ${esc(st.becausePart || '____')}</div>`,
+      studentHTML: `<div class="ws-blue"><strong>If</strong> ${esc(st.ifPart || '____')}, <strong>then</strong> ${esc(st.thenPart || '____')}, <strong>because</strong> ${esc(st.becausePart || '____')}</div>${selfCheckHTML}`,
       blankHTML: `<p><strong>If</strong> ________________________, <strong>then</strong> ________________________, <strong>because</strong> ________________________</p>`,
       keyHTML: `<div style="color:var(--good)">${esc(model)}</div>`
     };

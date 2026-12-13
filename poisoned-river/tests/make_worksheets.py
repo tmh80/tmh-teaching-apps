@@ -109,6 +109,9 @@ def run():
         page.click("#qCheck-c1_q3")
         page.fill("#qExp-c1_q6", "Copper flakes are a pure element while river sample is a physical mixture and fertiliser lacks copper atoms.")
         page.click("#qCheck-c1_q6")
+        page.wait_for_timeout(80)
+        page.locator("#qcard-c1_q6 [data-chk='0']").check()
+        page.locator("#qcard-c1_q6 [data-chk='1']").check()
 
         sample_pdf = os.path.join(OUT_DIR, "Sample-Student-Ch1-The-River-Sample.pdf")
         open_and_print(page, "window.__river.openWorksheet(1, 'student')", "Sample-Student-Ch1", "student", sample_pdf)
