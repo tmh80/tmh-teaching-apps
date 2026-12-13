@@ -191,16 +191,18 @@
             <div style="display:grid;gap:8px;margin-top:12px;background:var(--chip);padding:12px;border-radius:10px;border:1.5px solid var(--line)">
               <label><strong>1. Which separation test gave the unique chemical match Rf = 0.65?</strong>
                 <select id="c7M1" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${st.checked ? 'disabled' : ''}>
-                  <option value="">Choose test...</option>
-                  <option value="chrom" ${st.m1 === 'chrom' ? 'selected' : ''}>Paper Chromatography</option>
-                  <option value="mag" ${st.m1 === 'mag' ? 'selected' : ''}>Magnetism</option>
+                  ${WAB.core.renderOptionsHTML([
+                    ['chrom', 'Paper Chromatography'],
+                    ['mag', 'Magnetism']
+                  ], st.m1, store, 'pr7.m1', 'Choose test...')}
                 </select>
               </label>
               <label><strong>2. What exact clock time did the diffusion plume calculation identify?</strong>
                 <select id="c7M2" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${st.checked ? 'disabled' : ''}>
-                  <option value="">Choose time...</option>
-                  <option value="01" ${st.m2 === '01' ? 'selected' : ''}>01:00 AM (5 hours before 06:00 AM discovery)</option>
-                  <option value="12" ${st.m2 === '12' ? 'selected' : ''}>12:00 PM noon</option>
+                  ${WAB.core.renderOptionsHTML([
+                    ['01', '01:00 AM (5 hours before 06:00 AM discovery)'],
+                    ['12', '12:00 PM noon']
+                  ], st.m2, store, 'pr7.m2', 'Choose time...')}
                 </select>
               </label>
             </div>

@@ -38,7 +38,7 @@
             <div class="sh-key-idea">
               <strong>Tap the sentence that ${esc(cfg.keyPrompt)}</strong>
               <div style="display:grid;gap:6px;margin-top:8px;font-weight:500;font-size:.96rem">
-                ${WAB.core.shuffled((cfg.sentences || []).map((s, i) => ({ s, i })), 73 + (cfg.id || 's').length * 19).map(({ s, i }) => {
+                ${WAB.core.shuffledFor((cfg.sentences || []).map((s, i) => ({ s, i })), store, `scroll.${cfg.id}`).map(({ s, i }) => {
                   const sel = st.keyTapIdx === i;
                   let cls = sel ? 'selected' : '';
                   if (st.keyLocked) cls = sel ? (i === cfg.keyAnswer ? 'right' : 'wrong') : (i === cfg.keyAnswer ? 'reveal-right' : '');
@@ -165,7 +165,7 @@
           </div>
           <p>${esc(cfg.prompt)}</p>
           <div class="q-sort-list">
-            ${items.map((it, i) => {
+            ${WAB.core.shuffledFor(items.map((it, i) => ({ it, i })), store, `vars.${cfg.id}`).map(({ it, i }) => {
               const p = st.picks[i];
               const ok = st.locked && p === it.role;
               return `<div class="q-sort-item ${st.locked ? (ok ? 'right' : 'wrong') : ''}">

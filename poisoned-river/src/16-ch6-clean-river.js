@@ -270,16 +270,18 @@
             <div style="display:grid;gap:8px">
               <label><strong>How is exact starting sample volume (250 mL) kept identical across trials?</strong>
                 <select id="c6Cv1" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${cvSt.locked ? 'disabled' : ''}>
-                  <option value="">Choose lab procedure...</option>
-                  <option value="cyl" ${cvSt.v1 === 'cyl' ? 'selected' : ''}>Measure every 250 mL pour with the same graduated cylinder before pouring</option>
-                  <option value="guess" ${cvSt.v1 === 'guess' ? 'selected' : ''}>Pour straight from a bucket until the bottle looks half full</option>
+                  ${WAB.core.renderOptionsHTML([
+                    ['cyl', 'Measure every 250 mL pour with the same graduated cylinder before pouring'],
+                    ['guess', 'Pour straight from a bucket until the bottle looks half full']
+                  ], cvSt.v1, store, 'pr6.cv1', 'Choose lab procedure...')}
                 </select>
               </label>
               <label><strong>How is uniform starting turbidity (85 NTU) maintained if silt settles in the stock tank?</strong>
                 <select id="c6Cv2" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${cvSt.locked ? 'disabled' : ''}>
-                  <option value="">Choose lab procedure...</option>
-                  <option value="stir" ${cvSt.v2 === 'stir' ? 'selected' : ''}>Stir the stock tank thoroughly immediately before scooping each sample</option>
-                  <option value="wait" ${cvSt.v2 === 'wait' ? 'selected' : ''}>Let the stock settle calmly for 20 min before ladling off the top</option>
+                  ${WAB.core.renderOptionsHTML([
+                    ['stir', 'Stir the stock tank thoroughly immediately before scooping each sample'],
+                    ['wait', 'Let the stock settle calmly for 20 min before ladling off the top']
+                  ], cvSt.v2, store, 'pr6.cv2', 'Choose lab procedure...')}
                 </select>
               </label>
             </div>

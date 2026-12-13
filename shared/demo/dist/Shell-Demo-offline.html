@@ -614,6 +614,35 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
     }
     return a;
   }
+  function hashStr(s) {
+    const str = String(s == null ? '' : s);
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h || 1;
+  }
+  function shuffleSeed(store, key) {
+    if (store && typeof store.get === 'function' && typeof store.set === 'function') {
+      let base = store.get('ui.shuffleSeed', 0);
+      if (!base) {
+        base = Math.floor(Math.random() * 2147483646) + 1;
+        store.set('ui.shuffleSeed', base);
+      }
+      return hashStr(`${base}:${key}`);
+    }
+    return hashStr(`static:${key}`);
+  }
+  function shuffledFor(arr, store, key) {
+    return shuffled(arr, shuffleSeed(store, key));
+  }
+  function renderOptionsHTML(options, selectedVal, store, key, placeholder) {
+    const norm = (options || []).map(o => typeof o === 'string' ? [o, o] : Array.isArray(o) ? o : [o.value, o.label]);
+    const ordered = shuffledFor(norm, store, key);
+    return (placeholder ? `<option value="">${esc(placeholder)}</option>` : '') +
+      ordered.map(([v, lbl]) => `<option value="${esc(v)}"${selectedVal === v ? ' selected' : ''}>${esc(lbl)}</option>`).join('');
+  }
 
   /* ---- Toast ---- */
   let toastTimer = null;
@@ -875,7 +904,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
     return api;
   }
 
-  WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, toast, createStore, makeDraggable, dragPlace, initIdentityGate };
+  WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, hashStr, shuffleSeed, shuffledFor, renderOptionsHTML, toast, createStore, makeDraggable, dragPlace, initIdentityGate };
 })(window);
 
 
@@ -2076,7 +2105,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
   }
   function getInitialOrder(q, seed = 101) {
     const list = q.steps || q.items || [];
-    const perm = WAB.core.shuffled(list.map((_, i) => i), seed + String(q.id || '').length * 31);
+    const perm = WAB.core.shuffled(list.map((_, i) => i), WAB.core.hashStr(`${q.id || ''}:order:${seed}`));
     if (perm.length >= 2 && perm.every((v, i) => v === i)) {
       [perm[0], perm[1]] = [perm[1], perm[0]];
     }
@@ -2096,6 +2125,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
     const seed = opts.seed || 101;
     const scaffold = opts.scaffold || null; // optional scaffold controller
     const onUpdate = opts.onUpdate || (() => {});
+    const qSeed = salt => WAB.core.shuffleSeed(store, `q.${q.id}:${salt}`);
 
     const key = `${storePrefix}.${q.id}`;
     const st = store.get(key, { locked: false, val: null, sure: null, earned: 0, ticks: [] });
@@ -2117,10 +2147,11 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
         : `<span class="sh-pill todo">To do · ${maxPts} ${maxPts === 1 ? 'pt' : 'pts'}</span>`;
       const scCfg = scaffold ? scaffold.getConfig() : { frames: false, starters: true, wordBank: true, hints: true, checkMyAnswer: 'detailed' };
 
+      const unitOrder = q.units ? WAB.core.shuffledFor(q.units, store, `q.${q.id}:units`) : null;
       let inner = '';
 
       if (q.type === 'mcq') {
-        const order = shuffled(q.options.map((o, i) => ({ o, i })), seed + q.id.length * 17);
+        const order = shuffled(q.options.map((o, i) => ({ o, i })), qSeed('mcq'));
         inner = `<div class="q-opts">${order.map(({ o, i }, idx) => {
           const sel = st.val === i;
           let cls = sel ? 'selected' : '';
@@ -2136,7 +2167,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
       } else if (q.type === 'tick') {
         const picked = Array.isArray(st.val) ? st.val : [];
         const rightSet = new Set(q.answers || []);
-        const order = shuffled((q.options || []).map((o, i) => ({ o, i })), seed + q.id.length * 19);
+        const order = shuffled((q.options || []).map((o, i) => ({ o, i })), qSeed('tick'));
         inner = `<div class="q-opts">${order.map(({ o, i }) => {
           const sel = picked.includes(i);
           let cls = sel ? 'selected' : '';
@@ -2150,7 +2181,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
           </button>`;
         }).join('')}</div>`;
       } else if (q.type === 'graph-pick') {
-        const order = shuffled(q.graphs.map((g, i) => ({ g, i })), seed + q.id.length * 29);
+        const order = shuffled(q.graphs.map((g, i) => ({ g, i })), qSeed('graph'));
         inner = `<div class="q-graph-grid">${order.map(({ g, i }, idx) => {
           const sel = st.val === i;
           let cls = sel ? 'selected' : '';
@@ -2187,9 +2218,10 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
           const ok = st.locked && v === pk.answer;
           const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
           const tag = st.locked && !ok ? ` <span style="color:var(--good);font-weight:700">→ ${esc(pk.options[pk.answer])}</span>` : '';
+          const pickOrder = shuffled(pk.options.map((o, oi) => ({ o, oi })), qSeed(`pick:${i}`));
           const sel = `<select class="q-pick-sel ${cls}" data-pick="${i}" ${st.locked ? 'disabled' : ''}>
             <option value="">-- choose --</option>
-            ${pk.options.map((o, oi) => `<option value="${oi}" ${v === oi ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+            ${pickOrder.map(({ o, oi }) => `<option value="${oi}" ${v === oi ? 'selected' : ''}>${esc(o)}</option>`).join('')}
           </select>${tag}`;
           html = html.replace(`{${i}}`, sel);
         });
@@ -2198,7 +2230,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
         const groups = q.groups || [];
         const items = q.items || [];
         const vals = Array.isArray(st.val) ? st.val : items.map(() => null);
-        const order = shuffled(items.map((it, i) => ({ it, i })), seed + q.id.length * 13);
+        const order = shuffled(items.map((it, i) => ({ it, i })), qSeed('sort'));
         inner = `<div class="q-sort-list">${order.map(({ it, i }) => {
           const picked = vals[i];
           const expected = resolveSortGroup(it, groups);
@@ -2214,7 +2246,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
         }).join('')}</div>`;
       } else if (q.type === 'order') {
         const steps = q.steps || q.items || [];
-        const perm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : getInitialOrder(q, seed);
+        const perm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : getInitialOrder(q, qSeed('order'));
         if (!Array.isArray(st.val) || st.val.length !== steps.length) st.val = perm.slice();
         inner = `
           ${q.first ? `<div style="font-size:.82rem;color:var(--muted);margin-bottom:4px"><strong>First:</strong> ${esc(q.first)}</div>` : ''}
@@ -2232,8 +2264,8 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
           ${q.last ? `<div style="font-size:.82rem;color:var(--muted);margin-top:4px"><strong>Last:</strong> ${esc(q.last)}</div>` : ''}`;
       } else if (q.type === 'reason') {
         const v = st.val || { a: null, r: null };
-        const aOrder = shuffled(q.answers.map((o, i) => ({ o, i })), seed + 11);
-        const rOrder = shuffled(q.reasons.map((o, i) => ({ o, i })), seed + 23);
+        const aOrder = shuffled(q.answers.map((o, i) => ({ o, i })), qSeed('ra'));
+        const rOrder = shuffled(q.reasons.map((o, i) => ({ o, i })), qSeed('rr'));
         inner = `
           ${q.voices ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:10px 0">${q.voices.map(vc => `<div style="padding:10px;border-radius:10px;background:var(--chip);border:1.5px solid var(--line)"><strong>${esc(vc.name)}:</strong> “${esc(vc.say)}”</div>`).join('')}</div>` : ''}
           <div style="margin-top:8px"><strong>1. Choose the answer:</strong></div>
@@ -2263,11 +2295,11 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
             <input type="text" id="qFixTxt-${q.id}" value="${esc(v.fix || '')}" ${st.locked ? 'disabled' : ''} placeholder="Type the corrected sentence or calculation..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:4px">
           </label>`;
       } else if (q.type === 'num') {
-        const v = st.val || { n: '', u: q.units ? q.units[0] : (q.unit || '') };
+        const v = st.val || { n: '', u: unitOrder ? unitOrder[0] : (q.unit || '') };
         inner = `
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0">
             <input type="text" id="qNum-${q.id}" value="${esc(v.n || '')}" ${st.locked ? 'disabled' : ''} placeholder="Type number..." style="width:140px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-family:var(--f-num)">
-            ${q.units ? `<select id="qUnit-${q.id}" ${st.locked ? 'disabled' : ''} style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px">${q.units.map(u => `<option value="${esc(u)}" ${v.u === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : `<span style="font-weight:700">${esc(q.unit || '')}</span>`}
+            ${unitOrder ? `<select id="qUnit-${q.id}" ${st.locked ? 'disabled' : ''} style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px">${unitOrder.map(u => `<option value="${esc(u)}" ${v.u === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : `<span style="font-weight:700">${esc(q.unit || '')}</span>`}
           </div>
           ${q.clue && scCfg.hints ? `<details style="margin:6px 0;font-size:.9rem"><summary style="cursor:pointer;color:var(--accent);font-weight:700">💡 Need a clue?</summary><p style="margin:6px 0 0;color:var(--muted)">${esc(q.clue)}</p></details>` : ''}`;
       } else if (q.type === 'explain') {
@@ -2360,7 +2392,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
       card.querySelectorAll('[data-rr]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), r: Number(b.dataset.rr) } })));
       card.querySelectorAll('[data-fl]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), line: Number(b.dataset.fl) } })));
       card.querySelector(`#qFixTxt-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || {}), fix: e.target.value }; store.set(key, st); });
-      card.querySelector(`#qNum-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || { u: q.units ? q.units[0] : (q.unit || '') }), n: e.target.value }; store.set(key, st); });
+      card.querySelector(`#qNum-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || { u: unitOrder ? unitOrder[0] : (q.unit || '') }), n: e.target.value }; store.set(key, st); });
       card.querySelector(`#qUnit-${q.id}`)?.addEventListener('change', e => { st.val = { ...(st.val || { n: '' }), u: e.target.value }; store.set(key, st); });
       card.querySelector(`#qExp-${q.id}`)?.addEventListener('input', e => { st.val = e.target.value; store.set(key, st); });
       card.querySelectorAll('[data-ins]').forEach(b => b.addEventListener('click', () => {
@@ -2410,7 +2442,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
           if (items.some((_, i) => vals[i] == null)) { WAB.core.toast('Sort every item before pressing Check.'); return; }
           items.forEach((it, i) => { if (vals[i] === resolveSortGroup(it, q.groups || [])) earned++; });
         } else if (q.type === 'order') {
-          const perm = Array.isArray(st.val) ? st.val : getInitialOrder(q, seed);
+          const perm = Array.isArray(st.val) ? st.val : getInitialOrder(q, qSeed('order'));
           if (perm.every((v, i) => v === i)) earned = 2;
           else if (isOneAdjacentSwap(perm)) earned = 1;
           else earned = 0;
@@ -2671,12 +2703,12 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
               <span class="sh-pill ${step2Done ? 'done' : 'todo'}">${step2Done ? '✓ Done' : 'To do'}</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0">
-              ${cfg.critique.paragraphs.map((p, i) => {
+              ${WAB.core.shuffledFor(cfg.critique.paragraphs.map((p, i) => ({ p, i })), store, `cer.crit.${cfg.id}`).map(({ p, i }, dispIdx) => {
                 const sel = state.critChoice === i;
                 let cls = sel ? 'selected' : '';
                 if (state.critLocked) cls = sel ? (i === cfg.critique.strongIdx ? 'right' : 'wrong') : (i === cfg.critique.strongIdx ? 'reveal-right' : '');
                 return `<button type="button" class="q-opt ${cls}" data-crit="${i}" ${state.critLocked ? 'disabled' : ''} style="display:block">
-                  <strong>Paragraph ${String.fromCharCode(65 + i)}</strong>
+                  <strong>Paragraph ${String.fromCharCode(65 + dispIdx)}</strong>
                   <p style="margin:6px 0 0;font-weight:400">${esc(p)}</p>
                 </button>`;
               }).join('')}
@@ -3057,6 +3089,8 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
     const certainWrong = [];
     const extraBlocks = opts.extraBlocks || []; // [{ title, studentHTML, blankHTML, keyHTML }]
 
+    const wsSeed = (q, salt) => WAB.core.shuffleSeed(mode === 'student' ? store : null, `q.${q.id}:${salt}`);
+
     const qBlocks = questions.map((q, idx) => {
       const st = store ? store.get(`${qPrefix}.${q.id}`, {}) : {};
       const maxPts = WAB.questions.qMarks(q);
@@ -3068,7 +3102,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
 
       let body = '';
       if (q.type === 'graph-pick') {
-        const order = WAB.core.shuffled(q.graphs.map((g, i) => ({ g, i })), 101 + q.id.length * 29);
+        const order = WAB.core.shuffled(q.graphs.map((g, i) => ({ g, i })), wsSeed(q, 'graph'));
         body = `<div class="q-graph-grid" style="margin:6px 0">${order.map(({ g, i }, gi) => {
           const picked = mode === 'student' && st.val === i;
           const isKey = mode === 'key' && i === q.answer;
@@ -3078,8 +3112,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
           </div>`;
         }).join('')}</div>`;
       } else if (q.type === 'mcq' || q.type === 'tick') {
-        const seedMult = q.type === 'tick' ? 19 : 17;
-        const order = WAB.core.shuffled((q.options || []).map((o, i) => ({ o, i })), 101 + q.id.length * seedMult);
+        const order = WAB.core.shuffled((q.options || []).map((o, i) => ({ o, i })), wsSeed(q, q.type === 'tick' ? 'tick' : 'mcq'));
         const stuArr = Array.isArray(st.val) ? st.val : [];
         const keySet = new Set(q.answers || []);
         body = `<ul style="list-style:none;padding:0;margin:4px 0">${order.map(({ o, i }, oi) => {
@@ -3103,7 +3136,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
         let html = esc(q.text);
         picks.forEach((pk, pi) => {
           const rep = mode === 'blank'
-            ? `<strong>(${pk.options.map(esc).join(' / ')})</strong>`
+            ? `<strong>(${WAB.core.shuffled(pk.options, wsSeed(q, `pick:${pi}`)).map(esc).join(' / ')})</strong>`
             : mode === 'key'
             ? `<strong style="color:var(--good)">${esc(pk.options[pk.answer])}</strong>`
             : `<span class="ws-blue">${esc(vals[pi] !== '' && vals[pi] != null ? pk.options[Number(vals[pi])] : '_____')}</span>`;
@@ -3114,7 +3147,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
         const groups = q.groups || [];
         const items = q.items || [];
         const vals = Array.isArray(st.val) ? st.val : [];
-        const order = WAB.core.shuffled(items.map((it, i) => ({ it, i })), 101 + q.id.length * 13);
+        const order = WAB.core.shuffled(items.map((it, i) => ({ it, i })), wsSeed(q, 'sort'));
         body = `<table style="width:100%;border-collapse:collapse;font-size:.86rem;margin:6px 0">
           <thead><tr style="background:#eef3f5"><th style="text-align:left;padding:5px 7px;border:1px solid #ccd">Item</th>${groups.map(g => `<th style="text-align:center;padding:5px 7px;border:1px solid #ccd">${esc(g)}</th>`).join('')}</tr></thead>
           <tbody>${order.map(({ it, i }) => {
@@ -3127,7 +3160,7 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
           }).join('')}</tbody></table>`;
       } else if (q.type === 'order') {
         const steps = q.steps || q.items || [];
-        const initPerm = WAB.questions.getInitialOrder(q, 101);
+        const initPerm = WAB.questions.getInitialOrder(q, wsSeed(q, 'order'));
         const letterOf = origIdx => String.fromCharCode(65 + initPerm.indexOf(origIdx));
         const stuPerm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : null;
         body = `<div style="margin:4px 0">
@@ -3142,8 +3175,8 @@ html[data-theme="dark"] .sh-dtab.done:not(.active) {
         </div>`;
       } else if (q.type === 'reason') {
         const v = st.val || {};
-        const aOrder = WAB.core.shuffled(q.answers.map((o, i) => ({ o, i })), 101 + 11);
-        const rOrder = WAB.core.shuffled(q.reasons.map((o, i) => ({ o, i })), 101 + 23);
+        const aOrder = WAB.core.shuffled(q.answers.map((o, i) => ({ o, i })), wsSeed(q, 'ra'));
+        const rOrder = WAB.core.shuffled(q.reasons.map((o, i) => ({ o, i })), wsSeed(q, 'rr'));
         body = `${q.voices ? `<div style="font-size:.86rem;margin:4px 0">${q.voices.map(vc => `<div><strong>${esc(vc.name)}:</strong> “${esc(vc.say)}”</div>`).join('')}</div>` : ''}
           <div style="margin:4px 0"><strong>Answer:</strong> ${aOrder.map(({ o, i }, ai) => {
             const picked = mode === 'student' && v.a === i;

@@ -77,12 +77,12 @@
             </div>
             <p>When ice melts into liquid water and then boils into steam, what happens to each individual water particle?</p>
             <div class="q-opts">
-              ${[
+              ${WAB.core.shuffledFor([
                 'The ice particles burst into hot orange smoke and turn into new wood ash.',
                 'Each particle stays the same size, but heat makes particles move faster and spread further apart.',
                 'Half of the water particles vanish completely once the ice melts into a puddle.',
                 'Each solid particle itself softens, melts, and swells up much larger inside liquid water.'
-              ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c2p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+              ].map((o, i) => ({ o, i })), store, 'ch2.predict').map(({ o, i }) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c2p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c2PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Now test both Water and Sugar in the Particle Bench below.</p>`}
           </div>
@@ -146,12 +146,12 @@
           <div class="sh-key-idea">
             <strong>Key Idea Check — Tap the true statement about particles:</strong>
             <div class="q-opts" style="margin-top:8px;font-weight:500;font-size:.96rem">
-              ${WAB.core.shuffled([
+              ${WAB.core.shuffledFor([
                 'Boiling pure water destroys the water particles and turns them into sea salt.',
                 'Sugar melting at 160 °C and burning into black carbon at 195 °C are both reversible physical changes.',
                 'When ice melts, the water particles stay the same size; added heat energy makes them move faster and slide past one another.',
                 'When ice melts, each individual ice particle warms up, softens, and swells bigger until it becomes a liquid droplet.'
-              ].map((s, i) => ({ s, i })), 209).map(({ s, i }) => {
+              ].map((s, i) => ({ s, i })), store, 'ch2.key').map(({ s, i }) => {
                 const sel = st.keyChoice === i;
                 let cls = sel ? 'selected' : '';
                 if (st.keyLocked) cls = sel ? (i === 2 ? 'right' : 'wrong') : (i === 2 ? 'reveal-right' : '');
@@ -361,29 +361,32 @@
               <div style="display:grid;gap:10px;margin:12px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Solid Matter Panel (Ice at −10 °C):</strong>
                   <select id="c2bSolid" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- pick particle arrangement --</option>
-                    <option value="tight_vibrate" ${st.solid === 'tight_vibrate' ? 'selected' : ''}>Packed tightly in fixed rows, vibrating in place</option>
-                    <option value="close_slide" ${st.solid === 'close_slide' ? 'selected' : ''}>Close together, sliding randomly past one another</option>
-                    <option value="far_fast" ${st.solid === 'far_fast' ? 'selected' : ''}>Far apart, bouncing fast across the whole container</option>
-                    <option value="swell" ${st.solid === 'swell' ? 'selected' : ''}>Individual particles soften and swell bigger as ice cools</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['tight_vibrate', 'Packed tightly in fixed rows, vibrating in place'],
+                      ['close_slide', 'Close together, sliding randomly past one another'],
+                      ['far_fast', 'Far apart, bouncing fast across the whole container'],
+                      ['swell', 'Individual particles soften and swell bigger as ice cools']
+                    ], st.solid, store, 'ch2.bSolid', '-- pick particle arrangement --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Liquid Matter Panel (Water at 25 °C):</strong>
                   <select id="c2bLiquid" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- pick particle arrangement --</option>
-                    <option value="tight_vibrate" ${st.liquid === 'tight_vibrate' ? 'selected' : ''}>Packed tightly in fixed rows, vibrating in place</option>
-                    <option value="close_slide" ${st.liquid === 'close_slide' ? 'selected' : ''}>Close together, sliding past one another at the bottom</option>
-                    <option value="far_fast" ${st.liquid === 'far_fast' ? 'selected' : ''}>Far apart, bouncing fast across the whole container</option>
-                    <option value="swell" ${st.liquid === 'swell' ? 'selected' : ''}>Individual ice particles melt into soft, enlarged blobs</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['tight_vibrate', 'Packed tightly in fixed rows, vibrating in place'],
+                      ['close_slide', 'Close together, sliding past one another at the bottom'],
+                      ['far_fast', 'Far apart, bouncing fast across the whole container'],
+                      ['swell', 'Individual ice particles melt into soft, enlarged blobs']
+                    ], st.liquid, store, 'ch2.bLiquid', '-- pick particle arrangement --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. Gas Matter Panel (Steam at 110 °C):</strong>
                   <select id="c2bGas" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- pick particle arrangement --</option>
-                    <option value="tight_vibrate" ${st.gas === 'tight_vibrate' ? 'selected' : ''}>Packed tightly in fixed rows, vibrating in place</option>
-                    <option value="close_slide" ${st.gas === 'close_slide' ? 'selected' : ''}>Close together, sliding past one another at the bottom</option>
-                    <option value="far_fast" ${st.gas === 'far_fast' ? 'selected' : ''}>Far apart, moving fast to fill the whole space</option>
-                    <option value="swell" ${st.gas === 'swell' ? 'selected' : ''}>Same-number particles shrink until half disappear into air</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['tight_vibrate', 'Packed tightly in fixed rows, vibrating in place'],
+                      ['close_slide', 'Close together, sliding past one another at the bottom'],
+                      ['far_fast', 'Far apart, moving fast to fill the whole space'],
+                      ['swell', 'Same-number particles shrink until half disappear into air']
+                    ], st.gas, store, 'ch2.bGas', '-- pick particle arrangement --')}
                   </select>
                 </label>
               </div>

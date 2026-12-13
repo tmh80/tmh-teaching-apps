@@ -37,6 +37,8 @@
     const certainWrong = [];
     const extraBlocks = opts.extraBlocks || []; // [{ title, studentHTML, blankHTML, keyHTML }]
 
+    const wsSeed = (q, salt) => WAB.core.shuffleSeed(mode === 'student' ? store : null, `q.${q.id}:${salt}`);
+
     const qBlocks = questions.map((q, idx) => {
       const st = store ? store.get(`${qPrefix}.${q.id}`, {}) : {};
       const maxPts = WAB.questions.qMarks(q);
@@ -48,7 +50,7 @@
 
       let body = '';
       if (q.type === 'graph-pick') {
-        const order = WAB.core.shuffled(q.graphs.map((g, i) => ({ g, i })), 101 + q.id.length * 29);
+        const order = WAB.core.shuffled(q.graphs.map((g, i) => ({ g, i })), wsSeed(q, 'graph'));
         body = `<div class="q-graph-grid" style="margin:6px 0">${order.map(({ g, i }, gi) => {
           const picked = mode === 'student' && st.val === i;
           const isKey = mode === 'key' && i === q.answer;
@@ -58,8 +60,7 @@
           </div>`;
         }).join('')}</div>`;
       } else if (q.type === 'mcq' || q.type === 'tick') {
-        const seedMult = q.type === 'tick' ? 19 : 17;
-        const order = WAB.core.shuffled((q.options || []).map((o, i) => ({ o, i })), 101 + q.id.length * seedMult);
+        const order = WAB.core.shuffled((q.options || []).map((o, i) => ({ o, i })), wsSeed(q, q.type === 'tick' ? 'tick' : 'mcq'));
         const stuArr = Array.isArray(st.val) ? st.val : [];
         const keySet = new Set(q.answers || []);
         body = `<ul style="list-style:none;padding:0;margin:4px 0">${order.map(({ o, i }, oi) => {
@@ -83,7 +84,7 @@
         let html = esc(q.text);
         picks.forEach((pk, pi) => {
           const rep = mode === 'blank'
-            ? `<strong>(${pk.options.map(esc).join(' / ')})</strong>`
+            ? `<strong>(${WAB.core.shuffled(pk.options, wsSeed(q, `pick:${pi}`)).map(esc).join(' / ')})</strong>`
             : mode === 'key'
             ? `<strong style="color:var(--good)">${esc(pk.options[pk.answer])}</strong>`
             : `<span class="ws-blue">${esc(vals[pi] !== '' && vals[pi] != null ? pk.options[Number(vals[pi])] : '_____')}</span>`;
@@ -94,7 +95,7 @@
         const groups = q.groups || [];
         const items = q.items || [];
         const vals = Array.isArray(st.val) ? st.val : [];
-        const order = WAB.core.shuffled(items.map((it, i) => ({ it, i })), 101 + q.id.length * 13);
+        const order = WAB.core.shuffled(items.map((it, i) => ({ it, i })), wsSeed(q, 'sort'));
         body = `<table style="width:100%;border-collapse:collapse;font-size:.86rem;margin:6px 0">
           <thead><tr style="background:#eef3f5"><th style="text-align:left;padding:5px 7px;border:1px solid #ccd">Item</th>${groups.map(g => `<th style="text-align:center;padding:5px 7px;border:1px solid #ccd">${esc(g)}</th>`).join('')}</tr></thead>
           <tbody>${order.map(({ it, i }) => {
@@ -107,7 +108,7 @@
           }).join('')}</tbody></table>`;
       } else if (q.type === 'order') {
         const steps = q.steps || q.items || [];
-        const initPerm = WAB.questions.getInitialOrder(q, 101);
+        const initPerm = WAB.questions.getInitialOrder(q, wsSeed(q, 'order'));
         const letterOf = origIdx => String.fromCharCode(65 + initPerm.indexOf(origIdx));
         const stuPerm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : null;
         body = `<div style="margin:4px 0">
@@ -122,8 +123,8 @@
         </div>`;
       } else if (q.type === 'reason') {
         const v = st.val || {};
-        const aOrder = WAB.core.shuffled(q.answers.map((o, i) => ({ o, i })), 101 + 11);
-        const rOrder = WAB.core.shuffled(q.reasons.map((o, i) => ({ o, i })), 101 + 23);
+        const aOrder = WAB.core.shuffled(q.answers.map((o, i) => ({ o, i })), wsSeed(q, 'ra'));
+        const rOrder = WAB.core.shuffled(q.reasons.map((o, i) => ({ o, i })), wsSeed(q, 'rr'));
         body = `${q.voices ? `<div style="font-size:.86rem;margin:4px 0">${q.voices.map(vc => `<div><strong>${esc(vc.name)}:</strong> “${esc(vc.say)}”</div>`).join('')}</div>` : ''}
           <div style="margin:4px 0"><strong>Answer:</strong> ${aOrder.map(({ o, i }, ai) => {
             const picked = mode === 'student' && v.a === i;

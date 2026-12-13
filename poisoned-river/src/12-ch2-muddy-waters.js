@@ -191,25 +191,28 @@
                 <div style="display:grid;gap:8px;margin-top:8px">
                   <label style="font-size:.9rem"><strong>1. Which sample settles into bottom sediment by 20–30 min?</strong>
                     <select data-c2obs="settle" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${st.obsChecked ? 'disabled' : ''}>
-                      <option value="">Pick vial...</option>
-                      <option value="river" ${st.obs.settle === 'river' ? 'selected' : ''}>Silver River Green Sample (Solution)</option>
-                      <option value="mud" ${st.obs.settle === 'mud' ? 'selected' : ''}>Construction Mud Runoff (Suspension)</option>
-                      <option value="colloid" ${st.obs.settle === 'colloid' ? 'selected' : ''}>Milk-Water Colloid</option>
+                      ${WAB.core.renderOptionsHTML([
+                        ['river', 'Silver River Green Sample (Solution)'],
+                        ['mud', 'Construction Mud Runoff (Suspension)'],
+                        ['colloid', 'Milk-Water Colloid']
+                      ], st.obs.settle, store, 'pr2.obs.settle', 'Pick vial...')}
                     </select>
                   </label>
                   <label style="font-size:.9rem"><strong>2. Which sample stays suspended AND lights up a Tyndall laser path?</strong>
                     <select data-c2obs="tyndall" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${st.obsChecked ? 'disabled' : ''}>
-                      <option value="">Pick vial...</option>
-                      <option value="river" ${st.obs.tyndall === 'river' ? 'selected' : ''}>Silver River Green Sample</option>
-                      <option value="mud" ${st.obs.tyndall === 'mud' ? 'selected' : ''}>Construction Mud (settled)</option>
-                      <option value="colloid" ${st.obs.tyndall === 'colloid' ? 'selected' : ''}>Milk-Water Colloid</option>
+                      ${WAB.core.renderOptionsHTML([
+                        ['river', 'Silver River Green Sample'],
+                        ['mud', 'Construction Mud (settled)'],
+                        ['colloid', 'Milk-Water Colloid']
+                      ], st.obs.tyndall, store, 'pr2.obs.tyndall', 'Pick vial...')}
                     </select>
                   </label>
                   <label style="font-size:.9rem"><strong>3. Why did the Green Sample produce ZERO Tyndall beam scatter?</strong>
                     <select data-c2obs="why" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${st.obsChecked ? 'disabled' : ''}>
-                      <option value="">Pick explanation...</option>
-                      <option value="sol" ${st.obs.why === 'sol' ? 'selected' : ''}>Dissolved particles are too tiny (&lt;1 nm) to scatter light — it is a true solution</option>
-                      <option value="alloy" ${st.obs.why === 'alloy' ? 'selected' : ''}>The water solidified into a solid alloy block</option>
+                      ${WAB.core.renderOptionsHTML([
+                        ['sol', 'Dissolved particles are too tiny (<1 nm) to scatter light — it is a true solution'],
+                        ['alloy', 'The water solidified into a solid alloy block']
+                      ], st.obs.why, store, 'pr2.obs.why', 'Pick explanation...')}
                     </select>
                   </label>
                 </div>

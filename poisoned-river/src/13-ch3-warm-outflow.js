@@ -305,9 +305,10 @@
                 <div style="margin-top:10px;display:grid;gap:8px">
                   <label><strong>1. Which solute stays UNSATURATED (zero crystals) if 25 g is cooled all the way to 10 °C?</strong>
                     <select id="c3CaseQ1" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${st.locked ? 'disabled' : ''}>
-                      <option value="">Choose solute...</option>
-                      <option value="salt" ${st.q1 === 'salt' ? 'selected' : ''}>Laundry Salt (limit 14 g at 10 °C)</option>
-                      <option value="dye" ${st.q1 === 'dye' ? 'selected' : ''}>Green Dye (limit 28 g at 10 °C)</option>
+                      ${WAB.core.renderOptionsHTML([
+                        ['salt', 'Laundry Salt (limit 14 g at 10 °C)'],
+                        ['dye', 'Green Dye (limit 28 g at 10 °C)']
+                      ], st.q1, api.store, 'pr3.caseQ1', 'Choose solute...')}
                     </select>
                   </label>
                   <label><strong>2. At 70 °C, how much more Laundry Salt (74 g) dissolves than Green Dye (44 g)?</strong>

@@ -477,6 +477,73 @@ def run():
             assert "Stranded!" in r_page.locator("#appContent").inner_text(), f"[{label}] Expected home content rendered"
             r_ctx.close()
 
+        # Verify Build option randomization across Ch 0-7 + redraw stability + cross-session variation
+        rand_ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        rand_page = rand_ctx.new_page()
+        rand_page.goto(TEST_HTML, wait_until="load")
+        rand_page.evaluate("window.__stranded.store.set('introSeen', true); window.__stranded.store.set('tourDismissed', true); window.__stranded.setUser('Random Tester', '6B', false)")
+        build_specs = [
+            (0, "sel", "#c0bPart", "same_faster"), (0, "sel", "#c0bState", "shape_only"), (0, "sel", "#c0bChange", "new_substances"),
+            (1, "btn", "[data-bf]", "driftwood"), (1, "btn", "[data-br]", "palm"), (1, "btn", "[data-bs]", "shade"),
+            (2, "sel", "#c2bSolid", "tight_vibrate"), (2, "sel", "#c2bLiquid", "close_slide"), (2, "sel", "#c2bGas", "far_fast"),
+            (3, "sel", "#c3bBase", "dark_lined"), (3, "sel", "#c3bCover", "clear_pebble"), (3, "sel", "#c3bWax", "melt_mould"),
+            (4, "sel", "#c4bRing", "stone"), (4, "sel", "#c4bFuel", "dry_airflow"), (4, "sel", "#c4bRack", "dry_shelter"),
+            (5, "sel", "#c5bWall", "clay_sand"), (5, "sel", "#c5bVent", "chimney"), (5, "sel", "#c5bFire", "fire_hard"),
+            (6, "sel", "#c6bPan", "wide_black"), (6, "sel", "#c6bHeat", "sheltered_sun"), (6, "sel", "#c6bLid", "cool_double"),
+            (7, "sel", "#c7bBase", "stone_cliff"), (7, "sel", "#c7bFuel", "dry_vented"), (7, "sel", "#c7bSmoke", "green_leaves"),
+        ]
+        non_first = 0
+        for cnum, kind, sel, ans in build_specs:
+            if cnum not in ch_nums:
+                continue
+            rand_page.evaluate(f"window.__stranded.go('chapter', {cnum}, 'build')")
+            rand_page.wait_for_timeout(80)
+            if kind == "sel":
+                vals = rand_page.evaluate(f"[...document.querySelector('{sel}').options].map(o => o.value).filter(Boolean)")
+            else:
+                attr = sel.strip("[]")
+                vals = rand_page.evaluate(f"[...document.querySelectorAll('{sel}')].map(b => b.getAttribute('{attr}'))")
+            assert len(vals) == 4 and ans in vals, f"Expected 4 options with {ans} in Ch {cnum} {sel}, got {vals}"
+            if vals[0] != ans:
+                non_first += 1
+        assert non_first >= 10, f"Expected randomized option order (at least 10/24 non-first), only got {non_first}/24"
+
+        # Redraw stability check: changing selection in Ch 0 Build preserves displayed option order
+        rand_page.evaluate("window.__stranded.go('chapter', 0, 'build')")
+        rand_page.wait_for_timeout(80)
+        order_before = rand_page.evaluate("[...document.querySelector('#c0bPart').options].map(o => o.value)")
+        rand_page.select_option("#c0bPart", order_before[2])
+        rand_page.wait_for_timeout(60)
+        order_after = rand_page.evaluate("[...document.querySelector('#c0bPart').options].map(o => o.value)")
+        assert order_before == order_after, f"Option order must stay stable on redraw: {order_before} != {order_after}"
+        rand_ctx.close()
+
+        # Cross-session variation check on Stranded-offline.html: fresh student stores get different option orders
+        def get_session_build_orders(stu_name):
+            s_ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+            s_ctx.add_init_script(
+                f"localStorage.setItem('wab_stranded_g6_v1', {repr('{\"user\":{\"name\":\"' + stu_name + '\",\"cls\":\"6A\",\"teacher\":false},\"introSeen\":true,\"tourDismissed\":true}')});"
+            )
+            sp = s_ctx.new_page()
+            sp.goto(offline_url, wait_until="load")
+            sp.wait_for_timeout(180)
+            sp.click("[data-open-ch='0']")
+            sp.wait_for_timeout(120)
+            sp.click("#stageTab-build")
+            sp.wait_for_timeout(100)
+            if sp.locator("#shWarnGo").count() > 0 and sp.locator("#shWarnGo").is_visible():
+                sp.click("#shWarnGo")
+                sp.wait_for_timeout(100)
+            orders = sp.evaluate("['#c0bPart','#c0bState','#c0bChange'].map(s => [...document.querySelector(s).options].map(o => o.value))")
+            s_ctx.close()
+            return orders
+
+        ord_a = get_session_build_orders("Student A")
+        ord_b = get_session_build_orders("Student B")
+        if ord_a == ord_b:
+            ord_b = get_session_build_orders("Student C")
+        assert ord_a != ord_b, f"Expected independent student sessions to get different Build option orders, got {ord_a}"
+
         browser.close()
         if errors:
             raise AssertionError("Console/Page errors detected:\n" + "\n".join(errors))

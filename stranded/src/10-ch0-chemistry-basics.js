@@ -695,7 +695,7 @@
                       <span id="c0MythPill" class="sh-pill ${doneCnt === 3 ? 'done' : 'todo'}">${doneCnt} of 3 checked</span>
                     </div>
                     <div class="wood-body" id="c0MythsBody">
-                      ${MYTH_ITEMS.map((m, idx) => {
+                      ${WAB.core.shuffledFor(MYTH_ITEMS, store, 'ch0.myths').map((m, idx) => {
                         const picked = mSt[m.id];
                         const answered = picked != null;
                         const correct = answered && picked === m.isTrue;
@@ -762,29 +762,32 @@
               <div style="display:grid;gap:10px;margin:10px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Particle Heating Rule (What happens when solids melt?):</strong>
                   <select id="c0bPart" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose particle rule --</option>
-                    <option value="same_faster" ${st.particles === 'same_faster' ? 'selected' : ''}>Each particle stays the exact same size, moves faster, and slides apart</option>
-                    <option value="swell_soft" ${st.particles === 'swell_soft' ? 'selected' : ''}>Solid particles melt inside and swell into much larger soft drops</option>
-                    <option value="half_vanish" ${st.particles === 'half_vanish' ? 'selected' : ''}>Heating destroys half of the particles so the rest can float freely</option>
-                    <option value="change_colour" ${st.particles === 'change_colour' ? 'selected' : ''}>Water particles turn into permanent new salt crystals as ice melts</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['same_faster', 'Each particle stays the exact same size, moves faster, and slides apart'],
+                      ['swell_soft', 'Solid particles melt inside and swell into much larger soft drops'],
+                      ['half_vanish', 'Heating destroys half of the particles so the rest can float freely'],
+                      ['change_colour', 'Water particles turn into permanent new salt crystals as ice melts']
+                    ], st.particles, store, 'ch0.bPart', '-- choose particle rule --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Liquid Shape & Volume Rule (Pouring 100 mL into a wide bowl):</strong>
                   <select id="c0bState" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose state rule --</option>
-                    <option value="shape_only" ${st.states === 'shape_only' ? 'selected' : ''}>Shape changes to fit the bowl bottom, while volume stays fixed at 100 mL</option>
-                    <option value="both_grow" ${st.states === 'both_grow' ? 'selected' : ''}>Both shape and volume expand to fill the air right up to the rim</option>
-                    <option value="fixed_both" ${st.states === 'fixed_both' ? 'selected' : ''}>Neither shape nor volume changes, just like a stiff wooden block</option>
-                    <option value="vol_shrinks" ${st.states === 'vol_shrinks' ? 'selected' : ''}>Volume shrinks in half whenever water spreads thinly across a wide bowl</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['shape_only', 'Shape changes to fit the bowl bottom, while volume stays fixed at 100 mL'],
+                      ['both_grow', 'Both shape and volume expand to fill the air right up to the rim'],
+                      ['fixed_both', 'Neither shape nor volume changes, just like a stiff wooden block'],
+                      ['vol_shrinks', 'Volume shrinks in half whenever water spreads thinly across a wide bowl']
+                    ], st.states, store, 'ch0.bState', '-- choose state rule --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. Physical vs. Chemical Rule (How do we tell them apart?):</strong>
                   <select id="c0bChange" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose change rule --</option>
-                    <option value="new_substances" ${st.changes === 'new_substances' ? 'selected' : ''}>Physical changes keep the same particles (reversible); chemical changes form new substances (irreversible)</option>
-                    <option value="all_heat" ${st.changes === 'all_heat' ? 'selected' : ''}>Every change using heat is chemical, while every cooling change is physical</option>
-                    <option value="only_shape" ${st.changes === 'only_shape' ? 'selected' : ''}>Whenever an item changes colour or melts flat, brand-new substances always formed</option>
-                    <option value="no_particles" ${st.changes === 'no_particles' ? 'selected' : ''}>Chemical reactions destroy old matter particles without forming any new products</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['new_substances', 'Physical changes keep the same particles (reversible); chemical changes form new substances (irreversible)'],
+                      ['all_heat', 'Every change using heat is chemical, while every cooling change is physical'],
+                      ['only_shape', 'Whenever an item changes colour or melts flat, brand-new substances always formed'],
+                      ['no_particles', 'Chemical reactions destroy old matter particles without forming any new products']
+                    ], st.changes, store, 'ch0.bChange', '-- choose change rule --')}
                   </select>
                 </label>
               </div>

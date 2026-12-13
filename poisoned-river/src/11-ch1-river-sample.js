@@ -171,8 +171,7 @@
                     ].map(([k, lbl, opts]) => `
                       <label style="font-size:.9rem"><strong>${lbl}:</strong>
                         <select data-c1obs="${k}" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${st.obsChecked ? 'disabled' : ''}>
-                          <option value="">Pick classification...</option>
-                          ${opts.map(o => `<option value="${o}" ${st.obs[k] === o ? 'selected' : ''}>${o}</option>`).join('')}
+                          ${WAB.core.renderOptionsHTML(opts, st.obs[k], store, `pr1.obs.${k}`, 'Pick classification...')}
                         </select>
                       </label>`).join('')}
                   </div>

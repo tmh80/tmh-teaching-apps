@@ -91,12 +91,12 @@
             </div>
             <p>If we leave a chocolate bar in the hot 38 °C sun and later move it back into a cool 20 °C cave, what do you predict will happen?</p>
             <div class="q-opts">
-              ${[
+              ${WAB.core.shuffledFor([
                 'It will evaporate straight into invisible steam at 38 °C.',
                 'It will burn into black ash in the sun and stay ash inside the cool cave.',
                 'It will melt into a liquid in the sun and turn back into solid chocolate in the cool cave.',
                 'It will melt into liquid chocolate in the sun and stay runny forever even after cooling down.'
-              ].map((opt, i) => `
+              ].map((opt, i) => ({ opt, i })), store, 'ch1.predict').map(({ opt, i }) => `
                 <button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c1p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(opt)}</button>
               `).join('')}
             </div>
@@ -343,28 +343,34 @@
                 <div class="sh-card">
                   <strong>1. Choose rigid frame poles (must hold a fixed shape and volume):</strong>
                   <div class="q-opts" style="margin-bottom:0">
-                    <button type="button" class="q-opt ${st.frame === 'driftwood' ? 'selected' : ''}" data-bf="driftwood">Sturdy driftwood logs</button>
-                    <button type="button" class="q-opt ${st.frame === 'wet_clay' ? 'selected' : ''}" data-bf="wet_clay">Stacked wet riverbank clay mounds</button>
-                    <button type="button" class="q-opt ${st.frame === 'vines' ? 'selected' : ''}" data-bf="vines">Bundles of thin flexible green vines</button>
-                    <button type="button" class="q-opt ${st.frame === 'dry_sand' ? 'selected' : ''}" data-bf="dry_sand">Packed ridges of loose beach sand</button>
+                    ${WAB.core.shuffledFor([
+                      ['driftwood', 'Sturdy driftwood logs'],
+                      ['wet_clay', 'Stacked wet riverbank clay mounds'],
+                      ['vines', 'Bundles of thin flexible green vines'],
+                      ['dry_sand', 'Packed ridges of loose beach sand']
+                    ], store, 'ch1.bf').map(([val, lbl]) => `<button type="button" class="q-opt ${st.frame === val ? 'selected' : ''}" data-bf="${val}">${esc(lbl)}</button>`).join('')}
                   </div>
                 </div>
                 <div class="sh-card">
                   <strong>2. Choose roof cover (keeps rain and hot sun off):</strong>
                   <div class="q-opts" style="margin-bottom:0">
-                    <button type="button" class="q-opt ${st.roof === 'palm' ? 'selected' : ''}" data-br="palm">Overlapping broad green palm leaves</button>
-                    <button type="button" class="q-opt ${st.roof === 'wax' ? 'selected' : ''}" data-br="wax">Flat sheets of cooled ferry candle wax</button>
-                    <button type="button" class="q-opt ${st.roof === 'grass' ? 'selected' : ''}" data-br="grass">Loose un-woven layer of dry beach grass</button>
-                    <button type="button" class="q-opt ${st.roof === 'paper' ? 'selected' : ''}" data-br="paper">Folded paper chart sheets from the ferry</button>
+                    ${WAB.core.shuffledFor([
+                      ['palm', 'Overlapping broad green palm leaves'],
+                      ['wax', 'Flat sheets of cooled ferry candle wax'],
+                      ['grass', 'Loose un-woven layer of dry beach grass'],
+                      ['paper', 'Folded paper chart sheets from the ferry']
+                    ], store, 'ch1.br').map(([val, lbl]) => `<button type="button" class="q-opt ${st.roof === val ? 'selected' : ''}" data-br="${val}">${esc(lbl)}</button>`).join('')}
                   </div>
                 </div>
                 <div class="sh-card">
                   <strong>3. Where will you store spare solid rations and supplies?</strong>
                   <div class="q-opts" style="margin-bottom:0">
-                    <button type="button" class="q-opt ${st.foodSpot === 'shade' ? 'selected' : ''}" data-bs="shade">Inside a cool 20 °C shaded shelf off the ground</button>
-                    <button type="button" class="q-opt ${st.foodSpot === 'dark_box' ? 'selected' : ''}" data-bs="dark_box">Inside a closed dark plastic crate sitting in 35 °C sun</button>
-                    <button type="button" class="q-opt ${st.foodSpot === 'sand' ? 'selected' : ''}" data-bs="sand">Out on a hot 38 °C sunlit beach rock</button>
-                    <button type="button" class="q-opt ${st.foodSpot === 'tide_pool' ? 'selected' : ''}" data-bs="tide_pool">Inside a shallow saltwater tidal rock pool</button>
+                    ${WAB.core.shuffledFor([
+                      ['shade', 'Inside a cool 20 °C shaded shelf off the ground'],
+                      ['dark_box', 'Inside a closed dark plastic crate sitting in 35 °C sun'],
+                      ['sand', 'Out on a hot 38 °C sunlit beach rock'],
+                      ['tide_pool', 'Inside a shallow saltwater tidal rock pool']
+                    ], store, 'ch1.bs').map(([val, lbl]) => `<button type="button" class="q-opt ${st.foodSpot === val ? 'selected' : ''}" data-bs="${val}">${esc(lbl)}</button>`).join('')}
                   </div>
                 </div>
               </div>

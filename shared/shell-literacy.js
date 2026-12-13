@@ -172,12 +172,12 @@
               <span class="sh-pill ${step2Done ? 'done' : 'todo'}">${step2Done ? '✓ Done' : 'To do'}</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0">
-              ${cfg.critique.paragraphs.map((p, i) => {
+              ${WAB.core.shuffledFor(cfg.critique.paragraphs.map((p, i) => ({ p, i })), store, `cer.crit.${cfg.id}`).map(({ p, i }, dispIdx) => {
                 const sel = state.critChoice === i;
                 let cls = sel ? 'selected' : '';
                 if (state.critLocked) cls = sel ? (i === cfg.critique.strongIdx ? 'right' : 'wrong') : (i === cfg.critique.strongIdx ? 'reveal-right' : '');
                 return `<button type="button" class="q-opt ${cls}" data-crit="${i}" ${state.critLocked ? 'disabled' : ''} style="display:block">
-                  <strong>Paragraph ${String.fromCharCode(65 + i)}</strong>
+                  <strong>Paragraph ${String.fromCharCode(65 + dispIdx)}</strong>
                   <p style="margin:6px 0 0;font-weight:400">${esc(p)}</p>
                 </button>`;
               }).join('')}

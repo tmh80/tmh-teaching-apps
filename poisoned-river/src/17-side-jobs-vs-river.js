@@ -202,9 +202,10 @@
             <div style="margin-top:12px;background:var(--chip);padding:12px;border-radius:10px;border:1.5px solid var(--line)">
               <strong>Quick Check — Which chemistry specialist monitors activated carbon beds &amp; safe effluent ppm daily?</strong>
               <select id="sdCareerSel" style="width:100%;margin-top:6px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--line)" ${st.checked ? 'disabled' : ''}>
-                <option value="">Choose career...</option>
-                <option value="wq" ${st.careerAns === 'wq' ? 'selected' : ''}>Environmental Water Quality Chemist / Wastewater Treatment Engineer</option>
-                <option value="astro" ${st.careerAns === 'astro' ? 'selected' : ''}>Astrophysicist</option>
+                ${WAB.core.renderOptionsHTML([
+                  ['wq', 'Environmental Water Quality Chemist / Wastewater Treatment Engineer'],
+                  ['astro', 'Astrophysicist']
+                ], st.careerAns, store, 'prSide.career', 'Choose career...')}
               </select>
               <div id="sdObsFb" style="margin-top:8px"></div>
               <button type="button" class="btn primary mini" id="sdObsBtn" style="margin-top:8px" ${st.checked ? 'disabled' : ''}>

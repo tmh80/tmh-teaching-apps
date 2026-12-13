@@ -122,12 +122,12 @@
             </div>
             <p>Why do bubbles appear inside cold dough (24 °C) when baking soda meets sour lime juice?</p>
             <div class="q-opts">
-              ${[
+              ${WAB.core.shuffledFor([
                 'Solid baking soda melts into liquid water droplets at 24 °C.',
                 'Baking soda and lime acid react chemically to produce a new gas (carbon dioxide).',
                 'The cool 24 °C lime juice is secretly reaching its 100 °C boiling point.',
                 'Dry air pockets trapped inside the flour simply float out whenever liquids wet the bowl.'
-              ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c5p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+              ].map((o, i) => ({ o, i })), store, 'ch5.predict').map(({ o, i }) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c5p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c5PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Mix all four amounts (0, 1, 2, 3 spoons) and read the ruler yourself.</p>`}
           </div>
@@ -311,29 +311,32 @@
               <div style="display:grid;gap:10px;margin:10px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Dome Material:</strong>
                   <select id="c5bWall" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose wall material --</option>
-                    <option value="clay_sand" ${st.wall === 'clay_sand' ? 'selected' : ''}>Wet riverbank clay mixed evenly with fine sand</option>
-                    <option value="dry_sand" ${st.wall === 'dry_sand' ? 'selected' : ''}>Pure loose dry beach sand</option>
-                    <option value="palm_twigs" ${st.wall === 'palm_twigs' ? 'selected' : ''}>Woven green palm leaves over thin twigs</option>
-                    <option value="salt_blocks" ${st.wall === 'salt_blocks' ? 'selected' : ''}>Loose dry sea salt crystals packed in a pile</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['clay_sand', 'Wet riverbank clay mixed evenly with fine sand'],
+                      ['dry_sand', 'Pure loose dry beach sand'],
+                      ['palm_twigs', 'Woven green palm leaves over thin twigs'],
+                      ['salt_blocks', 'Loose dry sea salt crystals packed in a pile']
+                    ], st.wall, store, 'ch5.bWall', '-- choose wall material --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Airflow Design:</strong>
                   <select id="c5bVent" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose airflow --</option>
-                    <option value="chimney" ${st.vent === 'chimney' ? 'selected' : ''}>Top chimney vent hole plus small front door opening</option>
-                    <option value="sealed" ${st.vent === 'sealed' ? 'selected' : ''}>Completely closed airtight clay dome</option>
-                    <option value="flat_pit" ${st.vent === 'flat_pit' ? 'selected' : ''}>Open shallow dish with no dome roof</option>
-                    <option value="tide_line" ${st.vent === 'tide_line' ? 'selected' : ''}>Floor dug below the wet high-tide line</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['chimney', 'Top chimney vent hole plus small front door opening'],
+                      ['sealed', 'Completely closed airtight clay dome'],
+                      ['flat_pit', 'Open shallow dish with no dome roof'],
+                      ['tide_line', 'Floor dug below the wet high-tide line']
+                    ], st.vent, store, 'ch5.bVent', '-- choose airflow --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. Hardening (Firing) the Clay Dome:</strong>
                   <select id="c5bFire" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose hardening step --</option>
-                    <option value="fire_hard" ${st.fire === 'fire_hard' ? 'selected' : ''}>Fire the dome hot first so clay hardens into waterproof brick, then bake dough</option>
-                    <option value="stay_mud" ${st.fire === 'stay_mud' ? 'selected' : ''}>Bake bread straight inside wet unfired mud walls</option>
-                    <option value="soak_water" ${st.fire === 'soak_water' ? 'selected' : ''}>Splash ocean water repeatedly over warm clay before baking</option>
-                    <option value="wax_coat" ${st.fire === 'wax_coat' ? 'selected' : ''}>Coat the inside walls heavily with candle wax</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['fire_hard', 'Fire the dome hot first so clay hardens into waterproof brick, then bake dough'],
+                      ['stay_mud', 'Bake bread straight inside wet unfired mud walls'],
+                      ['soak_water', 'Splash ocean water repeatedly over warm clay before baking'],
+                      ['wax_coat', 'Coat the inside walls heavily with candle wax']
+                    ], st.fire, store, 'ch5.bFire', '-- choose hardening step --')}
                   </select>
                 </label>
               </div>
