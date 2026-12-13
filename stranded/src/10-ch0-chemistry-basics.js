@@ -279,7 +279,6 @@
       if (!st.testedStates) st.testedStates = {};
       if (!st.testedChanges) st.testedChanges = {};
 
-      let engine = null;
       let loggedKeys = {};
       function save() { store.set('ch0.learn', st); }
       function logOnce(key, title, summary, chips) {
@@ -287,354 +286,458 @@
         loggedKeys[key] = true;
         api.recordRun(title, summary, chips);
       }
-
-      function draw() {
+      function syncLearnProgress() {
         const statesCnt = ['solid', 'liquid', 'gas'].filter(k => !!st.testedStates[k]).length;
-        const chgPhys = !!st.testedChanges.phys;
-        const chgChem = !!st.testedChanges.chem;
-        const done = st.seenParticles && statesCnt === 3 && chgPhys && chgChem && st.keyLocked;
+        const done = !!st.seenParticles && statesCnt === 3 && !!st.testedChanges.phys && !!st.testedChanges.chem && !!st.keyLocked;
         if (done) store.set('progress.ch0.learnDone', true);
         api.refreshProgress();
-
-        const curChg = CHANGE_EXAMPLES[st.chgKey] || CHANGE_EXAMPLES.chocolate;
-        const tempDesc = st.temp < 0
-          ? 'Ice (Solid): particles locked in rows vibrating gently.'
-          : st.temp < 100
-          ? 'Liquid Water: particles stay close together, sliding past one another.'
-          : 'Steam (Gas): particles fly fast and spread far apart to fill the whole space.';
-
-        host.innerHTML = `
-          <div class="sh-speech">
-            <strong>Tara & Arthur:</strong> “Right after washing ashore on the sandbar, <strong>Arthur</strong> pulled out his waterproof starter notebook! Explore these <strong>3 visual stations</strong> first so you know particles, states of matter, and physical vs. chemical changes inside out before tackling Chapter 1.”
-          </div>
-
-          ${STR.widgets.keyWordsCardHTML(0, ['matter', 'particle', 'solid', 'liquid', 'gas', 'volume', 'physical change', 'chemical change', 'reversible', 'irreversible'])}
-
-          <div class="part-divider">
-            <span>Station 1 · What Are Particles? (Zoom + Live Motion)</span>
-            <span class="sh-pill ${st.seenParticles ? 'done' : 'todo'}">${st.seenParticles ? '✓ Explored' : 'Explore'}</span>
-          </div>
-          <div class="wood-panel">
-            <div class="wood-head">
-              <span>🔬 Zoom Into Water & Heat It</span>
-              <span>Arthur's Rule #1</span>
-            </div>
-            <div class="wood-body">
-              <div class="bench-grid">
-                <div>
-                  <p style="margin-top:0"><strong>1. Pick a magnification level:</strong></p>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-                    <button type="button" class="btn mini ${st.zoom === 'eye' ? 'primary' : ''}" data-c0zoom="eye">1× Eye View</button>
-                    <button type="button" class="btn mini ${st.zoom === 'macro' ? 'primary' : ''}" data-c0zoom="macro">1,000× Close-Up</button>
-                    <button type="button" class="btn mini ${st.zoom === 'particles' ? 'primary' : ''}" data-c0zoom="particles">10,000,000× Particle View</button>
-                  </div>
-                  <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px" id="c0ZoomBox">
-                    ${zoomSVG(st.zoom)}
-                  </div>
-                  <label style="display:block;margin-bottom:8px"><strong>2. Slide Water Temperature (°C):</strong>
-                    <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
-                      <input type="range" id="c0TempRange" min="-15" max="120" value="${st.temp}" style="flex:1">
-                      <span style="min-width:54px;font-weight:700;font-family:var(--f-num)" id="c0TempVal">${st.temp} °C</span>
-                    </div>
-                  </label>
-                  <div class="q-fb info" id="c0TempNote">${esc(tempDesc)} Remember: individual particles NEVER melt or grow—only speed & spacing change!</div>
-                </div>
-                <div>
-                  <canvas id="c0ParticleCanvas" class="bench-canvas" width="440" height="280"></canvas>
-                  <div class="auto-log-note">✓ Zoom & slider tests auto-save to your Journal.</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="part-divider">
-            <span>Station 2 · States of Matter: Shape & Volume Tester</span>
-            <span class="sh-pill ${statesCnt === 3 ? 'done' : 'todo'}">Tested ${statesCnt} of 3</span>
-          </div>
-          <div class="wood-panel">
-            <div class="wood-head">
-              <span>🧊💧💨 Move Solids, Liquids & Gases Between Containers</span>
-              <span>Arthur's Rule #2</span>
-            </div>
-            <div class="wood-body">
-              <div class="bench-grid">
-                <div>
-                  <p style="margin-top:0"><strong>1. Pick a State of Matter (test all 3):</strong></p>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-                    <button type="button" class="btn mini ${st.stateKind === 'solid' ? 'primary' : ''}" data-c0state="solid">🧊 Solid (Wood Block) ${st.testedStates.solid ? '✓' : ''}</button>
-                    <button type="button" class="btn mini ${st.stateKind === 'liquid' ? 'primary' : ''}" data-c0state="liquid">💧 Liquid (100 mL Water) ${st.testedStates.liquid ? '✓' : ''}</button>
-                    <button type="button" class="btn mini ${st.stateKind === 'gas' ? 'primary' : ''}" data-c0state="gas">💨 Gas (Steam/Air) ${st.testedStates.gas ? '✓' : ''}</button>
-                  </div>
-                  <p><strong>2. Place or pour into container:</strong></p>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-                    <button type="button" class="btn mini ${st.cont === 'jar' ? 'primary' : ''}" data-c0cont="jar">Tall Narrow Jar</button>
-                    <button type="button" class="btn mini ${st.cont === 'bowl' ? 'primary' : ''}" data-c0cont="bowl">Wide Flat Bowl</button>
-                    <button type="button" class="btn mini ${st.cont === 'flask' ? 'primary' : ''}" data-c0cont="flask">Large Sealed Flask</button>
-                  </div>
-                  <div class="q-fb info">
-                    ${st.stateKind === 'solid'
-                      ? '<strong>Arthur:</strong> “A <strong>solid</strong> keeps a <strong>fixed shape</strong> AND a <strong>fixed volume</strong> (100 cm³) in every container because particles vibrate in fixed rows.”'
-                      : st.stateKind === 'liquid'
-                      ? '<strong>Arthur:</strong> “A <strong>liquid</strong> keeps a <strong>fixed volume</strong> (still 100 mL!), so it never vanishes or fills air—it just flows so its <strong>shape</strong> fits the container bottom!”'
-                      : '<strong>Arthur:</strong> “A <strong>gas</strong> has <strong>no fixed shape</strong> and <strong>no fixed volume</strong>—fast particles bounce apart to expand and fill the whole container!”'}
-                  </div>
-                </div>
-                <div>
-                  <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px" id="c0StateBox">
-                    ${stateContainerSVG(st.stateKind, st.cont)}
-                  </div>
-                  <div class="sh-data-table-wrap">
-                    <table class="sh-data-table">
-                      <thead><tr><th>State</th><th>Shape</th><th>Volume</th><th>Tested?</th></tr></thead>
-                      <tbody>
-                        <tr><td>Solid</td><td>Fixed</td><td>Fixed</td><td>${st.testedStates.solid ? '✓ Yes' : '○ Tap above'}</td></tr>
-                        <tr><td>Liquid</td><td>Flows to fit bottom</td><td>Fixed</td><td>${st.testedStates.liquid ? '✓ Yes' : '○ Tap above'}</td></tr>
-                        <tr><td>Gas</td><td>Fills whole space</td><td>Expands to fit</td><td>${st.testedStates.gas ? '✓ Yes' : '○ Tap above'}</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="part-divider">
-            <span>Station 3 · Physical vs. Chemical Changes</span>
-            <span class="sh-pill ${(chgPhys && chgChem) ? 'done' : 'todo'}">${(chgPhys && chgChem) ? '✓ Both types tested' : 'Try cooling both!'}</span>
-          </div>
-          <div class="wood-panel">
-            <div class="wood-head">
-              <span>🔄 Test Whether You Can Undo the Change</span>
-              <span>Arthur's Rule #3</span>
-            </div>
-            <div class="wood-body">
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-                ${Object.keys(CHANGE_EXAMPLES).map(k => {
-                  const ex = CHANGE_EXAMPLES[k];
-                  return `<button type="button" class="btn mini ${st.chgKey === k ? 'primary' : ''}" data-c0chg="${k}">${esc(ex.title)}</button>`;
-                }).join('')}
-              </div>
-              <div class="bench-grid">
-                <div>
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-                    <strong>${esc(curChg.title)}</strong>
-                    <span class="sh-pill ${curChg.kind === 'physical' ? 'info' : 'bad'}">${esc(curChg.kindLabel)}</span>
-                  </div>
-                  <p style="margin:6px 0">${esc(curChg.explain)}</p>
-                  <button type="button" class="btn primary mini" id="c0TryReverseBtn">❄️ Try Cooling / Reversing It!</button>
-                  ${st.reversed ? `<div class="q-fb ${curChg.reverseOk ? 'good' : 'bad'}" style="margin-top:8px">${esc(curChg.reverseResult)}</div>`
-                    : `<div class="q-fb info" style="margin-top:8px">Tap <strong>Try Cooling / Reversing It!</strong> to test whether this change goes back to how it started.</div>`}
-                </div>
-                <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden" id="c0ChangeSVG">
-                  ${changeComparisonSVG(st.chgKey, st.reversed)}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="sh-key-idea">
-            <div><strong>Key Idea:</strong> All solids, liquids, and gases are made of tiny moving <input type="text" id="c0KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}>. Physical changes keep the same particles (reversible), while chemical changes form brand-new substances (irreversible).</div>
-            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Check <strong>🔑 Key Words to Know</strong> at the top if you need the exact spelling.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c0KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div class="q-fb good" style="margin-top:8px">✓ Correct! Tiny <strong>particles</strong> make up all matter.</div>`}
-          </div>
-
-          ${done ? `
-            <div class="sh-banner good">
-              <span>✓ Chapter 0 Starter complete! You're ready to practise sorting states & changes.</span>
-              <button type="button" class="btn primary mini" id="c0ToAct">Next: Practise Sorting →</button>
-            </div>` : ''}`;
-
-        // Mount live particle canvas for Station 1
-        if (engine) engine.destroy();
-        engine = WAB.particles.create(host.querySelector('#c0ParticleCanvas'), {
-          substance: 'water',
-          temp: st.temp,
-          theme: 'bench'
-        });
-        for (let i = 0; i < 24; i++) engine.step(0.04);
-        api.onCleanup && api.onCleanup(() => engine && engine.destroy());
-
-        // Ensure default selected items count as visited on render
-        st.seenParticles = true;
-        st.testedStates[st.stateKind] = true;
-        save();
-
-        host.querySelectorAll('[data-c0zoom]').forEach(b => b.addEventListener('click', () => {
-          st.zoom = b.dataset.c0zoom;
-          st.seenParticles = true;
-          save();
-          logOnce('zoom_' + st.zoom, 'Ch 0 Particle Zoom', `Viewed ${st.zoom} level at ${st.temp} °C`, ['Particles never melt or swell']);
-          draw();
-        }));
-
-        const tRange = host.querySelector('#c0TempRange');
-        tRange?.addEventListener('input', () => {
-          st.temp = clamp(Number(tRange.value), -15, 120);
-          st.seenParticles = true;
-          save();
-          if (engine) engine.setTemp(st.temp);
-          const vEl = host.querySelector('#c0TempVal');
-          if (vEl) vEl.textContent = `${st.temp} °C`;
-          const nEl = host.querySelector('#c0TempNote');
-          if (nEl) {
-            const msg = st.temp < 0
-              ? 'Ice (Solid): particles locked in rows vibrating gently.'
-              : st.temp < 100
-              ? 'Liquid Water: particles stay close together, sliding past one another.'
-              : 'Steam (Gas): particles fly fast and spread far apart to fill the whole space.';
-            nEl.textContent = `${msg} Remember: individual particles NEVER melt or grow—only speed & spacing change!`;
-          }
-          logOnce('temp', 'Ch 0 Particle Temperature Check', `Adjusted water particles to ${st.temp} °C`, ['Particle spacing & speed']);
-        });
-
-        host.querySelectorAll('[data-c0state]').forEach(b => b.addEventListener('click', () => {
-          st.stateKind = b.dataset.c0state;
-          st.testedStates[st.stateKind] = true;
-          save();
-          logOnce('state_' + st.stateKind, `Ch 0 State Tester: ${st.stateKind}`, `Tested ${st.stateKind} shape & volume inside ${st.cont}`, ['States of matter']);
-          draw();
-        }));
-
-        host.querySelectorAll('[data-c0cont]').forEach(b => b.addEventListener('click', () => {
-          st.cont = b.dataset.c0cont;
-          st.testedStates[st.stateKind] = true;
-          save();
-          draw();
-        }));
-
-        host.querySelectorAll('[data-c0chg]').forEach(b => b.addEventListener('click', () => {
-          st.chgKey = b.dataset.c0chg;
-          st.reversed = false;
-          save();
-          draw();
-        }));
-
-        host.querySelector('#c0TryReverseBtn')?.addEventListener('click', () => {
-          st.reversed = true;
-          const kindKey = CHANGE_EXAMPLES[st.chgKey]?.kind === 'physical' ? 'phys' : 'chem';
-          st.testedChanges[kindKey] = true;
-          save();
-          logOnce('rev_' + st.chgKey, `Ch 0 Change Test: ${CHANGE_EXAMPLES[st.chgKey].title}`, CHANGE_EXAMPLES[st.chgKey].reverseResult, [CHANGE_EXAMPLES[st.chgKey].kindLabel]);
-          draw();
-        });
-
-        host.querySelector('#c0KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
-        host.querySelector('#c0KeyBtn')?.addEventListener('click', () => {
-          if (!WAB.questions.matchSynonym(st.keyGap, ['particles', 'particle'])) {
-            toast('Not quite — check Key Words to Know for what all matter is made of!', 'bad');
-            return;
-          }
-          st.keyLocked = true;
-          save();
-          toast('Spot on! Everything is made of tiny particles.', 'good');
-          draw();
-        });
-        host.querySelector('#c0ToAct')?.addEventListener('click', () => api.setStage('activity'));
+        return done;
       }
-      draw();
+
+      WAB.flow.renderCardDeck(host, {
+        id: 'ch0_learn',
+        nextStageLabel: 'Next: 2. Practise →',
+        onNextStage: () => api.setStage('activity'),
+        cards: [
+          {
+            id: 'c0_keywords',
+            label: 'Key Words',
+            done: () => true,
+            render(cardEl) {
+              cardEl.innerHTML = `
+                <div class="sh-speech" style="margin-top:0">
+                  <strong>Tara & Arthur:</strong> “Right after washing ashore on the sandbar, <strong>Arthur</strong> pulled out his waterproof starter notebook! Read these Key Words first, then explore one short card at a time.”
+                </div>
+                ${STR.widgets.keyWordsCardHTML(0, ['matter', 'particle', 'solid', 'liquid', 'gas', 'volume', 'physical change', 'chemical change', 'reversible', 'irreversible'])}`;
+            }
+          },
+          {
+            id: 'c0_particles',
+            label: 'Particles',
+            done: () => !!st.seenParticles,
+            todoHint: 'Tap a zoom level or slide water temperature.',
+            render(cardEl, deckApi) {
+              const tempDesc = st.temp < 0
+                ? 'Ice (Solid): particles locked in rows vibrating gently.'
+                : st.temp < 100
+                ? 'Liquid Water: particles stay close together, sliding past one another.'
+                : 'Steam (Gas): particles fly fast and spread far apart to fill the whole space.';
+              cardEl.innerHTML = `
+                <div class="wood-panel" style="margin-bottom:0">
+                  <div class="wood-head">
+                    <span>🔬 Station 1 · What Are Particles? (Zoom + Live Motion)</span>
+                    <span class="sh-pill ${st.seenParticles ? 'done' : 'todo'}" id="c0PartPill">${st.seenParticles ? '✓ Explored' : 'Try zooming'}</span>
+                  </div>
+                  <div class="wood-body">
+                    <div class="bench-grid">
+                      <div>
+                        <p style="margin-top:0"><strong>1. Pick a magnification level:</strong></p>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+                          <button type="button" class="btn mini ${st.zoom === 'eye' ? 'primary' : ''}" data-c0zoom="eye">1× Eye View</button>
+                          <button type="button" class="btn mini ${st.zoom === 'macro' ? 'primary' : ''}" data-c0zoom="macro">1,000× Close-Up</button>
+                          <button type="button" class="btn mini ${st.zoom === 'particles' ? 'primary' : ''}" data-c0zoom="particles">10,000,000× Particle View</button>
+                        </div>
+                        <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px" id="c0ZoomBox">
+                          ${zoomSVG(st.zoom)}
+                        </div>
+                        <label style="display:block;margin-bottom:8px"><strong>2. Slide Water Temperature (°C):</strong>
+                          <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+                            <input type="range" id="c0TempRange" min="-15" max="120" value="${st.temp}" style="flex:1">
+                            <span style="min-width:54px;font-weight:700;font-family:var(--f-num)" id="c0TempVal">${st.temp} °C</span>
+                          </div>
+                        </label>
+                        <div class="q-fb info" id="c0TempNote">${esc(tempDesc)} Remember: individual particles NEVER melt or grow—only speed & spacing change!</div>
+                      </div>
+                      <div>
+                        <canvas id="c0ParticleCanvas" class="bench-canvas" width="440" height="280"></canvas>
+                        <div class="auto-log-note">✓ Zoom & slider tests auto-save to your Journal.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>`;
+
+              const engine = WAB.particles.create(cardEl.querySelector('#c0ParticleCanvas'), {
+                substance: 'water',
+                temp: st.temp,
+                theme: 'bench'
+              });
+              for (let i = 0; i < 24; i++) engine.step(0.04);
+              deckApi.onCleanup(() => engine && engine.destroy());
+
+              const markExplored = () => {
+                if (!st.seenParticles) {
+                  st.seenParticles = true;
+                  save();
+                  const pill = cardEl.querySelector('#c0PartPill');
+                  if (pill) { pill.className = 'sh-pill done'; pill.textContent = '✓ Explored'; }
+                }
+                syncLearnProgress();
+                deckApi.refreshChrome();
+              };
+
+              cardEl.querySelectorAll('[data-c0zoom]').forEach(b => b.addEventListener('click', () => {
+                st.zoom = b.dataset.c0zoom;
+                save();
+                cardEl.querySelectorAll('[data-c0zoom]').forEach(btn => btn.classList.toggle('primary', btn.dataset.c0zoom === st.zoom));
+                const zBox = cardEl.querySelector('#c0ZoomBox');
+                if (zBox) zBox.innerHTML = zoomSVG(st.zoom);
+                logOnce('zoom_' + st.zoom, 'Ch 0 Particle Zoom', `Viewed ${st.zoom} level at ${st.temp} °C`, ['Particles never melt or swell']);
+                markExplored();
+              }));
+
+              const tRange = cardEl.querySelector('#c0TempRange');
+              tRange?.addEventListener('input', () => {
+                st.temp = clamp(Number(tRange.value), -15, 120);
+                save();
+                engine.setTemp(st.temp);
+                const vEl = cardEl.querySelector('#c0TempVal');
+                if (vEl) vEl.textContent = `${st.temp} °C`;
+                const nEl = cardEl.querySelector('#c0TempNote');
+                if (nEl) {
+                  const msg = st.temp < 0
+                    ? 'Ice (Solid): particles locked in rows vibrating gently.'
+                    : st.temp < 100
+                    ? 'Liquid Water: particles stay close together, sliding past one another.'
+                    : 'Steam (Gas): particles fly fast and spread far apart to fill the whole space.';
+                  nEl.textContent = `${msg} Remember: individual particles NEVER melt or grow—only speed & spacing change!`;
+                }
+                logOnce('temp', 'Ch 0 Particle Temperature Check', `Adjusted water particles to ${st.temp} °C`, ['Particle spacing & speed']);
+                markExplored();
+              });
+            }
+          },
+          {
+            id: 'c0_states',
+            label: 'States',
+            done: () => ['solid', 'liquid', 'gas'].every(k => !!st.testedStates[k]),
+            todoHint: 'Test Solid, Liquid, and Gas across containers.',
+            render(cardEl, deckApi) {
+              function drawStates() {
+                st.testedStates[st.stateKind] = true;
+                save();
+                const statesCnt = ['solid', 'liquid', 'gas'].filter(k => !!st.testedStates[k]).length;
+                cardEl.innerHTML = `
+                  <div class="wood-panel" style="margin-bottom:0">
+                    <div class="wood-head">
+                      <span>🧊💧💨 Station 2 · States of Matter: Shape & Volume Tester</span>
+                      <span class="sh-pill ${statesCnt === 3 ? 'done' : 'todo'}">Tested ${statesCnt} of 3</span>
+                    </div>
+                    <div class="wood-body">
+                      <div class="bench-grid">
+                        <div>
+                          <p style="margin-top:0"><strong>1. Pick a State of Matter (test all 3):</strong></p>
+                          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+                            <button type="button" class="btn mini ${st.stateKind === 'solid' ? 'primary' : ''}" data-c0state="solid">🧊 Solid (Wood Block) ${st.testedStates.solid ? '✓' : ''}</button>
+                            <button type="button" class="btn mini ${st.stateKind === 'liquid' ? 'primary' : ''}" data-c0state="liquid">💧 Liquid (100 mL Water) ${st.testedStates.liquid ? '✓' : ''}</button>
+                            <button type="button" class="btn mini ${st.stateKind === 'gas' ? 'primary' : ''}" data-c0state="gas">💨 Gas (Steam/Air) ${st.testedStates.gas ? '✓' : ''}</button>
+                          </div>
+                          <p><strong>2. Place or pour into container:</strong></p>
+                          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+                            <button type="button" class="btn mini ${st.cont === 'jar' ? 'primary' : ''}" data-c0cont="jar">Tall Narrow Jar</button>
+                            <button type="button" class="btn mini ${st.cont === 'bowl' ? 'primary' : ''}" data-c0cont="bowl">Wide Flat Bowl</button>
+                            <button type="button" class="btn mini ${st.cont === 'flask' ? 'primary' : ''}" data-c0cont="flask">Large Sealed Flask</button>
+                          </div>
+                          <div class="q-fb info">
+                            ${st.stateKind === 'solid'
+                              ? '<strong>Arthur:</strong> “A <strong>solid</strong> keeps a <strong>fixed shape</strong> AND a <strong>fixed volume</strong> (100 cm³) in every container because particles vibrate in fixed rows.”'
+                              : st.stateKind === 'liquid'
+                              ? '<strong>Arthur:</strong> “A <strong>liquid</strong> keeps a <strong>fixed volume</strong> (still 100 mL!), so it never vanishes or fills air—it just flows so its <strong>shape</strong> fits the container bottom!”'
+                              : '<strong>Arthur:</strong> “A <strong>gas</strong> has <strong>no fixed shape</strong> and <strong>no fixed volume</strong>—fast particles bounce apart to expand and fill the whole container!”'}
+                          </div>
+                        </div>
+                        <div>
+                          <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px" id="c0StateBox">
+                            ${stateContainerSVG(st.stateKind, st.cont)}
+                          </div>
+                          <div class="sh-data-table-wrap">
+                            <table class="sh-data-table">
+                              <thead><tr><th>State</th><th>Shape</th><th>Volume</th><th>Tested?</th></tr></thead>
+                              <tbody>
+                                <tr><td>Solid</td><td>Fixed</td><td>Fixed</td><td>${st.testedStates.solid ? '✓ Yes' : '○ Tap above'}</td></tr>
+                                <tr><td>Liquid</td><td>Flows to fit bottom</td><td>Fixed</td><td>${st.testedStates.liquid ? '✓ Yes' : '○ Tap above'}</td></tr>
+                                <tr><td>Gas</td><td>Fills whole space</td><td>Expands to fit</td><td>${st.testedStates.gas ? '✓ Yes' : '○ Tap above'}</td></tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>`;
+
+                if (api.scanGlossary) api.scanGlossary(cardEl);
+                syncLearnProgress();
+                deckApi.refreshChrome();
+
+                cardEl.querySelectorAll('[data-c0state]').forEach(b => b.addEventListener('click', () => {
+                  st.stateKind = b.dataset.c0state;
+                  st.testedStates[st.stateKind] = true;
+                  save();
+                  logOnce('state_' + st.stateKind, `Ch 0 State Tester: ${st.stateKind}`, `Tested ${st.stateKind} shape & volume inside ${st.cont}`, ['States of matter']);
+                  drawStates();
+                }));
+                cardEl.querySelectorAll('[data-c0cont]').forEach(b => b.addEventListener('click', () => {
+                  st.cont = b.dataset.c0cont;
+                  st.testedStates[st.stateKind] = true;
+                  save();
+                  drawStates();
+                }));
+              }
+              drawStates();
+            }
+          },
+          {
+            id: 'c0_changes',
+            label: 'Changes',
+            done: () => !!(st.testedChanges.phys && st.testedChanges.chem),
+            todoHint: 'Try reversing both a physical and a chemical example.',
+            render(cardEl, deckApi) {
+              function drawChanges() {
+                const curChg = CHANGE_EXAMPLES[st.chgKey] || CHANGE_EXAMPLES.chocolate;
+                const chgPhys = !!st.testedChanges.phys;
+                const chgChem = !!st.testedChanges.chem;
+                cardEl.innerHTML = `
+                  <div class="wood-panel" style="margin-bottom:0">
+                    <div class="wood-head">
+                      <span>🔄 Station 3 · Physical vs. Chemical Changes</span>
+                      <span class="sh-pill ${(chgPhys && chgChem) ? 'done' : 'todo'}">${(chgPhys && chgChem) ? '✓ Both types tested' : 'Try cooling both!'}</span>
+                    </div>
+                    <div class="wood-body">
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+                        ${Object.keys(CHANGE_EXAMPLES).map(k => {
+                          const ex = CHANGE_EXAMPLES[k];
+                          return `<button type="button" class="btn mini ${st.chgKey === k ? 'primary' : ''}" data-c0chg="${k}">${esc(ex.title)}</button>`;
+                        }).join('')}
+                      </div>
+                      <div class="bench-grid">
+                        <div>
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+                            <strong>${esc(curChg.title)}</strong>
+                            <span class="sh-pill ${curChg.kind === 'physical' ? 'info' : 'bad'}">${esc(curChg.kindLabel)}</span>
+                          </div>
+                          <p style="margin:6px 0">${esc(curChg.explain)}</p>
+                          <button type="button" class="btn primary mini" id="c0TryReverseBtn">❄️ Try Cooling / Reversing It!</button>
+                          ${st.reversed ? `<div class="q-fb ${curChg.reverseOk ? 'good' : 'bad'}" style="margin-top:8px">${esc(curChg.reverseResult)}</div>`
+                            : `<div class="q-fb info" style="margin-top:8px">Tap <strong>Try Cooling / Reversing It!</strong> to test whether this change goes back to how it started.</div>`}
+                        </div>
+                        <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden" id="c0ChangeSVG">
+                          ${changeComparisonSVG(st.chgKey, st.reversed)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>`;
+
+                if (api.scanGlossary) api.scanGlossary(cardEl);
+                syncLearnProgress();
+                deckApi.refreshChrome();
+
+                cardEl.querySelectorAll('[data-c0chg]').forEach(b => b.addEventListener('click', () => {
+                  st.chgKey = b.dataset.c0chg;
+                  st.reversed = false;
+                  save();
+                  drawChanges();
+                }));
+                cardEl.querySelector('#c0TryReverseBtn')?.addEventListener('click', () => {
+                  st.reversed = true;
+                  const kindKey = CHANGE_EXAMPLES[st.chgKey]?.kind === 'physical' ? 'phys' : 'chem';
+                  st.testedChanges[kindKey] = true;
+                  save();
+                  logOnce('rev_' + st.chgKey, `Ch 0 Change Test: ${CHANGE_EXAMPLES[st.chgKey].title}`, CHANGE_EXAMPLES[st.chgKey].reverseResult, [CHANGE_EXAMPLES[st.chgKey].kindLabel]);
+                  drawChanges();
+                });
+              }
+              drawChanges();
+            }
+          },
+          {
+            id: 'c0_keyidea',
+            label: 'Key Idea',
+            done: () => !!st.keyLocked,
+            todoHint: 'Complete and check the Key Idea sentence.',
+            render(cardEl, deckApi) {
+              function drawKeyIdea() {
+                const learnAllDone = syncLearnProgress();
+                cardEl.innerHTML = `
+                  <div class="sh-key-idea" style="margin-top:0">
+                    <div><strong>Key Idea:</strong> All solids, liquids, and gases are made of tiny moving <input type="text" id="c0KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}>. Physical changes keep the same particles (reversible), while chemical changes form brand-new substances (irreversible).</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+                      ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c0KeyBtn">Check key idea</button>` : ''}
+                      <button type="button" class="btn mini" id="c0BackToKW">🔑 Back to Key Words</button>
+                    </div>
+                    ${st.keyLocked ? `<div class="q-fb good" style="margin-top:8px">✓ Correct! Tiny <strong>particles</strong> make up all matter.</div>` : ''}
+                  </div>
+                  ${learnAllDone ? `
+                    <div class="sh-banner good">
+                      <span>✓ Chapter 0 Starter complete! You're ready to practise sorting states & changes.</span>
+                      <button type="button" class="btn primary mini" id="c0ToAct">Next: Practise Sorting →</button>
+                    </div>` : ''}`;
+
+                if (api.scanGlossary) api.scanGlossary(cardEl);
+                deckApi.refreshChrome();
+
+                cardEl.querySelector('#c0KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
+                cardEl.querySelector('#c0KeyBtn')?.addEventListener('click', () => {
+                  if (!WAB.questions.matchSynonym(st.keyGap, ['particles', 'particle'])) {
+                    toast('Not quite — check Key Words to Know for what all matter is made of!', 'bad');
+                    return;
+                  }
+                  st.keyLocked = true;
+                  save();
+                  toast('Spot on! Everything is made of tiny particles.', 'good');
+                  drawKeyIdea();
+                });
+                cardEl.querySelector('#c0BackToKW')?.addEventListener('click', () => deckApi.goTo('c0_keywords', { force: true }));
+                cardEl.querySelector('#c0ToAct')?.addEventListener('click', () => api.setStage('activity'));
+              }
+              drawKeyIdea();
+            }
+          }
+        ]
+      }, {
+        store,
+        isTeacher: () => api.identity.isTeacher(),
+        onCleanup: api.onCleanup,
+        afterRender: el => api.scanGlossary && api.scanGlossary(el)
+      });
     },
 
     renderActivity(host, api) {
       const { esc } = WAB.core;
       const store = api.store;
 
-      function checkDone() {
+      function syncActDone() {
         const q1 = store.get('q.c0_act_states', {}).locked;
         const q2 = store.get('q.c0_act_changes', {}).locked;
         const myths = store.get('ch0.myths', {});
         const mythsDone = MYTH_ITEMS.every(m => myths[m.id] != null);
-        if (q1 && q2 && mythsDone) {
-          store.set('progress.ch0.activityDone', true);
-          api.refreshProgress();
-          const nb = host.querySelector('#c0ActNext');
-          if (nb) {
-            nb.innerHTML = `<div class="sh-banner good">
-              <span>✓ Sorting & myth busters complete! Build Arthur's Chemistry Starter Card next.</span>
-              <button type="button" class="btn primary mini" id="c0ToBuild">Next: Build Field Card →</button>
-            </div>`;
-            nb.querySelector('#c0ToBuild').addEventListener('click', () => api.setStage('build'));
+        const allDone = !!(q1 && q2 && mythsDone);
+        if (allDone) store.set('progress.ch0.activityDone', true);
+        api.refreshProgress();
+        return allDone;
+      }
+
+      WAB.flow.renderCardDeck(host, {
+        id: 'ch0_act',
+        nextStageLabel: 'Next: 3. Build →',
+        onNextStage: () => api.setStage('build'),
+        cards: [
+          {
+            id: 'c0_act_states',
+            label: 'Sort States',
+            done: () => !!store.get('q.c0_act_states', {}).locked,
+            todoHint: 'Sort all 6 items and check your answers.',
+            render(cardEl, deckApi) {
+              cardEl.innerHTML = `<div id="c0SortStatesHost"></div>`;
+              cardEl.querySelector('#c0SortStatesHost').appendChild(WAB.questions.renderQuestionCard({
+                id: 'c0_act_states',
+                type: 'sort',
+                prompt: '1. Sort each island item into Solid, Liquid, or Gas:',
+                groups: ['Solid', 'Liquid', 'Gas'],
+                items: [
+                  { text: 'Driftwood plank (keeps shape & volume)', group: 0 },
+                  { text: 'Fresh water in a cup (fixed volume, flows)', group: 1 },
+                  { text: 'Ocean breeze air (spreads everywhere)', group: 2 },
+                  { text: 'Solid candle wax block', group: 0 },
+                  { text: 'Squeezed sour lime juice', group: 1 },
+                  { text: 'Steam rising above hot kettle water', group: 2 }
+                ],
+                model: 'Solids: wood plank, solid wax. Liquids: water, lime juice. Gases: ocean breeze air, rising steam.',
+                feedback: 'Solids keep fixed shape and volume; liquids flow while keeping fixed volume; gases expand to fill any space.'
+              }, {
+                store,
+                storePrefix: 'q',
+                onUpdate: () => { syncActDone(); deckApi.refreshChrome(); }
+              }));
+            }
+          },
+          {
+            id: 'c0_act_changes',
+            label: 'Sort Changes',
+            done: () => !!store.get('q.c0_act_changes', {}).locked,
+            todoHint: 'Sort all 6 changes and check your answers.',
+            render(cardEl, deckApi) {
+              cardEl.innerHTML = `<div id="c0SortChangesHost"></div>`;
+              cardEl.querySelector('#c0SortChangesHost').appendChild(WAB.questions.renderQuestionCard({
+                id: 'c0_act_changes',
+                type: 'sort',
+                prompt: '2. Sort each island change as a Physical change or a Chemical change:',
+                groups: ['Physical change', 'Chemical change'],
+                items: [
+                  { text: 'Chocolate melting in sun, then cooling solid again', group: 0 },
+                  { text: 'Burning dry twigs into grey ash and smoke', group: 1 },
+                  { text: 'Freezing fresh water into ice cubes', group: 0 },
+                  { text: 'Cooking a clear raw egg firm and white', group: 1 },
+                  { text: 'Evaporating seawater into steam above salt', group: 0 },
+                  { text: 'Baking soda fizzing with lime juice into new gas', group: 1 }
+                ],
+                model: 'Physical: melting chocolate, freezing water, evaporating seawater. Chemical: burning twigs, cooking egg, baking soda fizz.',
+                feedback: 'State changes (melting, freezing, evaporating) only change spacing and speed; chemical reactions create brand-new substances.'
+              }, {
+                store,
+                storePrefix: 'q',
+                onUpdate: () => { syncActDone(); deckApi.refreshChrome(); }
+              }));
+            }
+          },
+          {
+            id: 'c0_act_myths',
+            label: 'True or Trap?',
+            done: () => MYTH_ITEMS.every(m => store.get('ch0.myths', {})[m.id] != null),
+            todoHint: 'Check all 3 chemistry claims.',
+            render(cardEl, deckApi) {
+              function drawMyths() {
+                const mSt = store.get('ch0.myths', {});
+                const doneCnt = MYTH_ITEMS.filter(m => mSt[m.id] != null).length;
+                const allDone = syncActDone();
+                cardEl.innerHTML = `
+                  <div class="wood-panel" style="margin-bottom:0">
+                    <div class="wood-head">
+                      <span>🕵️ Part 3 · True or Trap? Bust 3 Common Chemistry Myths</span>
+                      <span id="c0MythPill" class="sh-pill ${doneCnt === 3 ? 'done' : 'todo'}">${doneCnt} of 3 checked</span>
+                    </div>
+                    <div class="wood-body" id="c0MythsBody">
+                      ${MYTH_ITEMS.map((m, idx) => {
+                        const picked = mSt[m.id];
+                        const answered = picked != null;
+                        const correct = answered && picked === m.isTrue;
+                        return `<div class="sh-card" style="margin-bottom:10px">
+                          <p style="margin:0 0 8px"><strong>Claim ${idx + 1}:</strong> ${esc(m.claim)}</p>
+                          <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <button type="button" class="btn mini ${picked === true ? 'primary' : ''}" data-myth="${m.id}" data-mval="true">✓ Science Fact (True)</button>
+                            <button type="button" class="btn mini ${picked === false ? 'primary' : ''}" data-myth="${m.id}" data-mval="false">⚠️ Common Trap (False)</button>
+                          </div>
+                          ${answered ? `<div class="q-fb ${correct ? 'good' : 'bad'}" style="margin-top:8px">${correct ? 'Spot on!' : 'Watch out —'} ${esc(m.why)}</div>` : ''}
+                        </div>`;
+                      }).join('')}
+                    </div>
+                  </div>
+                  <div id="c0ActNext" style="margin-top:10px">
+                    ${allDone ? `<div class="sh-banner good">
+                      <span>✓ Sorting & myth busters complete! Build Arthur's Chemistry Starter Card next.</span>
+                      <button type="button" class="btn primary mini" id="c0ToBuild">Next: Build Field Card →</button>
+                    </div>` : ''}
+                  </div>`;
+
+                if (api.scanGlossary) api.scanGlossary(cardEl);
+                deckApi.refreshChrome();
+
+                cardEl.querySelectorAll('[data-myth]').forEach(b => b.addEventListener('click', () => {
+                  const cur = store.get('ch0.myths', {});
+                  cur[b.dataset.myth] = b.dataset.mval === 'true';
+                  store.set('ch0.myths', cur);
+                  drawMyths();
+                }));
+                cardEl.querySelector('#c0ToBuild')?.addEventListener('click', () => api.setStage('build'));
+              }
+              drawMyths();
+            }
           }
-        }
-      }
-
-      host.innerHTML = `
-        <div id="c0SortStatesHost"></div>
-        <div id="c0SortChangesHost" style="margin-top:12px"></div>
-        <div class="wood-panel" style="margin-top:12px">
-          <div class="wood-head">
-            <span>🕵️ Part 3 · True or Trap? Bust 3 Common Chemistry Myths</span>
-            <span id="c0MythPill" class="sh-pill todo">Try all 3</span>
-          </div>
-          <div class="wood-body" id="c0MythsBody"></div>
-        </div>
-        <div id="c0ActNext" style="margin-top:12px"></div>`;
-
-      host.querySelector('#c0SortStatesHost').appendChild(WAB.questions.renderQuestionCard({
-        id: 'c0_act_states',
-        type: 'sort',
-        prompt: '1. Sort each island item into Solid, Liquid, or Gas:',
-        groups: ['Solid', 'Liquid', 'Gas'],
-        items: [
-          { text: 'Driftwood plank (keeps shape & volume)', group: 0 },
-          { text: 'Fresh water in a cup (fixed volume, flows)', group: 1 },
-          { text: 'Ocean breeze air (spreads everywhere)', group: 2 },
-          { text: 'Solid candle wax block', group: 0 },
-          { text: 'Squeezed sour lime juice', group: 1 },
-          { text: 'Steam rising above hot kettle water', group: 2 }
-        ],
-        model: 'Solids: wood plank, solid wax. Liquids: water, lime juice. Gases: ocean breeze air, rising steam.',
-        feedback: 'Solids keep fixed shape and volume; liquids flow while keeping fixed volume; gases expand to fill any space.'
-      }, { store, storePrefix: 'q', onUpdate: checkDone }));
-
-      host.querySelector('#c0SortChangesHost').appendChild(WAB.questions.renderQuestionCard({
-        id: 'c0_act_changes',
-        type: 'sort',
-        prompt: '2. Sort each island change as a Physical change or a Chemical change:',
-        groups: ['Physical change', 'Chemical change'],
-        items: [
-          { text: 'Chocolate melting in sun, then cooling solid again', group: 0 },
-          { text: 'Burning dry twigs into grey ash and smoke', group: 1 },
-          { text: 'Freezing fresh water into ice cubes', group: 0 },
-          { text: 'Cooking a clear raw egg firm and white', group: 1 },
-          { text: 'Evaporating seawater into steam above salt', group: 0 },
-          { text: 'Baking soda fizzing with lime juice into new gas', group: 1 }
-        ],
-        model: 'Physical: melting chocolate, freezing water, evaporating seawater. Chemical: burning twigs, cooking egg, baking soda fizz.',
-        feedback: 'State changes (melting, freezing, evaporating) only change spacing and speed; chemical reactions create brand-new substances.'
-      }, { store, storePrefix: 'q', onUpdate: checkDone }));
-
-      function drawMyths() {
-        const mSt = store.get('ch0.myths', {});
-        const doneCnt = MYTH_ITEMS.filter(m => mSt[m.id] != null).length;
-        const pill = host.querySelector('#c0MythPill');
-        if (pill) {
-          pill.className = `sh-pill ${doneCnt === 3 ? 'done' : 'todo'}`;
-          pill.textContent = `${doneCnt} of 3 checked`;
-        }
-        host.querySelector('#c0MythsBody').innerHTML = MYTH_ITEMS.map((m, idx) => {
-          const picked = mSt[m.id];
-          const answered = picked != null;
-          const correct = answered && picked === m.isTrue;
-          return `<div class="sh-card" style="margin-bottom:10px">
-            <p style="margin:0 0 8px"><strong>Claim ${idx + 1}:</strong> ${esc(m.claim)}</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn mini ${picked === true ? 'primary' : ''}" data-myth="${m.id}" data-mval="true">✓ Science Fact (True)</button>
-              <button type="button" class="btn mini ${picked === false ? 'primary' : ''}" data-myth="${m.id}" data-mval="false">⚠️ Common Trap (False)</button>
-            </div>
-            ${answered ? `<div class="q-fb ${correct ? 'good' : 'bad'}" style="margin-top:8px">${correct ? 'Spot on!' : 'Watch out —'} ${esc(m.why)}</div>` : ''}
-          </div>`;
-        }).join('');
-
-        host.querySelectorAll('[data-myth]').forEach(b => b.addEventListener('click', () => {
-          const cur = store.get('ch0.myths', {});
-          cur[b.dataset.myth] = b.dataset.mval === 'true';
-          store.set('ch0.myths', cur);
-          drawMyths();
-          checkDone();
-        }));
-      }
-      drawMyths();
-      checkDone();
+        ]
+      }, {
+        store,
+        isTeacher: () => api.identity.isTeacher(),
+        onCleanup: api.onCleanup,
+        afterRender: el => api.scanGlossary && api.scanGlossary(el)
+      });
     },
 
     renderBuild(host, api) {

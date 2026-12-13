@@ -476,6 +476,45 @@ body.journal-open .sh-main { margin-right: 0; }
 .gm-checklist li.yes { color: var(--good); font-weight: 600; }
 .gm-checklist li.no { color: var(--muted); }
 
+/* ---- Calm One-Card-at-a-Time Knowledge Deck ---- */
+.sh-deck { display: flex; flex-direction: column; gap: 12px; }
+.sh-deck-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 8px 12px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px;
+}
+.sh-deck-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.sh-dtab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--chip); color: var(--ink);
+  font-family: inherit; font-size: .86rem; font-weight: 700; cursor: pointer;
+  transition: border-color .14s, background-color .14s, transform .12s;
+}
+.sh-dtab:hover { border-color: var(--accent); background: var(--accent-soft); }
+.sh-dtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sh-dtab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sh-dtab.done:not(.active) { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.sh-dtab.ahead:not(.active) { opacity: .78; }
+.sh-deck-count { font-size: .84rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.sh-deck-stage { min-height: 220px; }
+.sh-deck-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px;
+}
+.sh-deck-hint { font-size: .86rem; color: var(--muted); font-weight: 600; }
+.sh-deck-hint.done { color: var(--good); }
+
+html[data-theme="dark"] .sh-deck-bar,
+html[data-theme="dark"] .sh-deck-foot {
+  background: var(--panel); border-color: var(--line);
+}
+html[data-theme="dark"] .sh-dtab.active {
+  background: var(--accent); border-color: var(--accent); color: #0b1922;
+}
+html[data-theme="dark"] .sh-dtab.done:not(.active) {
+  background: var(--good-soft); border-color: var(--good); color: var(--good);
+}
+
 @media print {
   html, body { background: #fff !important; color: #111 !important; }
   body[data-ws="1"] > *:not(.ws-overlay) { display: none !important; }
@@ -1680,7 +1719,330 @@ html[data-theme="dark"] .kw-badge {
     return { open: tab => setOpen(true, tab), close: () => setOpen(false), toggle, addRun, addNote, render };
   }
 
-  WAB.flow = { renderProgressBar, warnUnfinished, initTour, initJournal };
+  /* ---- Focused One-Card-at-a-Time Knowledge Deck ---- */
+  function _deckWarning(unfinished, title, msg, onContinue) {
+    warnUnfinished({
+      title: title || 'Are you sure you want to skip ahead?',
+      message: msg || 'Finish this knowledge card first so the next part makes sense — or skip ahead anyway:',
+      missing: unfinished,
+      continueLabel: 'Skip ahead anyway',
+      onContinue
+    });
+  }
+
+  function renderCardDeck(container, cfg, opts = {}) {
+    const { $, esc } = WAB.core;
+    const el = typeof container === 'string' ? $(container) : container;
+    if (!el) return null;
+
+    const store = opts.store;
+    const deckId = cfg.id || 'deck';
+    const cards = cfg.cards || [];
+    if (!cards.length) { el.innerHTML = ''; return null; }
+
+    let activeIdx = Math.max(0, Math.min(cards.length - 1, Number(store ? store.get(`deck.${deckId}.idx`, 0) : 0) || 0));
+    const seen = Object.assign({}, store ? store.get(`deck.${deckId}.seen`, {}) : {});
+    let cardCleanups = [];
+    let destroyed = false;
+
+    const isTeacher = () => (typeof opts.isTeacher === 'function' ? !!opts.isTeacher() : !!opts.isTeacher);
+    const isDone = i => {
+      const c = cards[i];
+      if (!c) return false;
+      return typeof c.done === 'function' ? !!c.done() : !!c.done;
+    };
+
+    function runCardCleanups() {
+      while (cardCleanups.length) {
+        try { cardCleanups.pop()(); } catch (e) {}
+      }
+    }
+
+    el.innerHTML = `
+      <div class="sh-deck" data-deck="${esc(deckId)}">
+        <div class="sh-deck-bar">
+          <div class="sh-deck-tabs" role="tablist"></div>
+          <span class="sh-deck-count"></span>
+        </div>
+        <div class="sh-deck-stage"></div>
+        <div class="sh-deck-foot"></div>
+      </div>`;
+
+    const tabsEl = el.querySelector('.sh-deck-tabs');
+    const countEl = el.querySelector('.sh-deck-count');
+    const stageEl = el.querySelector('.sh-deck-stage');
+    const footEl = el.querySelector('.sh-deck-foot');
+
+    function refreshChrome() {
+      if (destroyed) return;
+      const unitLabel = cfg.unitLabel || 'Card';
+      tabsEl.innerHTML = cards.map((c, i) => {
+        const done = isDone(i);
+        const cur = i === activeIdx;
+        const ahead = i > activeIdx && !done && !seen[c.id];
+        const prefix = done ? '✓ ' : (cfg.omitNumbers ? '' : `${i + 1}. `);
+        return `<button type="button" role="tab" aria-selected="${cur ? 'true' : 'false'}" class="sh-dtab ${cur ? 'active' : ''} ${done ? 'done' : ''} ${ahead ? 'ahead' : ''}" data-dtab-idx="${i}" data-dtab-id="${esc(c.id)}">${prefix}${esc(c.label)}</button>`;
+      }).join('');
+      countEl.textContent = `${unitLabel} ${activeIdx + 1} of ${cards.length}`;
+
+      const curCard = cards[activeIdx];
+      const curDone = isDone(activeIdx);
+      const hasNextStage = !!(cfg.onNextStage && cfg.nextStageLabel);
+      const nextHtml = activeIdx < cards.length - 1
+        ? `<button type="button" class="btn primary mini" id="shDeckNext">Next ${esc(unitLabel.toLowerCase())} →</button>`
+        : (hasNextStage ? `<button type="button" class="btn primary mini" id="shDeckNext">${esc(cfg.nextStageLabel)}</button>` : '<span></span>');
+
+      footEl.innerHTML = `
+        <button type="button" class="btn mini" id="shDeckPrev" ${activeIdx === 0 ? 'disabled' : ''}>← Previous</button>
+        <span class="sh-deck-hint ${curDone ? 'done' : ''}">${curDone ? '✓ Card complete' : esc(curCard.todoHint || 'Explore this card before moving on')}</span>
+        ${nextHtml}`;
+
+      tabsEl.querySelectorAll('[data-dtab-idx]').forEach(btn => {
+        btn.addEventListener('click', () => requestGo(Number(btn.dataset.dtabIdx)));
+      });
+      footEl.querySelector('#shDeckPrev')?.addEventListener('click', () => {
+        if (activeIdx > 0) requestGo(activeIdx - 1, { force: true });
+      });
+      footEl.querySelector('#shDeckNext')?.addEventListener('click', () => {
+        if (activeIdx < cards.length - 1) {
+          requestGo(activeIdx + 1);
+        } else if (cfg.onNextStage) {
+          if (curDone || isTeacher()) { cfg.onNextStage(); return; }
+          _deckWarning(
+            [{ label: `Card ${activeIdx + 1} · ${curCard.label}${curCard.todoHint ? ' — ' + curCard.todoHint : ''}` }],
+            'Are you sure you want to move on?',
+            'Finish this card first so nothing is missed — or move on anyway:',
+            () => cfg.onNextStage()
+          );
+        }
+      });
+    }
+
+    function mountCard(i) {
+      if (destroyed) return;
+      runCardCleanups();
+      activeIdx = Math.max(0, Math.min(cards.length - 1, i));
+      const c = cards[activeIdx];
+      seen[c.id] = true;
+      if (store) {
+        store.set(`deck.${deckId}.idx`, activeIdx);
+        store.set(`deck.${deckId}.seen`, seen);
+      }
+      stageEl.innerHTML = '';
+      c.render(stageEl, deckApi);
+      if (opts.afterRender) opts.afterRender(stageEl);
+      refreshChrome();
+      if (cfg.onCardChange) cfg.onCardChange(activeIdx, c);
+    }
+
+    function requestGo(targetIdx, navOpts = {}) {
+      const idx = Math.max(0, Math.min(cards.length - 1, targetIdx));
+      if (idx === activeIdx) return;
+      if (!navOpts.force && idx > activeIdx && !isTeacher()) {
+        const unfinished = [];
+        for (let i = 0; i < idx; i++) {
+          if (!isDone(i)) {
+            const c = cards[i];
+            unfinished.push({ label: `Card ${i + 1} · ${c.label}${c.todoHint ? ' — ' + c.todoHint : ''}` });
+          }
+        }
+        if (unfinished.length) {
+          _deckWarning(unfinished, 'Are you sure you want to skip ahead?', 'Finish this knowledge card first so the next part makes sense — or skip ahead anyway:', () => mountCard(idx));
+          return;
+        }
+      }
+      mountCard(idx);
+    }
+
+    const deckApi = {
+      getIndex: () => activeIdx,
+      goTo: (idOrIdx, navOpts = {}) => {
+        const idx = typeof idOrIdx === 'number' ? idOrIdx : cards.findIndex(c => c.id === idOrIdx);
+        if (idx >= 0) requestGo(idx, navOpts);
+      },
+      refreshChrome,
+      onCleanup: fn => { if (typeof fn === 'function') cardCleanups.push(fn); }
+    };
+
+    function destroy() {
+      destroyed = true;
+      runCardCleanups();
+    }
+    if (opts.onCleanup) opts.onCleanup(destroy);
+    deckApi.destroy = destroy;
+
+    mountCard(activeIdx);
+    return deckApi;
+  }
+
+  /* ---- Progressive Deck Wrapper (Turns existing multi-card stage into 1 card at a time) ---- */
+  function wrapCardDeck(container, cfg, opts = {}) {
+    const { $, esc } = WAB.core;
+    const el = typeof container === 'string' ? $(container) : container;
+    if (!el) return null;
+
+    const store = opts.store;
+    const deckId = cfg.id || 'wdeck';
+    const isTeacher = () => (typeof opts.isTeacher === 'function' ? !!opts.isTeacher() : !!opts.isTeacher);
+
+    el.innerHTML = `
+      <div class="sh-deck" data-wdeck="${esc(deckId)}">
+        <div class="sh-deck-bar" data-wdeck-bar>
+          <div class="sh-deck-tabs" role="tablist"></div>
+          <span class="sh-deck-count"></span>
+        </div>
+        <div class="sh-deck-stage" data-wdeck-inner></div>
+        <div class="sh-deck-foot" data-wdeck-foot></div>
+      </div>`;
+
+    const barEl = el.querySelector('[data-wdeck-bar]');
+    const tabsEl = el.querySelector('.sh-deck-tabs');
+    const countEl = el.querySelector('.sh-deck-count');
+    const innerEl = el.querySelector('[data-wdeck-inner]');
+    const footEl = el.querySelector('[data-wdeck-foot]');
+
+    let activeIdx = Math.max(0, Number(store ? store.get(`deck.${deckId}.idx`, 0) : 0) || 0);
+    const seen = Object.assign({}, store ? store.get(`deck.${deckId}.seen`, {}) : {});
+    let cards = [];
+    let isSyncing = false;
+    let destroyed = false;
+    let chromeTimer = null;
+
+    const cardDone = (c) => (c && typeof c.done === 'function' ? !!c.done() : !!(c && c.done));
+
+    function renderChrome() {
+      if (destroyed || cards.length <= 1) return;
+      tabsEl.innerHTML = cards.map((c, i) => {
+        const done = cardDone(c);
+        const cur = i === activeIdx;
+        const ahead = i > activeIdx && !done && !seen[c.id];
+        return `<button type="button" role="tab" aria-selected="${cur ? 'true' : 'false'}" class="sh-dtab ${cur ? 'active' : ''} ${done ? 'done' : ''} ${ahead ? 'ahead' : ''}" data-dtab-idx="${i}" data-dtab-id="${esc(c.id)}">${done ? '✓' : `${i + 1}.`} ${esc(c.label)}</button>`;
+      }).join('');
+      countEl.textContent = `Card ${activeIdx + 1} of ${cards.length}`;
+
+      const curCard = cards[activeIdx];
+      const curDone = cardDone(curCard);
+      const hasNextStage = !!(cfg.onNextStage && cfg.nextStageLabel);
+      const nextHtml = activeIdx < cards.length - 1
+        ? `<button type="button" class="btn primary mini" id="shDeckNext">Next card →</button>`
+        : (hasNextStage ? `<button type="button" class="btn primary mini" id="shDeckNext">${esc(cfg.nextStageLabel)}</button>` : '<span></span>');
+
+      footEl.innerHTML = `
+        <button type="button" class="btn mini" id="shDeckPrev" ${activeIdx === 0 ? 'disabled' : ''}>← Previous</button>
+        <span class="sh-deck-hint ${curDone ? 'done' : ''}">${curDone ? '✓ Card complete' : esc(curCard.todoHint || 'Explore this card before moving on')}</span>
+        ${nextHtml}`;
+
+      tabsEl.querySelectorAll('[data-dtab-idx]').forEach(btn => {
+        btn.addEventListener('click', () => requestGo(Number(btn.dataset.dtabIdx)));
+      });
+      footEl.querySelector('#shDeckPrev')?.addEventListener('click', () => {
+        if (activeIdx > 0) requestGo(activeIdx - 1, { force: true });
+      });
+      footEl.querySelector('#shDeckNext')?.addEventListener('click', () => {
+        if (activeIdx < cards.length - 1) {
+          requestGo(activeIdx + 1);
+        } else if (cfg.onNextStage) {
+          if (curDone || isTeacher()) { cfg.onNextStage(); return; }
+          _deckWarning(
+            [{ label: `Card ${activeIdx + 1} · ${curCard.label}${curCard.todoHint ? ' — ' + curCard.todoHint : ''}` }],
+            'Are you sure you want to move on?',
+            'Finish this card first so nothing is missed — or move on anyway:',
+            () => cfg.onNextStage()
+          );
+        }
+      });
+    }
+
+    function applyVisibility() {
+      if (destroyed) return;
+      if (cards.length <= 1) {
+        barEl.hidden = true;
+        footEl.hidden = true;
+        [...innerEl.children].forEach(ch => { ch.hidden = false; });
+        return;
+      }
+      barEl.hidden = false;
+      footEl.hidden = false;
+      activeIdx = Math.max(0, Math.min(cards.length - 1, activeIdx));
+      const cur = cards[activeIdx];
+      seen[cur.id] = true;
+      if (store) {
+        store.set(`deck.${deckId}.idx`, activeIdx);
+        store.set(`deck.${deckId}.seen`, seen);
+      }
+      const showSet = new Set(cur.els || cur.elements || []);
+      [...innerEl.children].forEach(ch => { ch.hidden = !showSet.has(ch); });
+      renderChrome();
+    }
+
+    function requestGo(targetIdx, navOpts = {}) {
+      if (!cards.length) return;
+      const idx = Math.max(0, Math.min(cards.length - 1, targetIdx));
+      if (idx === activeIdx) return;
+      if (!navOpts.force && idx > activeIdx && !isTeacher()) {
+        const unfinished = [];
+        for (let i = 0; i < idx; i++) {
+          if (!cardDone(cards[i])) {
+            const c = cards[i];
+            unfinished.push({ label: `Card ${i + 1} · ${c.label}${c.todoHint ? ' — ' + c.todoHint : ''}` });
+          }
+        }
+        if (unfinished.length) {
+          _deckWarning(unfinished, 'Are you sure you want to skip ahead?', 'Finish this knowledge card first so the next part makes sense — or skip ahead anyway:', () => {
+            activeIdx = idx;
+            applyVisibility();
+          });
+          return;
+        }
+      }
+      activeIdx = idx;
+      applyVisibility();
+    }
+
+    function sync() {
+      if (destroyed || isSyncing) return;
+      isSyncing = true;
+      try {
+        cards = (cfg.groupChildren ? cfg.groupChildren(innerEl) : []) || [];
+        applyVisibility();
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    const mo = new MutationObserver(() => sync());
+    mo.observe(innerEl, { childList: true });
+
+    const scheduleChrome = () => {
+      clearTimeout(chromeTimer);
+      chromeTimer = setTimeout(() => {
+        if (!destroyed) renderChrome();
+      }, 0);
+    };
+    innerEl.addEventListener('click', scheduleChrome);
+    innerEl.addEventListener('change', scheduleChrome);
+    innerEl.addEventListener('input', scheduleChrome);
+
+    function destroy() {
+      destroyed = true;
+      clearTimeout(chromeTimer);
+      mo.disconnect();
+    }
+    if (opts.onCleanup) opts.onCleanup(destroy);
+
+    return {
+      innerEl,
+      sync,
+      renderChrome,
+      goTo: (idOrIdx, navOpts = {}) => {
+        const idx = typeof idOrIdx === 'number' ? idOrIdx : cards.findIndex(c => c.id === idOrIdx);
+        if (idx >= 0) requestGo(idx, navOpts);
+      },
+      destroy
+    };
+  }
+
+  WAB.flow = { renderProgressBar, warnUnfinished, initTour, initJournal, renderCardDeck, wrapCardDeck };
 })(window);
 
 
@@ -8572,7 +8934,6 @@ html[data-theme="dark"] .kw-badge {
       if (!st.testedStates) st.testedStates = {};
       if (!st.testedChanges) st.testedChanges = {};
 
-      let engine = null;
       let loggedKeys = {};
       function save() { store.set('ch0.learn', st); }
       function logOnce(key, title, summary, chips) {
@@ -8580,354 +8941,458 @@ html[data-theme="dark"] .kw-badge {
         loggedKeys[key] = true;
         api.recordRun(title, summary, chips);
       }
-
-      function draw() {
+      function syncLearnProgress() {
         const statesCnt = ['solid', 'liquid', 'gas'].filter(k => !!st.testedStates[k]).length;
-        const chgPhys = !!st.testedChanges.phys;
-        const chgChem = !!st.testedChanges.chem;
-        const done = st.seenParticles && statesCnt === 3 && chgPhys && chgChem && st.keyLocked;
+        const done = !!st.seenParticles && statesCnt === 3 && !!st.testedChanges.phys && !!st.testedChanges.chem && !!st.keyLocked;
         if (done) store.set('progress.ch0.learnDone', true);
         api.refreshProgress();
-
-        const curChg = CHANGE_EXAMPLES[st.chgKey] || CHANGE_EXAMPLES.chocolate;
-        const tempDesc = st.temp < 0
-          ? 'Ice (Solid): particles locked in rows vibrating gently.'
-          : st.temp < 100
-          ? 'Liquid Water: particles stay close together, sliding past one another.'
-          : 'Steam (Gas): particles fly fast and spread far apart to fill the whole space.';
-
-        host.innerHTML = `
-          <div class="sh-speech">
-            <strong>Tara & Arthur:</strong> “Right after washing ashore on the sandbar, <strong>Arthur</strong> pulled out his waterproof starter notebook! Explore these <strong>3 visual stations</strong> first so you know particles, states of matter, and physical vs. chemical changes inside out before tackling Chapter 1.”
-          </div>
-
-          ${STR.widgets.keyWordsCardHTML(0, ['matter', 'particle', 'solid', 'liquid', 'gas', 'volume', 'physical change', 'chemical change', 'reversible', 'irreversible'])}
-
-          <div class="part-divider">
-            <span>Station 1 · What Are Particles? (Zoom + Live Motion)</span>
-            <span class="sh-pill ${st.seenParticles ? 'done' : 'todo'}">${st.seenParticles ? '✓ Explored' : 'Explore'}</span>
-          </div>
-          <div class="wood-panel">
-            <div class="wood-head">
-              <span>🔬 Zoom Into Water & Heat It</span>
-              <span>Arthur's Rule #1</span>
-            </div>
-            <div class="wood-body">
-              <div class="bench-grid">
-                <div>
-                  <p style="margin-top:0"><strong>1. Pick a magnification level:</strong></p>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-                    <button type="button" class="btn mini ${st.zoom === 'eye' ? 'primary' : ''}" data-c0zoom="eye">1× Eye View</button>
-                    <button type="button" class="btn mini ${st.zoom === 'macro' ? 'primary' : ''}" data-c0zoom="macro">1,000× Close-Up</button>
-                    <button type="button" class="btn mini ${st.zoom === 'particles' ? 'primary' : ''}" data-c0zoom="particles">10,000,000× Particle View</button>
-                  </div>
-                  <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px" id="c0ZoomBox">
-                    ${zoomSVG(st.zoom)}
-                  </div>
-                  <label style="display:block;margin-bottom:8px"><strong>2. Slide Water Temperature (°C):</strong>
-                    <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
-                      <input type="range" id="c0TempRange" min="-15" max="120" value="${st.temp}" style="flex:1">
-                      <span style="min-width:54px;font-weight:700;font-family:var(--f-num)" id="c0TempVal">${st.temp} °C</span>
-                    </div>
-                  </label>
-                  <div class="q-fb info" id="c0TempNote">${esc(tempDesc)} Remember: individual particles NEVER melt or grow—only speed & spacing change!</div>
-                </div>
-                <div>
-                  <canvas id="c0ParticleCanvas" class="bench-canvas" width="440" height="280"></canvas>
-                  <div class="auto-log-note">✓ Zoom & slider tests auto-save to your Journal.</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="part-divider">
-            <span>Station 2 · States of Matter: Shape & Volume Tester</span>
-            <span class="sh-pill ${statesCnt === 3 ? 'done' : 'todo'}">Tested ${statesCnt} of 3</span>
-          </div>
-          <div class="wood-panel">
-            <div class="wood-head">
-              <span>🧊💧💨 Move Solids, Liquids & Gases Between Containers</span>
-              <span>Arthur's Rule #2</span>
-            </div>
-            <div class="wood-body">
-              <div class="bench-grid">
-                <div>
-                  <p style="margin-top:0"><strong>1. Pick a State of Matter (test all 3):</strong></p>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-                    <button type="button" class="btn mini ${st.stateKind === 'solid' ? 'primary' : ''}" data-c0state="solid">🧊 Solid (Wood Block) ${st.testedStates.solid ? '✓' : ''}</button>
-                    <button type="button" class="btn mini ${st.stateKind === 'liquid' ? 'primary' : ''}" data-c0state="liquid">💧 Liquid (100 mL Water) ${st.testedStates.liquid ? '✓' : ''}</button>
-                    <button type="button" class="btn mini ${st.stateKind === 'gas' ? 'primary' : ''}" data-c0state="gas">💨 Gas (Steam/Air) ${st.testedStates.gas ? '✓' : ''}</button>
-                  </div>
-                  <p><strong>2. Place or pour into container:</strong></p>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-                    <button type="button" class="btn mini ${st.cont === 'jar' ? 'primary' : ''}" data-c0cont="jar">Tall Narrow Jar</button>
-                    <button type="button" class="btn mini ${st.cont === 'bowl' ? 'primary' : ''}" data-c0cont="bowl">Wide Flat Bowl</button>
-                    <button type="button" class="btn mini ${st.cont === 'flask' ? 'primary' : ''}" data-c0cont="flask">Large Sealed Flask</button>
-                  </div>
-                  <div class="q-fb info">
-                    ${st.stateKind === 'solid'
-                      ? '<strong>Arthur:</strong> “A <strong>solid</strong> keeps a <strong>fixed shape</strong> AND a <strong>fixed volume</strong> (100 cm³) in every container because particles vibrate in fixed rows.”'
-                      : st.stateKind === 'liquid'
-                      ? '<strong>Arthur:</strong> “A <strong>liquid</strong> keeps a <strong>fixed volume</strong> (still 100 mL!), so it never vanishes or fills air—it just flows so its <strong>shape</strong> fits the container bottom!”'
-                      : '<strong>Arthur:</strong> “A <strong>gas</strong> has <strong>no fixed shape</strong> and <strong>no fixed volume</strong>—fast particles bounce apart to expand and fill the whole container!”'}
-                  </div>
-                </div>
-                <div>
-                  <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px" id="c0StateBox">
-                    ${stateContainerSVG(st.stateKind, st.cont)}
-                  </div>
-                  <div class="sh-data-table-wrap">
-                    <table class="sh-data-table">
-                      <thead><tr><th>State</th><th>Shape</th><th>Volume</th><th>Tested?</th></tr></thead>
-                      <tbody>
-                        <tr><td>Solid</td><td>Fixed</td><td>Fixed</td><td>${st.testedStates.solid ? '✓ Yes' : '○ Tap above'}</td></tr>
-                        <tr><td>Liquid</td><td>Flows to fit bottom</td><td>Fixed</td><td>${st.testedStates.liquid ? '✓ Yes' : '○ Tap above'}</td></tr>
-                        <tr><td>Gas</td><td>Fills whole space</td><td>Expands to fit</td><td>${st.testedStates.gas ? '✓ Yes' : '○ Tap above'}</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="part-divider">
-            <span>Station 3 · Physical vs. Chemical Changes</span>
-            <span class="sh-pill ${(chgPhys && chgChem) ? 'done' : 'todo'}">${(chgPhys && chgChem) ? '✓ Both types tested' : 'Try cooling both!'}</span>
-          </div>
-          <div class="wood-panel">
-            <div class="wood-head">
-              <span>🔄 Test Whether You Can Undo the Change</span>
-              <span>Arthur's Rule #3</span>
-            </div>
-            <div class="wood-body">
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-                ${Object.keys(CHANGE_EXAMPLES).map(k => {
-                  const ex = CHANGE_EXAMPLES[k];
-                  return `<button type="button" class="btn mini ${st.chgKey === k ? 'primary' : ''}" data-c0chg="${k}">${esc(ex.title)}</button>`;
-                }).join('')}
-              </div>
-              <div class="bench-grid">
-                <div>
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-                    <strong>${esc(curChg.title)}</strong>
-                    <span class="sh-pill ${curChg.kind === 'physical' ? 'info' : 'bad'}">${esc(curChg.kindLabel)}</span>
-                  </div>
-                  <p style="margin:6px 0">${esc(curChg.explain)}</p>
-                  <button type="button" class="btn primary mini" id="c0TryReverseBtn">❄️ Try Cooling / Reversing It!</button>
-                  ${st.reversed ? `<div class="q-fb ${curChg.reverseOk ? 'good' : 'bad'}" style="margin-top:8px">${esc(curChg.reverseResult)}</div>`
-                    : `<div class="q-fb info" style="margin-top:8px">Tap <strong>Try Cooling / Reversing It!</strong> to test whether this change goes back to how it started.</div>`}
-                </div>
-                <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden" id="c0ChangeSVG">
-                  ${changeComparisonSVG(st.chgKey, st.reversed)}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="sh-key-idea">
-            <div><strong>Key Idea:</strong> All solids, liquids, and gases are made of tiny moving <input type="text" id="c0KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}>. Physical changes keep the same particles (reversible), while chemical changes form brand-new substances (irreversible).</div>
-            <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Check <strong>🔑 Key Words to Know</strong> at the top if you need the exact spelling.</div>
-            ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c0KeyBtn" style="margin-top:8px">Check key idea</button>` : `<div class="q-fb good" style="margin-top:8px">✓ Correct! Tiny <strong>particles</strong> make up all matter.</div>`}
-          </div>
-
-          ${done ? `
-            <div class="sh-banner good">
-              <span>✓ Chapter 0 Starter complete! You're ready to practise sorting states & changes.</span>
-              <button type="button" class="btn primary mini" id="c0ToAct">Next: Practise Sorting →</button>
-            </div>` : ''}`;
-
-        // Mount live particle canvas for Station 1
-        if (engine) engine.destroy();
-        engine = WAB.particles.create(host.querySelector('#c0ParticleCanvas'), {
-          substance: 'water',
-          temp: st.temp,
-          theme: 'bench'
-        });
-        for (let i = 0; i < 24; i++) engine.step(0.04);
-        api.onCleanup && api.onCleanup(() => engine && engine.destroy());
-
-        // Ensure default selected items count as visited on render
-        st.seenParticles = true;
-        st.testedStates[st.stateKind] = true;
-        save();
-
-        host.querySelectorAll('[data-c0zoom]').forEach(b => b.addEventListener('click', () => {
-          st.zoom = b.dataset.c0zoom;
-          st.seenParticles = true;
-          save();
-          logOnce('zoom_' + st.zoom, 'Ch 0 Particle Zoom', `Viewed ${st.zoom} level at ${st.temp} °C`, ['Particles never melt or swell']);
-          draw();
-        }));
-
-        const tRange = host.querySelector('#c0TempRange');
-        tRange?.addEventListener('input', () => {
-          st.temp = clamp(Number(tRange.value), -15, 120);
-          st.seenParticles = true;
-          save();
-          if (engine) engine.setTemp(st.temp);
-          const vEl = host.querySelector('#c0TempVal');
-          if (vEl) vEl.textContent = `${st.temp} °C`;
-          const nEl = host.querySelector('#c0TempNote');
-          if (nEl) {
-            const msg = st.temp < 0
-              ? 'Ice (Solid): particles locked in rows vibrating gently.'
-              : st.temp < 100
-              ? 'Liquid Water: particles stay close together, sliding past one another.'
-              : 'Steam (Gas): particles fly fast and spread far apart to fill the whole space.';
-            nEl.textContent = `${msg} Remember: individual particles NEVER melt or grow—only speed & spacing change!`;
-          }
-          logOnce('temp', 'Ch 0 Particle Temperature Check', `Adjusted water particles to ${st.temp} °C`, ['Particle spacing & speed']);
-        });
-
-        host.querySelectorAll('[data-c0state]').forEach(b => b.addEventListener('click', () => {
-          st.stateKind = b.dataset.c0state;
-          st.testedStates[st.stateKind] = true;
-          save();
-          logOnce('state_' + st.stateKind, `Ch 0 State Tester: ${st.stateKind}`, `Tested ${st.stateKind} shape & volume inside ${st.cont}`, ['States of matter']);
-          draw();
-        }));
-
-        host.querySelectorAll('[data-c0cont]').forEach(b => b.addEventListener('click', () => {
-          st.cont = b.dataset.c0cont;
-          st.testedStates[st.stateKind] = true;
-          save();
-          draw();
-        }));
-
-        host.querySelectorAll('[data-c0chg]').forEach(b => b.addEventListener('click', () => {
-          st.chgKey = b.dataset.c0chg;
-          st.reversed = false;
-          save();
-          draw();
-        }));
-
-        host.querySelector('#c0TryReverseBtn')?.addEventListener('click', () => {
-          st.reversed = true;
-          const kindKey = CHANGE_EXAMPLES[st.chgKey]?.kind === 'physical' ? 'phys' : 'chem';
-          st.testedChanges[kindKey] = true;
-          save();
-          logOnce('rev_' + st.chgKey, `Ch 0 Change Test: ${CHANGE_EXAMPLES[st.chgKey].title}`, CHANGE_EXAMPLES[st.chgKey].reverseResult, [CHANGE_EXAMPLES[st.chgKey].kindLabel]);
-          draw();
-        });
-
-        host.querySelector('#c0KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
-        host.querySelector('#c0KeyBtn')?.addEventListener('click', () => {
-          if (!WAB.questions.matchSynonym(st.keyGap, ['particles', 'particle'])) {
-            toast('Not quite — check Key Words to Know for what all matter is made of!', 'bad');
-            return;
-          }
-          st.keyLocked = true;
-          save();
-          toast('Spot on! Everything is made of tiny particles.', 'good');
-          draw();
-        });
-        host.querySelector('#c0ToAct')?.addEventListener('click', () => api.setStage('activity'));
+        return done;
       }
-      draw();
+
+      WAB.flow.renderCardDeck(host, {
+        id: 'ch0_learn',
+        nextStageLabel: 'Next: 2. Practise →',
+        onNextStage: () => api.setStage('activity'),
+        cards: [
+          {
+            id: 'c0_keywords',
+            label: 'Key Words',
+            done: () => true,
+            render(cardEl) {
+              cardEl.innerHTML = `
+                <div class="sh-speech" style="margin-top:0">
+                  <strong>Tara & Arthur:</strong> “Right after washing ashore on the sandbar, <strong>Arthur</strong> pulled out his waterproof starter notebook! Read these Key Words first, then explore one short card at a time.”
+                </div>
+                ${STR.widgets.keyWordsCardHTML(0, ['matter', 'particle', 'solid', 'liquid', 'gas', 'volume', 'physical change', 'chemical change', 'reversible', 'irreversible'])}`;
+            }
+          },
+          {
+            id: 'c0_particles',
+            label: 'Particles',
+            done: () => !!st.seenParticles,
+            todoHint: 'Tap a zoom level or slide water temperature.',
+            render(cardEl, deckApi) {
+              const tempDesc = st.temp < 0
+                ? 'Ice (Solid): particles locked in rows vibrating gently.'
+                : st.temp < 100
+                ? 'Liquid Water: particles stay close together, sliding past one another.'
+                : 'Steam (Gas): particles fly fast and spread far apart to fill the whole space.';
+              cardEl.innerHTML = `
+                <div class="wood-panel" style="margin-bottom:0">
+                  <div class="wood-head">
+                    <span>🔬 Station 1 · What Are Particles? (Zoom + Live Motion)</span>
+                    <span class="sh-pill ${st.seenParticles ? 'done' : 'todo'}" id="c0PartPill">${st.seenParticles ? '✓ Explored' : 'Try zooming'}</span>
+                  </div>
+                  <div class="wood-body">
+                    <div class="bench-grid">
+                      <div>
+                        <p style="margin-top:0"><strong>1. Pick a magnification level:</strong></p>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+                          <button type="button" class="btn mini ${st.zoom === 'eye' ? 'primary' : ''}" data-c0zoom="eye">1× Eye View</button>
+                          <button type="button" class="btn mini ${st.zoom === 'macro' ? 'primary' : ''}" data-c0zoom="macro">1,000× Close-Up</button>
+                          <button type="button" class="btn mini ${st.zoom === 'particles' ? 'primary' : ''}" data-c0zoom="particles">10,000,000× Particle View</button>
+                        </div>
+                        <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px" id="c0ZoomBox">
+                          ${zoomSVG(st.zoom)}
+                        </div>
+                        <label style="display:block;margin-bottom:8px"><strong>2. Slide Water Temperature (°C):</strong>
+                          <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+                            <input type="range" id="c0TempRange" min="-15" max="120" value="${st.temp}" style="flex:1">
+                            <span style="min-width:54px;font-weight:700;font-family:var(--f-num)" id="c0TempVal">${st.temp} °C</span>
+                          </div>
+                        </label>
+                        <div class="q-fb info" id="c0TempNote">${esc(tempDesc)} Remember: individual particles NEVER melt or grow—only speed & spacing change!</div>
+                      </div>
+                      <div>
+                        <canvas id="c0ParticleCanvas" class="bench-canvas" width="440" height="280"></canvas>
+                        <div class="auto-log-note">✓ Zoom & slider tests auto-save to your Journal.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>`;
+
+              const engine = WAB.particles.create(cardEl.querySelector('#c0ParticleCanvas'), {
+                substance: 'water',
+                temp: st.temp,
+                theme: 'bench'
+              });
+              for (let i = 0; i < 24; i++) engine.step(0.04);
+              deckApi.onCleanup(() => engine && engine.destroy());
+
+              const markExplored = () => {
+                if (!st.seenParticles) {
+                  st.seenParticles = true;
+                  save();
+                  const pill = cardEl.querySelector('#c0PartPill');
+                  if (pill) { pill.className = 'sh-pill done'; pill.textContent = '✓ Explored'; }
+                }
+                syncLearnProgress();
+                deckApi.refreshChrome();
+              };
+
+              cardEl.querySelectorAll('[data-c0zoom]').forEach(b => b.addEventListener('click', () => {
+                st.zoom = b.dataset.c0zoom;
+                save();
+                cardEl.querySelectorAll('[data-c0zoom]').forEach(btn => btn.classList.toggle('primary', btn.dataset.c0zoom === st.zoom));
+                const zBox = cardEl.querySelector('#c0ZoomBox');
+                if (zBox) zBox.innerHTML = zoomSVG(st.zoom);
+                logOnce('zoom_' + st.zoom, 'Ch 0 Particle Zoom', `Viewed ${st.zoom} level at ${st.temp} °C`, ['Particles never melt or swell']);
+                markExplored();
+              }));
+
+              const tRange = cardEl.querySelector('#c0TempRange');
+              tRange?.addEventListener('input', () => {
+                st.temp = clamp(Number(tRange.value), -15, 120);
+                save();
+                engine.setTemp(st.temp);
+                const vEl = cardEl.querySelector('#c0TempVal');
+                if (vEl) vEl.textContent = `${st.temp} °C`;
+                const nEl = cardEl.querySelector('#c0TempNote');
+                if (nEl) {
+                  const msg = st.temp < 0
+                    ? 'Ice (Solid): particles locked in rows vibrating gently.'
+                    : st.temp < 100
+                    ? 'Liquid Water: particles stay close together, sliding past one another.'
+                    : 'Steam (Gas): particles fly fast and spread far apart to fill the whole space.';
+                  nEl.textContent = `${msg} Remember: individual particles NEVER melt or grow—only speed & spacing change!`;
+                }
+                logOnce('temp', 'Ch 0 Particle Temperature Check', `Adjusted water particles to ${st.temp} °C`, ['Particle spacing & speed']);
+                markExplored();
+              });
+            }
+          },
+          {
+            id: 'c0_states',
+            label: 'States',
+            done: () => ['solid', 'liquid', 'gas'].every(k => !!st.testedStates[k]),
+            todoHint: 'Test Solid, Liquid, and Gas across containers.',
+            render(cardEl, deckApi) {
+              function drawStates() {
+                st.testedStates[st.stateKind] = true;
+                save();
+                const statesCnt = ['solid', 'liquid', 'gas'].filter(k => !!st.testedStates[k]).length;
+                cardEl.innerHTML = `
+                  <div class="wood-panel" style="margin-bottom:0">
+                    <div class="wood-head">
+                      <span>🧊💧💨 Station 2 · States of Matter: Shape & Volume Tester</span>
+                      <span class="sh-pill ${statesCnt === 3 ? 'done' : 'todo'}">Tested ${statesCnt} of 3</span>
+                    </div>
+                    <div class="wood-body">
+                      <div class="bench-grid">
+                        <div>
+                          <p style="margin-top:0"><strong>1. Pick a State of Matter (test all 3):</strong></p>
+                          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+                            <button type="button" class="btn mini ${st.stateKind === 'solid' ? 'primary' : ''}" data-c0state="solid">🧊 Solid (Wood Block) ${st.testedStates.solid ? '✓' : ''}</button>
+                            <button type="button" class="btn mini ${st.stateKind === 'liquid' ? 'primary' : ''}" data-c0state="liquid">💧 Liquid (100 mL Water) ${st.testedStates.liquid ? '✓' : ''}</button>
+                            <button type="button" class="btn mini ${st.stateKind === 'gas' ? 'primary' : ''}" data-c0state="gas">💨 Gas (Steam/Air) ${st.testedStates.gas ? '✓' : ''}</button>
+                          </div>
+                          <p><strong>2. Place or pour into container:</strong></p>
+                          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+                            <button type="button" class="btn mini ${st.cont === 'jar' ? 'primary' : ''}" data-c0cont="jar">Tall Narrow Jar</button>
+                            <button type="button" class="btn mini ${st.cont === 'bowl' ? 'primary' : ''}" data-c0cont="bowl">Wide Flat Bowl</button>
+                            <button type="button" class="btn mini ${st.cont === 'flask' ? 'primary' : ''}" data-c0cont="flask">Large Sealed Flask</button>
+                          </div>
+                          <div class="q-fb info">
+                            ${st.stateKind === 'solid'
+                              ? '<strong>Arthur:</strong> “A <strong>solid</strong> keeps a <strong>fixed shape</strong> AND a <strong>fixed volume</strong> (100 cm³) in every container because particles vibrate in fixed rows.”'
+                              : st.stateKind === 'liquid'
+                              ? '<strong>Arthur:</strong> “A <strong>liquid</strong> keeps a <strong>fixed volume</strong> (still 100 mL!), so it never vanishes or fills air—it just flows so its <strong>shape</strong> fits the container bottom!”'
+                              : '<strong>Arthur:</strong> “A <strong>gas</strong> has <strong>no fixed shape</strong> and <strong>no fixed volume</strong>—fast particles bounce apart to expand and fill the whole container!”'}
+                          </div>
+                        </div>
+                        <div>
+                          <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px" id="c0StateBox">
+                            ${stateContainerSVG(st.stateKind, st.cont)}
+                          </div>
+                          <div class="sh-data-table-wrap">
+                            <table class="sh-data-table">
+                              <thead><tr><th>State</th><th>Shape</th><th>Volume</th><th>Tested?</th></tr></thead>
+                              <tbody>
+                                <tr><td>Solid</td><td>Fixed</td><td>Fixed</td><td>${st.testedStates.solid ? '✓ Yes' : '○ Tap above'}</td></tr>
+                                <tr><td>Liquid</td><td>Flows to fit bottom</td><td>Fixed</td><td>${st.testedStates.liquid ? '✓ Yes' : '○ Tap above'}</td></tr>
+                                <tr><td>Gas</td><td>Fills whole space</td><td>Expands to fit</td><td>${st.testedStates.gas ? '✓ Yes' : '○ Tap above'}</td></tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>`;
+
+                if (api.scanGlossary) api.scanGlossary(cardEl);
+                syncLearnProgress();
+                deckApi.refreshChrome();
+
+                cardEl.querySelectorAll('[data-c0state]').forEach(b => b.addEventListener('click', () => {
+                  st.stateKind = b.dataset.c0state;
+                  st.testedStates[st.stateKind] = true;
+                  save();
+                  logOnce('state_' + st.stateKind, `Ch 0 State Tester: ${st.stateKind}`, `Tested ${st.stateKind} shape & volume inside ${st.cont}`, ['States of matter']);
+                  drawStates();
+                }));
+                cardEl.querySelectorAll('[data-c0cont]').forEach(b => b.addEventListener('click', () => {
+                  st.cont = b.dataset.c0cont;
+                  st.testedStates[st.stateKind] = true;
+                  save();
+                  drawStates();
+                }));
+              }
+              drawStates();
+            }
+          },
+          {
+            id: 'c0_changes',
+            label: 'Changes',
+            done: () => !!(st.testedChanges.phys && st.testedChanges.chem),
+            todoHint: 'Try reversing both a physical and a chemical example.',
+            render(cardEl, deckApi) {
+              function drawChanges() {
+                const curChg = CHANGE_EXAMPLES[st.chgKey] || CHANGE_EXAMPLES.chocolate;
+                const chgPhys = !!st.testedChanges.phys;
+                const chgChem = !!st.testedChanges.chem;
+                cardEl.innerHTML = `
+                  <div class="wood-panel" style="margin-bottom:0">
+                    <div class="wood-head">
+                      <span>🔄 Station 3 · Physical vs. Chemical Changes</span>
+                      <span class="sh-pill ${(chgPhys && chgChem) ? 'done' : 'todo'}">${(chgPhys && chgChem) ? '✓ Both types tested' : 'Try cooling both!'}</span>
+                    </div>
+                    <div class="wood-body">
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+                        ${Object.keys(CHANGE_EXAMPLES).map(k => {
+                          const ex = CHANGE_EXAMPLES[k];
+                          return `<button type="button" class="btn mini ${st.chgKey === k ? 'primary' : ''}" data-c0chg="${k}">${esc(ex.title)}</button>`;
+                        }).join('')}
+                      </div>
+                      <div class="bench-grid">
+                        <div>
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+                            <strong>${esc(curChg.title)}</strong>
+                            <span class="sh-pill ${curChg.kind === 'physical' ? 'info' : 'bad'}">${esc(curChg.kindLabel)}</span>
+                          </div>
+                          <p style="margin:6px 0">${esc(curChg.explain)}</p>
+                          <button type="button" class="btn primary mini" id="c0TryReverseBtn">❄️ Try Cooling / Reversing It!</button>
+                          ${st.reversed ? `<div class="q-fb ${curChg.reverseOk ? 'good' : 'bad'}" style="margin-top:8px">${esc(curChg.reverseResult)}</div>`
+                            : `<div class="q-fb info" style="margin-top:8px">Tap <strong>Try Cooling / Reversing It!</strong> to test whether this change goes back to how it started.</div>`}
+                        </div>
+                        <div style="border:1.5px solid var(--line);border-radius:10px;overflow:hidden" id="c0ChangeSVG">
+                          ${changeComparisonSVG(st.chgKey, st.reversed)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>`;
+
+                if (api.scanGlossary) api.scanGlossary(cardEl);
+                syncLearnProgress();
+                deckApi.refreshChrome();
+
+                cardEl.querySelectorAll('[data-c0chg]').forEach(b => b.addEventListener('click', () => {
+                  st.chgKey = b.dataset.c0chg;
+                  st.reversed = false;
+                  save();
+                  drawChanges();
+                }));
+                cardEl.querySelector('#c0TryReverseBtn')?.addEventListener('click', () => {
+                  st.reversed = true;
+                  const kindKey = CHANGE_EXAMPLES[st.chgKey]?.kind === 'physical' ? 'phys' : 'chem';
+                  st.testedChanges[kindKey] = true;
+                  save();
+                  logOnce('rev_' + st.chgKey, `Ch 0 Change Test: ${CHANGE_EXAMPLES[st.chgKey].title}`, CHANGE_EXAMPLES[st.chgKey].reverseResult, [CHANGE_EXAMPLES[st.chgKey].kindLabel]);
+                  drawChanges();
+                });
+              }
+              drawChanges();
+            }
+          },
+          {
+            id: 'c0_keyidea',
+            label: 'Key Idea',
+            done: () => !!st.keyLocked,
+            todoHint: 'Complete and check the Key Idea sentence.',
+            render(cardEl, deckApi) {
+              function drawKeyIdea() {
+                const learnAllDone = syncLearnProgress();
+                cardEl.innerHTML = `
+                  <div class="sh-key-idea" style="margin-top:0">
+                    <div><strong>Key Idea:</strong> All solids, liquids, and gases are made of tiny moving <input type="text" id="c0KeyInp" value="${esc(st.keyGap)}" placeholder="type key word..." style="width:140px;padding:3px 7px;border:1.5px solid var(--accent);border-radius:6px" ${st.keyLocked ? 'disabled' : ''}>. Physical changes keep the same particles (reversible), while chemical changes form brand-new substances (irreversible).</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+                      ${!st.keyLocked ? `<button type="button" class="btn primary mini" id="c0KeyBtn">Check key idea</button>` : ''}
+                      <button type="button" class="btn mini" id="c0BackToKW">🔑 Back to Key Words</button>
+                    </div>
+                    ${st.keyLocked ? `<div class="q-fb good" style="margin-top:8px">✓ Correct! Tiny <strong>particles</strong> make up all matter.</div>` : ''}
+                  </div>
+                  ${learnAllDone ? `
+                    <div class="sh-banner good">
+                      <span>✓ Chapter 0 Starter complete! You're ready to practise sorting states & changes.</span>
+                      <button type="button" class="btn primary mini" id="c0ToAct">Next: Practise Sorting →</button>
+                    </div>` : ''}`;
+
+                if (api.scanGlossary) api.scanGlossary(cardEl);
+                deckApi.refreshChrome();
+
+                cardEl.querySelector('#c0KeyInp')?.addEventListener('input', e => { st.keyGap = e.target.value; save(); });
+                cardEl.querySelector('#c0KeyBtn')?.addEventListener('click', () => {
+                  if (!WAB.questions.matchSynonym(st.keyGap, ['particles', 'particle'])) {
+                    toast('Not quite — check Key Words to Know for what all matter is made of!', 'bad');
+                    return;
+                  }
+                  st.keyLocked = true;
+                  save();
+                  toast('Spot on! Everything is made of tiny particles.', 'good');
+                  drawKeyIdea();
+                });
+                cardEl.querySelector('#c0BackToKW')?.addEventListener('click', () => deckApi.goTo('c0_keywords', { force: true }));
+                cardEl.querySelector('#c0ToAct')?.addEventListener('click', () => api.setStage('activity'));
+              }
+              drawKeyIdea();
+            }
+          }
+        ]
+      }, {
+        store,
+        isTeacher: () => api.identity.isTeacher(),
+        onCleanup: api.onCleanup,
+        afterRender: el => api.scanGlossary && api.scanGlossary(el)
+      });
     },
 
     renderActivity(host, api) {
       const { esc } = WAB.core;
       const store = api.store;
 
-      function checkDone() {
+      function syncActDone() {
         const q1 = store.get('q.c0_act_states', {}).locked;
         const q2 = store.get('q.c0_act_changes', {}).locked;
         const myths = store.get('ch0.myths', {});
         const mythsDone = MYTH_ITEMS.every(m => myths[m.id] != null);
-        if (q1 && q2 && mythsDone) {
-          store.set('progress.ch0.activityDone', true);
-          api.refreshProgress();
-          const nb = host.querySelector('#c0ActNext');
-          if (nb) {
-            nb.innerHTML = `<div class="sh-banner good">
-              <span>✓ Sorting & myth busters complete! Build Arthur's Chemistry Starter Card next.</span>
-              <button type="button" class="btn primary mini" id="c0ToBuild">Next: Build Field Card →</button>
-            </div>`;
-            nb.querySelector('#c0ToBuild').addEventListener('click', () => api.setStage('build'));
+        const allDone = !!(q1 && q2 && mythsDone);
+        if (allDone) store.set('progress.ch0.activityDone', true);
+        api.refreshProgress();
+        return allDone;
+      }
+
+      WAB.flow.renderCardDeck(host, {
+        id: 'ch0_act',
+        nextStageLabel: 'Next: 3. Build →',
+        onNextStage: () => api.setStage('build'),
+        cards: [
+          {
+            id: 'c0_act_states',
+            label: 'Sort States',
+            done: () => !!store.get('q.c0_act_states', {}).locked,
+            todoHint: 'Sort all 6 items and check your answers.',
+            render(cardEl, deckApi) {
+              cardEl.innerHTML = `<div id="c0SortStatesHost"></div>`;
+              cardEl.querySelector('#c0SortStatesHost').appendChild(WAB.questions.renderQuestionCard({
+                id: 'c0_act_states',
+                type: 'sort',
+                prompt: '1. Sort each island item into Solid, Liquid, or Gas:',
+                groups: ['Solid', 'Liquid', 'Gas'],
+                items: [
+                  { text: 'Driftwood plank (keeps shape & volume)', group: 0 },
+                  { text: 'Fresh water in a cup (fixed volume, flows)', group: 1 },
+                  { text: 'Ocean breeze air (spreads everywhere)', group: 2 },
+                  { text: 'Solid candle wax block', group: 0 },
+                  { text: 'Squeezed sour lime juice', group: 1 },
+                  { text: 'Steam rising above hot kettle water', group: 2 }
+                ],
+                model: 'Solids: wood plank, solid wax. Liquids: water, lime juice. Gases: ocean breeze air, rising steam.',
+                feedback: 'Solids keep fixed shape and volume; liquids flow while keeping fixed volume; gases expand to fill any space.'
+              }, {
+                store,
+                storePrefix: 'q',
+                onUpdate: () => { syncActDone(); deckApi.refreshChrome(); }
+              }));
+            }
+          },
+          {
+            id: 'c0_act_changes',
+            label: 'Sort Changes',
+            done: () => !!store.get('q.c0_act_changes', {}).locked,
+            todoHint: 'Sort all 6 changes and check your answers.',
+            render(cardEl, deckApi) {
+              cardEl.innerHTML = `<div id="c0SortChangesHost"></div>`;
+              cardEl.querySelector('#c0SortChangesHost').appendChild(WAB.questions.renderQuestionCard({
+                id: 'c0_act_changes',
+                type: 'sort',
+                prompt: '2. Sort each island change as a Physical change or a Chemical change:',
+                groups: ['Physical change', 'Chemical change'],
+                items: [
+                  { text: 'Chocolate melting in sun, then cooling solid again', group: 0 },
+                  { text: 'Burning dry twigs into grey ash and smoke', group: 1 },
+                  { text: 'Freezing fresh water into ice cubes', group: 0 },
+                  { text: 'Cooking a clear raw egg firm and white', group: 1 },
+                  { text: 'Evaporating seawater into steam above salt', group: 0 },
+                  { text: 'Baking soda fizzing with lime juice into new gas', group: 1 }
+                ],
+                model: 'Physical: melting chocolate, freezing water, evaporating seawater. Chemical: burning twigs, cooking egg, baking soda fizz.',
+                feedback: 'State changes (melting, freezing, evaporating) only change spacing and speed; chemical reactions create brand-new substances.'
+              }, {
+                store,
+                storePrefix: 'q',
+                onUpdate: () => { syncActDone(); deckApi.refreshChrome(); }
+              }));
+            }
+          },
+          {
+            id: 'c0_act_myths',
+            label: 'True or Trap?',
+            done: () => MYTH_ITEMS.every(m => store.get('ch0.myths', {})[m.id] != null),
+            todoHint: 'Check all 3 chemistry claims.',
+            render(cardEl, deckApi) {
+              function drawMyths() {
+                const mSt = store.get('ch0.myths', {});
+                const doneCnt = MYTH_ITEMS.filter(m => mSt[m.id] != null).length;
+                const allDone = syncActDone();
+                cardEl.innerHTML = `
+                  <div class="wood-panel" style="margin-bottom:0">
+                    <div class="wood-head">
+                      <span>🕵️ Part 3 · True or Trap? Bust 3 Common Chemistry Myths</span>
+                      <span id="c0MythPill" class="sh-pill ${doneCnt === 3 ? 'done' : 'todo'}">${doneCnt} of 3 checked</span>
+                    </div>
+                    <div class="wood-body" id="c0MythsBody">
+                      ${MYTH_ITEMS.map((m, idx) => {
+                        const picked = mSt[m.id];
+                        const answered = picked != null;
+                        const correct = answered && picked === m.isTrue;
+                        return `<div class="sh-card" style="margin-bottom:10px">
+                          <p style="margin:0 0 8px"><strong>Claim ${idx + 1}:</strong> ${esc(m.claim)}</p>
+                          <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <button type="button" class="btn mini ${picked === true ? 'primary' : ''}" data-myth="${m.id}" data-mval="true">✓ Science Fact (True)</button>
+                            <button type="button" class="btn mini ${picked === false ? 'primary' : ''}" data-myth="${m.id}" data-mval="false">⚠️ Common Trap (False)</button>
+                          </div>
+                          ${answered ? `<div class="q-fb ${correct ? 'good' : 'bad'}" style="margin-top:8px">${correct ? 'Spot on!' : 'Watch out —'} ${esc(m.why)}</div>` : ''}
+                        </div>`;
+                      }).join('')}
+                    </div>
+                  </div>
+                  <div id="c0ActNext" style="margin-top:10px">
+                    ${allDone ? `<div class="sh-banner good">
+                      <span>✓ Sorting & myth busters complete! Build Arthur's Chemistry Starter Card next.</span>
+                      <button type="button" class="btn primary mini" id="c0ToBuild">Next: Build Field Card →</button>
+                    </div>` : ''}
+                  </div>`;
+
+                if (api.scanGlossary) api.scanGlossary(cardEl);
+                deckApi.refreshChrome();
+
+                cardEl.querySelectorAll('[data-myth]').forEach(b => b.addEventListener('click', () => {
+                  const cur = store.get('ch0.myths', {});
+                  cur[b.dataset.myth] = b.dataset.mval === 'true';
+                  store.set('ch0.myths', cur);
+                  drawMyths();
+                }));
+                cardEl.querySelector('#c0ToBuild')?.addEventListener('click', () => api.setStage('build'));
+              }
+              drawMyths();
+            }
           }
-        }
-      }
-
-      host.innerHTML = `
-        <div id="c0SortStatesHost"></div>
-        <div id="c0SortChangesHost" style="margin-top:12px"></div>
-        <div class="wood-panel" style="margin-top:12px">
-          <div class="wood-head">
-            <span>🕵️ Part 3 · True or Trap? Bust 3 Common Chemistry Myths</span>
-            <span id="c0MythPill" class="sh-pill todo">Try all 3</span>
-          </div>
-          <div class="wood-body" id="c0MythsBody"></div>
-        </div>
-        <div id="c0ActNext" style="margin-top:12px"></div>`;
-
-      host.querySelector('#c0SortStatesHost').appendChild(WAB.questions.renderQuestionCard({
-        id: 'c0_act_states',
-        type: 'sort',
-        prompt: '1. Sort each island item into Solid, Liquid, or Gas:',
-        groups: ['Solid', 'Liquid', 'Gas'],
-        items: [
-          { text: 'Driftwood plank (keeps shape & volume)', group: 0 },
-          { text: 'Fresh water in a cup (fixed volume, flows)', group: 1 },
-          { text: 'Ocean breeze air (spreads everywhere)', group: 2 },
-          { text: 'Solid candle wax block', group: 0 },
-          { text: 'Squeezed sour lime juice', group: 1 },
-          { text: 'Steam rising above hot kettle water', group: 2 }
-        ],
-        model: 'Solids: wood plank, solid wax. Liquids: water, lime juice. Gases: ocean breeze air, rising steam.',
-        feedback: 'Solids keep fixed shape and volume; liquids flow while keeping fixed volume; gases expand to fill any space.'
-      }, { store, storePrefix: 'q', onUpdate: checkDone }));
-
-      host.querySelector('#c0SortChangesHost').appendChild(WAB.questions.renderQuestionCard({
-        id: 'c0_act_changes',
-        type: 'sort',
-        prompt: '2. Sort each island change as a Physical change or a Chemical change:',
-        groups: ['Physical change', 'Chemical change'],
-        items: [
-          { text: 'Chocolate melting in sun, then cooling solid again', group: 0 },
-          { text: 'Burning dry twigs into grey ash and smoke', group: 1 },
-          { text: 'Freezing fresh water into ice cubes', group: 0 },
-          { text: 'Cooking a clear raw egg firm and white', group: 1 },
-          { text: 'Evaporating seawater into steam above salt', group: 0 },
-          { text: 'Baking soda fizzing with lime juice into new gas', group: 1 }
-        ],
-        model: 'Physical: melting chocolate, freezing water, evaporating seawater. Chemical: burning twigs, cooking egg, baking soda fizz.',
-        feedback: 'State changes (melting, freezing, evaporating) only change spacing and speed; chemical reactions create brand-new substances.'
-      }, { store, storePrefix: 'q', onUpdate: checkDone }));
-
-      function drawMyths() {
-        const mSt = store.get('ch0.myths', {});
-        const doneCnt = MYTH_ITEMS.filter(m => mSt[m.id] != null).length;
-        const pill = host.querySelector('#c0MythPill');
-        if (pill) {
-          pill.className = `sh-pill ${doneCnt === 3 ? 'done' : 'todo'}`;
-          pill.textContent = `${doneCnt} of 3 checked`;
-        }
-        host.querySelector('#c0MythsBody').innerHTML = MYTH_ITEMS.map((m, idx) => {
-          const picked = mSt[m.id];
-          const answered = picked != null;
-          const correct = answered && picked === m.isTrue;
-          return `<div class="sh-card" style="margin-bottom:10px">
-            <p style="margin:0 0 8px"><strong>Claim ${idx + 1}:</strong> ${esc(m.claim)}</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn mini ${picked === true ? 'primary' : ''}" data-myth="${m.id}" data-mval="true">✓ Science Fact (True)</button>
-              <button type="button" class="btn mini ${picked === false ? 'primary' : ''}" data-myth="${m.id}" data-mval="false">⚠️ Common Trap (False)</button>
-            </div>
-            ${answered ? `<div class="q-fb ${correct ? 'good' : 'bad'}" style="margin-top:8px">${correct ? 'Spot on!' : 'Watch out —'} ${esc(m.why)}</div>` : ''}
-          </div>`;
-        }).join('');
-
-        host.querySelectorAll('[data-myth]').forEach(b => b.addEventListener('click', () => {
-          const cur = store.get('ch0.myths', {});
-          cur[b.dataset.myth] = b.dataset.mval === 'true';
-          store.set('ch0.myths', cur);
-          drawMyths();
-          checkDone();
-        }));
-      }
-      drawMyths();
-      checkDone();
+        ]
+      }, {
+        store,
+        isTeacher: () => api.identity.isTeacher(),
+        onCleanup: api.onCleanup,
+        afterRender: el => api.scanGlossary && api.scanGlossary(el)
+      });
     },
 
     renderBuild(host, api) {
@@ -13884,8 +14349,6 @@ html[data-theme="dark"] .kw-badge {
         </div>
       </div>
 
-      <div class="sh-progress-bar" id="chProgressBar"></div>
-
       <div class="stage-tabs" role="tablist">
         <button type="button" id="stageTab-learn" class="stage-tab ${activeStage === 'learn' ? 'active' : ''} ${learnDone ? 'done' : ''}" data-stg="learn">1. Learn ${learnDone ? '✓' : ''}</button>
         <button type="button" id="stageTab-activity" class="stage-tab ${activeStage === 'activity' ? 'active' : ''} ${actDone ? 'done' : ''}" data-stg="activity">2. ${esc(ch.skillTab || 'Activity')} ${actDone ? '✓' : ''}</button>
@@ -13893,33 +14356,39 @@ html[data-theme="dark"] .kw-badge {
         <button type="button" id="stageTab-check" class="stage-tab ${activeStage === 'check' ? 'active' : ''} ${checkDone ? 'done' : ''}" data-stg="check">4. Check ${checkDone ? '✓' : ''}</button>
       </div>
 
-      ${(learnDone && !checkDone && activeStage !== 'check') ? `
-        <div class="sh-banner warn">
-          <span>📄 Don't forget your worksheet! Finish the Check to save your PDF for Toddle.</span>
-          <button type="button" class="btn primary mini" id="chGoCheckBanner">Go to Check →</button>
-        </div>` : ''}
-
       <div id="stageBody"></div>`;
 
-    const progressItems = [
-      { label: 'Learn', done: learnDone, targetId: 'stageTab-learn' },
-      { label: ch.skillTab || 'Activity', done: actDone, targetId: 'stageTab-activity' },
-      { label: 'Build', done: buildDone, targetId: 'stageTab-build' },
-      { label: 'Check', done: checkDone, targetId: 'stageTab-check' }
-    ];
-    WAB.flow.renderProgressBar('#chProgressBar', progressItems);
+    const syncStageTabs = () => {
+      const lDone = isStageDone(ch.num, 'learn');
+      const aDone = isStageDone(ch.num, 'activity');
+      const bDone = isStageDone(ch.num, 'build');
+      const cDone = qs.length > 0 && qs.every(q => !!store.get(`q.${q.id}`, {}).locked);
+      const specs = [
+        ['learn', '1. Learn', lDone],
+        ['activity', `2. ${ch.skillTab || 'Activity'}`, aDone],
+        ['build', '3. Build', bDone],
+        ['check', '4. Check', cDone]
+      ];
+      specs.forEach(([stg, baseLabel, isDone]) => {
+        const tabBtn = root.querySelector(`#stageTab-${stg}`);
+        if (!tabBtn) return;
+        tabBtn.className = `stage-tab ${activeStage === stg ? 'active' : ''} ${isDone ? 'done' : ''}`;
+        tabBtn.textContent = isDone ? `${baseLabel} ✓` : baseLabel;
+      });
+    };
 
     $('#chBackHome').addEventListener('click', () => { activeView = 'home'; render(); });
-    $('#chGoCheckBanner')?.addEventListener('click', () => { activeStage = 'check'; render(); });
     root.querySelectorAll('[data-stg]').forEach(btn => btn.addEventListener('click', () => {
       const nextStg = btn.dataset.stg;
-      if (nextStg === 'check' && !learnDone && !identity.isTeacher()) {
+      if (!identity.isTeacher() && (nextStg === 'build' || nextStg === 'check') && !isStageDone(ch.num, 'learn')) {
         WAB.flow.warnUnfinished({
-          title: 'Try Learn before the Check?',
-          message: 'The Learn lab shows the science ideas you need for the Check.',
+          title: 'Finish Learn first?',
+          message: nextStg === 'check'
+            ? 'The Learn cards explain the science ideas you need for the Check.'
+            : 'Complete the Learn cards before jumping ahead to Build.',
           missing: [{ label: '1. Learn lab', targetId: 'stageTab-learn' }],
-          continueLabel: 'Open Check anyway',
-          onContinue: () => { activeStage = 'check'; render(); }
+          continueLabel: 'Continue anyway',
+          onContinue: () => { activeStage = nextStg; render(); }
         });
         return;
       }
@@ -13937,18 +14406,38 @@ html[data-theme="dark"] .kw-badge {
       markDone: stg => { setStageDone(ch.num, stg, true); render(); },
       setStage: stg => { activeStage = stg; render(); },
       openWorksheet: m => openChapterWorksheet(ch, m),
-      refreshProgress: () => WAB.flow.renderProgressBar('#chProgressBar', [
-        { label: 'Learn', done: isStageDone(ch.num, 'learn'), targetId: 'stageTab-learn' },
-        { label: ch.skillTab || 'Activity', done: isStageDone(ch.num, 'activity'), targetId: 'stageTab-activity' },
-        { label: 'Build', done: isStageDone(ch.num, 'build'), targetId: 'stageTab-build' },
-        { label: 'Check', done: qs.length > 0 && qs.every(q => !!store.get(`q.${q.id}`, {}).locked), targetId: 'stageTab-check' }
-      ])
+      refreshProgress: syncStageTabs,
+      scanGlossary: el => {
+        if (typeof glossary !== 'undefined' && glossary && glossary.scan) glossary.scan(el || stageHost);
+      }
     };
 
     if (activeStage === 'learn') {
-      ch.renderLearn(stageHost, api);
+      if (ch.num === 0) {
+        ch.renderLearn(stageHost, api);
+      } else {
+        const deck = WAB.flow.wrapCardDeck(stageHost, {
+          id: `${ch.id}_learn`,
+          groupChildren: inner => groupLearnChildren(ch, inner),
+          nextStageLabel: `Next: 2. ${ch.skillTab || 'Activity'} →`,
+          onNextStage: () => { activeStage = 'activity'; render(); }
+        }, { store, isTeacher: () => identity.isTeacher(), onCleanup: api.onCleanup });
+        ch.renderLearn(deck.innerEl, api);
+        deck.sync();
+      }
     } else if (activeStage === 'activity') {
-      ch.renderActivity(stageHost, api);
+      if (ch.num === 0) {
+        ch.renderActivity(stageHost, api);
+      } else {
+        const deck = WAB.flow.wrapCardDeck(stageHost, {
+          id: `${ch.id}_activity`,
+          groupChildren: inner => groupActivityChildren(ch, inner),
+          nextStageLabel: 'Next: 3. Build →',
+          onNextStage: () => { activeStage = 'build'; render(); }
+        }, { store, isTeacher: () => identity.isTeacher(), onCleanup: api.onCleanup });
+        ch.renderActivity(deck.innerEl, api);
+        deck.sync();
+      }
     } else if (activeStage === 'build') {
       ch.renderBuild(stageHost, api);
     } else if (activeStage === 'check') {
@@ -13956,8 +14445,265 @@ html[data-theme="dark"] .kw-badge {
     }
   }
 
+  function isLearnBenchDone(chNum) {
+    const st = store.get(`ch${chNum}.learn`, {});
+    if (chNum === 1) return !!(st.tested && st.tested.chocolate && st.tested.seawater && st.tested.wood);
+    if (chNum === 2) return !!(st.visitedWater && st.visitedSugar);
+    if (chNum === 3) return !!(st.testedSea && st.testedWax);
+    if (chNum === 4) return !!(st.tested && st.tested.egg && st.tested.wood && st.tested.rust);
+    if (chNum === 5) return !!(st.mixed && [0, 1, 2, 3].every(i => !!st.mixed[i]));
+    if (chNum === 6) return !!(st.ranBroken && st.ranFixed);
+    if (chNum === 7) return Object.keys(st.doneStations || {}).filter(k => st.doneStations[k]).length >= 4;
+    return false;
+  }
+
+  function groupLearnChildren(ch, innerEl) {
+    const kids = Array.from(innerEl.children);
+    if (!kids.length) return [];
+    const speech = kids.find(el => el.classList.contains('sh-speech'));
+    const kwCard = kids.find(el => el.classList.contains('kw-card'));
+    const leoEl = kids.find(el => /^c\d+LeoLesson$/.test(el.id || ''));
+    const panels = kids.filter(el => el.classList.contains('wood-panel'));
+    const firstPanelIdx = panels.length ? kids.indexOf(panels[0]) : -1;
+    const shCards = kids.filter(el => el.classList.contains('sh-card'));
+    const preCards = firstPanelIdx >= 0 ? shCards.filter(el => kids.indexOf(el) < firstPanelIdx) : [];
+    const postCards = firstPanelIdx >= 0 ? shCards.filter(el => kids.indexOf(el) > firstPanelIdx) : shCards;
+    const keyIdea = kids.find(el => el.classList.contains('sh-key-idea'));
+    const banner = kids.find(el => el.classList.contains('sh-banner'));
+
+    const cards = [];
+    const used = new Set(kids.filter(el => el.classList.contains('part-divider')));
+
+    const kwEls = [speech, kwCard].filter(Boolean);
+    if (kwEls.length) {
+      kwEls.forEach(el => used.add(el));
+      cards.push({
+        id: 'keywords',
+        label: 'Key Words',
+        els: kwEls,
+        done: true,
+        todoHint: 'Read the key words for this chapter'
+      });
+    }
+
+    if (leoEl) {
+      used.add(leoEl);
+      cards.push({
+        id: 'guide',
+        label: "Arthur's Guide",
+        els: [leoEl],
+        done: () => !!leoEl.querySelector('.sh-pill.done'),
+        todoHint: "Explore all tabs in Arthur's notebook"
+      });
+    }
+
+    preCards.forEach((el, idx) => {
+      used.add(el);
+      cards.push({
+        id: idx === 0 ? 'predict' : `predict_${idx + 1}`,
+        label: 'Predict',
+        els: [el],
+        done: () => {
+          const curSt = store.get(`ch${ch.num}.learn`, {});
+          return !!(curSt.predictLocked || el.classList.contains('is-done') || el.querySelector('.sh-pill.done'));
+        },
+        todoHint: 'Lock in your prediction first'
+      });
+    });
+
+    panels.forEach((el, idx) => {
+      used.add(el);
+      const headTxt = (el.querySelector('.wood-head')?.textContent || '').trim();
+      const shortName = /Station/i.test(headTxt) ? 'Stations'
+        : /Fair Test/i.test(headTxt) ? 'Fair Test Demo'
+        : 'Lab Bench';
+      cards.push({
+        id: idx === 0 ? 'bench' : `bench_${idx + 1}`,
+        label: shortName,
+        els: [el],
+        done: () => isLearnBenchDone(ch.num),
+        todoHint: 'Explore all items on this bench'
+      });
+    });
+
+    postCards.forEach((el, idx) => {
+      used.add(el);
+      cards.push({
+        id: idx === 0 ? 'record' : `record_${idx + 1}`,
+        label: 'Record',
+        els: [el],
+        done: () => {
+          const curSt = store.get(`ch${ch.num}.learn`, {});
+          return !!(curSt.obsChecked || curSt.tableChecked || el.classList.contains('is-done') || el.querySelector('.sh-pill.done'));
+        },
+        todoHint: 'Check your recorded observations'
+      });
+    });
+
+    if (keyIdea) {
+      used.add(keyIdea);
+      const els = [keyIdea];
+      if (banner) { used.add(banner); els.push(banner); }
+      cards.push({
+        id: 'keyidea',
+        label: 'Key Idea',
+        els,
+        done: () => {
+          const curSt = store.get(`ch${ch.num}.learn`, {});
+          return !!(curSt.keyLocked || keyIdea.querySelector('.q-fb.good, [disabled], .reveal-right'));
+        },
+        todoHint: 'Check the Key Idea before moving on'
+      });
+    } else if (banner && cards.length) {
+      used.add(banner);
+      cards[cards.length - 1].els.push(banner);
+    }
+
+    const leftovers = kids.filter(el => !used.has(el));
+    if (leftovers.length) {
+      if (cards.length) cards[cards.length - 1].els.push(...leftovers);
+      else cards.push({ id: 'learn', label: 'Learn', els: leftovers, done: () => isStageDone(ch.num, 'learn') });
+    }
+    return cards;
+  }
+
+  function groupActivityChildren(ch, innerEl) {
+    const kids = Array.from(innerEl.children);
+    if (!kids.length) return [];
+    const isActDone = () => isStageDone(ch.num, 'activity');
+    const isCerDone = () => !!(ch.cerItems && ch.cerItems[0] && (() => {
+      const c = store.get(`literacy.cer.${ch.cerItems[0].id}`, {});
+      return !!(c.markLocked && c.critLocked && c.writeLocked);
+    })());
+
+    if (kids.length === 1 && /DiscHost$|BottleSceneHost$|ScrollHost$/.test(kids[0].id || '')) {
+      return [{ id: 'activity_intro', label: 'Story', els: [kids[0]], done: isActDone }];
+    }
+
+    const nextBannerHost = kids.find(el => /ActNext$/.test(el.id || '') || el.classList.contains('sh-banner'));
+    const cards = [];
+    const used = new Set(kids.filter(el => el.classList.contains('part-divider')));
+
+    let pendingIvPanel = null;
+    kids.forEach(el => {
+      if (used.has(el) || el === nextBannerHost) return;
+      const id = el.id || '';
+      const txtHead = (el.querySelector('.wood-head')?.textContent || '').trim();
+
+      if (/Leo$/.test(id)) {
+        used.add(el);
+        cards.push({
+          id: 'guide',
+          label: "Arthur's Guide",
+          els: [el],
+          done: () => !!el.querySelector('.sh-pill.done'),
+          todoHint: "Explore all tabs in Arthur's guide"
+        });
+      } else if (id === 'c3ScrollHost' || id === 'c1ScrollHost' || id === 'c7LogHost') {
+        used.add(el);
+        const lbl = id === 'c7LogHost' ? 'Final Logbook' : 'Survival Manual';
+        cards.push({
+          id: id === 'c7LogHost' ? 'logbook' : 'manual',
+          label: lbl,
+          els: [el],
+          done: () => !!el.querySelector('.sh-pill.done'),
+          todoHint: `Read & complete ${lbl}`
+        });
+      } else if (id === 'c3OrderHost') {
+        used.add(el);
+        cards.push({
+          id: 'order',
+          label: 'Order Steps',
+          els: [el],
+          done: () => !!el.querySelector('.sh-pill.done') || isActDone(),
+          todoHint: 'Check the method step order'
+        });
+      } else if (id === 'c5VarsHost') {
+        used.add(el);
+        cards.push({
+          id: 'vars',
+          label: 'Variables',
+          els: [el],
+          done: () => !!el.querySelector('.sh-pill.done') || !!store.get('vars.ch5_bread_vars', {}).locked,
+          todoHint: 'Tag all variables first'
+        });
+      } else if (el.classList.contains('wood-panel') && /Choose Your Independent Variable/i.test(txtHead)) {
+        pendingIvPanel = el;
+        used.add(el);
+      } else if (id === 'c6HypHost') {
+        used.add(el);
+        const els = pendingIvPanel ? [pendingIvPanel, el] : [el];
+        pendingIvPanel = null;
+        cards.push({
+          id: 'plan',
+          label: 'Plan & Predict',
+          els,
+          done: () => !!(el.querySelector('.sh-pill.done') || store.get('hyp.ch6_still_hyp', {}).checked),
+          todoHint: 'Check your investigation prediction'
+        });
+      } else if (el.classList.contains('wood-panel')) {
+        used.add(el);
+        let cardId = `panel_${cards.length + 1}`;
+        let label = 'Activity';
+        let done = isActDone;
+        if (/Heating Curve/i.test(txtHead)) {
+          cardId = 'curve'; label = 'Heating Curve';
+          done = () => !!store.get('progress.ch2.activityDone', false);
+        } else if (/Campfire.*Graph/i.test(txtHead)) {
+          cardId = 'graph'; label = 'Campfire Graph';
+          done = () => !!el.querySelector('#c4GrPill.done');
+        } else if (/Trials/i.test(txtHead)) {
+          cardId = 'trials'; label = '3×3 Trials';
+          done = () => !!(store.get('ch6.trials', {}).checked || el.querySelector('.sh-pill.done'));
+        } else if (/Graph/i.test(txtHead)) {
+          cardId = 'graph'; label = 'Graph';
+          done = () => !!el.querySelector('#c6GrPill.done');
+        }
+        cards.push({
+          id: cardId,
+          label,
+          els: [el],
+          done,
+          todoHint: `Complete ${label} first`
+        });
+      } else if (/CerHost$/.test(id)) {
+        used.add(el);
+        const lbl = ch.num === 7 ? 'Unit CER' : 'CER Paragraph';
+        cards.push({
+          id: 'cer',
+          label: lbl,
+          els: [el],
+          done: () => isCerDone() || isActDone(),
+          todoHint: 'Finish all steps of your CER writing'
+        });
+      } else if (id === 'c6EvalHost') {
+        used.add(el);
+        cards.push({
+          id: 'eval',
+          label: 'Evaluate',
+          els: [el],
+          done: () => !!(store.get('eval.ch6_still_eval', {}).checked || el.querySelector('.sh-pill.done')),
+          todoHint: 'Check your limitation & improvement'
+        });
+      }
+    });
+
+    if (pendingIvPanel && cards.length) cards[0].els.unshift(pendingIvPanel);
+
+    const leftovers = kids.filter(el => !used.has(el) && el !== nextBannerHost);
+    if (leftovers.length) {
+      if (cards.length) cards[cards.length - 1].els.push(...leftovers);
+      else cards.push({ id: 'activity', label: 'Activity', els: leftovers, done: isActDone });
+    }
+    if (nextBannerHost && cards.length) {
+      cards[cards.length - 1].els.push(nextBannerHost);
+    }
+    return cards;
+  }
+
   function renderChapterCheck(ch, host, api) {
     const qs = ch.questions || [];
+    let lvOpen = false;
     const sc = WAB.scaffolding.createScaffoldController({
       store,
       scopeKey: `lv_${ch.id}`,
@@ -13966,29 +14712,44 @@ html[data-theme="dark"] .kw-badge {
       onChange: () => renderChapterCheck(ch, host, api)
     });
 
-    const earned = qs.reduce((s, q) => s + (store.get(`q.${q.id}`, {}).earned || 0), 0);
-    const totalPts = qs.reduce((s, q) => s + WAB.questions.qMarks(q), 0);
-    const doneCnt = qs.filter(q => !!store.get(`q.${q.id}`, {}).locked).length;
+    const calcStats = () => {
+      const earned = qs.reduce((s, q) => s + (store.get(`q.${q.id}`, {}).earned || 0), 0);
+      const totalPts = qs.reduce((s, q) => s + WAB.questions.qMarks(q), 0);
+      const doneCnt = qs.filter(q => !!store.get(`q.${q.id}`, {}).locked).length;
+      return { earned, totalPts, doneCnt };
+    };
+
+    const lv = sc.getLevel();
+    const lvLabel = lv ? `${lv.stars} ${lv.name}` : 'Pick level';
+    const lvPillCls = lv ? 'info' : 'todo';
+    const { earned, totalPts, doneCnt } = calcStats();
+    const nextCh = STR.registry.getChapter(ch.num + 1);
 
     host.innerHTML = `
-      <div id="chkScaffSlot"></div>
       <div class="sh-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <div>
-          <strong>Chapter ${ch.num} Check</strong> · ${doneCnt} of ${qs.length} answered · <strong>Points so far: ${earned} of ${totalPts}</strong>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong>Chapter ${ch.num} Check</strong>
+          <span class="sh-pill info" id="chkCountTxt">${doneCnt} of ${qs.length} answered</span>
+          <strong id="chkPtsTxt">Points: ${earned} of ${totalPts}</strong>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn primary" id="chkMakeWsBtn">📄 Make my worksheet (PDF)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn mini" id="chkLvToggle" aria-expanded="false">
+            Challenge: <span class="sh-pill ${lvPillCls}" style="padding:1px 7px;margin:0 2px">${esc(lvLabel)}</span> ▾
+          </button>
+          <button type="button" class="btn primary mini" id="chkMakeWsBtn">📄 Worksheet (PDF)</button>
         </div>
       </div>
-      <div id="chkQList"></div>
-      ${doneCnt === qs.length && qs.length > 0 ? `
+      <div id="chkScaffSlot" style="display:none;margin-bottom:10px"></div>
+      <div id="chkDeckHost"></div>
+      <div id="chkDoneBanner" style="display:${doneCnt === qs.length && qs.length > 0 ? '' : 'none'};margin-top:10px">
         <div class="sh-banner good">
           <span>🎉 Chapter ${ch.num} Check complete! Make your worksheet PDF for Toddle, or keep going to the next chapter.</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn primary mini" id="chkMakeWsBottom">📄 Save worksheet PDF</button>
-            ${STR.registry.getChapter(ch.num + 1) ? `<button type="button" class="btn mini" id="chkNextChapter">Next: Chapter ${ch.num + 1} →</button>` : ''}
+            ${nextCh ? `<button type="button" class="btn mini" id="chkNextChapter">Next: Chapter ${ch.num + 1} →</button>` : ''}
           </div>
-        </div>` : ''}`;
+        </div>
+      </div>`;
 
     sc.renderPicker('#chkScaffSlot', {
       title: 'Choose your Challenge Level (Grade 6)',
@@ -13996,21 +14757,57 @@ html[data-theme="dark"] .kw-badge {
       allowChange: identity.isTeacher()
     });
 
-    const listEl = host.querySelector('#chkQList');
-    qs.forEach((q, idx) => {
-      listEl.appendChild(WAB.questions.renderQuestionCard(q, {
-        store,
-        storePrefix: 'q',
-        seed: 101 + ch.num * 37 + idx,
-        scaffold: sc,
-        onUpdate: () => {
-          api.refreshProgress();
-          const allDone = qs.every(item => !!store.get(`q.${item.id}`, {}).locked);
-          if (allDone) setStageDone(ch.num, 'check', true);
-          renderChapterCheck(ch, host, api);
-        }
-      }));
+    const lvToggle = host.querySelector('#chkLvToggle');
+    const lvSlot = host.querySelector('#chkScaffSlot');
+    lvToggle?.addEventListener('click', () => {
+      lvOpen = !lvOpen;
+      if (lvSlot) lvSlot.style.display = lvOpen ? '' : 'none';
+      lvToggle.setAttribute('aria-expanded', lvOpen ? 'true' : 'false');
     });
+
+    function syncCheckChrome(deckApi) {
+      const s = calcStats();
+      const cntEl = host.querySelector('#chkCountTxt');
+      const ptsEl = host.querySelector('#chkPtsTxt');
+      const doneEl = host.querySelector('#chkDoneBanner');
+      if (cntEl) cntEl.textContent = `${s.doneCnt} of ${qs.length} answered`;
+      if (ptsEl) ptsEl.textContent = `Points: ${s.earned} of ${s.totalPts}`;
+      const allDone = qs.length > 0 && s.doneCnt === qs.length;
+      if (allDone) setStageDone(ch.num, 'check', true);
+      if (doneEl) doneEl.style.display = allDone ? '' : 'none';
+      api.refreshProgress();
+      deckApi && deckApi.refreshChrome();
+    }
+
+    if (qs.length) {
+      WAB.flow.renderCardDeck(host.querySelector('#chkDeckHost'), {
+        id: `${ch.id}_check`,
+        omitNumbers: true,
+        unitLabel: 'Question',
+        cards: qs.map((q, idx) => ({
+          id: q.id,
+          label: `Q${idx + 1}`,
+          done: () => !!store.get(`q.${q.id}`, {}).locked,
+          todoHint: 'Check your answer on this question first',
+          render(cardEl, deckApi) {
+            cardEl.appendChild(WAB.questions.renderQuestionCard(q, {
+              store,
+              storePrefix: 'q',
+              seed: 101 + ch.num * 37 + idx,
+              scaffold: sc,
+              onUpdate: () => syncCheckChrome(deckApi)
+            }));
+          }
+        }))
+      }, {
+        store,
+        isTeacher: () => identity.isTeacher(),
+        onCleanup: api.onCleanup,
+        afterRender: api.scanGlossary
+      });
+    } else {
+      host.querySelector('#chkDeckHost').innerHTML = `<div class="sh-card"><p>No check questions in this chapter.</p></div>`;
+    }
 
     host.querySelector('#chkMakeWsBtn')?.addEventListener('click', () => openChapterWorksheet(ch, 'student'));
     host.querySelector('#chkMakeWsBottom')?.addEventListener('click', () => openChapterWorksheet(ch, 'student'));

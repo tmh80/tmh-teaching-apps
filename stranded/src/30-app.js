@@ -404,8 +404,6 @@
         </div>
       </div>
 
-      <div class="sh-progress-bar" id="chProgressBar"></div>
-
       <div class="stage-tabs" role="tablist">
         <button type="button" id="stageTab-learn" class="stage-tab ${activeStage === 'learn' ? 'active' : ''} ${learnDone ? 'done' : ''}" data-stg="learn">1. Learn ${learnDone ? '✓' : ''}</button>
         <button type="button" id="stageTab-activity" class="stage-tab ${activeStage === 'activity' ? 'active' : ''} ${actDone ? 'done' : ''}" data-stg="activity">2. ${esc(ch.skillTab || 'Activity')} ${actDone ? '✓' : ''}</button>
@@ -413,33 +411,39 @@
         <button type="button" id="stageTab-check" class="stage-tab ${activeStage === 'check' ? 'active' : ''} ${checkDone ? 'done' : ''}" data-stg="check">4. Check ${checkDone ? '✓' : ''}</button>
       </div>
 
-      ${(learnDone && !checkDone && activeStage !== 'check') ? `
-        <div class="sh-banner warn">
-          <span>📄 Don't forget your worksheet! Finish the Check to save your PDF for Toddle.</span>
-          <button type="button" class="btn primary mini" id="chGoCheckBanner">Go to Check →</button>
-        </div>` : ''}
-
       <div id="stageBody"></div>`;
 
-    const progressItems = [
-      { label: 'Learn', done: learnDone, targetId: 'stageTab-learn' },
-      { label: ch.skillTab || 'Activity', done: actDone, targetId: 'stageTab-activity' },
-      { label: 'Build', done: buildDone, targetId: 'stageTab-build' },
-      { label: 'Check', done: checkDone, targetId: 'stageTab-check' }
-    ];
-    WAB.flow.renderProgressBar('#chProgressBar', progressItems);
+    const syncStageTabs = () => {
+      const lDone = isStageDone(ch.num, 'learn');
+      const aDone = isStageDone(ch.num, 'activity');
+      const bDone = isStageDone(ch.num, 'build');
+      const cDone = qs.length > 0 && qs.every(q => !!store.get(`q.${q.id}`, {}).locked);
+      const specs = [
+        ['learn', '1. Learn', lDone],
+        ['activity', `2. ${ch.skillTab || 'Activity'}`, aDone],
+        ['build', '3. Build', bDone],
+        ['check', '4. Check', cDone]
+      ];
+      specs.forEach(([stg, baseLabel, isDone]) => {
+        const tabBtn = root.querySelector(`#stageTab-${stg}`);
+        if (!tabBtn) return;
+        tabBtn.className = `stage-tab ${activeStage === stg ? 'active' : ''} ${isDone ? 'done' : ''}`;
+        tabBtn.textContent = isDone ? `${baseLabel} ✓` : baseLabel;
+      });
+    };
 
     $('#chBackHome').addEventListener('click', () => { activeView = 'home'; render(); });
-    $('#chGoCheckBanner')?.addEventListener('click', () => { activeStage = 'check'; render(); });
     root.querySelectorAll('[data-stg]').forEach(btn => btn.addEventListener('click', () => {
       const nextStg = btn.dataset.stg;
-      if (nextStg === 'check' && !learnDone && !identity.isTeacher()) {
+      if (!identity.isTeacher() && (nextStg === 'build' || nextStg === 'check') && !isStageDone(ch.num, 'learn')) {
         WAB.flow.warnUnfinished({
-          title: 'Try Learn before the Check?',
-          message: 'The Learn lab shows the science ideas you need for the Check.',
+          title: 'Finish Learn first?',
+          message: nextStg === 'check'
+            ? 'The Learn cards explain the science ideas you need for the Check.'
+            : 'Complete the Learn cards before jumping ahead to Build.',
           missing: [{ label: '1. Learn lab', targetId: 'stageTab-learn' }],
-          continueLabel: 'Open Check anyway',
-          onContinue: () => { activeStage = 'check'; render(); }
+          continueLabel: 'Continue anyway',
+          onContinue: () => { activeStage = nextStg; render(); }
         });
         return;
       }
@@ -457,18 +461,38 @@
       markDone: stg => { setStageDone(ch.num, stg, true); render(); },
       setStage: stg => { activeStage = stg; render(); },
       openWorksheet: m => openChapterWorksheet(ch, m),
-      refreshProgress: () => WAB.flow.renderProgressBar('#chProgressBar', [
-        { label: 'Learn', done: isStageDone(ch.num, 'learn'), targetId: 'stageTab-learn' },
-        { label: ch.skillTab || 'Activity', done: isStageDone(ch.num, 'activity'), targetId: 'stageTab-activity' },
-        { label: 'Build', done: isStageDone(ch.num, 'build'), targetId: 'stageTab-build' },
-        { label: 'Check', done: qs.length > 0 && qs.every(q => !!store.get(`q.${q.id}`, {}).locked), targetId: 'stageTab-check' }
-      ])
+      refreshProgress: syncStageTabs,
+      scanGlossary: el => {
+        if (typeof glossary !== 'undefined' && glossary && glossary.scan) glossary.scan(el || stageHost);
+      }
     };
 
     if (activeStage === 'learn') {
-      ch.renderLearn(stageHost, api);
+      if (ch.num === 0) {
+        ch.renderLearn(stageHost, api);
+      } else {
+        const deck = WAB.flow.wrapCardDeck(stageHost, {
+          id: `${ch.id}_learn`,
+          groupChildren: inner => groupLearnChildren(ch, inner),
+          nextStageLabel: `Next: 2. ${ch.skillTab || 'Activity'} →`,
+          onNextStage: () => { activeStage = 'activity'; render(); }
+        }, { store, isTeacher: () => identity.isTeacher(), onCleanup: api.onCleanup });
+        ch.renderLearn(deck.innerEl, api);
+        deck.sync();
+      }
     } else if (activeStage === 'activity') {
-      ch.renderActivity(stageHost, api);
+      if (ch.num === 0) {
+        ch.renderActivity(stageHost, api);
+      } else {
+        const deck = WAB.flow.wrapCardDeck(stageHost, {
+          id: `${ch.id}_activity`,
+          groupChildren: inner => groupActivityChildren(ch, inner),
+          nextStageLabel: 'Next: 3. Build →',
+          onNextStage: () => { activeStage = 'build'; render(); }
+        }, { store, isTeacher: () => identity.isTeacher(), onCleanup: api.onCleanup });
+        ch.renderActivity(deck.innerEl, api);
+        deck.sync();
+      }
     } else if (activeStage === 'build') {
       ch.renderBuild(stageHost, api);
     } else if (activeStage === 'check') {
@@ -476,8 +500,265 @@
     }
   }
 
+  function isLearnBenchDone(chNum) {
+    const st = store.get(`ch${chNum}.learn`, {});
+    if (chNum === 1) return !!(st.tested && st.tested.chocolate && st.tested.seawater && st.tested.wood);
+    if (chNum === 2) return !!(st.visitedWater && st.visitedSugar);
+    if (chNum === 3) return !!(st.testedSea && st.testedWax);
+    if (chNum === 4) return !!(st.tested && st.tested.egg && st.tested.wood && st.tested.rust);
+    if (chNum === 5) return !!(st.mixed && [0, 1, 2, 3].every(i => !!st.mixed[i]));
+    if (chNum === 6) return !!(st.ranBroken && st.ranFixed);
+    if (chNum === 7) return Object.keys(st.doneStations || {}).filter(k => st.doneStations[k]).length >= 4;
+    return false;
+  }
+
+  function groupLearnChildren(ch, innerEl) {
+    const kids = Array.from(innerEl.children);
+    if (!kids.length) return [];
+    const speech = kids.find(el => el.classList.contains('sh-speech'));
+    const kwCard = kids.find(el => el.classList.contains('kw-card'));
+    const leoEl = kids.find(el => /^c\d+LeoLesson$/.test(el.id || ''));
+    const panels = kids.filter(el => el.classList.contains('wood-panel'));
+    const firstPanelIdx = panels.length ? kids.indexOf(panels[0]) : -1;
+    const shCards = kids.filter(el => el.classList.contains('sh-card'));
+    const preCards = firstPanelIdx >= 0 ? shCards.filter(el => kids.indexOf(el) < firstPanelIdx) : [];
+    const postCards = firstPanelIdx >= 0 ? shCards.filter(el => kids.indexOf(el) > firstPanelIdx) : shCards;
+    const keyIdea = kids.find(el => el.classList.contains('sh-key-idea'));
+    const banner = kids.find(el => el.classList.contains('sh-banner'));
+
+    const cards = [];
+    const used = new Set(kids.filter(el => el.classList.contains('part-divider')));
+
+    const kwEls = [speech, kwCard].filter(Boolean);
+    if (kwEls.length) {
+      kwEls.forEach(el => used.add(el));
+      cards.push({
+        id: 'keywords',
+        label: 'Key Words',
+        els: kwEls,
+        done: true,
+        todoHint: 'Read the key words for this chapter'
+      });
+    }
+
+    if (leoEl) {
+      used.add(leoEl);
+      cards.push({
+        id: 'guide',
+        label: "Arthur's Guide",
+        els: [leoEl],
+        done: () => !!leoEl.querySelector('.sh-pill.done'),
+        todoHint: "Explore all tabs in Arthur's notebook"
+      });
+    }
+
+    preCards.forEach((el, idx) => {
+      used.add(el);
+      cards.push({
+        id: idx === 0 ? 'predict' : `predict_${idx + 1}`,
+        label: 'Predict',
+        els: [el],
+        done: () => {
+          const curSt = store.get(`ch${ch.num}.learn`, {});
+          return !!(curSt.predictLocked || el.classList.contains('is-done') || el.querySelector('.sh-pill.done'));
+        },
+        todoHint: 'Lock in your prediction first'
+      });
+    });
+
+    panels.forEach((el, idx) => {
+      used.add(el);
+      const headTxt = (el.querySelector('.wood-head')?.textContent || '').trim();
+      const shortName = /Station/i.test(headTxt) ? 'Stations'
+        : /Fair Test/i.test(headTxt) ? 'Fair Test Demo'
+        : 'Lab Bench';
+      cards.push({
+        id: idx === 0 ? 'bench' : `bench_${idx + 1}`,
+        label: shortName,
+        els: [el],
+        done: () => isLearnBenchDone(ch.num),
+        todoHint: 'Explore all items on this bench'
+      });
+    });
+
+    postCards.forEach((el, idx) => {
+      used.add(el);
+      cards.push({
+        id: idx === 0 ? 'record' : `record_${idx + 1}`,
+        label: 'Record',
+        els: [el],
+        done: () => {
+          const curSt = store.get(`ch${ch.num}.learn`, {});
+          return !!(curSt.obsChecked || curSt.tableChecked || el.classList.contains('is-done') || el.querySelector('.sh-pill.done'));
+        },
+        todoHint: 'Check your recorded observations'
+      });
+    });
+
+    if (keyIdea) {
+      used.add(keyIdea);
+      const els = [keyIdea];
+      if (banner) { used.add(banner); els.push(banner); }
+      cards.push({
+        id: 'keyidea',
+        label: 'Key Idea',
+        els,
+        done: () => {
+          const curSt = store.get(`ch${ch.num}.learn`, {});
+          return !!(curSt.keyLocked || keyIdea.querySelector('.q-fb.good, [disabled], .reveal-right'));
+        },
+        todoHint: 'Check the Key Idea before moving on'
+      });
+    } else if (banner && cards.length) {
+      used.add(banner);
+      cards[cards.length - 1].els.push(banner);
+    }
+
+    const leftovers = kids.filter(el => !used.has(el));
+    if (leftovers.length) {
+      if (cards.length) cards[cards.length - 1].els.push(...leftovers);
+      else cards.push({ id: 'learn', label: 'Learn', els: leftovers, done: () => isStageDone(ch.num, 'learn') });
+    }
+    return cards;
+  }
+
+  function groupActivityChildren(ch, innerEl) {
+    const kids = Array.from(innerEl.children);
+    if (!kids.length) return [];
+    const isActDone = () => isStageDone(ch.num, 'activity');
+    const isCerDone = () => !!(ch.cerItems && ch.cerItems[0] && (() => {
+      const c = store.get(`literacy.cer.${ch.cerItems[0].id}`, {});
+      return !!(c.markLocked && c.critLocked && c.writeLocked);
+    })());
+
+    if (kids.length === 1 && /DiscHost$|BottleSceneHost$|ScrollHost$/.test(kids[0].id || '')) {
+      return [{ id: 'activity_intro', label: 'Story', els: [kids[0]], done: isActDone }];
+    }
+
+    const nextBannerHost = kids.find(el => /ActNext$/.test(el.id || '') || el.classList.contains('sh-banner'));
+    const cards = [];
+    const used = new Set(kids.filter(el => el.classList.contains('part-divider')));
+
+    let pendingIvPanel = null;
+    kids.forEach(el => {
+      if (used.has(el) || el === nextBannerHost) return;
+      const id = el.id || '';
+      const txtHead = (el.querySelector('.wood-head')?.textContent || '').trim();
+
+      if (/Leo$/.test(id)) {
+        used.add(el);
+        cards.push({
+          id: 'guide',
+          label: "Arthur's Guide",
+          els: [el],
+          done: () => !!el.querySelector('.sh-pill.done'),
+          todoHint: "Explore all tabs in Arthur's guide"
+        });
+      } else if (id === 'c3ScrollHost' || id === 'c1ScrollHost' || id === 'c7LogHost') {
+        used.add(el);
+        const lbl = id === 'c7LogHost' ? 'Final Logbook' : 'Survival Manual';
+        cards.push({
+          id: id === 'c7LogHost' ? 'logbook' : 'manual',
+          label: lbl,
+          els: [el],
+          done: () => !!el.querySelector('.sh-pill.done'),
+          todoHint: `Read & complete ${lbl}`
+        });
+      } else if (id === 'c3OrderHost') {
+        used.add(el);
+        cards.push({
+          id: 'order',
+          label: 'Order Steps',
+          els: [el],
+          done: () => !!el.querySelector('.sh-pill.done') || isActDone(),
+          todoHint: 'Check the method step order'
+        });
+      } else if (id === 'c5VarsHost') {
+        used.add(el);
+        cards.push({
+          id: 'vars',
+          label: 'Variables',
+          els: [el],
+          done: () => !!el.querySelector('.sh-pill.done') || !!store.get('vars.ch5_bread_vars', {}).locked,
+          todoHint: 'Tag all variables first'
+        });
+      } else if (el.classList.contains('wood-panel') && /Choose Your Independent Variable/i.test(txtHead)) {
+        pendingIvPanel = el;
+        used.add(el);
+      } else if (id === 'c6HypHost') {
+        used.add(el);
+        const els = pendingIvPanel ? [pendingIvPanel, el] : [el];
+        pendingIvPanel = null;
+        cards.push({
+          id: 'plan',
+          label: 'Plan & Predict',
+          els,
+          done: () => !!(el.querySelector('.sh-pill.done') || store.get('hyp.ch6_still_hyp', {}).checked),
+          todoHint: 'Check your investigation prediction'
+        });
+      } else if (el.classList.contains('wood-panel')) {
+        used.add(el);
+        let cardId = `panel_${cards.length + 1}`;
+        let label = 'Activity';
+        let done = isActDone;
+        if (/Heating Curve/i.test(txtHead)) {
+          cardId = 'curve'; label = 'Heating Curve';
+          done = () => !!store.get('progress.ch2.activityDone', false);
+        } else if (/Campfire.*Graph/i.test(txtHead)) {
+          cardId = 'graph'; label = 'Campfire Graph';
+          done = () => !!el.querySelector('#c4GrPill.done');
+        } else if (/Trials/i.test(txtHead)) {
+          cardId = 'trials'; label = '3×3 Trials';
+          done = () => !!(store.get('ch6.trials', {}).checked || el.querySelector('.sh-pill.done'));
+        } else if (/Graph/i.test(txtHead)) {
+          cardId = 'graph'; label = 'Graph';
+          done = () => !!el.querySelector('#c6GrPill.done');
+        }
+        cards.push({
+          id: cardId,
+          label,
+          els: [el],
+          done,
+          todoHint: `Complete ${label} first`
+        });
+      } else if (/CerHost$/.test(id)) {
+        used.add(el);
+        const lbl = ch.num === 7 ? 'Unit CER' : 'CER Paragraph';
+        cards.push({
+          id: 'cer',
+          label: lbl,
+          els: [el],
+          done: () => isCerDone() || isActDone(),
+          todoHint: 'Finish all steps of your CER writing'
+        });
+      } else if (id === 'c6EvalHost') {
+        used.add(el);
+        cards.push({
+          id: 'eval',
+          label: 'Evaluate',
+          els: [el],
+          done: () => !!(store.get('eval.ch6_still_eval', {}).checked || el.querySelector('.sh-pill.done')),
+          todoHint: 'Check your limitation & improvement'
+        });
+      }
+    });
+
+    if (pendingIvPanel && cards.length) cards[0].els.unshift(pendingIvPanel);
+
+    const leftovers = kids.filter(el => !used.has(el) && el !== nextBannerHost);
+    if (leftovers.length) {
+      if (cards.length) cards[cards.length - 1].els.push(...leftovers);
+      else cards.push({ id: 'activity', label: 'Activity', els: leftovers, done: isActDone });
+    }
+    if (nextBannerHost && cards.length) {
+      cards[cards.length - 1].els.push(nextBannerHost);
+    }
+    return cards;
+  }
+
   function renderChapterCheck(ch, host, api) {
     const qs = ch.questions || [];
+    let lvOpen = false;
     const sc = WAB.scaffolding.createScaffoldController({
       store,
       scopeKey: `lv_${ch.id}`,
@@ -486,29 +767,44 @@
       onChange: () => renderChapterCheck(ch, host, api)
     });
 
-    const earned = qs.reduce((s, q) => s + (store.get(`q.${q.id}`, {}).earned || 0), 0);
-    const totalPts = qs.reduce((s, q) => s + WAB.questions.qMarks(q), 0);
-    const doneCnt = qs.filter(q => !!store.get(`q.${q.id}`, {}).locked).length;
+    const calcStats = () => {
+      const earned = qs.reduce((s, q) => s + (store.get(`q.${q.id}`, {}).earned || 0), 0);
+      const totalPts = qs.reduce((s, q) => s + WAB.questions.qMarks(q), 0);
+      const doneCnt = qs.filter(q => !!store.get(`q.${q.id}`, {}).locked).length;
+      return { earned, totalPts, doneCnt };
+    };
+
+    const lv = sc.getLevel();
+    const lvLabel = lv ? `${lv.stars} ${lv.name}` : 'Pick level';
+    const lvPillCls = lv ? 'info' : 'todo';
+    const { earned, totalPts, doneCnt } = calcStats();
+    const nextCh = STR.registry.getChapter(ch.num + 1);
 
     host.innerHTML = `
-      <div id="chkScaffSlot"></div>
       <div class="sh-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <div>
-          <strong>Chapter ${ch.num} Check</strong> · ${doneCnt} of ${qs.length} answered · <strong>Points so far: ${earned} of ${totalPts}</strong>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong>Chapter ${ch.num} Check</strong>
+          <span class="sh-pill info" id="chkCountTxt">${doneCnt} of ${qs.length} answered</span>
+          <strong id="chkPtsTxt">Points: ${earned} of ${totalPts}</strong>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn primary" id="chkMakeWsBtn">📄 Make my worksheet (PDF)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn mini" id="chkLvToggle" aria-expanded="false">
+            Challenge: <span class="sh-pill ${lvPillCls}" style="padding:1px 7px;margin:0 2px">${esc(lvLabel)}</span> ▾
+          </button>
+          <button type="button" class="btn primary mini" id="chkMakeWsBtn">📄 Worksheet (PDF)</button>
         </div>
       </div>
-      <div id="chkQList"></div>
-      ${doneCnt === qs.length && qs.length > 0 ? `
+      <div id="chkScaffSlot" style="display:none;margin-bottom:10px"></div>
+      <div id="chkDeckHost"></div>
+      <div id="chkDoneBanner" style="display:${doneCnt === qs.length && qs.length > 0 ? '' : 'none'};margin-top:10px">
         <div class="sh-banner good">
           <span>🎉 Chapter ${ch.num} Check complete! Make your worksheet PDF for Toddle, or keep going to the next chapter.</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn primary mini" id="chkMakeWsBottom">📄 Save worksheet PDF</button>
-            ${STR.registry.getChapter(ch.num + 1) ? `<button type="button" class="btn mini" id="chkNextChapter">Next: Chapter ${ch.num + 1} →</button>` : ''}
+            ${nextCh ? `<button type="button" class="btn mini" id="chkNextChapter">Next: Chapter ${ch.num + 1} →</button>` : ''}
           </div>
-        </div>` : ''}`;
+        </div>
+      </div>`;
 
     sc.renderPicker('#chkScaffSlot', {
       title: 'Choose your Challenge Level (Grade 6)',
@@ -516,21 +812,57 @@
       allowChange: identity.isTeacher()
     });
 
-    const listEl = host.querySelector('#chkQList');
-    qs.forEach((q, idx) => {
-      listEl.appendChild(WAB.questions.renderQuestionCard(q, {
-        store,
-        storePrefix: 'q',
-        seed: 101 + ch.num * 37 + idx,
-        scaffold: sc,
-        onUpdate: () => {
-          api.refreshProgress();
-          const allDone = qs.every(item => !!store.get(`q.${item.id}`, {}).locked);
-          if (allDone) setStageDone(ch.num, 'check', true);
-          renderChapterCheck(ch, host, api);
-        }
-      }));
+    const lvToggle = host.querySelector('#chkLvToggle');
+    const lvSlot = host.querySelector('#chkScaffSlot');
+    lvToggle?.addEventListener('click', () => {
+      lvOpen = !lvOpen;
+      if (lvSlot) lvSlot.style.display = lvOpen ? '' : 'none';
+      lvToggle.setAttribute('aria-expanded', lvOpen ? 'true' : 'false');
     });
+
+    function syncCheckChrome(deckApi) {
+      const s = calcStats();
+      const cntEl = host.querySelector('#chkCountTxt');
+      const ptsEl = host.querySelector('#chkPtsTxt');
+      const doneEl = host.querySelector('#chkDoneBanner');
+      if (cntEl) cntEl.textContent = `${s.doneCnt} of ${qs.length} answered`;
+      if (ptsEl) ptsEl.textContent = `Points: ${s.earned} of ${s.totalPts}`;
+      const allDone = qs.length > 0 && s.doneCnt === qs.length;
+      if (allDone) setStageDone(ch.num, 'check', true);
+      if (doneEl) doneEl.style.display = allDone ? '' : 'none';
+      api.refreshProgress();
+      deckApi && deckApi.refreshChrome();
+    }
+
+    if (qs.length) {
+      WAB.flow.renderCardDeck(host.querySelector('#chkDeckHost'), {
+        id: `${ch.id}_check`,
+        omitNumbers: true,
+        unitLabel: 'Question',
+        cards: qs.map((q, idx) => ({
+          id: q.id,
+          label: `Q${idx + 1}`,
+          done: () => !!store.get(`q.${q.id}`, {}).locked,
+          todoHint: 'Check your answer on this question first',
+          render(cardEl, deckApi) {
+            cardEl.appendChild(WAB.questions.renderQuestionCard(q, {
+              store,
+              storePrefix: 'q',
+              seed: 101 + ch.num * 37 + idx,
+              scaffold: sc,
+              onUpdate: () => syncCheckChrome(deckApi)
+            }));
+          }
+        }))
+      }, {
+        store,
+        isTeacher: () => identity.isTeacher(),
+        onCleanup: api.onCleanup,
+        afterRender: api.scanGlossary
+      });
+    } else {
+      host.querySelector('#chkDeckHost').innerHTML = `<div class="sh-card"><p>No check questions in this chapter.</p></div>`;
+    }
 
     host.querySelector('#chkMakeWsBtn')?.addEventListener('click', () => openChapterWorksheet(ch, 'student'));
     host.querySelector('#chkMakeWsBottom')?.addEventListener('click', () => openChapterWorksheet(ch, 'student'));
