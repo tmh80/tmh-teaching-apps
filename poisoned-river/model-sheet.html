@@ -1404,10 +1404,11 @@ html[data-theme="noir"] .part-divider { color: #67e8f9; }
       }
     }
 
+    const api = { getUser, isTeacher, hasAccess, teacherCode, openGate: () => renderGate(true), renderWhoChip };
     if (!hasAccess()) renderGate(false);
-    else onReady(getUser());
+    else Promise.resolve().then(() => onReady(getUser()));
 
-    return { getUser, isTeacher, hasAccess, teacherCode, openGate: () => renderGate(true), renderWhoChip };
+    return api;
   }
 
   WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, toast, createStore, makeDraggable, dragPlace, initIdentityGate };
@@ -2192,10 +2193,13 @@ html[data-theme="noir"] .part-divider { color: #67e8f9; }
           ctx.stroke();
           ctx.setLineDash([]);
         }
+        const tyTxt = scatters ? '⚡ Tyndall beam SCATTERED (visible path)' : '— Solution: Beam passes unseen (no Tyndall cone)';
+        ctx.fillStyle = 'rgba(11, 18, 32, 0.88)';
+        ctx.fillRect(box.x + 8, box.y + 8, 286, 20);
         ctx.fillStyle = scatters ? '#fde047' : '#94a3b8';
         ctx.font = 'bold 11px system-ui, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(scatters ? '⚡ Tyndall beam SCATTERED (visible path)' : '— Solution: Beam passes unseen (no Tyndall cone)', box.x + 10, beamY - 14);
+        ctx.fillText(tyTxt, box.x + 14, box.y + 22);
       }
 
       // Optional condenser lid for Solar Still

@@ -763,14 +763,27 @@ html[data-theme="dark"] .sh-pill.todo {
 }
 .meter-fill { height: 100%; transition: width .25s; }
 
-/* Stamp celebrate */
+/* Stamp celebrate / quick chapter jump pills */
 .stamp-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .stamp-chip {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 5px 10px; border-radius: 999px;
-  border: 1.5px solid var(--line); background: var(--chip); font-size: .84rem; font-weight: 700;
+  border: 1.5px solid var(--line); background: var(--chip); color: var(--ink);
+  font-family: inherit; font-size: .84rem; font-weight: 700;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s, transform .12s;
+}
+.stamp-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+.stamp-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .stamp-chip.earned { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+.stamp-chip.earned:hover { border-color: var(--good); filter: brightness(0.97); }
 
 /* Universal Readability enforcement: clean sans-serif in all learning/writing zones */
 .q-card, .q-card *, .parchment-box, .lit-textarea, .sh-data-table, .sh-key-idea, .sh-speech,
@@ -1500,10 +1513,11 @@ html[data-theme="dark"] .kw-badge {
       }
     }
 
+    const api = { getUser, isTeacher, hasAccess, teacherCode, openGate: () => renderGate(true), renderWhoChip };
     if (!hasAccess()) renderGate(false);
-    else onReady(getUser());
+    else Promise.resolve().then(() => onReady(getUser()));
 
-    return { getUser, isTeacher, hasAccess, teacherCode, openGate: () => renderGate(true), renderWhoChip };
+    return api;
   }
 
   WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, toast, createStore, makeDraggable, dragPlace, initIdentityGate };

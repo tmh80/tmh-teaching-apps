@@ -304,6 +304,24 @@ def run():
             page.wait_for_timeout(100)
             check_no_overflow(page, f"mobile_ch1_{stg}")
 
+        # Returning-user reload regression check against Case-File-Poisoned-River-offline.html
+        offline_url = f"file://{ROOT}/Case-File-Poisoned-River-offline.html"
+        for label, seed_json, want_who in [
+            ("returning_student", '{"user":{"name":"Alex Rivera","cls":"7B","teacher":false}}', "Alex Rivera · 7B"),
+            ("returning_teacher", '{"user":{"name":"Teacher","cls":"Staff","teacher":true}}', "Teacher mode"),
+        ]:
+            r_ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+            r_ctx.add_init_script(f"localStorage.setItem('wab_poisoned_river_g78_v1', {repr(seed_json)});")
+            r_page = r_ctx.new_page()
+            r_page.on("console", lambda m, lbl=label: errors.append(f"[{lbl}] console.{m.type}: {m.text}") if m.type == "error" else None)
+            r_page.on("pageerror", lambda e, lbl=label: errors.append(f"[{lbl}] pageerror: {e}"))
+            r_page.goto(offline_url, wait_until="load")
+            r_page.wait_for_timeout(200)
+            assert r_page.locator("#shGateBg").count() == 0, f"[{lbl}] Name gate should not block returning user"
+            assert want_who in r_page.locator("#whoSlot").inner_text(), f"[{label}] Expected who chip '{want_who}'"
+            assert "Silver River" in r_page.locator("#appContent").inner_text(), f"[{label}] Expected home content rendered"
+            r_ctx.close()
+
         browser.close()
         assert not errors, f"Console/Page errors: {errors}"
         print("POISONED_RIVER_QA_PASS")

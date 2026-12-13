@@ -328,6 +328,25 @@ def run():
             page.screenshot(path=f"{SHOT_DIR}/app_ch{ch_nums[-1]}_learn_mobile_dark.png")
 
         ctx.close()
+
+        # Returning-user reload regression check against Stranded-offline.html
+        offline_url = f"file://{ROOT}/Stranded-offline.html"
+        for label, seed_json, want_who in [
+            ("returning_student", '{"user":{"name":"Arthur","cls":"6A","teacher":false}}', "Arthur · 6A"),
+            ("returning_teacher", '{"user":{"name":"Teacher","cls":"Staff","teacher":true}}', "Teacher mode"),
+        ]:
+            r_ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+            r_ctx.add_init_script(f"localStorage.setItem('wab_stranded_g6_v1', {repr(seed_json)});")
+            r_page = r_ctx.new_page()
+            r_page.on("console", lambda m, lbl=label: errors.append(f"[{lbl}] console.{m.type}: {m.text}") if m.type == "error" else None)
+            r_page.on("pageerror", lambda e, lbl=label: errors.append(f"[{lbl}] pageerror: {e}"))
+            r_page.goto(offline_url, wait_until="load")
+            r_page.wait_for_timeout(200)
+            assert r_page.locator("#shGateBg").count() == 0, f"[{label}] Name gate should not block returning user"
+            assert want_who in r_page.locator("#whoSlot").inner_text(), f"[{label}] Expected who chip '{want_who}'"
+            assert "Stranded!" in r_page.locator("#appContent").inner_text(), f"[{label}] Expected home content rendered"
+            r_ctx.close()
+
         browser.close()
         if errors:
             raise AssertionError("Console/Page errors detected:\n" + "\n".join(errors))
