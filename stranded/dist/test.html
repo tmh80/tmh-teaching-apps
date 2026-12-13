@@ -763,14 +763,27 @@ html[data-theme="dark"] .sh-pill.todo {
 }
 .meter-fill { height: 100%; transition: width .25s; }
 
-/* Stamp celebrate */
+/* Stamp celebrate / quick chapter jump pills */
 .stamp-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .stamp-chip {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 5px 10px; border-radius: 999px;
-  border: 1.5px solid var(--line); background: var(--chip); font-size: .84rem; font-weight: 700;
+  border: 1.5px solid var(--line); background: var(--chip); color: var(--ink);
+  font-family: inherit; font-size: .84rem; font-weight: 700;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s, transform .12s;
+}
+.stamp-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+.stamp-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .stamp-chip.earned { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+.stamp-chip.earned:hover { border-color: var(--good); filter: brightness(0.97); }
 
 /* Universal Readability enforcement: clean sans-serif in all learning/writing zones */
 .q-card, .q-card *, .parchment-box, .lit-textarea, .sh-data-table, .sh-key-idea, .sh-speech,
@@ -12544,8 +12557,8 @@ window.__WAB_TEST_MODE = true;
                 </div>
               </div>
               <p>A storm beached your class ferry with classmates <strong>Tara (Camp Coordinator)</strong>, <strong>Arthur (Class Science Whiz)</strong>, and <strong>Paola</strong>! Learn each chemistry rule with Arthur first, then run tests on the camp bench, follow the build blueprints, and signal a rescue boat.</p>
-              <div class="stamp-row" aria-label="Chapter Stamps">
-                ${chapters.map(ch => `<span class="stamp-chip ${isUnlocked(ch.num) ? 'earned' : ''}">${isUnlocked(ch.num) ? '✓' : '○'} Ch ${ch.num}</span>`).join('')}
+              <div class="stamp-row" role="navigation" aria-label="Jump to Chapter">
+                ${chapters.map(ch => `<button type="button" class="stamp-chip ${isUnlocked(ch.num) ? 'earned' : ''}" data-open-ch="${ch.num}" title="Open Chapter ${ch.num}: ${esc(ch.title)}">${isUnlocked(ch.num) ? '✓' : '○'} Ch ${ch.num}</button>`).join('')}
               </div>
             </div>
           </div>

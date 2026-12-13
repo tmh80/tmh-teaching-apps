@@ -72,6 +72,13 @@ def run():
         check_no_overflow(page, "home_desktop_light")
         page.screenshot(path=f"{SHOT_DIR}/app_home_desktop_light.png")
 
+        # Verify Home chapter stamp pills are always clickable chapter jump buttons
+        page.click(".stamp-chip[data-open-ch='3']")
+        page.wait_for_timeout(140)
+        assert "Chapter 3:" in page.locator("#appContent").inner_text(), "Stamp pill Ch 3 should open Chapter 3"
+        page.click("#chBackHome")
+        page.wait_for_timeout(140)
+
         # Test draggable Calculator
         page.click("#shCalcFab")
         page.wait_for_timeout(120)
