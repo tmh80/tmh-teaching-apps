@@ -89,7 +89,7 @@
     store,
     storeKey: 'tourDismissed',
     cards: [
-      { title: 'Welcome to Your Class Camp!', body: 'Your Grade 6 class field-trip ferry washed ashore during a storm! You are Lead Camp Chemist, working with classmate Maya (Camp Coordinator), Leo, and Sam.' },
+      { title: 'Welcome to Your Class Camp!', body: 'Your Grade 6 class field-trip ferry washed ashore during a storm! You are Lead Camp Chemist, working with classmate Tara (Camp Coordinator), Arthur, and Paola.' },
       { title: '4 Steps Every Chapter', body: 'Each chapter rotates: 1. Learn in the lab (check Key Words to Know first!), 2. Practise a science skill, 3. Build for camp, and 4. Check your ideas to save a worksheet PDF.' },
       { title: 'Journal & Glossary', body: 'Tap any dotted word for a meaning. Open 📓 Journal anytime to see your experiment runs, notes, and science vocabulary.' },
       { title: 'Need a Calculator?', body: 'Use the 🧮 Calculator in the bottom-right corner whenever you need to calculate averages or evaporation rates.' }
@@ -261,14 +261,14 @@
             </div>
             <div>
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-                ${STR.sprites.imgHTML('maya_happy', 'Classmate Maya', 3)}
-                ${STR.sprites.imgHTML('leo_teach', 'Leo — Class Science Whiz', 3)}
+                ${STR.sprites.imgHTML('maya_happy', 'Classmate Tara', 3)}
+                ${STR.sprites.imgHTML('leo_teach', 'Arthur — Class Science Whiz', 3)}
                 <div>
                   <h1 style="margin:0;font-size:1.5rem">Stranded!</h1>
                   <div style="font-size:.9rem;color:var(--muted)">${esc(u.cls || 'Grade 6')} Kitchen Chemistry Field Trip</div>
                 </div>
               </div>
-              <p>A storm beached your class ferry with classmates <strong>Maya (Camp Coordinator)</strong>, <strong>Leo (Class Science Whiz)</strong>, and <strong>Sam</strong>! Learn each chemistry rule with Leo first, then run tests on the camp bench, follow the build blueprints, and signal a rescue boat.</p>
+              <p>A storm beached your class ferry with classmates <strong>Tara (Camp Coordinator)</strong>, <strong>Arthur (Class Science Whiz)</strong>, and <strong>Paola</strong>! Learn each chemistry rule with Arthur first, then run tests on the camp bench, follow the build blueprints, and signal a rescue boat.</p>
               <div class="stamp-row" aria-label="Chapter Stamps">
                 ${chapters.map(ch => `<span class="stamp-chip ${isUnlocked(ch.num) ? 'earned' : ''}">${isUnlocked(ch.num) ? '✓' : '○'} Ch ${ch.num}</span>`).join('')}
               </div>

@@ -54,7 +54,7 @@ def run():
         assert page.evaluate("window.__stranded.getState().user.teacher") is True, "Teacher mode should unlock with STRANDED"
 
         # Switch to student entry cleanly
-        page.evaluate("window.__stranded.setUser('Maya Student', '6A', false)")
+        page.evaluate("window.__stranded.setUser('Jordan Student', '6A', false)")
         page.wait_for_timeout(200)
         if page.locator("#shTourClose").is_visible():
             page.click("#shTourClose")
@@ -108,7 +108,7 @@ def run():
                 if mode == "key":
                     page.evaluate("window.__stranded.setUser('Teacher', 'Staff', true)")
                 else:
-                    page.evaluate("window.__stranded.setUser('Maya Student', '6A', false)")
+                    page.evaluate("window.__stranded.setUser('Jordan Student', '6A', false)")
                 page.evaluate(f"window.__stranded.openWorksheet({num}, '{mode}')")
                 page.wait_for_timeout(150)
                 if page.locator("#shWarnGo").is_visible():
@@ -129,7 +129,7 @@ def run():
         page.screenshot(path=f"{SHOT_DIR}/app_teacher_desktop.png")
 
         # Interactive Question Engine Check (covering all 11 types)
-        page.evaluate("window.__stranded.setUser('Maya Student', '6A', false)")
+        page.evaluate("window.__stranded.setUser('Jordan Student', '6A', false)")
         page.evaluate("window.__stranded.go('chapter', 1, 'check')")
         page.wait_for_timeout(150)
         # c1_q1 sort

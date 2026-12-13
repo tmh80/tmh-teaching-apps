@@ -158,7 +158,7 @@
         }
       });
 
-      // Classmates Leo & Sam scouting camp alongside Class Coordinator Maya
+      // Classmates Arthur & Paola scouting camp alongside Class Coordinator Tara
       const wv = Math.round(Math.sin(t * 3.4));
       [[264, 106, '#16a34a', '#1e2420'], [342, 126, '#f59e0b', '#92400e']].forEach(([kx, ky, shirt, hair]) => {
         ctx.fillStyle = hair; ctx.fillRect(kx + 3, ky, 10, 4);
@@ -169,7 +169,7 @@
         ctx.fillStyle = '#3c4d63'; ctx.fillRect(kx + 3, ky + 18, 4, 5); ctx.fillRect(kx + 9, ky + 18, 4, 5);
       });
 
-      // Classmate Maya standing near camp centre
+      // Classmate Tara standing near camp centre
       const maya = SPR.maya_happy;
       if (maya && maya.complete) {
         const bob = Math.round(Math.sin(t * 3) * 1.5);

@@ -46,7 +46,7 @@
           "obj": [
             "Aii"
           ],
-          "prompt": "Maya leaves a chocolate bar on a sunny rock and it turns into a shiny puddle. Which statement describes this change accurately?",
+          "prompt": "Tara leaves a chocolate bar on a sunny rock and it turns into a shiny puddle. Which statement describes this change accurately?",
           "options": [
             "It is a physical change because the chocolate only changed state from solid to liquid.",
             "It is a chemical change because the chocolate formed a brand-new liquid substance.",
@@ -90,25 +90,25 @@
           "obj": [
             "Aiii"
           ],
-          "prompt": "<strong>Who is right?</strong> Maya, Zoe, and Sam are arguing about heat and changes on the beach.",
+          "prompt": "<strong>Who is right?</strong> Tara, Arthur, and Paola are arguing about heat and changes on the beach.",
           "voices": [
             {
-              "name": "Maya",
+              "name": "Tara",
               "say": "Every change caused by heat is permanent and cannot be undone."
             },
             {
-              "name": "Zoe",
+              "name": "Arthur",
               "say": "Melting wax with heat can be undone by cooling, while burning wood cannot."
             },
             {
-              "name": "Sam",
+              "name": "Paola",
               "say": "Both melting wax and burning wood can be reversed if you cool them down."
             }
           ],
           "answers": [
-            "Maya is right",
-            "Zoe is right",
-            "Sam is right"
+            "Tara is right",
+            "Arthur is right",
+            "Paola is right"
           ],
           "answerIdx": 1,
           "reasons": [
@@ -118,7 +118,7 @@
             "Cooling any hot material always turns it back into what it started as"
           ],
           "reasonIdx": 1,
-          "model": "Zoe is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).",
+          "model": "Arthur is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).",
           "feedback": "Heat can cause both reversible physical changes (melting) and irreversible chemical changes (burning)."
         },
         {
@@ -204,7 +204,7 @@
             "Ci",
             "Aiii"
           ],
-          "prompt": "<strong>Words → Graph:</strong> Maya warms solid ice from −10 °C. It stays flat while melting at 0 °C, warms smoothly as liquid water, stays flat while boiling at 100 °C, then rises as steam. Which heating curve matches?",
+          "prompt": "<strong>Words → Graph:</strong> Tara warms solid ice from −10 °C. It stays flat while melting at 0 °C, warms smoothly as liquid water, stays flat while boiling at 100 °C, then rises as steam. Which heating curve matches?",
           "axes": {
             "xLabel": "Time (min)",
             "yLabel": "Temp (°C)",
@@ -344,22 +344,22 @@
           "prompt": "<strong>Who is right?</strong> Three students look through the Particle Viewer while ice melts into liquid water.",
           "voices": [
             {
-              "name": "Maya",
+              "name": "Tara",
               "say": "Each water particle stays the same size, but moves faster and slides freely."
             },
             {
-              "name": "Zoe",
+              "name": "Paola",
               "say": "Each ice particle melts into a softer, bigger liquid particle."
             },
             {
-              "name": "Sam",
+              "name": "Arthur",
               "say": "Heat turns water particles into empty air gaps with fewer particles left."
             }
           ],
           "answers": [
-            "Maya is right",
-            "Zoe is right",
-            "Sam is right"
+            "Tara is right",
+            "Paola is right",
+            "Arthur is right"
           ],
           "answerIdx": 0,
           "reasons": [
@@ -369,7 +369,7 @@
             "Solid water particles themselves soften and swell larger when temperature rises above 0 °C"
           ],
           "reasonIdx": 0,
-          "model": "Maya is right because individual particles do not melt or grow; added heat only increases their speed and spacing.",
+          "model": "Tara is right because individual particles do not melt or grow; added heat only increases their speed and spacing.",
           "feedback": "Particles themselves stay identical in solid, liquid, and gas states — only how fast they move and how tightly they are packed changes."
         },
         {
@@ -542,25 +542,25 @@
           "obj": [
             "Aii"
           ],
-          "prompt": "<strong>Who is right?</strong> Leo dissolves 15 g of salt into 150 g of water until the solution looks completely clear.",
+          "prompt": "<strong>Who is right?</strong> Your class dissolves 15 g of salt into 150 g of water until the solution looks completely clear.",
           "voices": [
             {
-              "name": "Maya",
+              "name": "Tara",
               "say": "The cup still weighs 165 g because the salt particles spread out between water particles."
             },
             {
-              "name": "Zoe",
+              "name": "Paola",
               "say": "The cup weighs 150 g because the salt vanished when it became invisible."
             },
             {
-              "name": "Sam",
+              "name": "Arthur",
               "say": "The cup weighs 135 g because dissolving destroys solid particles."
             }
           ],
           "answers": [
-            "Maya is right",
-            "Zoe is right",
-            "Sam is right"
+            "Tara is right",
+            "Paola is right",
+            "Arthur is right"
           ],
           "answerIdx": 0,
           "reasons": [
@@ -570,7 +570,7 @@
             "Once dissolved crystals become invisible to our eyes, they no longer push down on a scale"
           ],
           "reasonIdx": 0,
-          "model": "Maya is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.",
+          "model": "Tara is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.",
           "feedback": "Even when salt dissolves invisibly, its particles are still there and keep all 15 g of mass."
         },
         {
@@ -696,7 +696,7 @@
             "Ci",
             "Aiii"
           ],
-          "prompt": "<strong>Words → Graph:</strong> Maya burns dry driftwood for 6 minutes until the temperature peaks at 185 °C, then lets the embers cool steadily to 45 °C. Which graph matches?",
+          "prompt": "<strong>Words → Graph:</strong> Tara burns dry driftwood for 6 minutes until the temperature peaks at 185 °C, then lets the embers cool steadily to 45 °C. Which graph matches?",
           "axes": {
             "xLabel": "Time (min)",
             "yLabel": "Temp (°C)",
@@ -851,25 +851,25 @@
             "Aii",
             "Aiii"
           ],
-          "prompt": "<strong>Who is right?</strong> Maya notices flaky orange crust covering an iron knife left near salty waves.",
+          "prompt": "<strong>Who is right?</strong> Tara notices flaky orange crust covering an iron knife left near salty waves.",
           "voices": [
             {
-              "name": "Maya",
+              "name": "Tara",
               "say": "That orange crust is just ocean mud sitting on the metal."
             },
             {
-              "name": "Zoe",
+              "name": "Paola",
               "say": "The iron reacted with oxygen and saltwater to form a brand-new substance called rust."
             },
             {
-              "name": "Sam",
+              "name": "Arthur",
               "say": "Hot sunshine melted the silver iron into orange liquid."
             }
           ],
           "answers": [
-            "Maya is right",
-            "Zoe is right",
-            "Sam is right"
+            "Tara is right",
+            "Paola is right",
+            "Arthur is right"
           ],
           "answerIdx": 1,
           "reasons": [
@@ -879,7 +879,7 @@
             "Salty sea air simply stains the outer layer of the silver iron darker without forming a new substance"
           ],
           "reasonIdx": 1,
-          "model": "Zoe is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.",
+          "model": "Paola is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.",
           "feedback": "Rust is iron oxide — a permanent new substance formed by a slow chemical reaction between iron, oxygen, and water."
         },
         {
@@ -889,7 +889,7 @@
           "obj": [
             "Cii"
           ],
-          "prompt": "<strong>Spot the mistake:</strong> Sam wrote this conclusion about burning driftwood. Tap the wrong line and fix it.",
+          "prompt": "<strong>Spot the mistake:</strong> Paola wrote this conclusion about burning driftwood. Tap the wrong line and fix it.",
           "lines": [
             "Wood reacts with oxygen when heated to 200 °C and releases heat and light.",
             "The grey ash left in the fire pit is a reversible change that turns back to wood when cooled.",
@@ -912,7 +912,7 @@
           "obj": [
             "Ai"
           ],
-          "prompt": "Use Maya's knife storage table below to complete the summary sentence:",
+          "prompt": "Use Tara's knife storage table below to complete the summary sentence:",
           "dataTable": {
             "title": "Iron Knife Test After 5 Days",
             "cols": [
@@ -959,7 +959,7 @@
             "Ai",
             "Aiii"
           ],
-          "prompt": "What evidence from your campfire and knife tests proves that cooking an egg and rusting a knife are chemical changes, and how can Maya keep her tools rust-free?",
+          "prompt": "What evidence from your campfire and knife tests proves that cooking an egg and rusting a knife are chemical changes, and how can Tara keep her tools rust-free?",
           "words": [
             "chemical change",
             "new substance",
@@ -969,10 +969,10 @@
           ],
           "starters": [
             "The evidence showing these are chemical changes is…",
-            "Maya can prevent rust by…"
+            "Tara can prevent rust by…"
           ],
           "minWords": 14,
-          "model": "Cooking an egg permanently changes clear runny liquid into a firm white solid, and rusting turns shiny grey iron into flaky orange rust. Neither can be reversed back to the original material because new substances formed. Maya can keep her tools rust-free by wiping them dry and storing them inside the shelter away from saltwater.",
+          "model": "Cooking an egg permanently changes clear runny liquid into a firm white solid, and rusting turns shiny grey iron into flaky orange rust. Neither can be reversed back to the original material because new substances formed. Tara can keep her tools rust-free by wiping them dry and storing them inside the shelter away from saltwater.",
           "checklist": [
             "Gives observable evidence (permanent white solid egg, flaky orange rust)",
             "States new substances formed and changes are irreversible",
@@ -992,7 +992,7 @@
           "obj": [
             "Aii"
           ],
-          "prompt": "Choose the best scientific terms to explain what happened inside Maya's bread bowl:",
+          "prompt": "Choose the best scientific terms to explain what happened inside Tara's bread bowl:",
           "text": "Fizzing bubbles at room temperature prove a {0} happened between baking soda and lime acid. The gas inside the bubbles is {1}, and baking the risen bread creates an {2} change.",
           "picks": [
             [
@@ -1032,25 +1032,25 @@
             "Aii",
             "Aiii"
           ],
-          "prompt": "<strong>Who is right?</strong> At 24 °C (cool room temperature), Maya pours lime juice onto baking soda and lots of bubbles rush upward.",
+          "prompt": "<strong>Who is right?</strong> At 24 °C (cool room temperature), Tara pours lime juice onto baking soda and lots of bubbles rush upward.",
           "voices": [
             {
-              "name": "Maya",
+              "name": "Tara",
               "say": "Any time you see bubbles in a cup, the liquid must be boiling at 100 °C."
             },
             {
-              "name": "Zoe",
+              "name": "Paola",
               "say": "Those bubbles are carbon dioxide gas formed by a chemical reaction, not boiling."
             },
             {
-              "name": "Sam",
+              "name": "Arthur",
               "say": "Solid baking soda simply melted into clear liquid droplets."
             }
           ],
           "answers": [
-            "Maya is right",
-            "Zoe is right",
-            "Sam is right"
+            "Tara is right",
+            "Paola is right",
+            "Arthur is right"
           ],
           "answerIdx": 1,
           "reasons": [
@@ -1060,7 +1060,7 @@
             "Adding wet lime juice simply pushes trapped air pockets out from inside dry baking soda"
           ],
           "reasonIdx": 1,
-          "model": "Zoe is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.",
+          "model": "Paola is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.",
           "feedback": "Boiling requires reaching a liquid's boiling point (100 °C for water), whereas acid + baking soda produces CO₂ gas chemically at cool temperatures."
         },
         {
@@ -1302,25 +1302,25 @@
             "Bi",
             "Aiii"
           ],
-          "prompt": "<strong>Who is right?</strong> Zoe tests a wide tray in hot sunshine against a narrow tray in cool shade to save time.",
+          "prompt": "<strong>Who is right?</strong> Paola tests a wide tray in hot sunshine against a narrow tray in cool shade to save time.",
           "voices": [
             {
-              "name": "Maya",
-              "say": "Zoe changed two variables at once, so her test cannot prove which factor mattered."
+              "name": "Tara",
+              "say": "Paola changed two variables at once, so her test cannot prove which factor mattered."
             },
             {
-              "name": "Zoe",
+              "name": "Paola",
               "say": "Changing both at once saves time and still gives a fair conclusion about dish width."
             },
             {
-              "name": "Sam",
+              "name": "Arthur",
               "say": "Her test is fair as long as she uses two different starting volumes of seawater too."
             }
           ],
           "answers": [
-            "Maya is right",
-            "Zoe is right",
-            "Sam is right"
+            "Tara is right",
+            "Paola is right",
+            "Arthur is right"
           ],
           "answerIdx": 0,
           "reasons": [
@@ -1330,7 +1330,7 @@
             "Testing a wide hot tray against a narrow cool tray saves time and still isolates the better tray"
           ],
           "reasonIdx": 0,
-          "model": "Maya is right because a fair test changes only one independent variable at a time while holding control variables steady.",
+          "model": "Tara is right because a fair test changes only one independent variable at a time while holding control variables steady.",
           "feedback": "If both width and temperature change, you cannot tell which one caused the faster evaporation."
         },
         {
@@ -1614,25 +1614,25 @@
             "Aii",
             "Aiii"
           ],
-          "prompt": "<strong>Who is right?</strong> Maya, Leo, and Sam review particle theory before boarding the rescue boat.",
+          "prompt": "<strong>Who is right?</strong> Tara, Arthur, and Paola review particle theory before boarding the rescue boat.",
           "voices": [
             {
-              "name": "Maya",
+              "name": "Tara",
               "say": "Heating water to steam melts the individual water particles so each one grows larger."
             },
             {
-              "name": "Zoe",
+              "name": "Arthur",
               "say": "Every water particle stays the same size; heating makes them move faster and spread far apart."
             },
             {
-              "name": "Sam",
+              "name": "Paola",
               "say": "Heating water to 100 °C is a chemical reaction that splits water into black ash."
             }
           ],
           "answers": [
-            "Maya is right",
-            "Zoe is right",
-            "Sam is right"
+            "Tara is right",
+            "Arthur is right",
+            "Paola is right"
           ],
           "answerIdx": 1,
           "reasons": [
@@ -1642,7 +1642,7 @@
             "Individual particles themselves swell larger when heated from liquid into gas"
           ],
           "reasonIdx": 1,
-          "model": "Zoe is right because physical state changes only change particle speed and spacing without altering the particles themselves.",
+          "model": "Arthur is right because physical state changes only change particle speed and spacing without altering the particles themselves.",
           "feedback": "Particles never melt, swell, or vanish during physical changes."
         },
         {

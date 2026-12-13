@@ -74,7 +74,7 @@
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Welcome to Camp! Before experimenting, <strong>Leo (your class science whiz)</strong> will walk you through how solids, liquids, gases, and physical vs. chemical changes work. Explore his notebook first, then apply what you learned below!”
+            <strong>Tara & Arthur:</strong> “Welcome to Camp! Before experimenting, <strong>Arthur (your class science whiz)</strong> will walk you through how solids, liquids, gases, and physical vs. chemical changes work. Explore his notebook first, then apply what you learned below!”
           </div>
           <div id="c1LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(1, ['solid', 'liquid', 'gas', 'physical change', 'chemical change', 'reversible', 'irreversible'])}
@@ -427,7 +427,7 @@
         sure: true,
         dir: 'model-to-scenario',
         obj: ['Aii'],
-        prompt: 'Maya leaves a chocolate bar on a sunny rock and it turns into a shiny puddle. Which statement describes this change accurately?',
+        prompt: 'Tara leaves a chocolate bar on a sunny rock and it turns into a shiny puddle. Which statement describes this change accurately?',
         options: [
           'It is a physical change because the chocolate only changed state from solid to liquid.',
           'It is a chemical change because the chocolate formed a brand-new liquid substance.',
@@ -457,13 +457,13 @@
         type: 'reason',
         dir: 'model-to-scenario',
         obj: ['Aiii'],
-        prompt: '<strong>Who is right?</strong> Maya, Zoe, and Sam are arguing about heat and changes on the beach.',
+        prompt: '<strong>Who is right?</strong> Tara, Arthur, and Paola are arguing about heat and changes on the beach.',
         voices: [
-          { name: 'Maya', say: 'Every change caused by heat is permanent and cannot be undone.' },
-          { name: 'Zoe', say: 'Melting wax with heat can be undone by cooling, while burning wood cannot.' },
-          { name: 'Sam', say: 'Both melting wax and burning wood can be reversed if you cool them down.' }
+          { name: 'Tara', say: 'Every change caused by heat is permanent and cannot be undone.' },
+          { name: 'Arthur', say: 'Melting wax with heat can be undone by cooling, while burning wood cannot.' },
+          { name: 'Paola', say: 'Both melting wax and burning wood can be reversed if you cool them down.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Arthur is right', 'Paola is right'],
         answerIdx: 1,
         reasons: [
           'All solids shrink away into invisible gas every time sunlight touches them',
@@ -472,7 +472,7 @@
           'Cooling any hot material always turns it back into what it started as'
         ],
         reasonIdx: 1,
-        model: 'Zoe is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).',
+        model: 'Arthur is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).',
         feedback: 'Heat can cause both reversible physical changes (melting) and irreversible chemical changes (burning).'
       },
       {

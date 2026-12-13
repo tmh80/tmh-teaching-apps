@@ -121,7 +121,7 @@
 
         host.innerHTML = `
           <div class="sh-speech">
-            <strong>Maya & Leo:</strong> “Our class needs much more fresh water every day! Explore <strong>Leo's fair-test and rate notes</strong> first, then compare Test A and Test B below.”
+            <strong>Tara & Arthur:</strong> “Our class needs much more fresh water every day! Explore <strong>Arthur's fair-test and rate notes</strong> first, then compare Test A and Test B below.”
           </div>
           <div id="c6LeoLesson"></div>
           ${STR.widgets.keyWordsCardHTML(6, ['fair test', 'surface area', 'evaporation rate', 'mean', 'limitation'])}
@@ -157,7 +157,7 @@
               <strong>Step 2 · Quick Check on Unfair Tests</strong>
               <span class="sh-pill ${st.brokenLocked ? 'done' : 'todo'}">${st.brokenLocked ? '✓ Done' : 'To do'}</span>
             </div>
-            <p>Why couldn't Maya draw a valid conclusion from Test A?</p>
+            <p>Why couldn't Tara draw a valid conclusion from Test A?</p>
             <div class="q-opts">
               ${WAB.core.shuffled([
                 'Because valid solar stills can only evaporate rainwater at freezing temperatures below 0 °C.',
@@ -513,13 +513,13 @@
         sure: true,
         dir: 'question-to-method',
         obj: ['Bi', 'Aiii'],
-        prompt: '<strong>Who is right?</strong> Zoe tests a wide tray in hot sunshine against a narrow tray in cool shade to save time.',
+        prompt: '<strong>Who is right?</strong> Paola tests a wide tray in hot sunshine against a narrow tray in cool shade to save time.',
         voices: [
-          { name: 'Maya', say: 'Zoe changed two variables at once, so her test cannot prove which factor mattered.' },
-          { name: 'Zoe', say: 'Changing both at once saves time and still gives a fair conclusion about dish width.' },
-          { name: 'Sam', say: 'Her test is fair as long as she uses two different starting volumes of seawater too.' }
+          { name: 'Tara', say: 'Paola changed two variables at once, so her test cannot prove which factor mattered.' },
+          { name: 'Paola', say: 'Changing both at once saves time and still gives a fair conclusion about dish width.' },
+          { name: 'Arthur', say: 'Her test is fair as long as she uses two different starting volumes of seawater too.' }
         ],
-        answers: ['Maya is right', 'Zoe is right', 'Sam is right'],
+        answers: ['Tara is right', 'Paola is right', 'Arthur is right'],
         answerIdx: 0,
         reasons: [
           'A fair test changes only one independent variable while keeping control variables constant',
@@ -528,7 +528,7 @@
           'Testing a wide hot tray against a narrow cool tray saves time and still isolates the better tray'
         ],
         reasonIdx: 0,
-        model: 'Maya is right because a fair test changes only one independent variable at a time while holding control variables steady.',
+        model: 'Tara is right because a fair test changes only one independent variable at a time while holding control variables steady.',
         feedback: 'If both width and temperature change, you cannot tell which one caused the faster evaporation.'
       },
       {

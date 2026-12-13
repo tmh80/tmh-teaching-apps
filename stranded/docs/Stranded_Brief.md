@@ -1,7 +1,7 @@
 # Stranded — Teacher & Build Brief (Grade 6 Chemistry)
 
 ## What *Stranded* Is
-*Stranded* is an offline, single-file pixel-art interactive simulation for **Grade 6 Science (Kitchen Chemistry: States, Particles, Mixtures & Chemical Changes)**. Students play as Maya, a castaway applying chemistry to survive and signal a rescue boat — working independently via Toddle with no internet connection required.
+*Stranded* is an offline, single-file pixel-art interactive simulation for **Grade 6 Science (Kitchen Chemistry: States, Particles, Mixtures & Chemical Changes)**. Students work alongside stranded classmates **Tara, Arthur, and Paola**, applying chemistry to survive and signal a rescue boat — working independently via Toddle with no internet connection required.
 
 - **Upload to Toddle:** `stranded/Stranded-offline.html`
 - **Teacher unlock code:** `STRANDED` (case-insensitive) — enter via **"I'm a teacher"** on the opening Name Gate or **"For teachers: set classwork or homework"** at the top of the Island Map.

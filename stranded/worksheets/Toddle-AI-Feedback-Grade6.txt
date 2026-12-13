@@ -36,13 +36,13 @@ WRITTEN ANSWER KEY
 Q1 (Sort it, 4m, A i): Driftwood and cool chocolate are solids; seawater is a liquid; water vapour is a gas.
 Q2 (Choose one, 1m, A ii): It is a physical change because the chocolate only changed state from solid to liquid.
 Q3 (Fill the gaps, 2m, A i): physical (or reversible); chemical (or irreversible).
-Q4 (Answer and reason, 2m, A iii): Zoe is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).
+Q4 (Answer and reason, 2m, A iii): Arthur is right because melting only changes state (reversible), while burning forms new ash and smoke (irreversible).
 Q5 (Choose the words, 3m, A ii): keeps a fixed shape and fixed volume; flows to fit the container bottom while keeping a fixed volume; spreads out to change both shape and volume, filling the space.
 Q6 (Explain it, 3m, A i, A iii): Melting chocolate is a reversible physical change because no new substance was made, so cooling turns the liquid back into solid chocolate. Burning wood is an irreversible chemical change that made new substances (ash and smoke), so cooling cannot turn ash back into wood.
 
 === Chapter 2: The Particle Lens ===
 Q1 (Match the graph, 1m, C i, A iii): The upward heating curve with two flat horizontal plateaus (at 0 °C for melting and 100 °C for boiling).
-Q2 (Answer and reason, 2m, A ii): Maya is right because individual particles do not melt or grow; added heat only increases their speed and spacing.
+Q2 (Answer and reason, 2m, A ii): Tara is right because individual particles do not melt or grow; added heat only increases their speed and spacing.
 Q3 (Spot the mistake, 2m, A i): Line 2 should say: While boiling, the temperature stays flat at 100 °C until all the liquid turns to steam.
 Q4 (Tick all that apply, 2m, C ii, A ii): True: the melting point is 55 °C, and between 3 and 6 min heat energy melted the solid while temperature stayed flat.
 Q5 (Fill the gaps, 3m, A i): vibrate; faster; irreversible.
@@ -50,7 +50,7 @@ Q6 (Explain it, 3m, A ii, C ii): Flat plateaus at 0 °C and 100 °C show melting
 
 === Chapter 3: Fresh Water ===
 Q1 (Put in order, 2m, A ii): Absorb heat → Evaporate as vapour → Condense on cool lid → Drip into catch cup.
-Q2 (Answer and reason, 2m, A ii): Maya is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.
+Q2 (Answer and reason, 2m, A ii): Tara is right (165 g) because dissolving spreads solute particles between solvent particles without losing mass.
 Q3 (Choose one, 1m, D i, A ii): Melting is a physical change, so cooling turns the liquid back into solid plastic.
 Q4 (Sort it, 4m, A i): Cold lid droplets & dew = Condensation; warm wax = Melting; sunlit pan drying = Evaporation.
 Q5 (Fill the gaps, 2m, A i): evaporate; salt (or solute).
@@ -59,15 +59,15 @@ Q6 (Explain it, 3m, A i, A iii, D i): When salt dissolves, salt particles spread
 === Chapter 4: Fire and Food ===
 Q1 (Match the graph, 1m, C i, A iii): The graph rising steadily to a peak around 6 minutes (185 °C) and then falling as the embers cool.
 Q2 (Sort it, 4m, A i): Physical: melting coconut oil, boiling water. Chemical: frying egg, rusting iron.
-Q3 (Answer and reason, 2m, A ii, A iii): Zoe is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.
+Q3 (Answer and reason, 2m, A ii, A iii): Paola is right because iron reacted chemically with oxygen and water to form rust, a new substance with different properties.
 Q4 (Spot the mistake, 2m, C ii): Line 2 should say: The grey ash is an irreversible chemical change and cannot turn back into wood when cooled.
 Q5 (Fill the gaps, 2m, A i): rust (or iron oxide); new (or chemical).
-Q6 (Explain it, 3m, A i, A iii): Cooking an egg permanently changes clear runny liquid into a firm white solid, and rusting turns shiny grey iron into flaky orange rust. Neither can be reversed back to the original material because new substances formed. Maya can keep her tools rust-free by wiping them dry and storing them inside the shelter away from saltwater.
+Q6 (Explain it, 3m, A i, A iii): Cooking an egg permanently changes clear runny liquid into a firm white solid, and rusting turns shiny grey iron into flaky orange rust. Neither can be reversed back to the original material because new substances formed. Tara can keep her tools rust-free by wiping them dry and storing them inside the shelter away from saltwater.
 CER (Cooking vs Melting CER): Model — Cooking a raw egg is an irreversible chemical change. At 22 °C the egg is a runny clear liquid, whereas at 80 °C it turns into a firm white solid that stays solid even after cooling back to 22 °C. Heat permanently uncoiled and locked the protein particles into a new solid mesh that cannot return to raw liquid.. Look for: States a clear Claim that cooking an egg is a chemical change; Gives specific observations and temperatures (22 °C vs 80 °C); Explains why new particle bonding makes the change irreversible.
 
 === Chapter 5: Island Bread ===
 Q1 (Choose the words, 3m, A ii): chemical reaction; carbon dioxide; irreversible.
-Q2 (Answer and reason, 2m, A ii, A iii): Zoe is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.
+Q2 (Answer and reason, 2m, A ii, A iii): Paola is right because two reactants combined at 24 °C to form carbon dioxide gas bubbles — not boiling.
 Q3 (Choose one, 1m, B i): IV: Baking soda (spoons) · DV: Loaf height (cm).
 Q4 (Spot the mistake, 2m, B i, B ii): Line 2 should keep the lime juice volume the same (e.g. 30 mL) in every bowl so it is a fair control variable.
 Q5 (Calculate, 2m, C i, A ii): (6.6 + 6.9 + 6.9) ÷ 3 = 20.4 ÷ 3 = 6.8 cm.
@@ -76,7 +76,7 @@ CER (Island Bread Gas Reaction CER): Model — Increasing the amount of baking s
 
 === Chapter 6: The Still Trial ===
 Q1 (Match the graph, 1m, C i, A iii): The graph rising steadily from lower-left (30 cm², 14 mL) to upper-right (90 cm², 42 mL).
-Q2 (Answer and reason, 2m, B i, A iii): Maya is right because a fair test changes only one independent variable at a time while holding control variables steady.
+Q2 (Answer and reason, 2m, B i, A iii): Tara is right because a fair test changes only one independent variable at a time while holding control variables steady.
 Q3 (Calculate, 2m, C i, A ii): (26 + 29 + 26) ÷ 3 = 81 ÷ 3 = 27 mL.
 Q4 (Spot the mistake, 2m, B i, B ii): Line 2 should keep airflow the same (all dishes in still air or equal wind) so only temperature changes.
 Q5 (Put in order, 2m, B i): Choose IV/CVs → Predict → Run 3 trials → Graph averages → Evaluate.
@@ -85,7 +85,7 @@ Q6 (Explain it, 3m, A ii, C ii): As dish surface area increased from 30 cm² to 
 === Chapter 7: Rescue ===
 Q1 (Sort it, 4m, A i): Physical: melting wax, evaporating seawater. Chemical: iron rusting, baking soda + lime fizzing.
 Q2 (Match the graph, 1m, C i, A iii): The upward graph showing a steady climb, a flat boiling plateau at 85 °C, and a climb afterward.
-Q3 (Answer and reason, 2m, A ii, A iii): Zoe is right because physical state changes only change particle speed and spacing without altering the particles themselves.
+Q3 (Answer and reason, 2m, A ii, A iii): Arthur is right because physical state changes only change particle speed and spacing without altering the particles themselves.
 Q4 (Spot the mistake, 2m, A ii): Line 2 should say: 100 g water + 10 g salt still weighs 110 g because the salt particles remain inside the solution.
 Q5 (Tick all that apply, 2m, A iii, C ii): True: Wax & seawater were physical/recoverable; Sugar at 200 °C & egg at 85 °C were irreversible chemical changes.
 Q6 (Fill the gaps, 3m, A i): vibrate; condense; irreversible.
