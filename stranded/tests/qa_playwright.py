@@ -143,37 +143,57 @@ def run():
         assert "Beginning" in t_txt and "Mastering" in t_txt, "Teacher page must display G6 bands"
         page.screenshot(path=f"{SHOT_DIR}/app_teacher_desktop.png")
 
-        # Interactive Question Engine Check (covering all 11 types)
+        def switch_deck_tab(tab_id):
+            page.click(f"[data-dtab-id='{tab_id}']")
+            page.wait_for_timeout(80)
+            if page.locator("#shWarnGo").count() > 0 and page.locator("#shWarnGo").is_visible():
+                page.click("#shWarnGo")
+                page.wait_for_timeout(80)
+
+        # Interactive Question Engine Check (one-question card deck covering all 11 types)
         page.evaluate("window.__stranded.setUser('Jordan Student', '6A', false)")
         page.evaluate("window.__stranded.go('chapter', 1, 'check')")
-        page.wait_for_timeout(150)
+        page.wait_for_timeout(160)
+        assert page.locator("#chkLvToggle").is_visible(), "Check Challenge toggle button should render"
+        assert page.locator("#chkScaffSlot").is_hidden(), "Challenge picker should start collapsed to reduce clutter"
+        page.screenshot(path=f"{SHOT_DIR}/deck_ch1_check_q1.png")
         # c1_q1 sort
         for i in range(4):
             page.locator(f"#qcard-c1_q1 [data-sort-item='{i}']").first.click()
         page.click("#qCheck-c1_q1")
         assert "Answer locked." in page.locator("#qcard-c1_q1").inner_text()
         # c1_q2 mcq + sure
+        page.click("[data-dtab-id='c1_q2']")
+        page.wait_for_timeout(80)
         page.locator("#qcard-c1_q2 [data-opt='0']").click()
         page.locator("#qcard-c1_q2 [data-sure='Certain']").click()
         page.click("#qCheck-c1_q2")
         assert "Answer locked." in page.locator("#qcard-c1_q2").inner_text()
         # c1_q3 gap with synonyms
+        page.click("[data-dtab-id='c1_q3']")
+        page.wait_for_timeout(80)
         page.locator("#qcard-c1_q3 [data-gap='0']").fill("reversible")
         page.locator("#qcard-c1_q3 [data-gap='1']").fill("chemical")
         page.click("#qCheck-c1_q3")
         assert "2 of 2 pts" in page.locator("#qcard-c1_q3").inner_text()
         # c1_q4 reason
+        page.click("[data-dtab-id='c1_q4']")
+        page.wait_for_timeout(80)
         page.locator("#qcard-c1_q4 [data-ra='1']").click()
         page.locator("#qcard-c1_q4 [data-rr='1']").click()
         page.click("#qCheck-c1_q4")
         assert "2 of 2 pts" in page.locator("#qcard-c1_q4").inner_text()
         # c1_q5 pick
+        page.click("[data-dtab-id='c1_q5']")
+        page.wait_for_timeout(80)
         page.locator("#qcard-c1_q5 [data-pick='0']").select_option("0")
         page.locator("#qcard-c1_q5 [data-pick='1']").select_option("1")
         page.locator("#qcard-c1_q5 [data-pick='2']").select_option("2")
         page.click("#qCheck-c1_q5")
         assert "3 of 3 pts" in page.locator("#qcard-c1_q5").inner_text()
         # c1_q6 explain
+        page.click("[data-dtab-id='c1_q6']")
+        page.wait_for_timeout(80)
         page.fill("#qExp-c1_q6", "Melting chocolate is a reversible physical change with no new substance, whereas burning wood is an irreversible chemical change.")
         page.click("#qCheck-c1_q6")
         assert "Model answer:" in page.locator("#qcard-c1_q6").inner_text()
@@ -188,6 +208,7 @@ def run():
         if 4 in ch_nums:
             page.evaluate("window.__stranded.go('chapter', 4, 'check')")
             page.wait_for_timeout(120)
+            switch_deck_tab("c4_q4")
             page.locator("#qcard-c4_q4 [data-fl='1']").click()
             page.fill("#qFixTxt-c4_q4", "It is an irreversible chemical change.")
             page.click("#qCheck-c4_q4")
@@ -195,6 +216,7 @@ def run():
         if 5 in ch_nums:
             page.evaluate("window.__stranded.go('chapter', 5, 'check')")
             page.wait_for_timeout(120)
+            switch_deck_tab("c5_q5")
             page.fill("#qNum-c5_q5", "6.8")
             page.select_option("#qUnit-c5_q5", "cm")
             page.click("#qCheck-c5_q5")
@@ -202,29 +224,68 @@ def run():
         if 7 in ch_nums:
             page.evaluate("window.__stranded.go('chapter', 7, 'check')")
             page.wait_for_timeout(120)
+            switch_deck_tab("c7_q2")
             page.locator("#qcard-c7_q2 [data-opt='0']").click()
             page.click("#qCheck-c7_q2")
             assert "1 of 1 pts" in page.locator("#qcard-c7_q2").inner_text()
+            switch_deck_tab("c7_q5")
             page.locator("#qcard-c7_q5 [data-tickopt='0']").click()
             page.locator("#qcard-c7_q5 [data-tickopt='1']").click()
             page.click("#qCheck-c7_q5")
             assert "2 of 2 pts" in page.locator("#qcard-c7_q5").inner_text()
 
-        # Verify Chapter 0: Island Chemistry Starter (Particles, States Shape & Volume, Physical vs Chemical)
+        # Verify Chapter 0: Island Chemistry Starter (5 focused Knowledge Cards)
         page.evaluate("window.__stranded.go('chapter', 0, 'learn')")
         page.wait_for_timeout(180)
-        assert page.locator(".kw-card").is_visible(), "Ch 0 Key Words card should render"
+        assert page.locator(".kw-card").is_visible(), "Ch 0 Key Words card should render first"
+        assert page.locator("#c0ZoomBox").count() == 0, "Ch 0 Card 1 should show only Key Words (no Particle canvas)"
         kw0_txt = page.locator(".kw-card").inner_text().lower()
         assert "particle" in kw0_txt and "volume" in kw0_txt, "Ch 0 Key Words must teach particle and volume"
+        page.screenshot(path=f"{SHOT_DIR}/deck_ch0_card1_keywords.png")
+
+        # Card 2: Particles (advance via Next button cleanly)
+        page.click("#shDeckNext")
+        page.wait_for_timeout(120)
+        assert page.locator("#c0ZoomBox").is_visible(), "Ch 0 Card 2 must show Particle zoom box"
+        assert page.locator(".kw-card").count() == 0, "Card 2 must hide Card 1 Key Words"
+        page.screenshot(path=f"{SHOT_DIR}/deck_ch0_card2_particles.png")
+
+        # Test skipping ahead over unfinished Card 2 triggers 'Are you sure?' modal & stays when cancelled
+        page.click("[data-dtab-id='c0_states']")
+        page.wait_for_timeout(100)
+        assert page.locator("#shWarnBack").is_visible(), "Skipping unfinished Card 2 must show Are you sure warning"
+        page.screenshot(path=f"{SHOT_DIR}/deck_ch0_skip_warning.png")
+        page.click("#shWarnBack")
+        page.wait_for_timeout(80)
+        assert page.locator("#c0ZoomBox").is_visible(), "Cancelling skip warning must keep user on Card 2"
+
+        # Finish Card 2 interaction, move to Card 3 without warning, verify free backward tab nav
         page.locator("[data-c0zoom='eye']").click()
         page.wait_for_timeout(80)
         page.locator("[data-c0zoom='particles']").click()
         page.wait_for_timeout(80)
+        page.click("[data-dtab-id='c0_states']")
+        page.wait_for_timeout(100)
+        assert page.locator("#shWarnBack").count() == 0, "Finished Card 2 should advance to Card 3 with no warning"
+        assert page.locator("#c0StateBox").is_visible(), "Ch 0 Card 3 must show States sandbox"
+
+        # Free backward click to Card 1 Key Words (no warning), then back forward to Card 3
+        page.click("[data-dtab-id='c0_keywords']")
+        page.wait_for_timeout(80)
+        assert page.locator("#shWarnBack").count() == 0, "Clicking backward tab must never trigger warning"
+        assert page.locator(".kw-card").is_visible(), "Backward tab click must show Card 1 Key Words"
+        page.click("[data-dtab-id='c0_states']")
+        page.wait_for_timeout(100)
+
         page.locator("[data-c0state='liquid']").click()
         page.locator("[data-c0cont='bowl']").click()
         page.wait_for_timeout(80)
         assert "still 100 ml" in page.locator("#c0StateBox").inner_text().lower() or page.locator("#c0StateBox svg").is_visible()
         page.locator("[data-c0state='gas']").click()
+        page.wait_for_timeout(80)
+
+        # Card 4: Physical vs Chemical Changes
+        switch_deck_tab("c0_changes")
         page.locator("[data-c0chg='chocolate']").click()
         page.click("#c0TryReverseBtn")
         page.wait_for_timeout(80)
@@ -233,15 +294,22 @@ def run():
         page.click("#c0TryReverseBtn")
         page.wait_for_timeout(80)
         assert "still crumbly grey ash" in page.locator("#appContent").inner_text().lower()
+
+        # Card 5: Key Idea
+        switch_deck_tab("c0_keyidea")
         page.fill("#c0KeyInp", "particles")
         page.click("#c0KeyBtn")
         page.wait_for_timeout(120)
         assert "chapter 0 starter complete!" in page.locator("#appContent").inner_text().lower()
         page.screenshot(path=f"{SHOT_DIR}/ch0_learn.png", full_page=True)
 
+        # Ch 0 Practise deck (3 cards)
         page.evaluate("window.__stranded.go('chapter', 0, 'activity')")
         page.wait_for_timeout(150)
-        assert page.locator("#c0SortStatesHost").is_visible() and page.locator("#c0SortChangesHost").is_visible()
+        assert page.locator("#c0SortStatesHost").is_visible()
+        switch_deck_tab("c0_act_changes")
+        assert page.locator("#c0SortChangesHost").is_visible()
+        switch_deck_tab("c0_act_myths")
         page.locator("#c0MythsBody [data-myth='myth1'][data-mval='false']").click()
         page.wait_for_timeout(80)
         assert "spot on!" in page.locator("#c0MythsBody").inner_text().lower()
@@ -260,16 +328,20 @@ def run():
         # Verify Key Words cards, Leo Lessons, Auto-Journal, Step 3 Feedback, Blueprints & Discovery Beats
         page.evaluate("window.__stranded.go('chapter', 1, 'learn')")
         page.wait_for_timeout(160)
+        assert page.locator(".kw-card").is_visible(), "Ch 1 Key Words to Know card should render on Card 1"
+        assert "irreversible" in page.locator(".kw-card").inner_text().lower()
+        switch_deck_tab("guide")
         assert page.locator("#leo-ch1_basics").is_visible(), "Ch 1 Leo basics lesson must render"
         leo1_txt = page.locator("#leo-ch1_basics").inner_text().lower()
         assert "fixed shape" in leo1_txt and "fixed volume" in leo1_txt, "Ch 1 Leo lesson must explain shape and volume"
         page.locator("#leo-ch1_basics [data-leokey='state'][data-leoval='liquid']").click()
         page.wait_for_timeout(100)
         assert "takes container bottom" in page.locator("#leo-ch1_basics").inner_text().lower()
-        assert page.locator(".kw-card").is_visible(), "Ch 1 Key Words to Know card should render"
-        assert "irreversible" in page.locator(".kw-card").inner_text().lower()
+        switch_deck_tab("predict")
         assert page.locator("[data-c1p]").count() == 4, "Ch 1 Predict must show 4 choices"
+        switch_deck_tab("bench")
         assert page.locator("#c1RunTest").count() == 0, "Ch 1 must auto-save without manual Test & Save button"
+        page.screenshot(path=f"{SHOT_DIR}/deck_ch1_bench.png")
         runs_before = page.evaluate("window.__stranded.store.get('journal.runs', []).length")
         page.locator("[data-c1cond='shade']").click()
         page.wait_for_timeout(120)
@@ -284,8 +356,11 @@ def run():
 
         page.evaluate("window.__stranded.go('chapter', 2, 'learn')")
         page.wait_for_timeout(160)
+        switch_deck_tab("guide")
         assert page.locator("#leo-ch2_particles").is_visible(), "Ch 2 Leo particles lesson must render"
+        switch_deck_tab("bench")
         assert page.locator("#c2SnapBtn").count() == 0, "Ch 2 must auto-save without manual Snapshot button"
+        switch_deck_tab("record")
         page.locator("[data-c2obs='ice']").fill("vibrating in fixed rows")
         page.locator("[data-c2obs='steam']").fill("far apart and moving fast")
         page.locator("[data-c2obs='sugarBurn']").fill("burned into black carbon")
@@ -295,7 +370,7 @@ def run():
 
         page.evaluate("window.__stranded.go('chapter', 2, 'activity')")
         page.wait_for_timeout(140)
-        assert page.locator("#leo-ch2_curve_guide").is_visible(), "Ch 2 Heating Curve Leo walkthrough must render above questions"
+        assert page.locator("#leo-ch2_curve_guide").is_visible(), "Ch 2 Heating Curve Leo walkthrough must render on Card 1"
 
         page.evaluate("window.__stranded.go('chapter', 2, 'build')")
         page.wait_for_timeout(140)
