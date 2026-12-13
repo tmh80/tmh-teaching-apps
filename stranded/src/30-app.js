@@ -10,7 +10,7 @@
 
   const store = WAB.core.createStore('wab_stranded_g6_v1');
   let activeView = 'home'; // 'home' | 'chapter' | 'sandbox' | 'workbench' | 'teacher'
-  let activeChNum = 1;
+  let activeChNum = 0;
   let activeStage = 'learn'; // 'learn' | 'activity' | 'build' | 'check'
   let campCtrl = null;
   let campLighting = store.get('ui.lighting', 'day');
@@ -268,7 +268,7 @@
                   <div style="font-size:.9rem;color:var(--muted)">${esc(u.cls || 'Grade 6')} Kitchen Chemistry Field Trip</div>
                 </div>
               </div>
-              <p>A storm beached your class ferry with classmates <strong>Tara (Camp Coordinator)</strong>, <strong>Arthur (Class Science Whiz)</strong>, and <strong>Paola</strong>! Learn each chemistry rule with Arthur first, then run tests on the camp bench, follow the build blueprints, and signal a rescue boat.</p>
+              <p>A storm beached your class ferry with classmates <strong>Tara (Camp Coordinator)</strong>, <strong>Arthur (Class Science Whiz)</strong>, and <strong>Paola</strong>! Start with <strong>Chapter 0</strong> to learn particles, states of matter, and physical vs. chemical changes with Arthur, then tackle Chapters 1–7 to follow the build blueprints and signal a rescue boat.</p>
               <div class="stamp-row" role="navigation" aria-label="Jump to Chapter">
                 ${chapters.map(ch => `<button type="button" class="stamp-chip ${isUnlocked(ch.num) ? 'earned' : ''}" data-open-ch="${ch.num}" title="Open Chapter ${ch.num}: ${esc(ch.title)}">${isUnlocked(ch.num) ? '✓' : '○'} Ch ${ch.num}</button>`).join('')}
               </div>
@@ -278,7 +278,7 @@
       </section>
 
       <section class="wood-panel">
-        <div class="wood-head"><span>📖 Story Mode (Chapters 1–7)</span><span style="font-size:.86rem">Learn → Skill → Build → Check</span></div>
+        <div class="wood-head"><span>📖 Story Mode (Chapters 0–7)</span><span style="font-size:.86rem">Learn → Skill → Build → Check</span></div>
         <div class="wood-body">
           ${chapters.length ? `
             <div class="ch-grid">
@@ -293,7 +293,7 @@
                       <div class="ch-sprite-badge">${STR.sprites.imgHTML(ch.sprite || 'bottle', ch.title, 3)}</div>
                       <div style="flex:1">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-                          <span style="font-size:.8rem;font-weight:800;color:var(--muted)">CHAPTER ${ch.num} · approx. ${ch.minutes || 25} min</span>
+                          <span style="font-size:.8rem;font-weight:800;color:var(--muted)">${ch.num === 0 ? 'START HERE · CHAPTER 0' : `CHAPTER ${ch.num}`} · approx. ${ch.minutes || 25} min</span>
                           ${pill}
                         </div>
                         <h3 style="margin:2px 0 4px">${esc(ch.title)}</h3>
@@ -601,7 +601,7 @@
       openIntro: () => { STR.scenes && STR.scenes.openIntroStory({ user: identity.getUser(), onDone: () => store.set('introSeen', true) }); },
       go: (view, chNum, stage) => {
         activeView = view || 'home';
-        if (chNum) activeChNum = Number(chNum);
+        if (chNum != null) activeChNum = Number(chNum);
         if (stage) activeStage = stage;
         render();
       },
@@ -613,7 +613,7 @@
       openSectionWorksheet: (secId, mode) => {
         const sec = STR.registry.getSections().find(s => s.id === secId);
         if (!sec) return;
-        const ch = sec.num ? STR.registry.getChapter(sec.num) : null;
+        const ch = sec.num != null ? STR.registry.getChapter(sec.num) : null;
         if (ch) { openChapterWorksheet(ch, mode || 'blank'); return; }
         WAB.worksheet.openWorksheet({
           mode: mode || 'blank',

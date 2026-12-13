@@ -70,9 +70,16 @@ def run():
         assert page.locator("#strIntroBg").count() == 0, "Intro story modal should close after Enter Camp"
 
         check_no_overflow(page, "home_desktop_light")
+        assert "START HERE · CHAPTER 0" in page.locator("#appContent").inner_text(), "Home should highlight Chapter 0 card"
         page.screenshot(path=f"{SHOT_DIR}/app_home_desktop_light.png")
+        page.screenshot(path=f"{SHOT_DIR}/home_with_ch0.png")
 
         # Verify Home chapter stamp pills are always clickable chapter jump buttons
+        page.click(".stamp-chip[data-open-ch='0']")
+        page.wait_for_timeout(140)
+        assert "Chapter 0:" in page.locator("#appContent").inner_text(), "Stamp pill Ch 0 should open Chapter 0"
+        page.click("#chBackHome")
+        page.wait_for_timeout(140)
         page.click(".stamp-chip[data-open-ch='3']")
         page.wait_for_timeout(140)
         assert "Chapter 3:" in page.locator("#appContent").inner_text(), "Stamp pill Ch 3 should open Chapter 3"
@@ -99,6 +106,7 @@ def run():
         # Iterate over all loaded chapters
         ch_nums = page.evaluate("window.__stranded.registry.getChapters().map(c => c.num)")
         print(f"Found chapters in build: {ch_nums}")
+        assert ch_nums == [0, 1, 2, 3, 4, 5, 6, 7], f"Expected chapters [0..7], got {ch_nums}"
 
         for num in ch_nums:
             for stg in ["learn", "activity", "build", "check"]:
@@ -201,6 +209,53 @@ def run():
             page.locator("#qcard-c7_q5 [data-tickopt='1']").click()
             page.click("#qCheck-c7_q5")
             assert "2 of 2 pts" in page.locator("#qcard-c7_q5").inner_text()
+
+        # Verify Chapter 0: Island Chemistry Starter (Particles, States Shape & Volume, Physical vs Chemical)
+        page.evaluate("window.__stranded.go('chapter', 0, 'learn')")
+        page.wait_for_timeout(180)
+        assert page.locator(".kw-card").is_visible(), "Ch 0 Key Words card should render"
+        kw0_txt = page.locator(".kw-card").inner_text().lower()
+        assert "particle" in kw0_txt and "volume" in kw0_txt, "Ch 0 Key Words must teach particle and volume"
+        page.locator("[data-c0zoom='eye']").click()
+        page.wait_for_timeout(80)
+        page.locator("[data-c0zoom='particles']").click()
+        page.wait_for_timeout(80)
+        page.locator("[data-c0state='liquid']").click()
+        page.locator("[data-c0cont='bowl']").click()
+        page.wait_for_timeout(80)
+        assert "still 100 ml" in page.locator("#c0StateBox").inner_text().lower() or page.locator("#c0StateBox svg").is_visible()
+        page.locator("[data-c0state='gas']").click()
+        page.locator("[data-c0chg='chocolate']").click()
+        page.click("#c0TryReverseBtn")
+        page.wait_for_timeout(80)
+        assert "cooled back to solid chocolate" in page.locator("#appContent").inner_text().lower()
+        page.locator("[data-c0chg='wood']").click()
+        page.click("#c0TryReverseBtn")
+        page.wait_for_timeout(80)
+        assert "still crumbly grey ash" in page.locator("#appContent").inner_text().lower()
+        page.fill("#c0KeyInp", "particles")
+        page.click("#c0KeyBtn")
+        page.wait_for_timeout(120)
+        assert "chapter 0 starter complete!" in page.locator("#appContent").inner_text().lower()
+        page.screenshot(path=f"{SHOT_DIR}/ch0_learn.png", full_page=True)
+
+        page.evaluate("window.__stranded.go('chapter', 0, 'activity')")
+        page.wait_for_timeout(150)
+        assert page.locator("#c0SortStatesHost").is_visible() and page.locator("#c0SortChangesHost").is_visible()
+        page.locator("#c0MythsBody [data-myth='myth1'][data-mval='false']").click()
+        page.wait_for_timeout(80)
+        assert "spot on!" in page.locator("#c0MythsBody").inner_text().lower()
+
+        page.evaluate("window.__stranded.go('chapter', 0, 'build')")
+        page.wait_for_timeout(150)
+        assert page.locator("#c0BuildBlueprint svg").is_visible(), "Ch 0 Field Card must render SVG blueprint"
+        page.select_option("#c0bPart", "same_faster")
+        page.select_option("#c0bState", "shape_only")
+        page.select_option("#c0bChange", "new_substances")
+        page.click("#c0BuildBtn")
+        page.wait_for_timeout(120)
+        assert "chemistry starter card sealed!" in page.locator("#appContent").inner_text().lower()
+        page.screenshot(path=f"{SHOT_DIR}/ch0_build.png")
 
         # Verify Key Words cards, Leo Lessons, Auto-Journal, Step 3 Feedback, Blueprints & Discovery Beats
         page.evaluate("window.__stranded.go('chapter', 1, 'learn')")

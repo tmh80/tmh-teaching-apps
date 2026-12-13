@@ -10,8 +10,9 @@
 
 ## Learning Modes & Chapters
 
-### 1. Story Mode (Chapters 1–7)
-Each chapter follows four stages (**Learn → Skill Activity → Camp Build → Check**) and awards a camp badge + build on the interactive island map:
+### 1. Story Mode (Chapters 0–7)
+Each chapter follows four stages (**Learn → Skill Activity → Camp Build → Check**) and awards a camp badge + card/build:
+0. **Chapter 0 — Island Chemistry Starter:** Core foundations with Arthur before exploring camp — tiny moving particles, states of matter (solid/liquid/gas shape & volume across containers), and physical vs. chemical changes (reversible vs. irreversible), unlocking the **Beach Chemistry Field Card**.
 1. **Chapter 1 — Washed Up:** Physical vs. chemical changes, melting vs. charring, and keeping salvaged supplies cool and dry.
 2. **Chapter 2 — The Particle Lens:** Particle spacing, motion, and heating plateaus across solids, liquids, and gases; unlocks the floating **Particle Lens** tool.
 3. **Chapter 3 — Fresh Water:** Solutes, solvents, solutions, dissolving salt, evaporation, and condensation in a Solar Still.
