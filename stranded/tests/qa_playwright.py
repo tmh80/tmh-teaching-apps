@@ -191,12 +191,27 @@ def run():
         page.locator("#qcard-c1_q5 [data-pick='2']").select_option("2")
         page.click("#qCheck-c1_q5")
         assert "3 of 3 pts" in page.locator("#qcard-c1_q5").inner_text()
-        # c1_q6 explain
+        # c1_q6 explain + self-check worksheet display
         page.click("[data-dtab-id='c1_q6']")
         page.wait_for_timeout(80)
         page.fill("#qExp-c1_q6", "Melting chocolate is a reversible physical change with no new substance, whereas burning wood is an irreversible chemical change.")
         page.click("#qCheck-c1_q6")
         assert "Model answer:" in page.locator("#qcard-c1_q6").inner_text()
+        page.wait_for_timeout(80)
+        page.locator("#qcard-c1_q6 [data-chk='0']").check()
+        page.locator("#qcard-c1_q6 [data-chk='1']").check()
+        page.wait_for_timeout(80)
+        page.click("#chkMakeWsBtn")
+        page.wait_for_timeout(120)
+        if page.locator("#shWarnGo").count() > 0 and page.locator("#shWarnGo").is_visible():
+            page.click("#shWarnGo")
+            page.wait_for_timeout(120)
+        ws_sc_txt = page.locator("#wsSheetInner").inner_text()
+        assert "Student self-check:" in ws_sc_txt and "2 of 3 ticked" in ws_sc_txt, f"Expected self-check tally in worksheet, got:\n{ws_sc_txt}"
+        assert "☑" in ws_sc_txt and "☐" in ws_sc_txt and "(self-check)" in ws_sc_txt, "Worksheet must show ticked/unticked self-check boxes and Feedback Summary tag"
+        page.screenshot(path=f"{SHOT_DIR}/ws_ch1_selfcheck.png", full_page=True)
+        page.click("#wsCloseBtn")
+        page.wait_for_timeout(80)
 
         # Test order (Ch 3), fix (Ch 4), num (Ch 5), graph-pick + tick (Ch 7)
         if 3 in ch_nums:

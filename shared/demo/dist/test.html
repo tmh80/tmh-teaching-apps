@@ -3061,6 +3061,38 @@ window.__WAB_TEST_MODE = true;
   'use strict';
   const WAB = global.WAB = global.WAB || {};
 
+  const DEFAULT_CER_CHECKLIST = [
+    'Clear Claim answering the question',
+    'Two specific pieces of Evidence with units',
+    'Scientific Reasoning explaining why'
+  ];
+  const DEFAULT_ART_CHECKLIST = [
+    'Explained how the science is applied to solve the problem',
+    'Included a specific benefit using evidence from the article',
+    'Included a drawback or limitation across Environment, Society, or Economy',
+    'Linked clearly to a Sustainable Development Goal (SDG)'
+  ];
+
+  function renderSelfCheckHTML(checklist, ticks, submitted) {
+    const { esc } = WAB.core;
+    const list = Array.isArray(checklist) ? checklist : [];
+    if (!list.length) return '';
+    const arr = Array.isArray(ticks) ? ticks : [];
+    const validSet = new Set(arr.map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < list.length));
+    const tickedCount = validSet.size;
+    const statusHTML = submitted
+      ? `<span class="ws-blue">${tickedCount} of ${list.length} ticked</span>${tickedCount === 0 ? ' <span style="color:#666">(submitted without ticking checklist)</span>' : ''}`
+      : `<span style="color:#666">Not self-checked yet (0 of ${list.length})</span>`;
+    const itemsHTML = list.map((item, idx) => validSet.has(idx)
+      ? `<li><span class="ws-blue">☑</span> ${esc(item)}</li>`
+      : `<li><span style="color:#777">☐ ${esc(item)}</span></li>`
+    ).join('');
+    return `<div class="ws-self-check" style="background:#f7fafc;border:1px solid #d5e0e6;border-radius:6px;padding:6px 8px;margin-top:6px;font-size:.84rem">
+      <div><strong>Student self-check:</strong> ${statusHTML}</div>
+      <ul style="list-style:none;padding:0;margin:4px 0 0;display:grid;gap:2px">${itemsHTML}</ul>
+    </div>`;
+  }
+
   function openWorksheet(opts) {
     const { esc, slugFile, toast } = WAB.core;
     const mode = opts.mode || 'student'; // 'student' | 'blank' | 'key'
@@ -3210,7 +3242,7 @@ window.__WAB_TEST_MODE = true;
         body = `${q.words ? `<div style="font-size:.84rem;color:#555;margin-bottom:4px">Words to use: ${esc(q.words.join(', '))}</div>` : ''}` +
           (mode === 'blank' ? '<div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>'
             : mode === 'key' ? `<div style="color:var(--good)"><strong>Model:</strong> ${esc(q.model)}</div>${q.checklist ? `<ul style="margin:4px 0 0;font-size:.86rem">${q.checklist.map(c => `<li>Look for: ${esc(c)}</li>`).join('')}</ul>` : ''}`
-            : `<div class="ws-blue" style="white-space:pre-wrap;padding:6px 8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.val || '(Not answered yet)')}</div>`);
+            : `<div class="ws-blue" style="white-space:pre-wrap;padding:6px 8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.val || '(Not answered yet)')}</div>${renderSelfCheckHTML(q.checklist, st.ticks, st.locked)}`);
       } else {
         const stuTxt = mode === 'student' ? esc(JSON.stringify(st.val || '')) : '';
         body = mode === 'blank' ? '<div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>'
@@ -3236,23 +3268,25 @@ window.__WAB_TEST_MODE = true;
 
     const cerBlocks = cerItems.map(c => {
       const st = store ? store.get(`literacy.cer.${c.id}`, {}) : {};
+      const cList = (Array.isArray(c.checklist) && c.checklist.length) ? c.checklist : DEFAULT_CER_CHECKLIST;
       return `<div class="ws-block">
         <h3>CER Paragraph: ${esc(c.title || c.writePrompt)}</h3>
         ${c.words ? `<div style="font-size:.84rem;color:#555;margin-bottom:4px">Words to use: ${esc(c.words.join(', '))}</div>` : ''}
         ${mode === 'blank' ? '<div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>'
-          : mode === 'key' ? `<div style="color:var(--good)"><strong>Model CER:</strong> ${esc(c.model)}</div>`
-          : `<div class="ws-blue" style="white-space:pre-wrap;padding:8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.text || '(Not written yet)')}</div>`}
+          : mode === 'key' ? `<div style="color:var(--good)"><strong>Model CER:</strong> ${esc(c.model)}</div><ul style="margin:4px 0 0;font-size:.86rem">${cList.map(item => `<li>Look for: ${esc(item)}</li>`).join('')}</ul>`
+          : `<div class="ws-blue" style="white-space:pre-wrap;padding:8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.text || '(Not written yet)')}</div>${renderSelfCheckHTML(cList, st.ticks, st.writeLocked)}`}
       </div>`;
     }).join('');
 
     const artBlocks = articleItems.map(a => {
       const st = store ? store.get(`literacy.article.${a.id}`, {}) : {};
+      const aList = (Array.isArray(a.checklist) && a.checklist.length) ? a.checklist : DEFAULT_ART_CHECKLIST;
       return `<div class="ws-block">
         <h3>Real-World Science & Impacts: ${esc(a.title)}</h3>
         <div style="font-size:.88rem;margin-bottom:4px"><strong>Question:</strong> ${esc(a.writePrompt)}</div>
         ${mode === 'blank' ? '<div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>'
-          : mode === 'key' ? `<div style="color:var(--good)"><strong>Model response:</strong> ${esc(a.model)}</div>`
-          : `<div class="ws-blue" style="white-space:pre-wrap;padding:8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.response || '(Not written yet)')}</div>`}
+          : mode === 'key' ? `<div style="color:var(--good)"><strong>Model response:</strong> ${esc(a.model)}</div><ul style="margin:4px 0 0;font-size:.86rem">${aList.map(item => `<li>Look for: ${esc(item)}</li>`).join('')}</ul>`
+          : `<div class="ws-blue" style="white-space:pre-wrap;padding:8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.response || '(Not written yet)')}</div>${renderSelfCheckHTML(aList, st.ticks, st.writeLocked)}`}
       </div>`;
     }).join('');
 
@@ -3264,17 +3298,38 @@ window.__WAB_TEST_MODE = true;
         </div>
       </div>` : '';
 
+    const countValidTicks = (list, ticks) => {
+      const arr = Array.isArray(ticks) ? ticks : [];
+      const valid = new Set(arr.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < list.length));
+      return valid.size;
+    };
+
     const feedbackPage = mode === 'student' ? `
       <div class="ws-page-break">
         <h2>Feedback Summary</h2>
-        <p><strong>Auto-marked score so far:</strong> <span class="ws-blue">${earnedTotal} of ${availTotal}</span> (Explain, CER, and Investigation sections are marked by your teacher / Toddle).</p>
+        <p><strong>Points so far:</strong> <span class="ws-blue">${earnedTotal} of ${availTotal}</span> (includes auto-marked questions and student self-checks; written answers are reviewed by your teacher / Toddle).</p>
         ${certainWrong.length ? `<p style="color:var(--bad)"><strong>Certain but wrong (worth revisiting):</strong> ${esc(certainWrong.join(', '))}</p>` : ''}
         <table style="width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px">
           <thead><tr style="background:#eef3f5"><th style="text-align:left;padding:6px;border:1px solid #ccd">Question</th><th style="text-align:left;padding:6px;border:1px solid #ccd">Status</th><th style="text-align:left;padding:6px;border:1px solid #ccd">Points</th></tr></thead>
           <tbody>
             ${questions.map((q, i) => {
               const st = store ? store.get(`${qPrefix}.${q.id}`, {}) : {};
-              return `<tr><td style="padding:5px 6px;border:1px solid #ccd">Q${i + 1} (${esc(WAB.questions.QLABEL[q.type] || q.type)})</td><td style="padding:5px 6px;border:1px solid #ccd">${st.locked ? 'Completed' : 'Not finished'}</td><td style="padding:5px 6px;border:1px solid #ccd" class="ws-blue">${st.earned || 0} / ${WAB.questions.qMarks(q)}</td></tr>`;
+              const isSelf = q.type === 'explain';
+              const statusTxt = st.locked ? (isSelf ? 'Self-marked' : 'Completed') : 'Not finished';
+              const selfTag = isSelf ? ' <span style="font-size:.78rem;color:#555;font-weight:400">(self-check)</span>' : '';
+              return `<tr><td style="padding:5px 6px;border:1px solid #ccd">Q${i + 1} (${esc(WAB.questions.QLABEL[q.type] || q.type)})</td><td style="padding:5px 6px;border:1px solid #ccd">${statusTxt}</td><td style="padding:5px 6px;border:1px solid #ccd" class="ws-blue">${st.earned || 0} / ${WAB.questions.qMarks(q)}${selfTag}</td></tr>`;
+            }).join('')}
+            ${cerItems.map(c => {
+              const st = store ? store.get(`literacy.cer.${c.id}`, {}) : {};
+              const cList = (Array.isArray(c.checklist) && c.checklist.length) ? c.checklist : DEFAULT_CER_CHECKLIST;
+              const ticked = countValidTicks(cList, st.ticks);
+              return `<tr><td style="padding:5px 6px;border:1px solid #ccd">CER: ${esc(c.title || 'Written explanation')}</td><td style="padding:5px 6px;border:1px solid #ccd">${st.writeLocked ? 'Self-marked' : 'Not finished'}</td><td style="padding:5px 6px;border:1px solid #ccd" class="ws-blue">${ticked} / ${cList.length} <span style="font-size:.78rem;color:#555;font-weight:400">(self-check)</span></td></tr>`;
+            }).join('')}
+            ${articleItems.map(a => {
+              const st = store ? store.get(`literacy.article.${a.id}`, {}) : {};
+              const aList = (Array.isArray(a.checklist) && a.checklist.length) ? a.checklist : DEFAULT_ART_CHECKLIST;
+              const ticked = countValidTicks(aList, st.ticks);
+              return `<tr><td style="padding:5px 6px;border:1px solid #ccd">Article: ${esc(a.title || 'Real-World Impacts')}</td><td style="padding:5px 6px;border:1px solid #ccd">${st.writeLocked ? 'Self-marked' : 'Not finished'}</td><td style="padding:5px 6px;border:1px solid #ccd" class="ws-blue">${ticked} / ${aList.length} <span style="font-size:.78rem;color:#555;font-weight:400">(self-check)</span></td></tr>`;
             }).join('')}
           </tbody>
         </table>
@@ -3339,7 +3394,7 @@ window.__WAB_TEST_MODE = true;
     });
   }
 
-  WAB.worksheet = { openWorksheet };
+  WAB.worksheet = { openWorksheet, renderSelfCheckHTML };
 })(window);
 
 
@@ -3448,6 +3503,7 @@ window.__WAB_TEST_MODE = true;
       '- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.',
       '- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.',
       '- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.',
+      '- Written answers include a "Student self-check" box showing which checklist items the student ticked in blue. Judge the actual written answer against the key — and briefly note if their self-marking was accurate or overly generous.',
       '- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.',
       '- A blank question scores 0 with a kind note saying what is missing.'
     ];

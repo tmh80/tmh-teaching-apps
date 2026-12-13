@@ -147,6 +147,9 @@ def run():
         page.wait_for_timeout(80)
         page.fill("#qExp-c1_q6", "Melting chocolate is a reversible physical change because the particles stay chocolate particles and freeze again when cooled, whereas burning driftwood is an irreversible chemical change forming new ash and gas particles.")
         page.click("#qCheck-c1_q6")
+        page.wait_for_timeout(80)
+        page.locator("#qcard-c1_q6 [data-chk='0']").check()
+        page.locator("#qcard-c1_q6 [data-chk='1']").check()
 
         # Toggle Dusk (Dark) theme ON before opening & printing student worksheet
         if page.evaluate("document.documentElement.getAttribute('data-theme')") != "dark":
