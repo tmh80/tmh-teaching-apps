@@ -119,12 +119,12 @@
             </div>
             <p>Tara heats a raw egg to 85 °C until it turns firm and white, then lets it cool back to 22 °C. What will happen?</p>
             <div class="q-opts">
-              ${[
+              ${WAB.core.shuffledFor([
                 'It will turn into salty ocean water and evaporate away at 22 °C.',
                 'It will ignite into grey driftwood ash as soon as it cools back to 22 °C.',
                 'It will stay a firm cooked solid because heat caused an irreversible chemical change.',
                 'It will melt back into runny clear raw egg once it cools down, just like wax.'
-              ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c4p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+              ].map((o, i) => ({ o, i })), store, 'ch4.predict').map(({ o, i }) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c4p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c4PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Test all three items on the bench below.</p>`}
           </div>
@@ -363,29 +363,32 @@
               <div style="display:grid;gap:10px;margin:10px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Fire Pit Ring Material:</strong>
                   <select id="c4bRing" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose ring --</option>
-                    <option value="stone" ${st.ring === 'stone' ? 'selected' : ''}>Heavy river stones</option>
-                    <option value="plastic" ${st.ring === 'plastic' ? 'selected' : ''}>Stacked plastic ferry crates</option>
-                    <option value="dry_bark" ${st.ring === 'dry_bark' ? 'selected' : ''}>Circles of dried palm bark</option>
-                    <option value="wet_sand" ${st.ring === 'wet_sand' ? 'selected' : ''}>Thin ridge of loose wet mud</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['stone', 'Heavy river stones'],
+                      ['plastic', 'Stacked plastic ferry crates'],
+                      ['dry_bark', 'Circles of dried palm bark'],
+                      ['wet_sand', 'Thin ridge of loose wet mud']
+                    ], st.ring, store, 'ch4.bRing', '-- choose ring --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Fuel & Oxygen Setup:</strong>
                   <select id="c4bFuel" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose fuel setup --</option>
-                    <option value="dry_airflow" ${st.fuel === 'dry_airflow' ? 'selected' : ''}>Tent-shaped stack of dry driftwood with open air gaps</option>
-                    <option value="wet_smother" ${st.fuel === 'wet_smother' ? 'selected' : ''}>Damp green logs packed tightly together</option>
-                    <option value="sand_buried" ${st.fuel === 'sand_buried' ? 'selected' : ''}>Dry sticks buried completely under deep sand</option>
-                    <option value="seashells" ${st.fuel === 'seashells' ? 'selected' : ''}>Piled cracked oyster and clam shells</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['dry_airflow', 'Tent-shaped stack of dry driftwood with open air gaps'],
+                      ['wet_smother', 'Damp green logs packed tightly together'],
+                      ['sand_buried', 'Dry sticks buried completely under deep sand'],
+                      ['seashells', 'Piled cracked oyster and clam shells']
+                    ], st.fuel, store, 'ch4.bFuel', '-- choose fuel setup --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. Iron Knife Storage:</strong>
                   <select id="c4bRack" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose storage --</option>
-                    <option value="dry_shelter" ${st.rack === 'dry_shelter' ? 'selected' : ''}>Wiped clean and hung under a dry covered shelf</option>
-                    <option value="wet_beach" ${st.rack === 'wet_beach' ? 'selected' : ''}>Left damp on rocks beside breaking ocean waves</option>
-                    <option value="tide_pool" ${st.rack === 'tide_pool' ? 'selected' : ''}>Submerged inside a shallow saltwater tidal pool</option>
-                    <option value="damp_ground" ${st.rack === 'damp_ground' ? 'selected' : ''}>Laid directly on damp mossy forest soil</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['dry_shelter', 'Wiped clean and hung under a dry covered shelf'],
+                      ['wet_beach', 'Left damp on rocks beside breaking ocean waves'],
+                      ['tide_pool', 'Submerged inside a shallow saltwater tidal pool'],
+                      ['damp_ground', 'Laid directly on damp mossy forest soil']
+                    ], st.rack, store, 'ch4.bRack', '-- choose storage --')}
                   </select>
                 </label>
               </div>

@@ -106,12 +106,12 @@
                   <p>${esc(s.prompt)}</p>
                   <p><strong>Which kind of chemistry change is Tara using here?</strong></p>
                   <div class="q-opts">
-                    ${[
+                    ${WAB.core.shuffledFor([
                       'Physical change (state change or separation — no new substance)',
                       'Preventing a chemical change (keeping reactants apart)',
                       'Chemical change (reaction making new substances + energy)',
                       'Destroying particles completely (matter disappears into empty space)'
-                    ].map((opt, oi) => `<button type="button" class="q-opt" data-c7ans="${oi}">${esc(opt)}</button>`).join('')}
+                    ].map((opt, oi) => ({ opt, oi })), store, `ch7.st.${s.id}`).map(({ opt, oi }) => `<button type="button" class="q-opt" data-c7ans="${oi}">${esc(opt)}</button>`).join('')}
                   </div>
                   <div id="c7StMsg" class="q-fb ${st.doneStations[s.id] ? 'good' : 'info'}">${st.doneStations[s.id] ? '✓ ' + esc(s.msg) : 'Choose an option to test this station!'}</div>
                 </div>
@@ -125,12 +125,12 @@
           <div class="sh-key-idea">
             <strong>Unit Synthesis Key Idea — Tap the completely true rule:</strong>
             <div class="q-opts" style="margin-top:8px;font-weight:500;font-size:.96rem">
-              ${WAB.core.shuffled([
+              ${WAB.core.shuffledFor([
                 'Physical changes only happen in solids like wax, while liquids and gases can never undergo physical changes.',
                 'Dissolving salt into seawater creates a brand-new liquid element that destroys all salt particles forever.',
                 'Physical changes keep the same particles and identity (melting, dissolving, evaporating), whereas chemical changes rearrange particles into new substances (burning, cooking, rusting, CO₂ fizzing).',
                 'Heating an object only melts or swells each individual particle slightly larger without ever rearranging them.'
-              ].map((txt, i) => ({ txt, i })), 709).map(({ txt, i }) => {
+              ].map((txt, i) => ({ txt, i })), store, 'ch7.key').map(({ txt, i }) => {
                 const sel = st.keyChoice === i;
                 let cls = sel ? 'selected' : '';
                 if (st.keyLocked) cls = sel ? (i === 2 ? 'right' : 'wrong') : (i === 2 ? 'reveal-right' : '');
@@ -285,29 +285,32 @@
               <div style="display:grid;gap:10px;margin:10px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Beacon Platform:</strong>
                   <select id="c7bBase" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose platform --</option>
-                    <option value="stone_cliff" ${st.base === 'stone_cliff' ? 'selected' : ''}>Stacked flat stones high on the north-east cliff</option>
-                    <option value="wet_tide" ${st.base === 'wet_tide' ? 'selected' : ''}>Low beach sand near high-tide waves</option>
-                    <option value="plastic_crate" ${st.base === 'plastic_crate' ? 'selected' : ''}>Hollow plastic storage crate from the ferry</option>
-                    <option value="bamboo_raft" ${st.base === 'bamboo_raft' ? 'selected' : ''}>Floating bamboo poles tied at the shoreline</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['stone_cliff', 'Stacked flat stones high on the north-east cliff'],
+                      ['wet_tide', 'Low beach sand near high-tide waves'],
+                      ['plastic_crate', 'Hollow plastic storage crate from the ferry'],
+                      ['bamboo_raft', 'Floating bamboo poles tied at the shoreline']
+                    ], st.base, store, 'ch7.bBase', '-- choose platform --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Fuel & Oxygen Setup:</strong>
                   <select id="c7bFuel" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose fuel --</option>
-                    <option value="dry_vented" ${st.fuel === 'dry_vented' ? 'selected' : ''}>Crisscrossed dry logs with open gaps for airflow</option>
-                    <option value="buried_logs" ${st.fuel === 'buried_logs' ? 'selected' : ''}>Damp driftwood covered tightly under wet sand</option>
-                    <option value="green_alone" ${st.fuel === 'green_alone' ? 'selected' : ''}>Fresh green leaves piled alone with zero dry kindling</option>
-                    <option value="brine_soaked" ${st.fuel === 'brine_soaked' ? 'selected' : ''}>Driftwood soaked cold inside salty brine</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['dry_vented', 'Crisscrossed dry logs with open gaps for airflow'],
+                      ['buried_logs', 'Damp driftwood covered tightly under wet sand'],
+                      ['green_alone', 'Fresh green leaves piled alone with zero dry kindling'],
+                      ['brine_soaked', 'Driftwood soaked cold inside salty brine']
+                    ], st.fuel, store, 'ch7.bFuel', '-- choose fuel --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. High-Visibility Signal Topper:</strong>
                   <select id="c7bSmoke" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose topper --</option>
-                    <option value="green_leaves" ${st.smoke === 'green_leaves' ? 'selected' : ''}>Fresh green palm leaves laid onto hot flames</option>
-                    <option value="salt_sand" ${st.smoke === 'salt_sand' ? 'selected' : ''}>Heavy buckets of wet beach sand poured over embers</option>
-                    <option value="seawater_pour" ${st.smoke === 'seawater_pour' ? 'selected' : ''}>Ten litres of cold seawater dumped over the logs</option>
-                    <option value="iron_lid" ${st.smoke === 'iron_lid' ? 'selected' : ''}>Heavy solid cooking lid sealed airtight on top</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['green_leaves', 'Fresh green palm leaves laid onto hot flames'],
+                      ['salt_sand', 'Heavy buckets of wet beach sand poured over embers'],
+                      ['seawater_pour', 'Ten litres of cold seawater dumped over the logs'],
+                      ['iron_lid', 'Heavy solid cooking lid sealed airtight on top']
+                    ], st.smoke, store, 'ch7.bSmoke', '-- choose topper --')}
                   </select>
                 </label>
               </div>

@@ -44,7 +44,31 @@
     ['degrees celsius', 'celsius', 'c', '°c'],
     ['millilitres', 'milliliters', 'ml'],
     ['vibrate', 'vibrates', 'vibrating', 'jiggle', 'shake'],
-    ['speed up', 'faster', 'move faster', 'quicker']
+    ['speed up', 'faster', 'move faster', 'quicker'],
+    ['element', 'elements', 'pure element'],
+    ['compound', 'compounds', 'pure compound'],
+    ['mixture', 'mixtures', 'impure', 'impure mixture'],
+    ['solution', 'solutions', 'homogeneous', 'homogeneous mixture', 'dissolved solution'],
+    ['suspension', 'suspensions', 'heterogeneous'],
+    ['colloid', 'colloids', 'tyndall', 'tyndall effect'],
+    ['alloy', 'alloys', 'brass'],
+    ['solute', 'solutes', 'dissolved solid'],
+    ['solvent', 'solvents'],
+    ['saturated', 'saturation'],
+    ['unsaturated'],
+    ['crystallization', 'crystallisation', 'crystallize', 'crystallise', 'crystals', 'precipitate'],
+    ['filtration', 'filter', 'filtering'],
+    ['filtrate'],
+    ['residue'],
+    ['distillation', 'distil', 'distill'],
+    ['distillate'],
+    ['chromatography', 'chromatogram'],
+    ['retention factor', 'rf', 'rf value'],
+    ['magnetism', 'magnetic'],
+    ['diffusion', 'diffuse', 'diffuses', 'diffusing'],
+    ['turbidity', 'ntu', 'cloudiness'],
+    ['soluble', 'dissolves'],
+    ['insoluble', 'does not dissolve']
   ];
 
   function normWord(s) {
@@ -191,7 +215,7 @@
   }
   function getInitialOrder(q, seed = 101) {
     const list = q.steps || q.items || [];
-    const perm = WAB.core.shuffled(list.map((_, i) => i), seed + String(q.id || '').length * 31);
+    const perm = WAB.core.shuffled(list.map((_, i) => i), WAB.core.hashStr(`${q.id || ''}:order:${seed}`));
     if (perm.length >= 2 && perm.every((v, i) => v === i)) {
       [perm[0], perm[1]] = [perm[1], perm[0]];
     }
@@ -211,6 +235,7 @@
     const seed = opts.seed || 101;
     const scaffold = opts.scaffold || null; // optional scaffold controller
     const onUpdate = opts.onUpdate || (() => {});
+    const qSeed = salt => WAB.core.shuffleSeed(store, `q.${q.id}:${salt}`);
 
     const key = `${storePrefix}.${q.id}`;
     const st = store.get(key, { locked: false, val: null, sure: null, earned: 0, ticks: [] });
@@ -232,10 +257,11 @@
         : `<span class="sh-pill todo">To do · ${maxPts} ${maxPts === 1 ? 'pt' : 'pts'}</span>`;
       const scCfg = scaffold ? scaffold.getConfig() : { frames: false, starters: true, wordBank: true, hints: true, checkMyAnswer: 'detailed' };
 
+      const unitOrder = q.units ? WAB.core.shuffledFor(q.units, store, `q.${q.id}:units`) : null;
       let inner = '';
 
       if (q.type === 'mcq') {
-        const order = shuffled(q.options.map((o, i) => ({ o, i })), seed + q.id.length * 17);
+        const order = shuffled(q.options.map((o, i) => ({ o, i })), qSeed('mcq'));
         inner = `<div class="q-opts">${order.map(({ o, i }, idx) => {
           const sel = st.val === i;
           let cls = sel ? 'selected' : '';
@@ -251,7 +277,7 @@
       } else if (q.type === 'tick') {
         const picked = Array.isArray(st.val) ? st.val : [];
         const rightSet = new Set(q.answers || []);
-        const order = shuffled((q.options || []).map((o, i) => ({ o, i })), seed + q.id.length * 19);
+        const order = shuffled((q.options || []).map((o, i) => ({ o, i })), qSeed('tick'));
         inner = `<div class="q-opts">${order.map(({ o, i }) => {
           const sel = picked.includes(i);
           let cls = sel ? 'selected' : '';
@@ -265,7 +291,7 @@
           </button>`;
         }).join('')}</div>`;
       } else if (q.type === 'graph-pick') {
-        const order = shuffled(q.graphs.map((g, i) => ({ g, i })), seed + q.id.length * 29);
+        const order = shuffled(q.graphs.map((g, i) => ({ g, i })), qSeed('graph'));
         inner = `<div class="q-graph-grid">${order.map(({ g, i }, idx) => {
           const sel = st.val === i;
           let cls = sel ? 'selected' : '';
@@ -302,9 +328,10 @@
           const ok = st.locked && v === pk.answer;
           const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
           const tag = st.locked && !ok ? ` <span style="color:var(--good);font-weight:700">→ ${esc(pk.options[pk.answer])}</span>` : '';
+          const pickOrder = shuffled(pk.options.map((o, oi) => ({ o, oi })), qSeed(`pick:${i}`));
           const sel = `<select class="q-pick-sel ${cls}" data-pick="${i}" ${st.locked ? 'disabled' : ''}>
             <option value="">-- choose --</option>
-            ${pk.options.map((o, oi) => `<option value="${oi}" ${v === oi ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+            ${pickOrder.map(({ o, oi }) => `<option value="${oi}" ${v === oi ? 'selected' : ''}>${esc(o)}</option>`).join('')}
           </select>${tag}`;
           html = html.replace(`{${i}}`, sel);
         });
@@ -313,7 +340,7 @@
         const groups = q.groups || [];
         const items = q.items || [];
         const vals = Array.isArray(st.val) ? st.val : items.map(() => null);
-        const order = shuffled(items.map((it, i) => ({ it, i })), seed + q.id.length * 13);
+        const order = shuffled(items.map((it, i) => ({ it, i })), qSeed('sort'));
         inner = `<div class="q-sort-list">${order.map(({ it, i }) => {
           const picked = vals[i];
           const expected = resolveSortGroup(it, groups);
@@ -329,7 +356,7 @@
         }).join('')}</div>`;
       } else if (q.type === 'order') {
         const steps = q.steps || q.items || [];
-        const perm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : getInitialOrder(q, seed);
+        const perm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : getInitialOrder(q, qSeed('order'));
         if (!Array.isArray(st.val) || st.val.length !== steps.length) st.val = perm.slice();
         inner = `
           ${q.first ? `<div style="font-size:.82rem;color:var(--muted);margin-bottom:4px"><strong>First:</strong> ${esc(q.first)}</div>` : ''}
@@ -347,8 +374,8 @@
           ${q.last ? `<div style="font-size:.82rem;color:var(--muted);margin-top:4px"><strong>Last:</strong> ${esc(q.last)}</div>` : ''}`;
       } else if (q.type === 'reason') {
         const v = st.val || { a: null, r: null };
-        const aOrder = shuffled(q.answers.map((o, i) => ({ o, i })), seed + 11);
-        const rOrder = shuffled(q.reasons.map((o, i) => ({ o, i })), seed + 23);
+        const aOrder = shuffled(q.answers.map((o, i) => ({ o, i })), qSeed('ra'));
+        const rOrder = shuffled(q.reasons.map((o, i) => ({ o, i })), qSeed('rr'));
         inner = `
           ${q.voices ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:10px 0">${q.voices.map(vc => `<div style="padding:10px;border-radius:10px;background:var(--chip);border:1.5px solid var(--line)"><strong>${esc(vc.name)}:</strong> “${esc(vc.say)}”</div>`).join('')}</div>` : ''}
           <div style="margin-top:8px"><strong>1. Choose the answer:</strong></div>
@@ -378,11 +405,11 @@
             <input type="text" id="qFixTxt-${q.id}" value="${esc(v.fix || '')}" ${st.locked ? 'disabled' : ''} placeholder="Type the corrected sentence or calculation..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:4px">
           </label>`;
       } else if (q.type === 'num') {
-        const v = st.val || { n: '', u: q.units ? q.units[0] : (q.unit || '') };
+        const v = st.val || { n: '', u: unitOrder ? unitOrder[0] : (q.unit || '') };
         inner = `
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0">
             <input type="text" id="qNum-${q.id}" value="${esc(v.n || '')}" ${st.locked ? 'disabled' : ''} placeholder="Type number..." style="width:140px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-family:var(--f-num)">
-            ${q.units ? `<select id="qUnit-${q.id}" ${st.locked ? 'disabled' : ''} style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px">${q.units.map(u => `<option value="${esc(u)}" ${v.u === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : `<span style="font-weight:700">${esc(q.unit || '')}</span>`}
+            ${unitOrder ? `<select id="qUnit-${q.id}" ${st.locked ? 'disabled' : ''} style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px">${unitOrder.map(u => `<option value="${esc(u)}" ${v.u === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : `<span style="font-weight:700">${esc(q.unit || '')}</span>`}
           </div>
           ${q.clue && scCfg.hints ? `<details style="margin:6px 0;font-size:.9rem"><summary style="cursor:pointer;color:var(--accent);font-weight:700">💡 Need a clue?</summary><p style="margin:6px 0 0;color:var(--muted)">${esc(q.clue)}</p></details>` : ''}`;
       } else if (q.type === 'explain') {
@@ -475,7 +502,7 @@
       card.querySelectorAll('[data-rr]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), r: Number(b.dataset.rr) } })));
       card.querySelectorAll('[data-fl]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), line: Number(b.dataset.fl) } })));
       card.querySelector(`#qFixTxt-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || {}), fix: e.target.value }; store.set(key, st); });
-      card.querySelector(`#qNum-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || { u: q.units ? q.units[0] : (q.unit || '') }), n: e.target.value }; store.set(key, st); });
+      card.querySelector(`#qNum-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || { u: unitOrder ? unitOrder[0] : (q.unit || '') }), n: e.target.value }; store.set(key, st); });
       card.querySelector(`#qUnit-${q.id}`)?.addEventListener('change', e => { st.val = { ...(st.val || { n: '' }), u: e.target.value }; store.set(key, st); });
       card.querySelector(`#qExp-${q.id}`)?.addEventListener('input', e => { st.val = e.target.value; store.set(key, st); });
       card.querySelectorAll('[data-ins]').forEach(b => b.addEventListener('click', () => {
@@ -525,7 +552,7 @@
           if (items.some((_, i) => vals[i] == null)) { WAB.core.toast('Sort every item before pressing Check.'); return; }
           items.forEach((it, i) => { if (vals[i] === resolveSortGroup(it, q.groups || [])) earned++; });
         } else if (q.type === 'order') {
-          const perm = Array.isArray(st.val) ? st.val : getInitialOrder(q, seed);
+          const perm = Array.isArray(st.val) ? st.val : getInitialOrder(q, qSeed('order'));
           if (perm.every((v, i) => v === i)) earned = 2;
           else if (isOneAdjacentSwap(perm)) earned = 1;
           else earned = 0;

@@ -78,12 +78,12 @@
             </div>
             <p>Tara places 100 g of fresh water and 12 g of solid salt on a digital scale, then stirs until the salt dissolves completely. What will the scale read?</p>
             <div class="q-opts">
-              ${[
+              ${WAB.core.shuffledFor([
                 '200 g — stirring doubles the liquid mass inside the beaker.',
                 '88 g — dissolving lets the salt eat away 12 g of the liquid water.',
                 '100 g — dissolved salt crystals become invisible and lose all their mass.',
                 '112 g — all the salt particles are still present, spread invisibly among the water particles.'
-              ].map((o, i) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c3p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+              ].map((o, i) => ({ o, i })), store, 'ch3.predict').map(({ o, i }) => `<button type="button" class="q-opt ${st.predict === i ? 'selected' : ''}" data-c3p="${i}" ${st.predictLocked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
             </div>
             ${!st.predictLocked ? `<button type="button" class="btn primary mini" id="c3PredBtn">Lock in prediction</button>` : `<p style="font-size:.88rem;color:var(--good);margin:6px 0 0">Prediction saved! Check the live scale readout inside the lab bench below.</p>`}
           </div>
@@ -357,29 +357,32 @@
               <div style="display:grid;gap:10px;margin:10px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Seawater & Salt Pan Base:</strong>
                   <select id="c3bBase" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose pit liner --</option>
-                    <option value="dark_lined" ${st.base === 'dark_lined' ? 'selected' : ''}>Dark waterproof rock liner basin</option>
-                    <option value="open_sand" ${st.base === 'open_sand' ? 'selected' : ''}>Bare dry beach sand hollow</option>
-                    <option value="pebbles" ${st.base === 'pebbles' ? 'selected' : ''}>Loose gravel and broken coral pebbles</option>
-                    <option value="driftwood_slats" ${st.base === 'driftwood_slats' ? 'selected' : ''}>Unsealed slotted driftwood planks</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['dark_lined', 'Dark waterproof rock liner basin'],
+                      ['open_sand', 'Bare dry beach sand hollow'],
+                      ['pebbles', 'Loose gravel and broken coral pebbles'],
+                      ['driftwood_slats', 'Unsealed slotted driftwood planks']
+                    ], st.base, store, 'ch3.bBase', '-- choose pit liner --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Condensing Top Cover:</strong>
                   <select id="c3bCover" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose cover --</option>
-                    <option value="clear_pebble" ${st.cover === 'clear_pebble' ? 'selected' : ''}>Clear plastic sheet tilted with a small centre pebble</option>
-                    <option value="thick_wood" ${st.cover === 'thick_wood' ? 'selected' : ''}>Solid flat wooden plank lid</option>
-                    <option value="opaque_tarp" ${st.cover === 'opaque_tarp' ? 'selected' : ''}>Thick black canvas tarp stretched flat</option>
-                    <option value="mesh_net" ${st.cover === 'mesh_net' ? 'selected' : ''}>Open woven fishing net</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['clear_pebble', 'Clear plastic sheet tilted with a small centre pebble'],
+                      ['thick_wood', 'Solid flat wooden plank lid'],
+                      ['opaque_tarp', 'Thick black canvas tarp stretched flat'],
+                      ['mesh_net', 'Open woven fishing net']
+                    ], st.cover, store, 'ch3.bCover', '-- choose cover --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. Recycling Washed-Up Wax Scraps:</strong>
                   <select id="c3bWax" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose method --</option>
-                    <option value="melt_mould" ${st.wax === 'melt_mould' ? 'selected' : ''}>Warm gently at 60 °C to melt, pour into hollow mould, and cool</option>
-                    <option value="burn_wax" ${st.wax === 'burn_wax' ? 'selected' : ''}>Burn over an open campfire at 250 °C</option>
-                    <option value="cold_crush" ${st.wax === 'cold_crush' ? 'selected' : ''}>Hammer cold solid chips inside a wooden bowl without heat</option>
-                    <option value="saltwater_soak" ${st.wax === 'saltwater_soak' ? 'selected' : ''}>Soak wax chips overnight in cold ocean water</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['melt_mould', 'Warm gently at 60 °C to melt, pour into hollow mould, and cool'],
+                      ['burn_wax', 'Burn over an open campfire at 250 °C'],
+                      ['cold_crush', 'Hammer cold solid chips inside a wooden bowl without heat'],
+                      ['saltwater_soak', 'Soak wax chips overnight in cold ocean water']
+                    ], st.wax, store, 'ch3.bWax', '-- choose method --')}
                   </select>
                 </label>
               </div>

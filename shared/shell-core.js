@@ -49,6 +49,35 @@
     }
     return a;
   }
+  function hashStr(s) {
+    const str = String(s == null ? '' : s);
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h || 1;
+  }
+  function shuffleSeed(store, key) {
+    if (store && typeof store.get === 'function' && typeof store.set === 'function') {
+      let base = store.get('ui.shuffleSeed', 0);
+      if (!base) {
+        base = Math.floor(Math.random() * 2147483646) + 1;
+        store.set('ui.shuffleSeed', base);
+      }
+      return hashStr(`${base}:${key}`);
+    }
+    return hashStr(`static:${key}`);
+  }
+  function shuffledFor(arr, store, key) {
+    return shuffled(arr, shuffleSeed(store, key));
+  }
+  function renderOptionsHTML(options, selectedVal, store, key, placeholder) {
+    const norm = (options || []).map(o => typeof o === 'string' ? [o, o] : Array.isArray(o) ? o : [o.value, o.label]);
+    const ordered = shuffledFor(norm, store, key);
+    return (placeholder ? `<option value="">${esc(placeholder)}</option>` : '') +
+      ordered.map(([v, lbl]) => `<option value="${esc(v)}"${selectedVal === v ? ' selected' : ''}>${esc(lbl)}</option>`).join('');
+  }
 
   /* ---- Toast ---- */
   let toastTimer = null;
@@ -310,5 +339,5 @@
     return api;
   }
 
-  WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, toast, createStore, makeDraggable, dragPlace, initIdentityGate };
+  WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, hashStr, shuffleSeed, shuffledFor, renderOptionsHTML, toast, createStore, makeDraggable, dragPlace, initIdentityGate };
 })(window);

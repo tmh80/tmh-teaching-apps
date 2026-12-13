@@ -159,12 +159,12 @@
             </div>
             <p>Why couldn't Tara draw a valid conclusion from Test A?</p>
             <div class="q-opts">
-              ${WAB.core.shuffled([
+              ${WAB.core.shuffledFor([
                 'Because valid solar stills can only evaporate rainwater at freezing temperatures below 0 °C.',
                 'Because wide trays only work when you test 1 tray once instead of repeating 3 trials.',
                 'Because changing both dish width and temperature at the same time makes it impossible to tell which variable caused the extra evaporation.',
                 'Because changing two helpful variables together saves camp time and still shows which wide tray works better.'
-              ].map((o, i) => ({ o, i })), 611).map(({ o, i }) => {
+              ].map((o, i) => ({ o, i })), store, 'ch6.broken').map(({ o, i }) => {
                 const sel = st.brokenAns === i;
                 let cls = sel ? 'selected' : '';
                 if (st.brokenLocked) cls = sel ? (i === 2 ? 'right' : 'wrong') : (i === 2 ? 'reveal-right' : '');
@@ -429,29 +429,32 @@
               <div style="display:grid;gap:10px;margin:10px 0">
                 <label class="sh-card" style="margin:0"><strong>1. Evaporation Pan Width (Surface Area):</strong>
                   <select id="c6bPan" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose pan --</option>
-                    <option value="wide_black" ${st.pan === 'wide_black' ? 'selected' : ''}>Wide 90 cm² dark-lined trays</option>
-                    <option value="narrow_cup" ${st.pan === 'narrow_cup' ? 'selected' : ''}>Deep narrow 25 cm² silver cup</option>
-                    <option value="tiny_cap" ${st.pan === 'tiny_cap' ? 'selected' : ''}>Tiny 10 cm² plastic bottle cap</option>
-                    <option value="bare_sand" ${st.pan === 'bare_sand' ? 'selected' : ''}>Unlined loose dry beach sand</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['wide_black', 'Wide 90 cm² dark-lined trays'],
+                      ['narrow_cup', 'Deep narrow 25 cm² silver cup'],
+                      ['tiny_cap', 'Tiny 10 cm² plastic bottle cap'],
+                      ['bare_sand', 'Unlined loose dry beach sand']
+                    ], st.pan, store, 'ch6.bPan', '-- choose pan --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>2. Heating & Wind Control:</strong>
                   <select id="c6bHeat" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose setup --</option>
-                    <option value="sheltered_sun" ${st.heat === 'sheltered_sun' ? 'selected' : ''}>Sunny flat stone platform sheltered by low wind-walls</option>
-                    <option value="shady_cave" ${st.heat === 'shady_cave' ? 'selected' : ''}>Cool shady cave floor</option>
-                    <option value="windy_surf" ${st.heat === 'windy_surf' ? 'selected' : ''}>Open windy headland sprayed by cool ocean mist</option>
-                    <option value="night_pit" ${st.heat === 'night_pit' ? 'selected' : ''}>Covered rock pit used only after sunset</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['sheltered_sun', 'Sunny flat stone platform sheltered by low wind-walls'],
+                      ['shady_cave', 'Cool shady cave floor'],
+                      ['windy_surf', 'Open windy headland sprayed by cool ocean mist'],
+                      ['night_pit', 'Covered rock pit used only after sunset']
+                    ], st.heat, store, 'ch6.bHeat', '-- choose setup --')}
                   </select>
                 </label>
                 <label class="sh-card" style="margin:0"><strong>3. Condensation Lid Design:</strong>
                   <select id="c6bLid" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px">
-                    <option value="">-- choose condenser --</option>
-                    <option value="cool_double" ${st.lid === 'cool_double' ? 'selected' : ''}>Sloped dual clear sheets cooled with shaded wet leaves on top</option>
-                    <option value="open_top" ${st.lid === 'open_top' ? 'selected' : ''}>Open pit with no lid at all</option>
-                    <option value="black_cloth" ${st.lid === 'black_cloth' ? 'selected' : ''}>Heavy black canvas blanket lying flat on the sand</option>
-                    <option value="cedar_plank" ${st.lid === 'cedar_plank' ? 'selected' : ''}>Opaque thick cedar plank lid</option>
+                    ${WAB.core.renderOptionsHTML([
+                      ['cool_double', 'Sloped dual clear sheets cooled with shaded wet leaves on top'],
+                      ['open_top', 'Open pit with no lid at all'],
+                      ['black_cloth', 'Heavy black canvas blanket lying flat on the sand'],
+                      ['cedar_plank', 'Opaque thick cedar plank lid']
+                    ], st.lid, store, 'ch6.bLid', '-- choose condenser --')}
                   </select>
                 </label>
               </div>

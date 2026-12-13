@@ -220,8 +220,7 @@
                   }).join('')}
                 </div>
                 ${selLoot && !selLoot.done && selSpec ? (() => {
-                  const seed = selLoot.itemId.split('').reduce((a, c) => a + c.charCodeAt(0), st.day * 17);
-                  const order = WAB.core.shuffled(selSpec.choices.map((ch, ci) => ({ ch, ci })), seed);
+                  const order = WAB.core.shuffledFor(selSpec.choices.map((ch, ci) => ({ ch, ci })), store, `sb.${st.day}.${selLoot.uid}`);
                   return `
                   <div class="sh-card" style="margin:0 0 10px">
                     <strong>${esc(selSpec.name)}</strong>
