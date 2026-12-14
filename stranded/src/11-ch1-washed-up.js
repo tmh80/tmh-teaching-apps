@@ -383,7 +383,7 @@
                 </div>` : ''}
               ${allOk ? `
                 <div class="sh-banner good" style="margin-top:12px">
-                  <span>🎉 Leaf & Driftwood Shelter built! Sandbox Survival Mode is now open, and your Check is next to make your worksheet.</span>
+                  <span>🎉 Leaf & Driftwood Shelter built! Your Check is next to make your worksheet.</span>
                   <button type="button" class="btn primary mini" id="c1ToCheck">Start the Check →</button>
                 </div>` : ''}
             </div>

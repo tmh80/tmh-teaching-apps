@@ -230,7 +230,6 @@
   function renderHome() {
     const root = $('#appContent');
     const chapters = STR.registry.getChapters();
-    const ch1Done = isUnlocked(1);
     const unlockedMap = getUnlockedMap();
     const u = identity.getUser();
 
@@ -309,24 +308,11 @@
         </div>
       </section>
 
-      <section class="ch-grid">
-        <div class="wood-panel" style="margin:0">
-          <div class="wood-head"><span>🏕️ Sandbox: Survive the Island</span><span>${ch1Done || u.teacher ? '<span class="sh-pill done">Open!</span>' : '<span class="sh-pill todo">Opens after Ch 1</span>'}</span></div>
-          <div class="wood-body">
-            <p>Manage Water, Food, and Energy across daily tides. Make smart chemistry choices with washed-up gear!</p>
-            ${(!ch1Done && !u.teacher) ? `
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button type="button" class="btn primary mini" data-open-ch="1">Start Chapter 1</button>
-                <button type="button" class="btn mini" id="openSandboxAnyway">Open it anyway</button>
-              </div>` : `<button type="button" class="btn primary mini" id="openSandboxBtn">Play Survive the Island →</button>`}
-          </div>
-        </div>
-        <div class="wood-panel" style="margin:0">
-          <div class="wood-head"><span>⚗️ Camp Chemistry Workbench</span><span>Open Builder</span></div>
-          <div class="wood-body">
-            <p>Freely mix island ingredients, inspect particles, and tackle Camp Build Challenges with live checks.</p>
-            <button type="button" class="btn primary mini" id="openWorkbenchBtn">Open Workbench →</button>
-          </div>
+      <section class="wood-panel">
+        <div class="wood-head"><span>⚗️ Camp Chemistry Workbench</span><span>Open Builder</span></div>
+        <div class="wood-body">
+          <p>Freely mix island ingredients, inspect particles, and tackle Camp Build Challenges with live checks.</p>
+          <button type="button" class="btn primary mini" id="openWorkbenchBtn">Open Workbench →</button>
         </div>
       </section>`;
 
@@ -369,14 +355,6 @@
     });
     $('#homeTourBtn')?.addEventListener('click', () => tour.open(true));
     $('#openTeacherPageBtn')?.addEventListener('click', () => { activeView = 'teacher'; render(); });
-    $('#openSandboxBtn')?.addEventListener('click', () => {
-      if (STR.sandbox) { activeView = 'sandbox'; render(); }
-      else toast('Sandbox mode unlocks once Chapter 7 is complete!');
-    });
-    $('#openSandboxAnyway')?.addEventListener('click', () => {
-      if (STR.sandbox) { activeView = 'sandbox'; render(); }
-      else toast('Sandbox mode is being built right after Story Chapters 1–7!');
-    });
     $('#openWorkbenchBtn')?.addEventListener('click', () => {
       if (STR.sandbox) { activeView = 'workbench'; render(); }
       else toast('Camp Workbench is being built alongside Sandbox mode!');
