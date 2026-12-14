@@ -71,6 +71,10 @@ def run():
 
         check_no_overflow(page, "home_desktop_light")
         assert "START HERE · CHAPTER 0" in page.locator("#appContent").inner_text(), "Home should highlight Chapter 0 card"
+        home_txt = page.locator("#appContent").inner_text()
+        assert "Survive the Island" not in home_txt, "Home screen must not link to Survive the Island"
+        assert page.locator("#openSandboxBtn, #openSandboxAnyway").count() == 0, "Sandbox open buttons must not exist on Home screen"
+        assert page.locator("#openWorkbenchBtn").is_visible(), "Camp Chemistry Workbench button must remain visible"
         page.screenshot(path=f"{SHOT_DIR}/app_home_desktop_light.png")
         page.screenshot(path=f"{SHOT_DIR}/home_with_ch0.png")
 
@@ -490,6 +494,10 @@ def run():
             assert r_page.locator("#shGateBg").count() == 0, f"[{label}] Name gate should not block returning user"
             assert want_who in r_page.locator("#whoSlot").inner_text(), f"[{label}] Expected who chip '{want_who}'"
             assert "Stranded!" in r_page.locator("#appContent").inner_text(), f"[{label}] Expected home content rendered"
+            offline_home_txt = r_page.locator("#appContent").inner_text()
+            assert "Survive the Island" not in offline_home_txt, f"[{label}] Offline home screen must not show Survive the Island"
+            assert r_page.locator("#openSandboxBtn, #openSandboxAnyway").count() == 0, f"[{label}] Offline home screen must not have sandbox buttons"
+            assert r_page.evaluate("typeof window.STR?.sandbox?.renderSurvival === 'function'"), f"[{label}] Survive the Island code should still be built into Stranded-offline.html"
             r_ctx.close()
 
         # Verify Build option randomization across Ch 0-7 + redraw stability + cross-session variation
