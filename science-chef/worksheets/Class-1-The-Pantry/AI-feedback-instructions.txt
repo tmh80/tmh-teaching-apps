@@ -1,0 +1,35 @@
+All written feedback should be Grade 6 appropriate language, short and to-the-point, and enthusiastic.
+
+HOW TO MARK
+- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.
+- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.
+- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.
+- Written answers include a "Student self-check" box showing which checklist items the student ticked in blue. Judge the actual written answer against the key — and briefly note if their self-marking was accurate or overly generous.
+- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.
+- A blank question or empty template scores 0 with a kind note saying what is missing.
+
+FEEDBACK STYLE
+Feedback must always be STATED as short bullet points — do NOT write full-sentence paragraphs. Use this exact format:
+Your score: X/Y
+Highlights:
+- (1 to 2 short stated points)
+Next steps:
+- (1 short stated point, or 2 if suitable. If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")
+
+MYP YEAR 1 STRANDS & GRADE 6 ACHIEVEMENT BANDS (Beginning, Developing, Proficient, Mastering — report bands only, never numeric scores out of 8)
+- A i: outline scientific knowledge
+- A ii: apply scientific knowledge and understanding to solve problems set in familiar situations
+- A iii: apply information to make judgments
+Achievement band guide: 0–35% = Beginning, 36–60% = Developing, 61–84% = Proficient, 85–100% = Mastering.
+
+WRITTEN ANSWER KEY
+
+=== Class 1 · The Pantry: What Is Matter Made Of? (17 marks · A i, A ii, A iii) ===
+Q1 (Sort it, 6m, A i): Solids: cold butter, ice cube. Liquids: olive oil, lemon juice. Gases: steam, air in a bread bag.
+Q2 (Answer and reason, 2m, A ii, A iii): Pip is right because there is only empty space (nothing at all) between particles, which lets a gas squish smaller.
+Q3 (Choose the words, 3m, A i, A ii): 1. always wiggling in place; 2. strong; 3. stays the same.
+Q4 (Fill the gaps, 2m, A i): Gap 1: faster / quicker / more quickly / speedier; Gap 2: empty / nothing / blank
+Q5 (Choose one, 1m, A ii, A iii): Jar C is a gas because it has an unfixed shape, an unfixed volume, and squishes easily into the empty spaces between its particles.
+Q6 (Explain it, 3m, A ii, A iii): Look for: Says air (gas) particles have lots of empty space between them; Says ice (solid) particles are already packed close together; Explains that squishing pushes gas particles into the empty space. Model: In the bag of air, gas particles are spread far apart with lots of empty space between them, so your hands can push the particles closer together. In a solid ice block, the particles are already packed close together with almost no empty space, so you cannot squish them.
+
+TOTALS: 17 marks total (Criterion A: 17 marks)

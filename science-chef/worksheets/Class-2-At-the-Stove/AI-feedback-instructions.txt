@@ -1,0 +1,37 @@
+All written feedback should be Grade 6 appropriate language, short and to-the-point, and enthusiastic.
+
+HOW TO MARK
+- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.
+- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.
+- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.
+- Written answers include a "Student self-check" box showing which checklist items the student ticked in blue. Judge the actual written answer against the key — and briefly note if their self-marking was accurate or overly generous.
+- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.
+- A blank question or empty template scores 0 with a kind note saying what is missing.
+
+FEEDBACK STYLE
+Feedback must always be STATED as short bullet points — do NOT write full-sentence paragraphs. Use this exact format:
+Your score: X/Y
+Highlights:
+- (1 to 2 short stated points)
+Next steps:
+- (1 short stated point, or 2 if suitable. If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")
+
+MYP YEAR 1 STRANDS & GRADE 6 ACHIEVEMENT BANDS (Beginning, Developing, Proficient, Mastering — report bands only, never numeric scores out of 8)
+- A i: outline scientific knowledge
+- A ii: apply scientific knowledge and understanding to solve problems set in familiar situations
+- A iii: apply information to make judgments
+- C i: present collected and transformed data
+- C ii: interpret data and outline results using scientific reasoning
+Achievement band guide: 0–35% = Beginning, 36–60% = Developing, 61–84% = Proficient, 85–100% = Mastering.
+
+WRITTEN ANSWER KEY
+
+=== Class 2 · At the Stove: Heat, Speed & Changing State (17 marks · A i, A ii, A iii, C i, C ii) ===
+Q1 (Choose the words, 3m, A i, A ii): 1. always wiggling in place; 2. faster; 3. freezing.
+Q2 (Match the graph, 1m, C i, C ii): The graph with two flat steps (one at 0 °C for melting and one at 100 °C for boiling).
+Q3 (Answer and reason, 2m, A ii, A iii): Zara is right because particles themselves never melt or swell — heat makes them move faster so they slide past each other as a liquid.
+Q4 (Spot the mistake, 2m, C ii, A iii): Line 2 is wrong. The stove stayed ON — the temperature stayed flat at 0 °C because the heat was loosening the pull between ice particles so they could melt.
+Q5 (Sort it, 6m, A i, A ii): Add heat: butter melting, pasta water boiling, water evaporating. Cool down: juice freezing, steam condensing, chocolate hardening.
+Q6 (Explain it, 3m, A ii, C ii): Look for: Explains that heat is busy loosening the pull between particles while melting; States that the temperature stays flat at 0 °C until melting finishes; Explains melting is a physical change because the particles stay the same (reversible). Model: While the ice melts, the graph stays flat at 0 °C because the heat is used to loosen the strong pull holding the ice particles in neat rows, rather than raising the temperature. Melting is a physical change because the water particles stay the same — no new substance is made, and cooling turns it back into ice.
+
+TOTALS: 17 marks total (Criterion A: 16 marks · Criterion C: 6 marks)

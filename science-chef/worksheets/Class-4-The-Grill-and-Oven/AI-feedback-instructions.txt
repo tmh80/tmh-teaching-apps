@@ -1,0 +1,40 @@
+All written feedback should be Grade 6 appropriate language, short and to-the-point, and enthusiastic.
+
+HOW TO MARK
+- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.
+- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.
+- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.
+- Written answers include a "Student self-check" box showing which checklist items the student ticked in blue. Judge the actual written answer against the key — and briefly note if their self-marking was accurate or overly generous.
+- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.
+- A blank question or empty template scores 0 with a kind note saying what is missing.
+
+FEEDBACK STYLE
+Feedback must always be STATED as short bullet points — do NOT write full-sentence paragraphs. Use this exact format:
+Your score: X/Y
+Highlights:
+- (1 to 2 short stated points)
+Next steps:
+- (1 short stated point, or 2 if suitable. If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")
+
+MYP YEAR 1 STRANDS & GRADE 6 ACHIEVEMENT BANDS (Beginning, Developing, Proficient, Mastering — report bands only, never numeric scores out of 8)
+- A i: outline scientific knowledge
+- A ii: apply scientific knowledge and understanding to solve problems set in familiar situations
+- A iii: apply information to make judgments
+- D i: summarize the ways in which science is applied and used to address a specific problem or issue
+- D ii: describe and summarize the various implications of using science and its application in solving a specific problem or issue
+- D iii: apply scientific language effectively
+Achievement band guide: 0–35% = Beginning, 36–60% = Developing, 61–84% = Proficient, 85–100% = Mastering.
+
+WRITTEN ANSWER KEY
+
+=== Class 4 · The Grill & Oven: What Makes a Chemical Change? (22 marks · A i, A ii, A iii, D i, D ii, D iii) ===
+Q1 (Sort it, 6m, A i, A iii): Physical: melting butter, red food dye in water, boiling water. Chemical: frying egg, toasting bread, cut apple browning in air.
+Q2 (Answer and reason, 2m, A ii, A iii): Maya is right because butter can be cooled right back into solid butter (same particles, physical), whereas the cooked egg made a brand-new solid substance that cannot be uncooked (chemical).
+Q3 (Spot the mistake, 2m, D i, D ii): Line 2 is wrong. A sealed reusable box stops browning by blocking oxygen in the air from touching the apple — not by freezing it.
+Q4 (Choose one, 1m, D i, D ii, A iii): Sealed reusable tubs + lemon keep apples fresh for 6 hours (cutting food waste) while creating zero single-use plastic trash.
+Q5 (Fill the gaps, 2m, A i): Gap 1: reactants / reactant; Gap 2: products / product
+Q6 (Explain it, 3m, A ii, D iii): Look for: Explains butter keeps the same particles and is reversible when cooled; Explains toast particles rearrange into a brand-new substance (permanent colour/smell); Uses irreversible (cannot be turned back into white bread) as evidence. Model: Melting butter is a physical change because the butter particles stay the same — cooling it turns it right back into solid butter (reversible). Toasting bread is a chemical change because heat makes the bread particles break apart and snap into crunchy brown new substances with a new smell that cannot be turned back into soft white bread (irreversible).
+CER (Heat Trap Detective: Egg vs. Butter CER, 3m): Model — Frying the egg is a chemical change, while melting butter is a physical change. After heating to 80 °C and cooling back to 20 °C, the melted butter turned back into a solid stick, whereas the cooked egg stayed a firm white solid. This proves the butter particles stayed the same (reversible), while the egg particles snapped into a brand-new, irreversible substance.. Look for: Clear Claim naming egg = chemical change and butter = physical change; Evidence comparing what both foods looked like after cooling back to 20 °C; Reasoning using particles (same particles vs. brand-new substance).
+Real-World Impacts (Stopping Brown Apples to Cut Kitchen Food Waste, 3m): Model — Oxygen in the air causes a chemical change that turns cut apples brown. Storing apple slices in sealed reusable boxes or adding a little lemon juice blocks the oxygen so students waste less healthy food, which supports SDG 12. Although reusable boxes cost a little more at first, they avoid the single-use plastic trash that harms the environment.. Look for: Explains how blocking oxygen stops the browning chemical change; Gives one clear benefit for people or food waste (SDG 12); Mentions a drawback or trade-off (plastic trash or upfront box cost).
+
+TOTALS: 22 marks total (Criterion A: 17 marks · Criterion D: 12 marks)

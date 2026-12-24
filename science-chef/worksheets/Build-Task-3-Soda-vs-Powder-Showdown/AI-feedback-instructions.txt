@@ -1,0 +1,36 @@
+All written feedback should be Grade 6 appropriate language, short and to-the-point, and enthusiastic.
+
+HOW TO MARK
+- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.
+- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.
+- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.
+- Written answers include a "Student self-check" box showing which checklist items the student ticked in blue. Judge the actual written answer against the key — and briefly note if their self-marking was accurate or overly generous.
+- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.
+- A blank question or empty template scores 0 with a kind note saying what is missing.
+
+FEEDBACK STYLE
+Feedback must always be STATED as short bullet points — do NOT write full-sentence paragraphs. Use this exact format:
+Your score: X/Y
+Highlights:
+- (1 to 2 short stated points)
+Next steps:
+- (1 short stated point, or 2 if suitable. If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")
+
+MYP YEAR 1 STRANDS & GRADE 6 ACHIEVEMENT BANDS (Beginning, Developing, Proficient, Mastering — report bands only, never numeric scores out of 8)
+- A i: outline scientific knowledge
+- A ii: apply scientific knowledge and understanding to solve problems set in familiar situations
+- A iii: apply information to make judgments
+Achievement band guide: 0–35% = Beginning, 36–60% = Developing, 61–84% = Proficient, 85–100% = Mastering.
+
+WRITTEN ANSWER KEY
+
+=== Build Task 3 · Baking Soda vs. Baking Powder Showdown (8 marks · A i, A ii, A iii) ===
+Model Build: All 3 tests run at 22 °C (stove OFF): Baking Soda + Plain Water → NO fizz (physical dissolving); Baking Soda + Lemon Juice (or Vinegar) → BIG fizz (chemical); Baking Powder + Plain Water → INSTANT fizz (chemical, because baking powder already carries a dry sour partner).
+Results Table: Example numbers only — mark for consistency with the student's own logged runs.
+Rubric — Live Build Checks passed (Stove OFF + all 3 showdown tests logged): 4 marks (A i, A ii)
+Rubric — Q1: Explain why baking powder fizzes in plain water: 1 marks (A i, A ii)
+Rubric — Q2: Written explanation using cold-bowl test evidence: 3 marks (A ii, A iii)
+Q1 (Choose one, 1m, A i, A ii): Baking powder already has a dry sour partner packed inside, and water lets the particles mix and react.
+Q2 (Explain it, 3m, A ii, A iii): Look for: States clearly that chemical changes do NOT always need heat (stove was OFF at 22 °C); Contrasts baking soda + plain water (no fizz) with baking soda + sour liquid OR baking powder + water (fizz); Explains that new carbon dioxide gas formed when the right partner particles met in liquid. Model: Chemical changes do not always need heat. With the stove OFF at 22 °C, baking soda in plain water only dissolved with no fizz, but baking soda with sour lemon juice and baking powder with water both fizzed. Baking powder already has a dry sour partner inside, so adding water let the particles react and make new carbon dioxide gas.
+
+TOTALS: 8 marks total (Criterion A: 8 marks)

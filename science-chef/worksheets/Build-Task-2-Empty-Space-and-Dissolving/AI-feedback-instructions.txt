@@ -1,0 +1,36 @@
+All written feedback should be Grade 6 appropriate language, short and to-the-point, and enthusiastic.
+
+HOW TO MARK
+- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.
+- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.
+- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.
+- Written answers include a "Student self-check" box showing which checklist items the student ticked in blue. Judge the actual written answer against the key — and briefly note if their self-marking was accurate or overly generous.
+- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.
+- A blank question or empty template scores 0 with a kind note saying what is missing.
+
+FEEDBACK STYLE
+Feedback must always be STATED as short bullet points — do NOT write full-sentence paragraphs. Use this exact format:
+Your score: X/Y
+Highlights:
+- (1 to 2 short stated points)
+Next steps:
+- (1 short stated point, or 2 if suitable. If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")
+
+MYP YEAR 1 STRANDS & GRADE 6 ACHIEVEMENT BANDS (Beginning, Developing, Proficient, Mastering — report bands only, never numeric scores out of 8)
+- A i: outline scientific knowledge
+- A ii: apply scientific knowledge and understanding to solve problems set in familiar situations
+- A iii: apply information to make judgments
+Achievement band guide: 0–35% = Beginning, 36–60% = Developing, 61–84% = Proficient, 85–100% = Mastering.
+
+WRITTEN ANSWER KEY
+
+=== Build Task 2 · Prove Empty Space & Dissolving (9 marks · A i, A ii, A iii) ===
+Model Build: Gas Squish test: 12 air particles at 22 °C, pull 5%, plunger pushed to 70%, empty gap probed ("Nothing is here — just empty space"). Sugar Dissolving test: 14 water + 6 sugar particles (20 total) stirred at 22 °C; sugar spreads between water particles and total mass stays identical.
+Results Table: Example numbers only — mark for consistency with the student's own logged runs.
+Rubric — Live Build Checks passed (Gas Squish, Empty-Space Probe, Sugar Dissolving, Mass Same): 4 marks (A i, A ii)
+Rubric — Q1: Answer & Reason on empty space between gas particles: 2 marks (A i, A iii)
+Rubric — Q2: Written explanation of dissolving & unchanged mass: 3 marks (A ii, A iii)
+Q1 (Answer and reason, 2m, A i, A iii): Answer: Nothing at all — just empty space. Reason: Gaps between gas particles hold nothing at all, so pushing them closer shrinks those gaps.
+Q2 (Explain it, 3m, A ii, A iii): Look for: Explains that sugar particles spread into the empty spaces between water particles; States that the total particle count and mass stayed the same after stirring; Identifies dissolving as a physical change because no new substance was made. Model: Dissolved sugar has not disappeared. When I stirred the jar, the sugar particles spread out into the empty spaces between the water particles, so the total particle count and mass stayed the same. Because no new substance formed, dissolving is a physical change.
+
+TOTALS: 9 marks total (Criterion A: 9 marks)

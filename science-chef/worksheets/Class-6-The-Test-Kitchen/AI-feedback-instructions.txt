@@ -1,0 +1,41 @@
+All written feedback should be Grade 6 appropriate language, short and to-the-point, and enthusiastic.
+
+HOW TO MARK
+- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.
+- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.
+- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.
+- Written answers include a "Student self-check" box showing which checklist items the student ticked in blue. Judge the actual written answer against the key — and briefly note if their self-marking was accurate or overly generous.
+- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.
+- A blank question or empty template scores 0 with a kind note saying what is missing.
+
+FEEDBACK STYLE
+Feedback must always be STATED as short bullet points — do NOT write full-sentence paragraphs. Use this exact format:
+Your score: X/Y
+Highlights:
+- (1 to 2 short stated points)
+Next steps:
+- (1 short stated point, or 2 if suitable. If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")
+
+MYP YEAR 1 STRANDS & GRADE 6 ACHIEVEMENT BANDS (Beginning, Developing, Proficient, Mastering — report bands only, never numeric scores out of 8)
+- A i: outline scientific knowledge
+- A ii: apply scientific knowledge and understanding to solve problems set in familiar situations
+- A iii: apply information to make judgments
+- B i: outline a problem or research question to be tested by a scientific investigation
+- B ii: outline and explain a testable prediction using scientific reasoning
+- C i: present collected and transformed data
+- C ii: interpret data and outline results using scientific reasoning
+Achievement band guide: 0–35% = Beginning, 36–60% = Developing, 61–84% = Proficient, 85–100% = Mastering.
+
+WRITTEN ANSWER KEY
+
+=== Class 6 · The Test Kitchen: Fair-Test Cook-Off & Graduation (16 marks · A i, A ii, A iii, B i, B ii, C i, C ii) ===
+Q1 (Match the graph, 1m, C i, C ii): The bar graph showing Plain low (1.2 cm), Baking Soda low (1.4 cm), and Baking Powder much taller (4.6 cm).
+Q2 (Answer and reason, 2m, A ii, A iii): Chef Pat is right: Pot A is boiling (physical change, still water particles at 100 °C), while Bowl B is a cold chemical change making brand-new carbon dioxide gas at 22 °C.
+Q3 (Calculate, 2m, C i, C ii): 4.6 cm (tol ±0.05) — (4.5 + 4.8 + 4.5) ÷ 3 = 13.8 ÷ 3 = 4.6 cm.
+Q4 (Spot the mistake, 2m, A i, A ii): Line 2 is wrong. Individual particles never melt or swell up — heat only makes particles move faster and spread slightly further apart.
+Q5 (Tick all that apply, 2m, B i, A iii): True: fair tests change only one variable; dissolved sugar keeps the same mass; chemical changes do not always need heat. False: food dye is just physical mixing.
+Q6 (Choose one, 1m, B i, B ii, A ii): Change ONLY water temperature (35 °C vs. 10 °C) and keep flour, yeast, sugar, bowl shape, and time the exact same.
+Q7 (Explain it, 3m, A ii, C ii): Look for: Identifies melting butter as a physical change (same particles, reversible); Identifies baking powder fizzing as a chemical change making new carbon dioxide gas; Identifies cooking the golden pancake as an irreversible chemical change making a new substance. Model: Melting butter (Step 1) is a physical change because the butter particles only move faster and slide apart — cooling turns it back into solid butter. Baking powder fizzing in water (Step 2) is a chemical change because baking soda and its dry sour partner react to make brand-new carbon dioxide gas bubbles. Cooking the batter into a golden pancake (Step 3) is also a chemical change because heat makes the batter particles break apart and snap into a new, irreversible cooked solid.
+CER (Graduation Cook-Off CER: Which Batter Makes the Tallest Pancakes?, 3m): Model — Baking powder + plain water made the tallest pancakes in our fair test. Across three trials, baking powder pancakes reached a mean height of 4.6 cm, compared with 1.4 cm for baking soda + plain water and 1.2 cm for plain flour. Baking powder already has a dry sour partner packed with baking soda, so adding water triggers a chemical change that makes carbon dioxide gas bubbles and puffs up the pancake.. Look for: Clear Claim identifying Baking Powder + plain water as the tallest batter; Evidence quoting at least two mean pancake heights with units (cm); Reasoning explaining baking powder’s dry sour partner and carbon dioxide gas bubbles.
+
+TOTALS: 16 marks total (Criterion A: 13 marks · Criterion B: 3 marks · Criterion C: 9 marks)

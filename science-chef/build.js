@@ -39,6 +39,7 @@ const SRC_JS = [
   'src/15-class5-fizz.js',
   'src/16-class6-test-kitchen.js',
   'src/20-explore-sandbox.js',
+  'src/22-workshop-builders.js',
   'src/30-app.js'
 ];
 
@@ -60,6 +61,22 @@ function packAssets(assetsDir) {
   return map;
 }
 
+function buildTableGraphWrapper(sharedDir) {
+  const fpath = path.join(sharedDir, 'table-graph-maker.js');
+  checkSyntax(fpath);
+  const raw = fs.readFileSync(fpath, 'utf8');
+  return `/* === shared/table-graph-maker.js (scoped factory wrapper) === */
+window.SC_createTableGraphMaker = function (env) {
+  const { $, esc, toast, saveSoon, RQ, rqSt, rqShot, MAXEV, renderRq } = env;
+  const NB = true, NBV = 'rq';
+${raw.replace(
+  /const TB_QUICK=\[[^\]]*\];/,
+  'const TB_QUICK = Array.isArray(env.quickHeadings) ? env.quickHeadings : ["Water Temp (°C)","Dissolve Time (s)","Rise Height (cm)"];'
+)}
+  return { makerHTML, tbAction, grAction, tbInput, rqItem, evFigHTML, cleanTable, cleanGraph, gmImage, gmOpen, gmClose, gmEval, gmDraw, TB_QUICK };
+};`;
+}
+
 function build() {
   const cssParts = [
     fs.readFileSync(path.join(SHARED_DIR, 'shell-tokens.css'), 'utf8'),
@@ -75,6 +92,7 @@ function build() {
     checkSyntax(fpath);
     jsParts.push(`/* === shared/${fname} === */\n` + fs.readFileSync(fpath, 'utf8'));
   }
+  jsParts.push(buildTableGraphWrapper(SHARED_DIR));
   for (const rel of SRC_JS) {
     const fpath = path.join(APP_DIR, rel);
     checkSyntax(fpath);

@@ -58,7 +58,11 @@
     'dependent variable': 'The thing you measure to see what happened in your test.',
     'control variable': 'Something you keep the same in every trial so your test stays fair.',
     'mould': 'A shaped tray used to hold melted chocolate or jelly as it cools. (Spelled mold in the US.)',
-    'evidence': 'Observations or measurements from your tests that back up your answer.'
+    'evidence': 'Observations or measurements from your tests that back up your answer.',
+    'water vapour': 'Invisible water gas floating in the air after liquid water evaporates or boils.',
+    'curdle': 'When liquid milk reacts with a sour liquid and forms new solid white clumps (curds).',
+    'scatter graph': 'A graph with numbers on both axes used to spot a pattern between two measurements.',
+    'curve of best fit': 'A smooth curved line drawn through the middle of plotted points to show a trend.'
   };
 
   /* ---- 8 Targeted Grade 6 Misconceptions (from Master Plan) ---- */

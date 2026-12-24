@@ -1,0 +1,37 @@
+All written feedback should be Grade 6 appropriate language, short and to-the-point, and enthusiastic.
+
+HOW TO MARK
+- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.
+- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.
+- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.
+- Written answers include a "Student self-check" box showing which checklist items the student ticked in blue. Judge the actual written answer against the key — and briefly note if their self-marking was accurate or overly generous.
+- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.
+- A blank question or empty template scores 0 with a kind note saying what is missing.
+
+FEEDBACK STYLE
+Feedback must always be STATED as short bullet points — do NOT write full-sentence paragraphs. Use this exact format:
+Your score: X/Y
+Highlights:
+- (1 to 2 short stated points)
+Next steps:
+- (1 short stated point, or 2 if suitable. If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")
+
+MYP YEAR 1 STRANDS & GRADE 6 ACHIEVEMENT BANDS (Beginning, Developing, Proficient, Mastering — report bands only, never numeric scores out of 8)
+- A i: outline scientific knowledge
+- A ii: apply scientific knowledge and understanding to solve problems set in familiar situations
+- A iii: apply information to make judgments
+- B i: outline a problem or research question to be tested by a scientific investigation
+- B ii: outline and explain a testable prediction using scientific reasoning
+Achievement band guide: 0–35% = Beginning, 36–60% = Developing, 61–84% = Proficient, 85–100% = Mastering.
+
+WRITTEN ANSWER KEY
+
+=== Class 5 · The Fizz Lab: Baking Soda, Baking Powder & Cold Reactions (17 marks · A i, A ii, A iii, B i, B ii) ===
+Q1 (Choose the words, 3m, B i, B ii): 1. type of white powder; 2. stay the exact same; 3. fizz right away in plain water.
+Q2 (Answer and reason, 2m, A ii, A iii): Pip is right because chemical changes do not always need heat — baking soda and sour lemon juice react at 22 °C to make brand-new carbon dioxide gas.
+Q3 (Spot the mistake, 2m, A ii, A iii): Line 2 is wrong. At 21 °C the water is nowhere near boiling (100 °C) — the bubbles are brand-new carbon dioxide gas from a chemical change!
+Q4 (Sort it, 5m, B i, B ii): Independent: baking soda vs. baking powder. Dependent: foam height (cm). Controls: 50 mL water, 22 °C temperature, 1 tsp scoop.
+Q5 (Calculate, 2m, A ii, A iii): 2.6 cm (tol ±0.05) — 7.4 − 4.8 = 2.6 cm.
+Q6 (Explain it, 3m, A i, A ii): Look for: Says baking soda has no sour partner in plain water (so it only dissolves); Says baking powder already has a dry sour partner packed inside with the baking soda; Explains that water lets the particles move and bump together to make carbon dioxide gas. Model: Baking soda needs a sour partner to react, so in plain water it only dissolves with no fizz. Baking powder already has both baking soda and a dry sour partner packed together in the jar. When you add plain water, the particles dissolve, move around, bump into each other, and react to make carbon dioxide gas bubbles!
+
+TOTALS: 17 marks total (Criterion A: 9 marks · Criterion B: 8 marks)

@@ -1,0 +1,35 @@
+All written feedback should be Grade 6 appropriate language, short and to-the-point, and enthusiastic.
+
+HOW TO MARK
+- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.
+- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.
+- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.
+- Written answers include a "Student self-check" box showing which checklist items the student ticked in blue. Judge the actual written answer against the key — and briefly note if their self-marking was accurate or overly generous.
+- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.
+- A blank question or empty template scores 0 with a kind note saying what is missing.
+
+FEEDBACK STYLE
+Feedback must always be STATED as short bullet points — do NOT write full-sentence paragraphs. Use this exact format:
+Your score: X/Y
+Highlights:
+- (1 to 2 short stated points)
+Next steps:
+- (1 short stated point, or 2 if suitable. If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")
+
+MYP YEAR 1 STRANDS & GRADE 6 ACHIEVEMENT BANDS (Beginning, Developing, Proficient, Mastering — report bands only, never numeric scores out of 8)
+- A i: outline scientific knowledge
+- A ii: apply scientific knowledge and understanding to solve problems set in familiar situations
+- A iii: apply information to make judgments
+Achievement band guide: 0–35% = Beginning, 36–60% = Developing, 61–84% = Proficient, 85–100% = Mastering.
+
+WRITTEN ANSWER KEY
+
+=== Class 3 · The Mixing Bowl: Dissolving & Physical Changes (16 marks · A i, A ii, A iii) ===
+Q1 (Choose one, 1m, A ii, A iii): All 15 g of sugar particles stayed in the glass (180 g + 15 g = 195 g), proving dissolving makes nothing disappear.
+Q2 (Put in order, 2m, A i, A ii): 1. Sugar sits in crystals -> 2. Water particles bump crystals -> 3. Sugar particles slip into spaces -> 4. Spread out evenly.
+Q3 (Answer and reason, 2m, A ii, A iii): Pip is right because dissolving spreads tiny salt particles evenly between water particles — you can still taste them and weigh them!
+Q4 (Spot the mistake, 2m, A i, A ii): Line 2 is wrong. There is NO air between water particles — sugar particles move into the empty space between water particles.
+Q5 (Sort it, 6m, A i, A iii): True evidence: food dye mixing, chocolate mould reversible, evaporating salt water. Traps: food dye is chemical, dissolving loses mass, chopping makes a new substance.
+Q6 (Explain it, 3m, A ii, A iii): Look for: Uses the 170 g mass (or sweet taste) as evidence that the sugar did not disappear; Says tiny sugar particles spread out into the empty spaces between water particles; Identifies dissolving as a physical change (no new substance made). Model: The sugar did not disappear — the total mass stays 170 g (150 g + 20 g) and the tea tastes sweet. Stirring broke the sugar lumps into tiny sugar particles that spread evenly into the empty spaces between the water particles, making a physical mixture.
+
+TOTALS: 16 marks total (Criterion A: 16 marks)

@@ -1,0 +1,16 @@
+Science Chef Academy (Grade 6) — Files for Toddle
+
+Toddle's AI feedback settings cannot take PDF attachments. Instead:
+1. Open Science-Chef-offline.html and click "For teachers" (top right).
+2. Tick the Classes and/or Workshop Build Tasks you want to set.
+3. Paste step 4 into Toddle's AI task maker, and paste step 5 (unlocked with code CHEF)
+   into Toddle's AI feedback box. Each folder below also has a single-sheet
+   AI-feedback-instructions.txt copy.
+
+The PDFs inside each folder are for your own records and paper copies:
+  1-Blank-Template.pdf   — clean printable student copy (no MYP strands)
+  2-Answer-Key.pdf       — model answers & Year 1 Criteria strands (teachers only)
+  3-Marking-Scheme.pdf   — full marking rules, accepted answers & totals (teachers only)
+
+All-Answer-Keys.pdf merges every Class and Build Task answer key into one PDF.
+Teacher code inside Science Chef Academy: CHEF
