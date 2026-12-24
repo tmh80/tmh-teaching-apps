@@ -168,25 +168,25 @@
       type: 'mcq',
       dir: 'model-to-scenario',
       obj: ['Aii', 'Aiii'],
-      prompt: 'Chef Pat tested three mystery kitchen jars with the Squish Plunger. Look at the table. Which jar contains a <strong>gas</strong>?',
+      prompt: 'Chef Pat tested three mystery kitchen jars with the Sealed Syringe (Squish Plunger). Look at the table. Which jar contains a <strong>gas</strong>?',
       dataTable: {
         title: 'Mystery Kitchen Jar Tests',
-        cols: ['Jar', 'Keeps its own shape?', 'Keeps the same volume?', 'Squishes with plunger?'],
+        cols: ['Jar', 'Keeps its own shape?', 'Keeps the same volume?', 'Squishes with syringe?'],
         rows: [
-          ['Jar A', 'Yes (fixed)', 'Yes (fixed)', 'No'],
-          ['Jar B', 'No (pours to fit)', 'Yes (fixed)', 'No'],
-          ['Jar C', 'No (fills whole jar)', 'No (spreads out)', 'Yes — squishes easily']
+          ['Jar 1', 'Yes (fixed)', 'Yes (fixed)', 'No'],
+          ['Jar 2', 'No (pours to fit)', 'Yes (fixed)', 'No'],
+          ['Jar 3', 'No (fills whole jar)', 'No (spreads out)', 'Yes — squishes easily']
         ]
       },
       options: [
-        'Jar A, because its particles keep a fixed shape and cannot be squished',
-        'Jar B, because its particles slide to fit the jar and keep a fixed volume',
-        'Jar C, because its particles spread out and squish into the empty spaces',
-        'Both Jar B and Jar C, because neither jar keeps a fixed solid shape'
+        'Jar 1, because its particles keep a fixed shape and cannot be squished',
+        'Jar 2, because its particles slide to fit the jar and keep a fixed volume',
+        'Jar 3, because its particles spread out and squish into the empty spaces',
+        'Both Jar 2 and Jar 3, because neither jar keeps a fixed solid shape'
       ],
       answer: 2,
-      model: 'Jar C is a gas because it has an unfixed shape, an unfixed volume, and squishes easily into the empty spaces between its particles.',
-      feedback: 'Jar A is a solid, Jar B is a liquid, and Jar C is a gas — only a gas has huge empty spaces that let the plunger squish it!'
+      model: 'Jar 3 is a gas because it has an unfixed shape, an unfixed volume, and squishes easily into the empty spaces between its particles.',
+      feedback: 'Jar 1 is a solid, Jar 2 is a liquid, and Jar 3 is a gas — only a gas has huge empty spaces that let the syringe squish it!'
     },
     {
       id: 'c1_q6_explain',
@@ -292,7 +292,7 @@
             WAB.flow.warnUnfinished({
               title: 'Unfinished Learn steps',
               message: 'Finishing the Learn steps first makes the Check much easier! Want to continue anyway?',
-              missing: [0, 1, 2, 3].filter(i => !cardDone(i)).map(i => ({ label: `Learn Card ${i + 1}` })),
+              missing: [0, 1, 2, 3].filter(i => !cardDone(i)).map(i => ({ label: ['Shape & Volume', 'X-Ray Goggles', 'Empty Space!', 'Magnet Pull-Lines'][i] })),
               onContinue: () => { st.stage = target; save(); render(); }
             });
             return;
@@ -309,15 +309,16 @@
       else renderCheck(body);
     }
 
-    /* ---------------- STAGE 1: LEARN (4 Interactive Cards) ---------------- */
+    /* ---------------- STAGE 1: LEARN (4 Interactive Steps) ---------------- */
     function renderLearn(body) {
-      const labels = ['1. Shape & Volume', '2. X-Ray Goggles', '3. Empty Space!', '4. Magnet Pull-Lines'];
-      WAB.flow.renderProgressBar(host.querySelector('#c1ProgBar'), labels.map((l, i) => ({
+      const labels = ['Shape & Volume', 'X-Ray Goggles', 'Empty Space!', 'Magnet Pull-Lines'];
+      SC.ui.renderStepProgress(host.querySelector('#c1ProgBar'), labels.map((l, i) => ({
         label: l, done: cardDone(i)
-      })));
+      })), 'Learn progress');
 
       body.innerHTML = `
-        <div class="sc-step-pills">
+        <div class="sc-step-pills" role="tablist" aria-label="Learn steps">
+          <span class="sc-step-label">Steps:</span>
           ${labels.map((l, i) => `<button type="button" class="sc-step-pill ${st.cardIdx === i ? 'active' : ''} ${cardDone(i) ? 'done' : ''}" data-ci="${i}">${cardDone(i) ? '✓ ' : ''}${l}</button>`).join('')}
         </div>
         <div id="c1CardHost"></div>
@@ -358,7 +359,7 @@
           WAB.flow.warnUnfinished({
             title: 'Step not finished yet',
             message: 'Try the Do This activity and Key Idea check first, or continue anyway:',
-            missing: [{ label: `Card ${idx + 1} activity & Key Idea` }],
+            missing: [{ label: `${['Shape & Volume', 'X-Ray Goggles', 'Empty Space!', 'Magnet Pull-Lines'][idx]} activity & Key Idea` }],
             onContinue: go
           });
         } else go();
@@ -612,17 +613,26 @@
       cardFooter(cardHost, 0);
     }
 
-    /* Card 2: Pip's X-Ray Goggles (Particles Always Move!) */
+    /* Step 2: Pip's X-Ray Goggles (Live Eye View / Close-Up / Particles!) */
     function renderCard2XRay(cardHost) {
-      const zoomCaption = st.zoomLevel === 'eye'
-        ? '1× Eye View: Ice looks completely still and solid to our eyes.'
-        : st.zoomLevel === 'macro'
-        ? '1,000× Close-Up: Still way too small to see individual particles!'
-        : '10,000,000× X-Ray Goggles: Everything is made of tiny moving particles!';
+      function getZoomCaption(zm, T) {
+        const stateWord = T < 0 ? 'ice' : T >= 100 ? 'steam (gas)' : 'liquid water';
+        if (zm === 'eye') {
+          if (T < 0) return '1× Eye View: Frozen ice looks completely still and solid to our eyes.';
+          if (T >= 100) return '1× Eye View: Boiling steam looks like a swirling misty cloud spreading into the air — no tiny particles visible.';
+          return '1× Eye View: Liquid water looks smooth and clear to our eyes — we cannot see any separate particles.';
+        }
+        if (zm === 'macro') {
+          if (T < 0) return '1,000× Close-Up: You can see tiny frost crystals on the ice, but individual water particles are STILL far too small to see!';
+          if (T >= 100) return '1,000× Close-Up: Zooming into steam shows faint wispy mist, yet individual gas particles are STILL way too small to see!';
+          return '1,000× Close-Up: Zooming into liquid water shows smooth shimmering water — particles are STILL far too small to see!';
+        }
+        return `10,000,000× X-Ray Goggles: Now you can see the tiny moving particles inside ${stateWord}!`;
+      }
 
       cardHost.innerHTML = `
         <div class="sc-card">
-          ${SC.ui.speechHTML('pipGoggles', 'Whoa! Put on my <span class="sc-kw">X-Ray Particle Goggles</span>! Zoom into 10,000,000× and slide the temperature from <span class="sc-kw">−10 °C (ice)</span> up to <span class="sc-kw">110 °C (steam)</span>. Watch closely — do ice particles ever stop moving?')}
+          ${SC.ui.speechHTML('pipGoggles', 'Compare what water looks like with your <span class="sc-kw">eyes (1×)</span> vs. my <span class="sc-kw">X-Ray Particle Goggles (10,000,000×)</span>! Slide the temperature from <span class="sc-kw">−10 °C (ice)</span> up to <span class="sc-kw">110 °C (steam)</span>. Watch closely — do ice particles ever stop moving?')}
           <div class="sc-bench">
             <div>
               <p style="margin:0 0 6px;font-weight:800">1. Tap Pip’s X-Ray Zoom:</p>
@@ -631,7 +641,7 @@
                 <button type="button" class="sc-toggle ${st.zoomLevel === 'macro' ? 'on' : ''}" data-zm="macro">🔎 1,000× Close-Up</button>
                 <button type="button" class="sc-toggle ${st.zoomLevel === 'particles' ? 'on' : ''}" data-zm="particles">🥽 10,000,000× Particles</button>
               </div>
-              <div class="q-fb info" style="margin:8px 0">${esc(zoomCaption)}</div>
+              <div class="q-fb info" id="c1ZoomCaption" style="margin:8px 0">${esc(getZoomCaption(st.zoomLevel, st.temp))}</div>
 
               <p style="margin:12px 0 4px;font-weight:800">2. Set Water Temperature (°C) — slider OR type a number:</p>
               <div class="sc-slider-row">
@@ -647,8 +657,13 @@
               <div id="c1XrayReadout" class="q-fb good" style="margin-top:8px"></div>
             </div>
             <div>
-              <canvas id="c1XrayCanvas" class="sc-canvas" width="460" height="290"></canvas>
-              <div style="font-size:.82rem;color:var(--muted);margin-top:6px">Yellow brackets on ice = tiny wiggles! White trails = speed!</div>
+              <canvas id="c1MacroCanvas" class="sc-canvas" width="460" height="290" ${st.zoomLevel === 'particles' ? 'hidden' : ''}></canvas>
+              <canvas id="c1XrayCanvas" class="sc-canvas" width="460" height="290" ${st.zoomLevel !== 'particles' ? 'hidden' : ''}></canvas>
+              <div id="c1ViewHint" style="font-size:.82rem;color:var(--muted);margin-top:6px">
+                ${st.zoomLevel === 'particles'
+                  ? 'Yellow brackets on ice = tiny wiggles! White trails = speed!'
+                  : 'Tap <strong>🥽 10,000,000× Particles</strong> on the left to put on Pip’s X-Ray Goggles!'}
+              </div>
             </div>
           </div>
           <div id="c1K2Host"></div>
@@ -663,7 +678,144 @@
       });
       activeCleanup.push(() => engine && engine.destroy());
 
+      // Live animated 1x Eye View & 1,000x Close-Up canvas that responds to live temperature!
+      const macroCv = cardHost.querySelector('#c1MacroCanvas');
+      let macroRaf = null;
+      function drawMacro(now) {
+        if (!macroCv || st.zoomLevel === 'particles') return;
+        const c = macroCv.getContext('2d');
+        const W = macroCv.width, H = macroCv.height;
+        const t = now * 0.002;
+        const T = st.temp;
+        const isIce = T < 0;
+        const isGas = T >= 100;
+        const isClose = st.zoomLevel === 'macro';
+
+        // Background
+        c.fillStyle = isClose ? '#0f2537' : '#fffdf5';
+        c.fillRect(0, 0, W, H);
+
+        // Top HUD bar matching particle lens
+        c.fillStyle = '#1b384c';
+        c.fillRect(0, 0, W, 42);
+        c.fillStyle = '#fef0b3';
+        c.font = 'bold 14px system-ui, sans-serif';
+        c.textAlign = 'left';
+        const stateTitle = isIce ? 'Solid Ice' : isGas ? 'Steam (Gas)' : 'Liquid Water';
+        c.fillText(`${isClose ? '🔎 1,000× Close-Up' : '👀 1× Eye View'} · ${stateTitle}`, 16, 26);
+        c.textAlign = 'right';
+        c.fillStyle = '#7dd3fc';
+        c.fillText(`${T} °C`, W - 16, 26);
+
+        if (!isClose) {
+          // 1x Eye View — clear cartoon kitchen scene of Ice / Liquid Water / Boiling Steam
+          c.fillStyle = '#efe2c6';
+          c.fillRect(0, H - 36, W, 36);
+          c.strokeStyle = '#241c15'; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(0, H - 36); c.lineTo(W, H - 36); c.stroke();
+
+          if (isIce) {
+            // Glass bowl with crisp solid ice cubes
+            c.fillStyle = 'rgba(219, 234, 254, 0.35)';
+            c.strokeStyle = '#241c15'; c.lineWidth = 2.5;
+            c.beginPath(); c.roundRect(140, 128, 180, 124, [8, 8, 22, 22]); c.fill(); c.stroke();
+            [[168, 190], [220, 192], [268, 188], [194, 150], [244, 152]].forEach(([x, y]) => {
+              c.fillStyle = '#bae6fd'; c.strokeStyle = '#0284c7'; c.lineWidth = 2.5;
+              c.beginPath(); c.roundRect(x - 22, y - 20, 44, 40, 7); c.fill(); c.stroke();
+              c.strokeStyle = '#fff'; c.lineWidth = 2;
+              c.beginPath(); c.moveTo(x - 12, y - 10); c.lineTo(x - 2, y - 10); c.stroke();
+            });
+          } else if (!isGas) {
+            // Clear beaker with smooth gently rippling liquid water
+            const wave = Math.sin(t * 2) * 3;
+            c.fillStyle = '#38bdf8';
+            c.beginPath();
+            c.moveTo(148, 146 + wave);
+            c.quadraticCurveTo(230, 138 - wave, 312, 146 + wave);
+            c.lineTo(312, 248); c.lineTo(148, 248); c.closePath(); c.fill();
+            // Gently warm wisps if hot (>70 C)
+            if (T >= 70) {
+              c.strokeStyle = 'rgba(148, 163, 184, 0.65)'; c.lineWidth = 3;
+              for (let i = 0; i < 4; i++) {
+                const wx = 175 + i * 36;
+                const wy = 128 - ((t * 22 + i * 18) % 55);
+                c.beginPath(); c.arc(wx + Math.sin(t + i) * 5, wy, 10, 0, Math.PI * 2); c.stroke();
+              }
+            }
+            c.strokeStyle = '#241c15'; c.lineWidth = 3;
+            c.beginPath(); c.roundRect(146, 100, 168, 150, [6, 6, 18, 18]); c.stroke();
+          } else {
+            // Boiling pot with rising swirling steam clouds!
+            c.fillStyle = '#64748b'; c.strokeStyle = '#241c15'; c.lineWidth = 3;
+            c.beginPath(); c.roundRect(145, 174, 170, 78, [6, 6, 18, 18]); c.fill(); c.stroke();
+            c.fillStyle = '#38bdf8';
+            c.fillRect(150, 180, 160, 18);
+            // Rising steam puffs
+            for (let i = 0; i < 9; i++) {
+              const prog = (t * 0.55 + i * 0.17) % 1;
+              const px = 165 + (i % 5) * 32 + Math.sin(t * 2 + i) * 14;
+              const py = 170 - prog * 112;
+              const rad = 12 + prog * 18;
+              c.fillStyle = `rgba(203, 213, 225, ${0.72 * (1 - prog * 0.5)})`;
+              c.beginPath(); c.arc(px, py, rad, 0, Math.PI * 2); c.fill();
+              c.strokeStyle = `rgba(100, 116, 139, ${0.5 * (1 - prog * 0.5)})`; c.lineWidth = 1.5; c.stroke();
+            }
+            // Orange burner glow under pot
+            c.fillStyle = '#f97316';
+            c.fillRect(170, 254, 120, 7);
+          }
+
+          // Bottom caption pill
+          c.fillStyle = '#241c15';
+          c.font = 'bold 12.5px system-ui, sans-serif';
+          c.textAlign = 'center';
+          c.fillText(isIce ? 'Looks totally still & solid to our eyes!' : isGas ? 'Looks like rising steam clouds — no particles visible!' : 'Looks completely smooth — no particles visible!', W / 2, H - 14);
+        } else {
+          // 1,000x Close-Up microscope circle
+          const cx = W / 2, cy = 164, rad = 98;
+          c.save();
+          c.beginPath(); c.arc(cx, cy, rad, 0, Math.PI * 2); c.clip();
+          if (isIce) {
+            c.fillStyle = '#bae6fd'; c.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+            c.strokeStyle = 'rgba(255,255,255,0.65)'; c.lineWidth = 2;
+            for (let i = -3; i <= 3; i++) {
+              c.beginPath(); c.moveTo(cx + i * 32, cy - rad); c.lineTo(cx + i * 32 + 40, cy + rad); c.stroke();
+              c.beginPath(); c.moveTo(cx - rad, cy + i * 28); c.lineTo(cx + rad, cy + i * 28 - 25); c.stroke();
+            }
+          } else if (!isGas) {
+            c.fillStyle = '#0284c7'; c.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+            c.strokeStyle = 'rgba(186, 230, 253, 0.45)'; c.lineWidth = 4;
+            for (let i = -3; i <= 3; i++) {
+              const ry = cy + i * 26 + Math.sin(t * 2 + i) * 5;
+              c.beginPath(); c.moveTo(cx - rad, ry); c.quadraticCurveTo(cx, ry - 10, cx + rad, ry); c.stroke();
+            }
+          } else {
+            c.fillStyle = '#1e293b'; c.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+            for (let i = 0; i < 12; i++) {
+              const mx = cx + Math.sin(t + i * 1.3) * 68;
+              const my = cy + Math.cos(t * 0.9 + i * 1.1) * 62;
+              c.fillStyle = 'rgba(226, 232, 240, 0.22)';
+              c.beginPath(); c.arc(mx, my, 24, 0, Math.PI * 2); c.fill();
+            }
+          }
+          c.restore();
+          c.strokeStyle = '#fef0b3'; c.lineWidth = 5;
+          c.beginPath(); c.arc(cx, cy, rad, 0, Math.PI * 2); c.stroke();
+          c.fillStyle = '#fef0b3';
+          c.font = 'bold 12px system-ui, sans-serif';
+          c.textAlign = 'center';
+          c.fillText('Still way too small to see individual particles! Try 10,000,000×!', W / 2, H - 10);
+        }
+
+        macroRaf = requestAnimationFrame(drawMacro);
+      }
+      if (st.zoomLevel !== 'particles') {
+        macroRaf = requestAnimationFrame(drawMacro);
+      }
+      activeCleanup.push(() => { if (macroRaf) cancelAnimationFrame(macroRaf); });
+
       const readout = cardHost.querySelector('#c1XrayReadout');
+      const zoomCapEl = cardHost.querySelector('#c1ZoomCaption');
       function syncTemp(val) {
         st.temp = clamp(Number(val), -15, 120);
         engine.setTemp(st.temp);
@@ -673,6 +825,7 @@
         if (n) n.value = st.temp;
         const desc = engine.getState().description;
         if (readout) readout.innerHTML = `<strong>${esc(desc.phase)}:</strong> ${esc(desc.note)}`;
+        if (zoomCapEl) zoomCapEl.textContent = getZoomCaption(st.zoomLevel, st.temp);
         if (st.zoomLevel === 'particles' && !st.seenZoom) {
           st.seenZoom = true;
           save();
@@ -698,11 +851,8 @@
       const numInp = cardHost.querySelector('#c1TempNum');
       numInp?.addEventListener('change', e => { syncTemp(e.target.value); save(); });
       cardHost.querySelectorAll('[data-tpreset]').forEach(b => b.addEventListener('click', () => {
-        st.zoomLevel = 'particles';
-        st.seenZoom = true;
         syncTemp(b.dataset.tpreset);
         save();
-        render();
       }));
 
       SC.ui.renderKeyIdeaPopout(cardHost.querySelector('#c1K2Host'), {
@@ -733,33 +883,33 @@
 
       cardHost.innerHTML = `
         <div class="sc-card">
-          ${SC.ui.speechHTML('patThink', 'Here is a tricky puzzle! Most people think there is <em>air</em> or <em>water</em> between particles. Let’s test it with our <span class="sc-kw">Squish Plunger</span> and <span class="sc-kw">Empty-Space Tap Probe</span>!')}
+          ${SC.ui.speechHTML('patThink', 'Here is a tricky puzzle! Most people think there is <em>air</em> or <em>water</em> between particles. Let’s test it using a <span class="sc-kw">Sealed Syringe</span> (a closed tube with a push-down handle and rubber stopper) plus our <span class="sc-kw">Empty-Space Tap Probe</span>!')}
           <div class="sc-predict-box">
-            <strong>1. Predict BEFORE testing:</strong> Which sealed jar will squish easily when you push the plunger down?
+            <strong>1. Predict BEFORE testing:</strong> Which sealed syringe will squish smaller when you push the handle down?
             <div class="sc-toggle-row" style="margin-top:8px">
               ${['Ice (Solid)', 'Water (Liquid)', 'Air (Gas)'].map(opt => `
                 <button type="button" class="sc-toggle ${st.squishPredict === opt ? 'on' : ''}" data-spred="${opt}">${opt}</button>
               `).join('')}
             </div>
-            ${st.squishPredict ? `<div style="font-size:.88rem;color:#1e3a8a">✓ Prediction locked: <strong>${esc(st.squishPredict)}</strong>. Now push the plunger below to test it!</div>` : ''}
+            ${st.squishPredict ? `<div style="font-size:.88rem;color:#1e3a8a">✓ Prediction locked: <strong>${esc(st.squishPredict)}</strong>. Now push the syringe handle down below to test it!</div>` : ''}
           </div>
 
           <div class="sc-bench" style="margin-top:12px">
             <div>
-              <p style="margin:0 0 6px;font-weight:800">2. Pick a jar &amp; push the Squish Plunger:</p>
+              <p style="margin:0 0 6px;font-weight:800">2. Fill the Sealed Syringe &amp; push the handle down:</p>
               <div class="sc-toggle-row">
                 <button type="button" class="sc-toggle ${sub === 'ice_box' ? 'on' : ''}" data-ssub="ice_box">🧊 Solid Ice</button>
                 <button type="button" class="sc-toggle ${sub === 'water_box' ? 'on' : ''}" data-ssub="water_box">💧 Liquid Water</button>
                 <button type="button" class="sc-toggle ${sub === 'air_gas' ? 'on' : ''}" data-ssub="air_gas">💨 Air (Gas)</button>
               </div>
 
-              <label style="display:block;margin-top:10px;font-weight:800">Push Plunger Down (0% to 100%):</label>
+              <label style="display:block;margin-top:10px;font-weight:800">Push Syringe Handle Down (0% to 100%):</label>
               <div class="sc-slider-row">
                 <input type="range" id="c1PlungeRange" min="0" max="100" value="${Math.round(plungerVal * 100)}" ${!st.squishPredict ? 'disabled' : ''}>
                 <input type="number" class="sc-num-input" id="c1PlungeNum" min="0" max="100" value="${Math.round(plungerVal * 100)}" ${!st.squishPredict ? 'disabled' : ''}>
                 <span style="font-weight:800">%</span>
               </div>
-              ${!st.squishPredict ? '<div class="q-fb info">Lock in your prediction in Step 1 first to unlock the plunger!</div>' : ''}
+              ${!st.squishPredict ? '<div class="q-fb info">Lock in your prediction in Step 1 first to unlock the syringe handle!</div>' : ''}
 
               <div class="q-fb ${st.tappedEmpty ? 'good' : 'info'}" style="margin-top:10px" id="c1ProbeStatus">
                 ${st.tappedEmpty
@@ -768,7 +918,7 @@
               </div>
               <ul style="margin:10px 0 0;padding-left:18px;font-size:.9rem">
                 <li>${st.squishPredict ? '✓' : '☐'} Prediction locked</li>
-                <li>${st.squishedGas ? '✓' : '☐'} Squished Air (Gas) with the plunger</li>
+                <li>${st.squishedGas ? '✓' : '☐'} Squished Air (Gas) in the sealed syringe</li>
                 <li>${st.tappedEmpty ? '✓' : '☐'} Tapped the empty space between particles</li>
               </ul>
             </div>
@@ -783,6 +933,7 @@
       const engine = WAB.particles.create(cardHost.querySelector('#c1PlungeCanvas'), {
         substance: engineSub,
         temp: subTemp,
+        syringeMode: true,
         plunger: plungerVal,
         emptySpaceProbe: true,
         showSpeedTrails: true,
@@ -959,20 +1110,22 @@
 
     /* ---------------- STAGE 2: CHALLENGE (Pack Chef Pat's Pantry!) ---------------- */
     function renderChallenge(body) {
-      WAB.flow.renderProgressBar(host.querySelector('#c1ProgBar'), CHALLENGE_ROUNDS.map((r, i) => ({
-        label: `Dish ${i + 1}`, done: !!st.challengeDone[r.id]
-      })));
+      SC.ui.renderStepProgress(host.querySelector('#c1ProgBar'), CHALLENGE_ROUNDS.map((r, i) => ({
+        label: r.food, done: !!(st.challengeDone[r.id] && st.challengeDone[r.id].done !== false)
+      })), 'Challenge progress');
 
       const rIdx = clamp(st.challengeIdx, 0, CHALLENGE_ROUNDS.length - 1);
       const round = CHALLENGE_ROUNDS[rIdx];
       const rec = st.challengeDone[round.id] || null;
-      const doneCount = CHALLENGE_ROUNDS.filter(r => st.challengeDone[r.id]).length;
+      const isItemDone = r => !!(st.challengeDone[r.id] && st.challengeDone[r.id].done !== false);
+      const doneCount = CHALLENGE_ROUNDS.filter(isItemDone).length;
 
       body.innerHTML = `
         <div class="sc-card">
           ${SC.ui.speechHTML('pat', 'Time for your Pantry Challenge! Match each kitchen item to its <span class="sc-kw">state of matter</span> AND the <span class="sc-kw">particle rule</span> that explains how it behaves.')}
-          <div class="sc-step-pills">
-            ${CHALLENGE_ROUNDS.map((r, i) => `<button type="button" class="sc-step-pill ${i === rIdx ? 'active' : ''} ${st.challengeDone[r.id] ? 'done' : ''}" data-ri="${i}">${st.challengeDone[r.id] ? '✓ ' : ''}Item ${i + 1}: ${esc(r.food)}</button>`).join('')}
+          <div class="sc-step-pills" role="tablist">
+            <span class="sc-step-label">Items:</span>
+            ${CHALLENGE_ROUNDS.map((r, i) => `<button type="button" class="sc-step-pill ${i === rIdx ? 'active' : ''} ${isItemDone(r) ? 'done' : ''}" data-ri="${i}">${isItemDone(r) ? '✓ ' : ''}${esc(r.food)}</button>`).join('')}
           </div>
           <div class="sc-bench">
             <div class="sc-chalkboard" style="text-align:center">
@@ -987,11 +1140,12 @@
               </div>
               <p style="margin:12px 0 6px;font-weight:800">2. Which particle rule explains it?</p>
               <div style="display:grid;gap:7px" id="c1ChRules">
-                ${round.ruleOpts.map((o, i) => `<button type="button" class="q-opt" data-cr="${i}" ${rec ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+                ${round.ruleOpts.map((o, i) => `<button type="button" class="q-opt ${rec ? (i === round.ruleAns ? 'right' : rec.r === i ? 'wrong' : '') : ''}" data-cr="${i}" ${rec ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
               </div>
               <div style="margin-top:12px">
                 ${!rec ? `<button type="button" class="btn primary" id="c1ChSubmit">Check this item</button>` : ''}
-                ${rec ? `<div class="q-fb ${rec.ok ? 'good' : 'info'}" style="margin-top:8px">${rec.ok ? '✓ Spot on! ' : 'Not quite — '}${esc(round.why)}</div>` : ''}
+                ${rec && rec.done === false ? `<div class="q-fb info" style="margin-top:8px"><strong>Not quite — the right answer is ${esc(round.stateOpts[round.stateAns])}!</strong> ${esc(round.why)}<div style="margin-top:8px"><button type="button" class="btn primary mini" id="c1ChGotIt">👍 I've got it!</button></div></div>` : ''}
+                ${rec && rec.done !== false ? `<div class="q-fb good" style="margin-top:8px">✓ ${esc(round.why)}</div>` : ''}
               </div>
             </div>
           </div>
@@ -1021,7 +1175,12 @@
       body.querySelector('#c1ChSubmit')?.addEventListener('click', () => {
         if (pickS < 0 || pickR < 0) { WAB.core.toast('Pick both a state and a particle rule first!', 'warn'); return; }
         const ok = pickS === round.stateAns && pickR === round.ruleAns;
-        st.challengeDone[round.id] = { s: pickS, r: pickR, ok };
+        st.challengeDone[round.id] = { s: pickS, r: pickR, ok, done: ok };
+        save();
+        render();
+      });
+      body.querySelector('#c1ChGotIt')?.addEventListener('click', () => {
+        if (st.challengeDone[round.id]) st.challengeDone[round.id].done = true;
         save();
         render();
       });
@@ -1032,13 +1191,14 @@
 
     /* ---------------- STAGE 3: CHECK & WORKSHEET ---------------- */
     function renderCheck(body) {
-      let earned = 0, avail = 0;
+      let earned = 0, avail = 0, doneCount = 0;
       CHECK_QUESTIONS.forEach(q => {
         const m = WAB.questions.qMarks(q);
         avail += m;
         const qst = store.get(`c1q.${q.id}`, {});
-        if (qst.locked) earned += (qst.earned || 0);
+        if (qst.locked) { earned += (qst.earned || 0); doneCount++; }
       });
+      const allDone = doneCount === CHECK_QUESTIONS.length;
 
       WAB.flow.renderProgressBar(host.querySelector('#c1ProgBar'), CHECK_QUESTIONS.map((q, i) => ({
         label: `Q${i + 1}`,
@@ -1048,11 +1208,11 @@
 
       body.innerHTML = `
         <div class="sc-card">
-          ${SC.ui.speechHTML('pip', `Time for your <strong>Class 1 Check</strong>! You get one go per question, so read carefully before you press Check. When you finish, press <strong>Make my worksheet</strong> to save your PDF for Toddle.`)}
+          ${SC.ui.speechHTML('pip', `Time for your <strong>Class 1 Check</strong>! You get one go per question, so read carefully before you press Check. When you finish, press <strong>Make my worksheet</strong> at the bottom to save your PDF for Toddle.`)}
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0">
             <div style="font-weight:800;font-size:1.02rem">Points so far: <span style="color:var(--accent)">${earned} of ${avail}</span></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn primary" id="c1MakeWsBtn">📄 Make my worksheet (PDF)</button>
+              <button type="button" class="btn ${allDone ? 'good sc-pdf-ready' : ''}" id="c1MakeWsBtn">📄 Make my worksheet (PDF)</button>
               <button type="button" class="btn" id="c1BlankWsBtn">🖨️ Blank copy</button>
             </div>
           </div>
@@ -1080,23 +1240,13 @@
         }));
       });
 
-      body.querySelector('#c1MakeWsBtn')?.addEventListener('click', () => {
-        const missing = CHECK_QUESTIONS
-          .map((q, i) => ({ q, i }))
-          .filter(({ q }) => !store.get(`c1q.${q.id}.locked`, false));
-        if (missing.length && !ctx.identity.getUser().teacher) {
-          WAB.flow.warnUnfinished({
-            title: 'Some Check questions are unanswered',
-            message: `You still have ${missing.length} unanswered Check question(s). Jump back to finish them, or make your worksheet anyway:`,
-            missing: missing.map(({ q, i }) => ({ label: `Question ${i + 1}`, targetId: `qcard-${q.id}` })),
-            continueLabel: 'Make it anyway',
-            onContinue: () => onOpenWorksheet('student')
-          });
-        } else {
-          onOpenWorksheet('student');
-        }
+      const onMakePdf = () => SC.ui.handleMakeWorksheetClick(CHECK_QUESTIONS, store, 'c1q', ctx.identity, onOpenWorksheet);
+      const onBlank = () => onOpenWorksheet('blank');
+      body.querySelector('#c1MakeWsBtn')?.addEventListener('click', onMakePdf);
+      body.querySelector('#c1BlankWsBtn')?.addEventListener('click', onBlank);
+      SC.ui.renderCheckBottomBar(body, {
+        allDone, doneCount, totalCount: CHECK_QUESTIONS.length, earned, avail, onMakePdf, onBlank
       });
-      body.querySelector('#c1BlankWsBtn')?.addEventListener('click', () => onOpenWorksheet('blank'));
     }
 
     render();
@@ -1104,10 +1254,10 @@
       destroy: cleanup,
       getStepsForWorksheet() {
         return [
-          { label: 'Card 1: Pantry Shape & Volume', done: cardDone(0) },
-          { label: 'Card 2: X-Ray Goggles & Motion', done: cardDone(1) },
-          { label: 'Card 3: Empty Space & Plunger', done: cardDone(2) },
-          { label: 'Card 4: Magnet Pull-Lines', done: cardDone(3) },
+          { label: 'Pantry Shape & Volume', done: cardDone(0) },
+          { label: 'X-Ray Goggles & Motion', done: cardDone(1) },
+          { label: 'Empty Space & Sealed Syringe', done: cardDone(2) },
+          { label: 'Magnet Pull-Lines', done: cardDone(3) },
           { label: 'Challenge: Pack the Pantry', done: challengeAllDone() }
         ];
       }

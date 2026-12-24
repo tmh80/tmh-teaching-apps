@@ -291,7 +291,7 @@
             WAB.flow.warnUnfinished({
               title: 'Unfinished Learn steps',
               message: 'Finish the Mixing Bowl steps first so the Check is easy! Want to continue anyway?',
-              missing: [0, 1, 2, 3].filter(i => !cardDone(i)).map(i => ({ label: `Learn Card ${i + 1}` })),
+              missing: [0, 1, 2, 3].filter(i => !cardDone(i)).map(i => ({ label: ['Where Does Sugar Go?', 'Digital Kitchen Scale', 'Colour & Shape Traps', 'Get the Salt Back!'][i] })),
               onContinue: () => { st.stage = target; save(); render(); }
             });
             return;
@@ -310,13 +310,14 @@
 
     /* ---------------- STAGE 1: LEARN ---------------- */
     function renderLearn(body) {
-      const labels = ['1. Where Does Sugar Go?', '2. Digital Kitchen Scale', '3. Colour & Shape Traps', '4. Get the Salt Back!'];
-      WAB.flow.renderProgressBar(host.querySelector('#c3ProgBar'), labels.map((l, i) => ({
+      const labels = ['Where Does Sugar Go?', 'Digital Kitchen Scale', 'Colour & Shape Traps', 'Get the Salt Back!'];
+      SC.ui.renderStepProgress(host.querySelector('#c3ProgBar'), labels.map((l, i) => ({
         label: l, done: cardDone(i)
-      })));
+      })), 'Learn progress');
 
       body.innerHTML = `
-        <div class="sc-step-pills">
+        <div class="sc-step-pills" role="tablist" aria-label="Learn steps">
+          <span class="sc-step-label">Steps:</span>
           ${labels.map((l, i) => `<button type="button" class="sc-step-pill ${st.cardIdx === i ? 'active' : ''} ${cardDone(i) ? 'done' : ''}" data-ci="${i}">${cardDone(i) ? '✓ ' : ''}${l}</button>`).join('')}
         </div>
         <div id="c3CardHost"></div>
@@ -332,6 +333,7 @@
 
     function cardFooter(cardHost, idx) {
       const done = cardDone(idx);
+      const stepTitles = ['Where Does Sugar Go?', 'Digital Kitchen Scale', 'Colour & Shape Traps', 'Get the Salt Back!'];
       const wrap = document.createElement('div');
       wrap.className = 'sc-footer-nav';
       wrap.innerHTML = `
@@ -353,7 +355,7 @@
           WAB.flow.warnUnfinished({
             title: 'Step not finished yet',
             message: 'Complete this Mixing Bowl step first, or continue anyway:',
-            missing: [{ label: `Card ${idx + 1}` }],
+            missing: [{ label: stepTitles[idx] }],
             onContinue: go
           });
         } else go();
@@ -695,20 +697,22 @@
 
     /* ---------------- STAGE 2: CHALLENGE (Kitchen Scale Detective) ---------------- */
     function renderChallenge(body) {
-      WAB.flow.renderProgressBar(host.querySelector('#c3ProgBar'), CHALLENGE_ROUNDS.map((r, i) => ({
-        label: `Case ${i + 1}`, done: !!st.challengeDone[r.id]
-      })));
+      SC.ui.renderStepProgress(host.querySelector('#c3ProgBar'), CHALLENGE_ROUNDS.map(r => ({
+        label: r.dish, done: !!st.challengeDone[r.id]
+      })), 'Challenge progress');
 
       const rIdx = clamp(st.challengeIdx, 0, CHALLENGE_ROUNDS.length - 1);
       const round = CHALLENGE_ROUNDS[rIdx];
       const rec = st.challengeDone[round.id] || null;
+      const pend = st.challengePending && st.challengePending[round.id] || null;
       const doneCount = CHALLENGE_ROUNDS.filter(r => st.challengeDone[r.id]).length;
 
       body.innerHTML = `
         <div class="sc-card">
           ${SC.ui.speechHTML('pat', 'Kitchen Scale Detective! Predict the <span class="sc-kw">final scale reading</span> AND pick the right particle explanation for all 3 mixing bowls.')}
-          <div class="sc-step-pills">
-            ${CHALLENGE_ROUNDS.map((r, i) => `<button type="button" class="sc-step-pill ${i === rIdx ? 'active' : ''} ${st.challengeDone[r.id] ? 'done' : ''}" data-ri="${i}">${st.challengeDone[r.id] ? '✓ ' : ''}Case ${i + 1}: ${esc(r.dish)}</button>`).join('')}
+          <div class="sc-step-pills" role="tablist" aria-label="Challenge cases">
+            <span class="sc-step-label">Cases:</span>
+            ${CHALLENGE_ROUNDS.map((r, i) => `<button type="button" class="sc-step-pill ${i === rIdx ? 'active' : ''} ${st.challengeDone[r.id] ? 'done' : ''}" data-ri="${i}">${st.challengeDone[r.id] ? '✓ ' : ''}${esc(r.dish)}</button>`).join('')}
           </div>
           <div class="sc-bench">
             <div class="sc-chalkboard" style="text-align:center">
@@ -719,15 +723,16 @@
             <div>
               <p style="margin:0 0 6px;font-weight:800">1. What will the digital scale read?</p>
               <div style="display:grid;gap:7px">
-                ${round.massOpts.map((o, i) => `<button type="button" class="q-opt" data-cm="${i}" ${rec ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+                ${round.massOpts.map((o, i) => `<button type="button" class="q-opt ${(rec || pend) && i === round.massAns ? 'right' : (pend && i === pend.m && i !== round.massAns) ? 'wrong' : ''}" data-cm="${i}" ${(rec || pend) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
               </div>
               <p style="margin:12px 0 6px;font-weight:800">2. What kind of change happened?</p>
               <div style="display:grid;gap:7px">
-                ${round.kindOpts.map((o, i) => `<button type="button" class="q-opt" data-ck="${i}" ${rec ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+                ${round.kindOpts.map((o, i) => `<button type="button" class="q-opt ${(rec || pend) && i === round.kindAns ? 'right' : (pend && i === pend.k && i !== round.kindAns) ? 'wrong' : ''}" data-ck="${i}" ${(rec || pend) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
               </div>
               <div style="margin-top:12px">
-                ${!rec ? `<button type="button" class="btn primary" id="c3ChSubmit">Check this bowl</button>` : ''}
-                ${rec ? `<div class="q-fb ${rec.ok ? 'good' : 'info'}" style="margin-top:8px">${rec.ok ? '✓ Spot on! ' : 'Not quite — '}${esc(round.why)}</div>` : ''}
+                ${(!rec && !pend) ? `<button type="button" class="btn primary" id="c3ChSubmit">Check this bowl</button>` : ''}
+                ${pend ? `<div class="q-fb info" style="margin-top:8px">Not quite — the green answers show why: ${esc(round.why)}<div style="margin-top:8px"><button type="button" class="btn primary mini" id="c3ChGotIt">👍 I've got it!</button></div></div>` : ''}
+                ${rec ? `<div class="q-fb ${rec.ok ? 'good' : 'info'}" style="margin-top:8px">${rec.ok ? '✓ Spot on! ' : '✓ Got it! '}${esc(round.why)}</div>` : ''}
               </div>
             </div>
           </div>
@@ -743,8 +748,8 @@
         </div>
       `;
 
-      let pickM = rec ? rec.m : -1;
-      let pickK = rec ? rec.k : -1;
+      let pickM = rec ? rec.m : (pend ? pend.m : -1);
+      let pickK = rec ? rec.k : (pend ? pend.k : -1);
       function paintPicks() {
         body.querySelectorAll('[data-cm]').forEach(b => b.classList.toggle('selected', Number(b.dataset.cm) === pickM));
         body.querySelectorAll('[data-ck]').forEach(b => b.classList.toggle('selected', Number(b.dataset.ck) === pickK));
@@ -756,7 +761,21 @@
       body.querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', () => { pickK = Number(b.dataset.ck); paintPicks(); }));
       body.querySelector('#c3ChSubmit')?.addEventListener('click', () => {
         if (pickM < 0 || pickK < 0) { WAB.core.toast('Pick both a scale mass and a change explanation!', 'warn'); return; }
-        st.challengeDone[round.id] = { m: pickM, k: pickK, ok: pickM === round.massAns && pickK === round.kindAns };
+        const ok = pickM === round.massAns && pickK === round.kindAns;
+        if (ok) {
+          st.challengeDone[round.id] = { m: pickM, k: pickK, ok: true };
+          if (st.challengePending) delete st.challengePending[round.id];
+        } else {
+          st.challengePending = st.challengePending || {};
+          st.challengePending[round.id] = { m: pickM, k: pickK };
+        }
+        save();
+        render();
+      });
+      body.querySelector('#c3ChGotIt')?.addEventListener('click', () => {
+        const p = st.challengePending && st.challengePending[round.id];
+        st.challengeDone[round.id] = { m: p ? p.m : -1, k: p ? p.k : -1, ok: false, gotIt: true };
+        if (st.challengePending) delete st.challengePending[round.id];
         save();
         render();
       });
@@ -767,12 +786,13 @@
 
     /* ---------------- STAGE 3: CHECK ---------------- */
     function renderCheck(body) {
-      let earned = 0, avail = 0;
+      let earned = 0, avail = 0, doneCount = 0;
       CHECK_QUESTIONS.forEach(q => {
         avail += WAB.questions.qMarks(q);
         const qst = store.get(`c3q.${q.id}`, {});
-        if (qst.locked) earned += (qst.earned || 0);
+        if (qst.locked) { earned += (qst.earned || 0); doneCount++; }
       });
+      const allDone = doneCount === CHECK_QUESTIONS.length;
 
       WAB.flow.renderProgressBar(host.querySelector('#c3ProgBar'), CHECK_QUESTIONS.map((q, i) => ({
         label: `Q${i + 1}`,
@@ -782,11 +802,11 @@
 
       body.innerHTML = `
         <div class="sc-card">
-          ${SC.ui.speechHTML('pip', 'Time for your <strong>Class 3 Check</strong>! Check each answer carefully — you get one go per question. Then press <strong>Make my worksheet</strong> to save your PDF for Toddle.')}
+          ${SC.ui.speechHTML('pip', 'Time for your <strong>Class 3 Check</strong>! Check each answer carefully — you get one go per question. When you finish, press <strong>Make my worksheet</strong> at the bottom to save your PDF for Toddle.')}
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0">
             <div style="font-weight:800;font-size:1.02rem">Points so far: <span style="color:var(--accent)">${earned} of ${avail}</span></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn primary" id="c3MakeWsBtn">📄 Make my worksheet (PDF)</button>
+              <button type="button" class="btn ${allDone ? 'good sc-pdf-ready' : ''}" id="c3MakeWsBtn">📄 Make my worksheet (PDF)</button>
               <button type="button" class="btn" id="c3BlankWsBtn">🖨️ Blank copy</button>
             </div>
           </div>
@@ -811,19 +831,13 @@
         }));
       });
 
-      body.querySelector('#c3MakeWsBtn')?.addEventListener('click', () => {
-        const missing = CHECK_QUESTIONS.map((q, i) => ({ q, i })).filter(({ q }) => !store.get(`c3q.${q.id}.locked`, false));
-        if (missing.length && !ctx.identity.getUser().teacher) {
-          WAB.flow.warnUnfinished({
-            title: 'Some Check questions are unanswered',
-            message: `You still have ${missing.length} unanswered Check question(s). Jump back to finish them, or make your worksheet anyway:`,
-            missing: missing.map(({ q, i }) => ({ label: `Question ${i + 1}`, targetId: `qcard-${q.id}` })),
-            continueLabel: 'Make it anyway',
-            onContinue: () => onOpenWorksheet('student')
-          });
-        } else onOpenWorksheet('student');
+      const onMakePdf = () => SC.ui.handleMakeWorksheetClick(CHECK_QUESTIONS, store, 'c3q', ctx.identity, onOpenWorksheet);
+      const onBlank = () => onOpenWorksheet('blank');
+      body.querySelector('#c3MakeWsBtn')?.addEventListener('click', onMakePdf);
+      body.querySelector('#c3BlankWsBtn')?.addEventListener('click', onBlank);
+      SC.ui.renderCheckBottomBar(body, {
+        allDone, doneCount, totalCount: CHECK_QUESTIONS.length, earned, avail, onMakePdf, onBlank
       });
-      body.querySelector('#c3BlankWsBtn')?.addEventListener('click', () => onOpenWorksheet('blank'));
     }
 
     render();
@@ -831,10 +845,10 @@
       destroy: cleanup,
       getStepsForWorksheet() {
         return [
-          { label: 'Card 1: Sugar Dissolving X-Ray', done: cardDone(0) },
-          { label: 'Card 2: Digital Kitchen Scale Table', done: cardDone(1) },
-          { label: 'Card 3: Colour & Shape Traps', done: cardDone(2) },
-          { label: 'Card 4: Evaporate Water to Recover Salt', done: cardDone(3) },
+          { label: 'Sugar Dissolving X-Ray', done: cardDone(0) },
+          { label: 'Digital Kitchen Scale Table', done: cardDone(1) },
+          { label: 'Colour & Shape Traps', done: cardDone(2) },
+          { label: 'Evaporate Water to Recover Salt', done: cardDone(3) },
           { label: 'Challenge: Kitchen Scale Detective', done: challengeAllDone() }
         ];
       }

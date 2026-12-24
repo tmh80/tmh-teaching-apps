@@ -120,7 +120,7 @@
       dir: 'claim-to-evidence',
       obj: ['Aii', 'Aiii'],
       sure: true,
-      prompt: '<strong>Who is right?</strong> Chef Pat puts cold butter in Pan A and a raw egg in Pan B. Both pans heat up to 80 °C. Are BOTH changes chemical changes?',
+      prompt: '<strong>Who is right?</strong> Chef Pat puts cold butter in Pan 1 and a raw egg in Pan 2. Both pans heat up to 80 °C. Are BOTH changes chemical changes?',
       voices: [
         { name: 'Liam', say: 'Yes! Anything changed by a hot stove must be a chemical change.' },
         { name: 'Maya', say: 'No — only the egg had a chemical change; the butter only melted.' },
@@ -299,7 +299,7 @@
             WAB.flow.warnUnfinished({
               title: 'Unfinished Learn steps',
               message: 'Finish the Grill & Oven steps first so the Check is easy! Want to continue anyway?',
-              missing: [0, 1, 2].filter(i => !cardDone(i)).map(i => ({ label: `Learn Card ${i + 1}` })),
+              missing: [0, 1, 2].filter(i => !cardDone(i)).map(i => ({ label: ['Butter vs. Egg Showdown', 'Toast & Clues vs. Traps', 'Air Trigger & Food-Waste Report'][i] })),
               onContinue: () => { st.stage = target; save(); render(); }
             });
             return;
@@ -316,15 +316,16 @@
       else renderCheck(body);
     }
 
-    /* ---------------- STAGE 1: LEARN (3 Rich Cards) ---------------- */
+    /* ---------------- STAGE 1: LEARN (3 Steps) ---------------- */
     function renderLearn(body) {
-      const labels = ['1. Butter vs. Egg Showdown', '2. Toast & Clues vs. Traps', '3. Air Trigger & Food-Waste Report'];
-      WAB.flow.renderProgressBar(host.querySelector('#c4ProgBar'), labels.map((l, i) => ({
+      const labels = ['Butter vs. Egg Showdown', 'Toast & Clues vs. Traps', 'Air Trigger & Food-Waste Report'];
+      SC.ui.renderStepProgress(host.querySelector('#c4ProgBar'), labels.map((l, i) => ({
         label: l, done: cardDone(i)
-      })));
+      })), 'Learn progress');
 
       body.innerHTML = `
-        <div class="sc-step-pills">
+        <div class="sc-step-pills" role="tablist" aria-label="Learn steps">
+          <span class="sc-step-label">Steps:</span>
           ${labels.map((l, i) => `<button type="button" class="sc-step-pill ${st.cardIdx === i ? 'active' : ''} ${cardDone(i) ? 'done' : ''}" data-ci="${i}">${cardDone(i) ? '✓ ' : ''}${l}</button>`).join('')}
         </div>
         <div id="c4CardHost"></div>
@@ -339,6 +340,7 @@
 
     function cardFooter(cardHost, idx) {
       const done = cardDone(idx);
+      const stepTitles = ['Butter vs. Egg Showdown', 'Toast & Clues vs. Traps', 'Air Trigger & Food-Waste Report'];
       const wrap = document.createElement('div');
       wrap.className = 'sc-footer-nav';
       wrap.innerHTML = `
@@ -360,7 +362,7 @@
           WAB.flow.warnUnfinished({
             title: 'Step not finished yet',
             message: 'Complete this Grill & Oven step first, or continue anyway:',
-            missing: [{ label: `Card ${idx + 1}` }],
+            missing: [{ label: stepTitles[idx] }],
             onContinue: go
           });
         } else go();
@@ -404,14 +406,14 @@
             <div style="border:2px solid #241c15;border-radius:14px;padding:10px;background:#fff">
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
                 <img src="${art(butterMelted ? 'prop-butter-melted' : 'prop-butter-solid')}" alt="Butter" style="width:48px;height:48px;object-fit:contain">
-                <div><strong>Pan A · Butter</strong><div style="font-size:.82rem;color:var(--muted)">${butterMelted ? 'Melted Liquid (Physical)' : 'Solid Butter (Reversible!)'}</div></div>
+                <div><strong>Pan 1 · Butter</strong><div style="font-size:.82rem;color:var(--muted)">${butterMelted ? 'Melted Liquid (Physical)' : 'Solid Butter (Reversible!)'}</div></div>
               </div>
               <canvas id="c4ButterCv" class="sc-canvas" width="420" height="230"></canvas>
             </div>
             <div style="border:2px solid #241c15;border-radius:14px;padding:10px;background:#fff">
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
                 <img src="${art(eggCooked ? 'prop-egg-cooked' : 'prop-egg-raw')}" alt="Egg" style="width:48px;height:48px;object-fit:contain">
-                <div><strong>Pan B · Raw Egg</strong><div style="font-size:.82rem;color:var(--muted)">${eggCooked ? 'Firm Cooked Solid (Chemical · Irreversible!)' : 'Runny Raw Egg'}</div></div>
+                <div><strong>Pan 2 · Raw Egg</strong><div style="font-size:.82rem;color:var(--muted)">${eggCooked ? 'Firm Cooked Solid (Chemical · Irreversible!)' : 'Runny Raw Egg'}</div></div>
               </div>
               <canvas id="c4EggCv" class="sc-canvas" width="420" height="230"></canvas>
             </div>
@@ -672,11 +674,11 @@
     /* ---------------- STAGE 2: CHALLENGE (Scaffolded CER Builder) ---------------- */
     function renderChallenge(body) {
       const cst = store.get(`literacy.cer.${CER_CONFIG.id}`, {});
-      WAB.flow.renderProgressBar(host.querySelector('#c4ProgBar'), [
-        { label: '1. Mark CER', done: !!cst.markLocked },
-        { label: '2. Weak vs Strong', done: !!cst.critLocked },
-        { label: '3. Write your CER', done: !!cst.writeLocked }
-      ]);
+      SC.ui.renderStepProgress(host.querySelector('#c4ProgBar'), [
+        { label: 'Mark CER', done: !!cst.markLocked },
+        { label: 'Weak vs Strong', done: !!cst.critLocked },
+        { label: 'Write your CER', done: !!cst.writeLocked }
+      ], 'Challenge progress');
 
       body.innerHTML = `
         <div class="sc-card">
@@ -708,12 +710,13 @@
 
     /* ---------------- STAGE 3: CHECK ---------------- */
     function renderCheck(body) {
-      let earned = 0, avail = 0;
+      let earned = 0, avail = 0, doneCount = 0;
       CHECK_QUESTIONS.forEach(q => {
         avail += WAB.questions.qMarks(q);
         const qst = store.get(`c4q.${q.id}`, {});
-        if (qst.locked) earned += (qst.earned || 0);
+        if (qst.locked) { earned += (qst.earned || 0); doneCount++; }
       });
+      const allDone = doneCount === CHECK_QUESTIONS.length;
 
       WAB.flow.renderProgressBar(host.querySelector('#c4ProgBar'), CHECK_QUESTIONS.map((q, i) => ({
         label: `Q${i + 1}`,
@@ -727,7 +730,7 @@
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0">
             <div style="font-weight:800;font-size:1.02rem">Points so far: <span style="color:var(--accent)">${earned} of ${avail}</span></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn primary" id="c4MakeWsBtn">📄 Make my worksheet (PDF)</button>
+              <button type="button" class="btn ${allDone ? 'good sc-pdf-ready' : ''}" id="c4MakeWsBtn">📄 Make my worksheet (PDF)</button>
               <button type="button" class="btn" id="c4BlankWsBtn">🖨️ Blank copy</button>
             </div>
           </div>
@@ -752,19 +755,13 @@
         }));
       });
 
-      body.querySelector('#c4MakeWsBtn')?.addEventListener('click', () => {
-        const missing = CHECK_QUESTIONS.map((q, i) => ({ q, i })).filter(({ q }) => !store.get(`c4q.${q.id}.locked`, false));
-        if (missing.length && !ctx.identity.getUser().teacher) {
-          WAB.flow.warnUnfinished({
-            title: 'Some Check questions are unanswered',
-            message: `You still have ${missing.length} unanswered Check question(s). Jump back to finish them, or make your worksheet anyway:`,
-            missing: missing.map(({ q, i }) => ({ label: `Question ${i + 1}`, targetId: `qcard-${q.id}` })),
-            continueLabel: 'Make it anyway',
-            onContinue: () => onOpenWorksheet('student')
-          });
-        } else onOpenWorksheet('student');
+      const onMakePdf = () => SC.ui.handleMakeWorksheetClick(CHECK_QUESTIONS, store, 'c4q', ctx.identity, onOpenWorksheet);
+      const onBlank = () => onOpenWorksheet('blank');
+      body.querySelector('#c4MakeWsBtn')?.addEventListener('click', onMakePdf);
+      body.querySelector('#c4BlankWsBtn')?.addEventListener('click', onBlank);
+      SC.ui.renderCheckBottomBar(body, {
+        allDone, doneCount, totalCount: CHECK_QUESTIONS.length, earned, avail, onMakePdf, onBlank
       });
-      body.querySelector('#c4BlankWsBtn')?.addEventListener('click', () => onOpenWorksheet('blank'));
     }
 
     render();
@@ -772,9 +769,9 @@
       destroy: cleanup,
       getStepsForWorksheet() {
         return [
-          { label: 'Card 1: Butter vs. Egg Showdown', done: cardDone(0) },
-          { label: 'Card 2: Toast & Clues vs. Traps', done: cardDone(1) },
-          { label: 'Card 3: Air Trigger & Food-Waste Report', done: cardDone(2) },
+          { label: 'Butter vs. Egg Showdown', done: cardDone(0) },
+          { label: 'Toast & Clues vs. Traps', done: cardDone(1) },
+          { label: 'Air Trigger & Food-Waste Report', done: cardDone(2) },
           { label: 'Challenge: Egg vs. Butter CER', done: challengeAllDone() }
         ];
       }

@@ -30,7 +30,7 @@ Q1 (Sort it, 6m, A i): Solids: cold butter, ice cube. Liquids: olive oil, lemon 
 Q2 (Answer and reason, 2m, A ii, A iii): Pip is right because there is only empty space (nothing at all) between particles, which lets a gas squish smaller.
 Q3 (Choose the words, 3m, A i, A ii): 1. always wiggling in place; 2. strong; 3. stays the same.
 Q4 (Fill the gaps, 2m, A i): Gap 1: faster / quicker / more quickly / speedier; Gap 2: empty / nothing / blank
-Q5 (Choose one, 1m, A ii, A iii): Jar C is a gas because it has an unfixed shape, an unfixed volume, and squishes easily into the empty spaces between its particles.
+Q5 (Choose one, 1m, A ii, A iii): Jar 3 is a gas because it has an unfixed shape, an unfixed volume, and squishes easily into the empty spaces between its particles.
 Q6 (Explain it, 3m, A ii, A iii): Look for: Says air (gas) particles have lots of empty space between them; Says ice (solid) particles are already packed close together; Explains that squishing pushes gas particles into the empty space. Model: In the bag of air, gas particles are spread far apart with lots of empty space between them, so your hands can push the particles closer together. In a solid ice block, the particles are already packed close together with almost no empty space, so you cannot squish them.
 
 TOTALS: 17 marks total (Criterion A: 17 marks)
@@ -225,7 +225,7 @@ WRITTEN ANSWER KEY
 
 === Class 6 · The Test Kitchen: Fair-Test Cook-Off & Graduation (16 marks · A i, A ii, A iii, B i, B ii, C i, C ii) ===
 Q1 (Match the graph, 1m, C i, C ii): The bar graph showing Plain low (1.2 cm), Baking Soda low (1.4 cm), and Baking Powder much taller (4.6 cm).
-Q2 (Answer and reason, 2m, A ii, A iii): Chef Pat is right: Pot A is boiling (physical change, still water particles at 100 °C), while Bowl B is a cold chemical change making brand-new carbon dioxide gas at 22 °C.
+Q2 (Answer and reason, 2m, A ii, A iii): Chef Pat is right: Pot 1 is boiling (physical change, still water particles at 100 °C), while Bowl 2 is a cold chemical change making brand-new carbon dioxide gas at 22 °C.
 Q3 (Calculate, 2m, C i, C ii): 4.6 cm (tol ±0.05) — (4.5 + 4.8 + 4.5) ÷ 3 = 13.8 ÷ 3 = 4.6 cm.
 Q4 (Spot the mistake, 2m, A i, A ii): Line 2 is wrong. Individual particles never melt or swell up — heat only makes particles move faster and spread slightly further apart.
 Q5 (Tick all that apply, 2m, B i, A iii): True: fair tests change only one variable; dissolved sugar keeps the same mass; chemical changes do not always need heat. False: food dye is just physical mixing.

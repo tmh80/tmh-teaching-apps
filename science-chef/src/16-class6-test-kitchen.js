@@ -122,21 +122,21 @@
       dir: 'scenario-to-model',
       obj: ['Aii', 'Aiii'],
       sure: true,
-      prompt: '<strong>Who is right?</strong> In the Test Kitchen, Pot A has pasta water bubbling at <strong>100 °C</strong>, and Bowl B has baking-powder batter fizzing with bubbles at <strong>22 °C</strong> (stove OFF). Why do both have bubbles?',
+      prompt: '<strong>Who is right?</strong> In the Test Kitchen, Pot 1 has pasta water bubbling at <strong>100 °C</strong>, and Bowl 2 has baking-powder batter fizzing with bubbles at <strong>22 °C</strong> (stove OFF). Why do both have bubbles?',
       voices: [
         { name: 'Tess', say: 'Both are boiling — any bubbles in a liquid always mean boiling.' },
-        { name: 'Chef Pat', say: 'Pot A is physical boiling (water steam), while Bowl B is a chemical change (new CO₂ gas).' },
+        { name: 'Chef Pat', say: 'Pot 1 is physical boiling (water steam), while Bowl 2 is a chemical change (new CO₂ gas).' },
         { name: 'Max', say: 'Both are chemical changes because gas bubbles always create a brand-new substance.' }
       ],
       answers: ['Tess is right', 'Chef Pat is right', 'Max is right'],
       answerIdx: 1,
       reasons: [
         'Bubbles inside any pot or bowl can only happen when liquid reaches 100 °C and boils',
-        'Pot A’s bubbles are still water particles escaping as steam at 100 °C, while Bowl B made brand-new CO₂ gas at 22 °C',
+        'Pot 1’s bubbles are still water particles escaping as steam at 100 °C, while Bowl 2 made brand-new CO₂ gas at 22 °C',
         'Whenever bubbles rise through water or batter, the water particles always break apart into new gases'
       ],
       reasonIdx: 1,
-      model: 'Chef Pat is right: Pot A is boiling (physical change, still water particles at 100 °C), while Bowl B is a cold chemical change making brand-new carbon dioxide gas at 22 °C.',
+      model: 'Chef Pat is right: Pot 1 is boiling (physical change, still water particles at 100 °C), while Bowl 2 is a cold chemical change making brand-new carbon dioxide gas at 22 °C.',
       feedback: 'Never assume bubbles mean boiling — always check the temperature and whether a new gas substance was formed!'
     },
     {
@@ -199,9 +199,9 @@
       obj: ['Bi', 'Bii', 'Aii'],
       prompt: 'Sous-Chef Pip wants to run a <strong>fair test</strong> to answer: <em>"Does warm water (35 °C) make yeast pizza dough rise higher than cold water (10 °C)?"</em> Which test plan is fair?',
       options: [
-        'Use 35 °C water with 2 spoons of sugar in Bowl A, and 10 °C water with 1 spoon of sugar in Bowl B',
-        'Use 35 °C water in Bowl A and 10 °C water in Bowl B, keeping flour, yeast, sugar, and time identical',
-        'Use 35 °C water with yeast in Bowl A, and 10 °C water with baking powder in Bowl B for ten minutes',
+        'Use 35 °C water with 2 spoons of sugar in Bowl 1, and 10 °C water with 1 spoon of sugar in Bowl 2',
+        'Use 35 °C water in Bowl 1 and 10 °C water in Bowl 2, keeping flour, yeast, sugar, and time identical',
+        'Use 35 °C water with yeast in Bowl 1, and 10 °C water with baking powder in Bowl 2 for ten minutes',
         'Use 35 °C water in a narrow tall cup and 10 °C water in a wide flat tray, measuring dough height'
       ],
       answer: 1,
@@ -418,7 +418,7 @@
             WAB.flow.warnUnfinished({
               title: 'Unfinished Cook-Off Lab steps',
               message: 'Run your 3-trial fair test and plot your bar graph first, or continue anyway:',
-              missing: [0, 1, 2].filter(i => !cardDone(i)).map(i => ({ label: `Cook-Off Card ${i + 1}` })),
+              missing: [0, 1, 2].filter(i => !cardDone(i)).map(i => ({ label: ['Plan Fair Test', 'Run 3 Trials & Mean', 'Drag-to-Plot Bar Graph'][i] })),
               onContinue: () => { st.stage = target; save(); render(); }
             });
             return;
@@ -437,13 +437,14 @@
 
     /* ---------------- STAGE 1: COOK-OFF LAB ---------------- */
     function renderLearn(body) {
-      const labels = ['1. Plan Fair Test', '2. Run 3 Trials & Mean', '3. Drag-to-Plot Bar Graph'];
-      WAB.flow.renderProgressBar(host.querySelector('#c6ProgBar'), labels.map((l, i) => ({
+      const labels = ['Plan Fair Test', 'Run 3 Trials & Mean', 'Drag-to-Plot Bar Graph'];
+      SC.ui.renderStepProgress(host.querySelector('#c6ProgBar'), labels.map((l, i) => ({
         label: l, done: cardDone(i)
-      })));
+      })), 'Cook-Off Lab progress');
 
       body.innerHTML = `
-        <div class="sc-step-pills">
+        <div class="sc-step-pills" role="tablist" aria-label="Cook-Off Lab steps">
+          <span class="sc-step-label">Steps:</span>
           ${labels.map((l, i) => `<button type="button" class="sc-step-pill ${st.cardIdx === i ? 'active' : ''} ${cardDone(i) ? 'done' : ''}" data-ci="${i}">${cardDone(i) ? '✓ ' : ''}${l}</button>`).join('')}
         </div>
         <div id="c6CardHost"></div>
@@ -458,6 +459,7 @@
 
     function cardFooter(cardHost, idx) {
       const done = cardDone(idx);
+      const stepTitles = ['Plan Fair Test', 'Run 3 Trials & Mean', 'Drag-to-Plot Bar Graph'];
       const wrap = document.createElement('div');
       wrap.className = 'sc-footer-nav';
       wrap.innerHTML = `
@@ -479,7 +481,7 @@
           WAB.flow.warnUnfinished({
             title: 'Step not finished yet',
             message: 'Complete this Cook-Off step first, or continue anyway:',
-            missing: [{ label: `Card ${idx + 1}` }],
+            missing: [{ label: stepTitles[idx] }],
             onContinue: go
           });
         } else go();
@@ -783,11 +785,11 @@
     /* ---------------- STAGE 2: CHALLENGE (Independent CER + Graduation Trophy) ---------------- */
     function renderChallenge(body) {
       const cst = store.get(`literacy.cer.${GRAD_CER.id}`, {});
-      WAB.flow.renderProgressBar(host.querySelector('#c6ProgBar'), [
-        { label: '1. Mark CER', done: !!cst.markLocked },
-        { label: '2. Weak vs Strong', done: !!cst.critLocked },
-        { label: '3. Graduation CER', done: !!cst.writeLocked }
-      ]);
+      SC.ui.renderStepProgress(host.querySelector('#c6ProgBar'), [
+        { label: 'Mark CER', done: !!cst.markLocked },
+        { label: 'Weak vs Strong', done: !!cst.critLocked },
+        { label: 'Graduation CER', done: !!cst.writeLocked }
+      ], 'Challenge progress');
 
       const earnedBadges = SC.CLASSES_META.filter(m => !!store.get(`badges.${m.id}`, false)).length;
 
@@ -834,12 +836,13 @@
 
     /* ---------------- STAGE 3: FINAL CHECK ---------------- */
     function renderCheck(body) {
-      let earned = 0, avail = 0;
+      let earned = 0, avail = 0, doneCount = 0;
       CHECK_QUESTIONS.forEach(q => {
         avail += WAB.questions.qMarks(q);
         const qst = store.get(`c6q.${q.id}`, {});
-        if (qst.locked) earned += (qst.earned || 0);
+        if (qst.locked) { earned += (qst.earned || 0); doneCount++; }
       });
+      const allDone = doneCount === CHECK_QUESTIONS.length;
 
       WAB.flow.renderProgressBar(host.querySelector('#c6ProgBar'), CHECK_QUESTIONS.map((q, i) => ({
         label: `Q${i + 1}`,
@@ -853,7 +856,7 @@
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0">
             <div style="font-weight:800;font-size:1.02rem">Points so far: <span style="color:var(--accent)">${earned} of ${avail}</span></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn primary" id="c6MakeWsBtn">📄 Make my worksheet (PDF)</button>
+              <button type="button" class="btn ${allDone ? 'good sc-pdf-ready' : ''}" id="c6MakeWsBtn">📄 Make my worksheet (PDF)</button>
               <button type="button" class="btn" id="c6BlankWsBtn">🖨️ Blank copy</button>
             </div>
           </div>
@@ -878,19 +881,13 @@
         }));
       });
 
-      body.querySelector('#c6MakeWsBtn')?.addEventListener('click', () => {
-        const missing = CHECK_QUESTIONS.map((q, i) => ({ q, i })).filter(({ q }) => !store.get(`c6q.${q.id}.locked`, false));
-        if (missing.length && !ctx.identity.getUser().teacher) {
-          WAB.flow.warnUnfinished({
-            title: 'Some Check questions are unanswered',
-            message: `You still have ${missing.length} unanswered Check question(s). Jump back to finish them, or make your worksheet anyway:`,
-            missing: missing.map(({ q, i }) => ({ label: `Question ${i + 1}`, targetId: `qcard-${q.id}` })),
-            continueLabel: 'Make it anyway',
-            onContinue: () => onOpenWorksheet('student')
-          });
-        } else onOpenWorksheet('student');
+      const onMakePdf = () => SC.ui.handleMakeWorksheetClick(CHECK_QUESTIONS, store, 'c6q', ctx.identity, onOpenWorksheet);
+      const onBlank = () => onOpenWorksheet('blank');
+      body.querySelector('#c6MakeWsBtn')?.addEventListener('click', onMakePdf);
+      body.querySelector('#c6BlankWsBtn')?.addEventListener('click', onBlank);
+      SC.ui.renderCheckBottomBar(body, {
+        allDone, doneCount, totalCount: CHECK_QUESTIONS.length, earned, avail, onMakePdf, onBlank
       });
-      body.querySelector('#c6BlankWsBtn')?.addEventListener('click', () => onOpenWorksheet('blank'));
     }
 
     render();
@@ -898,9 +895,9 @@
       destroy: () => {},
       getStepsForWorksheet() {
         return [
-          { label: 'Card 1: Plan the Fair-Test Cook-Off', done: cardDone(0) },
-          { label: 'Card 2: 3-Trial Pancake Rise & Mean Table', done: cardDone(1) },
-          { label: 'Card 3: Drag-to-Plot Bar Graph', done: cardDone(2) },
+          { label: 'Plan the Fair-Test Cook-Off', done: cardDone(0) },
+          { label: '3-Trial Pancake Rise & Mean Table', done: cardDone(1) },
+          { label: 'Drag-to-Plot Bar Graph', done: cardDone(2) },
           { label: 'Challenge: Graduation Cook-Off CER', done: challengeAllDone() }
         ];
       },

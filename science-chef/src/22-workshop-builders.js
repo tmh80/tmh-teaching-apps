@@ -1270,7 +1270,7 @@
                   <span style="font-weight:800">%</span>
                 </div>
 
-                <label style="font-weight:800">🔽 Squish Plunger (0% to 100%):</label>
+                <label style="font-weight:800">💉 Push Sealed Syringe (Squish Plunger, 0%–100%):</label>
                 <div class="sc-slider-row">
                   <input type="range" id="pbPlungeR" min="0" max="100" value="${state.plunger}">
                   <input type="number" class="sc-num-input" id="pbPlungeN" min="0" max="100" value="${state.plunger}">

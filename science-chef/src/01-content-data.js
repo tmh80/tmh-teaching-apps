@@ -186,67 +186,85 @@
     </div>`;
   }
 
-  /* ---- Interactive "Tap the Sentence" Key Idea Widget (One-Go + Hint) ---- */
+  /* ---- Interactive "Tap the Sentence" Key Idea Widget (Try -> Correct + "I've got it!") ---- */
   function renderTapSentence(host, cfg, store, onDone) {
     const { esc } = WAB.core;
     const key = `keyidea.${cfg.id}`;
-    const st = store.get(key, { picked: -1, tries: 0, done: false });
+    const st = store.get(key, { picked: -1, tries: 0, done: false, needsAck: false });
     const order = WAB.core.shuffled(cfg.sentences.map((s, i) => ({ s, i })), 53 + cfg.id.length * 19);
 
+    function cleanWhy(text) {
+      return String(text || '').replace(/^(Awesome|Exactly|Yes|Spot on|Brilliant|Right|Correct|Nailed it)[!.,—–\-\s]+/i, '');
+    }
+
     function draw() {
+      const locked = st.done || st.needsAck;
       host.innerHTML = `<div class="sc-key-box">
         <h3>⭐ Key Idea — Tap the matching sentence</h3>
         <p style="margin:0 0 8px;font-weight:700">${esc(cfg.prompt)}</p>
         <div style="display:grid;gap:7px">
           ${order.map(({ s, i }) => {
             let cls = 'q-opt';
-            if (st.done) {
+            if (locked) {
               if (i === cfg.answer) cls += ' right';
               else if (st.picked === i) cls += ' wrong';
             } else if (st.picked === i) {
               cls += ' selected';
             }
-            return `<button type="button" class="${cls}" data-ts="${i}" ${st.done ? 'disabled' : ''}>${esc(s)}</button>`;
+            return `<button type="button" class="${cls}" data-ts="${i}" ${locked ? 'disabled' : ''}>${esc(s)}</button>`;
           }).join('')}
         </div>
+        ${st.needsAck && !st.done ? `
+          <div class="q-fb info" style="margin-top:8px">
+            <strong>Not quite — check the green answer above!</strong> ${esc(cleanWhy(cfg.why))}
+            <div style="margin-top:8px"><button type="button" class="btn primary mini" data-gotit="1">👍 I've got it!</button></div>
+          </div>` : ''}
         ${st.done
           ? `<div class="q-fb good" style="margin-top:8px">✓ ${esc(cfg.why)}</div>`
-          : st.tries > 0
-          ? `<div class="q-fb info" style="margin-top:8px">💡 Hint: ${esc(cfg.hint)}</div>`
           : ''}
       </div>`;
 
-      if (!st.done) {
+      if (!locked) {
         host.querySelectorAll('[data-ts]').forEach(btn => {
           btn.addEventListener('click', () => {
             const idx = Number(btn.dataset.ts);
             st.picked = idx;
+            st.tries = (st.tries || 0) + 1;
             if (idx === cfg.answer) {
               st.done = true;
+              st.needsAck = false;
               store.set(key, st);
               draw();
               if (onDone) onDone();
             } else {
-              st.tries = (st.tries || 0) + 1;
+              st.needsAck = true;
               store.set(key, st);
               draw();
             }
           });
         });
       }
+      host.querySelector('[data-gotit]')?.addEventListener('click', () => {
+        st.done = true;
+        st.needsAck = false;
+        store.set(key, st);
+        draw();
+        if (onDone) onDone();
+      });
     }
     draw();
     return { isDone: () => !!store.get(key, {}).done };
   }
 
-  /* ---- Interactive Pop-Out Key Idea Box (Stays open until quick check answered) ---- */
+  /* ---- Interactive Pop-Out Key Idea Box (Try -> Correct + "I've got it!") ---- */
   function renderKeyIdeaPopout(host, cfg, store, onDone) {
     const { esc } = WAB.core;
     const key = `keyidea.${cfg.id}`;
-    const st = store.get(key, { picked: -1, done: false, tries: 0 });
+    const st = store.get(key, { picked: -1, done: false, tries: 0, needsAck: false });
     const order = WAB.core.shuffled(cfg.options.map((o, i) => ({ o, i })), 71 + cfg.id.length * 13);
 
     function draw() {
+      const locked = st.done || st.needsAck;
       host.innerHTML = `<div class="sc-key-box">
         <h3>⭐ Key Idea — ${esc(cfg.title)}</h3>
         <div class="sc-key-rule">${cfg.ruleHTML}</div>
@@ -254,69 +272,87 @@
         <div style="display:grid;gap:7px">
           ${order.map(({ o, i }) => {
             let cls = 'q-opt';
-            if (st.done) {
+            if (locked) {
               if (i === cfg.answer) cls += ' right';
               else if (st.picked === i) cls += ' wrong';
             }
-            return `<button type="button" class="${cls}" data-ki="${i}" ${st.done ? 'disabled' : ''}>${esc(o)}</button>`;
+            return `<button type="button" class="${cls}" data-ki="${i}" ${locked ? 'disabled' : ''}>${esc(o)}</button>`;
           }).join('')}
         </div>
+        ${st.needsAck && !st.done ? `
+          <div class="q-fb info" style="margin-top:8px">
+            <strong>Not quite — check the green answer above!</strong> ${esc(String(cfg.why || '').replace(/^(Awesome|Exactly|Yes|Spot on|Brilliant|Right|Correct|Nailed it)[!.,—–\-\s]+/i, ''))}
+            <div style="margin-top:8px"><button type="button" class="btn primary mini" data-gotit="1">👍 I've got it!</button></div>
+          </div>` : ''}
         ${st.done
           ? `<div class="q-fb good" style="margin-top:8px">✓ ${esc(cfg.why)}</div>`
-          : st.tries > 0
-          ? `<div class="q-fb info" style="margin-top:8px">💡 ${esc(cfg.hint)}</div>`
           : ''}
       </div>`;
 
-      if (!st.done) {
+      if (!locked) {
         host.querySelectorAll('[data-ki]').forEach(btn => {
           btn.addEventListener('click', () => {
             const idx = Number(btn.dataset.ki);
             st.picked = idx;
+            st.tries = (st.tries || 0) + 1;
             if (idx === cfg.answer) {
               st.done = true;
+              st.needsAck = false;
               store.set(key, st);
               draw();
               if (onDone) onDone();
             } else {
-              st.tries = (st.tries || 0) + 1;
+              st.needsAck = true;
               store.set(key, st);
               draw();
             }
           });
         });
       }
+      host.querySelector('[data-gotit]')?.addEventListener('click', () => {
+        st.done = true;
+        st.needsAck = false;
+        store.set(key, st);
+        draw();
+        if (onDone) onDone();
+      });
     }
     draw();
     return { isDone: () => !!store.get(key, {}).done };
   }
 
-  /* ---- Interactive Key-Word Gap Box (Typed recall with synonym acceptance) ---- */
+  /* ---- Interactive Key-Word Gap Box (Try -> Correct + "I've got it!") ---- */
   function renderKeyWordGap(host, cfg, store, onDone) {
     const { esc } = WAB.core;
     const key = `keyidea.${cfg.id}`;
-    const st = store.get(key, { vals: cfg.gaps.map(() => ''), done: false, tries: 0 });
+    const st = store.get(key, { vals: cfg.gaps.map(() => ''), done: false, tries: 0, needsAck: false });
 
     function draw() {
+      const locked = st.done || st.needsAck;
       let html = esc(cfg.text);
       cfg.gaps.forEach((g, gi) => {
         const val = st.vals[gi] || '';
-        const ok = st.done || (st.tries > 0 && WAB.questions.matchSynonym(val, g.accept));
-        const input = `<input type="text" class="sc-num-input" data-kwg="${gi}" value="${esc(val)}" placeholder="type word" style="width:130px;text-align:left;${st.done ? 'border-color:var(--good);color:var(--good)' : ''}" ${st.done ? 'disabled' : ''}>`;
+        const ok = WAB.questions.matchSynonym(val, g.accept);
+        const fixTag = locked && !ok ? ` <strong style="color:var(--good)">→ ${esc(g.accept[0])}</strong>` : '';
+        const borderCol = locked ? (ok ? 'var(--good)' : 'var(--bad)') : '';
+        const input = `<input type="text" class="sc-num-input" data-kwg="${gi}" value="${esc(val)}" placeholder="type word" style="width:130px;text-align:left;${borderCol ? 'border-color:' + borderCol + ';color:' + borderCol : ''}" ${locked ? 'disabled' : ''}>${fixTag}`;
         html = html.replace(`{${gi}}`, input);
       });
       host.innerHTML = `<div class="sc-key-box">
         <h3>⭐ Key Idea — Fill the key words</h3>
         <div class="sc-key-rule" style="line-height:2">${html}</div>
-        ${!st.done ? `<button type="button" class="btn primary mini" id="kwgCheck-${cfg.id}">Check my words</button>` : ''}
+        ${!locked ? `<button type="button" class="btn primary mini" id="kwgCheck-${cfg.id}">Check my words</button>` : ''}
+        ${st.needsAck && !st.done ? `
+          <div class="q-fb info" style="margin-top:8px">
+            <strong>Check the green answers above!</strong> ${esc(String(cfg.why || '').replace(/^(Awesome|Exactly|Yes|Spot on|Brilliant|Right|Correct|Nailed it)[!.,—–\-\s]+/i, ''))}
+            <div style="margin-top:8px"><button type="button" class="btn primary mini" data-gotit="1">👍 I've got it!</button></div>
+          </div>` : ''}
         ${st.done
           ? `<div class="q-fb good" style="margin-top:8px">✓ ${esc(cfg.why)}</div>`
-          : st.tries > 0
-          ? `<div class="q-fb info" style="margin-top:8px">💡 ${esc(cfg.hint)}</div>`
           : ''}
       </div>`;
 
-      if (!st.done) {
+      if (!locked) {
         host.querySelectorAll('[data-kwg]').forEach(inp => {
           inp.addEventListener('input', () => {
             st.vals[Number(inp.dataset.kwg)] = inp.value;
@@ -325,17 +361,93 @@
         });
         const btn = host.querySelector(`#kwgCheck-${cfg.id}`);
         btn?.addEventListener('click', () => {
+          if (!st.vals.some(v => String(v || '').trim())) {
+            WAB.core.toast('Type your answer in the blanks first!');
+            return;
+          }
           const allOk = cfg.gaps.every((g, gi) => WAB.questions.matchSynonym(st.vals[gi] || '', g.accept));
           st.tries = (st.tries || 0) + 1;
-          if (allOk) st.done = true;
+          if (allOk) {
+            st.done = true;
+            st.needsAck = false;
+          } else {
+            st.needsAck = true;
+          }
           store.set(key, st);
           draw();
           if (allOk && onDone) onDone();
         });
       }
+      host.querySelector('[data-gotit]')?.addEventListener('click', () => {
+        st.done = true;
+        st.needsAck = false;
+        store.set(key, st);
+        draw();
+        if (onDone) onDone();
+      });
     }
     draw();
     return { isDone: () => !!store.get(key, {}).done };
+  }
+
+  /* ---- Slim Progress Bar (Non-Button Status Indicator — Distinct From Nav Tabs) ---- */
+  function renderStepProgress(host, items, heading) {
+    if (!host) return;
+    const { esc } = WAB.core;
+    const total = items.length;
+    const done = items.filter(i => i.done).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    host.innerHTML = `<div class="sc-prog-track-wrap" aria-label="${esc(heading || 'Progress')}">
+      <div class="sc-prog-meta">
+        <span>${esc(heading || 'Section progress')}: <strong>${done} of ${total} complete</strong></span>
+        <span style="color:${done === total && total > 0 ? 'var(--good)' : 'var(--muted)'};font-weight:800">${pct}%</span>
+      </div>
+      <div class="sc-prog-track"><div class="sc-prog-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }
+
+  /* ---- Shared Check PDF Button & Warning Helper (Top + Bottom of Every Check) ---- */
+  function handleMakeWorksheetClick(questions, store, qPrefix, identity, onOpenWorksheet) {
+    const missing = questions
+      .map((q, i) => ({ q, i }))
+      .filter(({ q }) => !store.get(`${qPrefix}.${q.id}.locked`, false));
+    if (missing.length && !identity.getUser().teacher) {
+      const nums = missing.map(({ i }) => i + 1);
+      const qLabel = nums.length === 1
+        ? `Question ${nums[0]}`
+        : `Questions ${nums.slice(0, -1).join(', ')} & ${nums[nums.length - 1]}`;
+      WAB.flow.warnUnfinished({
+        title: nums.length === 1 ? `${qLabel} is not yet complete` : 'Check not yet complete',
+        message: `${qLabel} ${nums.length === 1 ? 'is' : 'are'} not yet complete. Make the PDF anyway?`,
+        missing: missing.map(({ q, i }) => ({ label: `Go to Question ${i + 1}`, targetId: `qcard-${q.id}` })),
+        continueLabel: 'Make the PDF anyway',
+        onContinue: () => onOpenWorksheet('student')
+      });
+    } else {
+      onOpenWorksheet('student');
+    }
+  }
+
+  function renderCheckBottomBar(host, opts) {
+    if (!host) return;
+    const { allDone, doneCount, totalCount, earned, avail, onMakePdf, onBlank } = opts;
+    const wrap = document.createElement('div');
+    wrap.className = `sc-card sc-check-bottom ${allDone ? 'ready' : ''}`;
+    wrap.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-weight:800;font-size:1.05rem">${allDone ? '🎉 All Check questions complete!' : `📝 ${doneCount} of ${totalCount} Check questions complete`}</div>
+          <div style="font-size:.88rem;color:var(--muted)">Points so far: <strong>${earned} of ${avail}</strong> · ${allDone ? 'Your worksheet PDF is ready to save for Toddle!' : 'Finish all questions above to light up the PDF button, or preview now.'}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn ${allDone ? 'good sc-pdf-ready' : ''}" data-make-ws="bottom">📄 Make my worksheet (PDF)</button>
+          <button type="button" class="btn" data-blank-ws="bottom">🖨️ Blank copy</button>
+        </div>
+      </div>
+    `;
+    host.appendChild(wrap);
+    wrap.querySelector('[data-make-ws]')?.addEventListener('click', onMakePdf);
+    wrap.querySelector('[data-blank-ws]')?.addEventListener('click', onBlank);
   }
 
   SC.art = art;
@@ -343,6 +455,14 @@
   SC.MISCONCEPTIONS = MISCONCEPTIONS;
   SC.PARTICLE_RULES = PARTICLE_RULES;
   SC.CLASSES_META = CLASSES_META;
-  SC.ui = { speechHTML, renderTapSentence, renderKeyIdeaPopout, renderKeyWordGap };
+  SC.ui = {
+    speechHTML,
+    renderTapSentence,
+    renderKeyIdeaPopout,
+    renderKeyWordGap,
+    renderStepProgress,
+    handleMakeWorksheetClick,
+    renderCheckBottomBar
+  };
   SC.classes = SC.classes || {};
 })(window);

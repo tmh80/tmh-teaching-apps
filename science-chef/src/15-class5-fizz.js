@@ -63,7 +63,7 @@
       dir: 'question-to-method',
       obj: ['Bi', 'Bii'],
       prompt: 'Chef Pat wants to test whether <strong>baking soda</strong> or <strong>baking powder</strong> makes taller fizz foam in plain water. Choose the best words to plan a fair test:',
-      text: '1. The ONE thing Chef Pat should change between Cup A and Cup B is the {0}. 2. To keep the test fair, the water temperature and scoop size must {1}. 3. If the dry baking powder already carries a sour partner inside, it will {2} when plain water is added.',
+      text: '1. The ONE thing Chef Pat should change between Cup 1 and Cup 2 is the {0}. 2. To keep the test fair, the water temperature and scoop size must {1}. 3. If the dry baking powder already carries a sour partner inside, it will {2} when plain water is added.',
       picks: [
         { options: ['type of white powder', 'size of the cup and water amount', 'height of the foam'], answer: 0 },
         { options: ['stay the exact same', 'change in every cup', 'heat up to 100 °C'], answer: 0 },
@@ -121,8 +121,8 @@
         title: 'Pip’s Cold-Bowl Fizz Test Recipe',
         cols: ['Cup', 'Powder Tested (1 tsp)', 'Liquid Added (50 mL, 22 °C)', 'Foam Height Measured (cm)'],
         rows: [
-          ['Cup A', 'Baking soda', 'Plain water', '0.0'],
-          ['Cup B', 'Baking powder', 'Plain water', '4.8']
+          ['Cup 1', 'Baking soda', 'Plain water', '0.0'],
+          ['Cup 2', 'Baking powder', 'Plain water', '4.8']
         ]
       },
       groups: ['Change (Independent)', 'Measure (Dependent)', 'Keep the Same (Control)'],
@@ -266,7 +266,7 @@
             WAB.flow.warnUnfinished({
               title: 'Unfinished Learn steps',
               message: 'Finish the Fizz Lab steps first so the Check is easy! Want to continue anyway?',
-              missing: [0, 1, 2].filter(i => !cardDone(i)).map(i => ({ label: `Learn Card ${i + 1}` })),
+              missing: [0, 1, 2].filter(i => !cardDone(i)).map(i => ({ label: ['Baking Soda vs. Powder (Stove OFF)', 'Build Your Own Particle Model', 'Stretch: Living Yeast Dough'][i] })),
               onContinue: () => { st.stage = target; save(); render(); }
             });
             return;
@@ -285,13 +285,14 @@
 
     /* ---------------- STAGE 1: LEARN ---------------- */
     function renderLearn(body) {
-      const labels = ['1. Baking Soda vs. Powder (Stove OFF)', '2. Build Your Own Particle Model', '3. Stretch: Living Yeast Dough'];
-      WAB.flow.renderProgressBar(host.querySelector('#c5ProgBar'), labels.map((l, i) => ({
+      const labels = ['Baking Soda vs. Powder (Stove OFF)', 'Build Your Own Particle Model', 'Stretch: Living Yeast Dough'];
+      SC.ui.renderStepProgress(host.querySelector('#c5ProgBar'), labels.map((l, i) => ({
         label: l, done: cardDone(i)
-      })));
+      })), 'Learn progress');
 
       body.innerHTML = `
-        <div class="sc-step-pills">
+        <div class="sc-step-pills" role="tablist" aria-label="Learn steps">
+          <span class="sc-step-label">Steps:</span>
           ${labels.map((l, i) => `<button type="button" class="sc-step-pill ${st.cardIdx === i ? 'active' : ''} ${cardDone(i) ? 'done' : ''}" data-ci="${i}">${cardDone(i) ? '✓ ' : ''}${l}</button>`).join('')}
         </div>
         <div id="c5CardHost"></div>
@@ -306,6 +307,7 @@
 
     function cardFooter(cardHost, idx) {
       const done = cardDone(idx);
+      const stepTitles = ['Baking Soda vs. Powder (Stove OFF)', 'Build Your Own Particle Model', 'Stretch: Living Yeast Dough'];
       const wrap = document.createElement('div');
       wrap.className = 'sc-footer-nav';
       wrap.innerHTML = `
@@ -327,7 +329,7 @@
           WAB.flow.warnUnfinished({
             title: 'Step not finished yet',
             message: 'Complete this Fizz Lab step first, or continue anyway:',
-            missing: [{ label: `Card ${idx + 1}` }],
+            missing: [{ label: stepTitles[idx] }],
             onContinue: go
           });
         } else go();
@@ -631,9 +633,9 @@
     /* ---------------- STAGE 2: CHALLENGE (Variable-Tagging Mini-Lab) ---------------- */
     function renderChallenge(body) {
       const taggedCount = VAR_CARDS.filter(v => st.varTags[v.id]).length;
-      WAB.flow.renderProgressBar(host.querySelector('#c5ProgBar'), [
+      SC.ui.renderStepProgress(host.querySelector('#c5ProgBar'), [
         { label: `Tag variables (${taggedCount}/${VAR_CARDS.length})`, done: st.varChecked }
-      ]);
+      ], 'Challenge progress');
 
       body.innerHTML = `
         <div class="sc-card">
@@ -692,12 +694,13 @@
 
     /* ---------------- STAGE 3: CHECK ---------------- */
     function renderCheck(body) {
-      let earned = 0, avail = 0;
+      let earned = 0, avail = 0, doneCount = 0;
       CHECK_QUESTIONS.forEach(q => {
         avail += WAB.questions.qMarks(q);
         const qst = store.get(`c5q.${q.id}`, {});
-        if (qst.locked) earned += (qst.earned || 0);
+        if (qst.locked) { earned += (qst.earned || 0); doneCount++; }
       });
+      const allDone = doneCount === CHECK_QUESTIONS.length;
 
       WAB.flow.renderProgressBar(host.querySelector('#c5ProgBar'), CHECK_QUESTIONS.map((q, i) => ({
         label: `Q${i + 1}`,
@@ -711,7 +714,7 @@
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0">
             <div style="font-weight:800;font-size:1.02rem">Points so far: <span style="color:var(--accent)">${earned} of ${avail}</span></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn primary" id="c5MakeWsBtn">📄 Make my worksheet (PDF)</button>
+              <button type="button" class="btn ${allDone ? 'good sc-pdf-ready' : ''}" id="c5MakeWsBtn">📄 Make my worksheet (PDF)</button>
               <button type="button" class="btn" id="c5BlankWsBtn">🖨️ Blank copy</button>
             </div>
           </div>
@@ -736,19 +739,13 @@
         }));
       });
 
-      body.querySelector('#c5MakeWsBtn')?.addEventListener('click', () => {
-        const missing = CHECK_QUESTIONS.map((q, i) => ({ q, i })).filter(({ q }) => !store.get(`c5q.${q.id}.locked`, false));
-        if (missing.length && !ctx.identity.getUser().teacher) {
-          WAB.flow.warnUnfinished({
-            title: 'Some Check questions are unanswered',
-            message: `You still have ${missing.length} unanswered Check question(s). Jump back to finish them, or make your worksheet anyway:`,
-            missing: missing.map(({ q, i }) => ({ label: `Question ${i + 1}`, targetId: `qcard-${q.id}` })),
-            continueLabel: 'Make it anyway',
-            onContinue: () => onOpenWorksheet('student')
-          });
-        } else onOpenWorksheet('student');
+      const onMakePdf = () => SC.ui.handleMakeWorksheetClick(CHECK_QUESTIONS, store, 'c5q', ctx.identity, onOpenWorksheet);
+      const onBlank = () => onOpenWorksheet('blank');
+      body.querySelector('#c5MakeWsBtn')?.addEventListener('click', onMakePdf);
+      body.querySelector('#c5BlankWsBtn')?.addEventListener('click', onBlank);
+      SC.ui.renderCheckBottomBar(body, {
+        allDone, doneCount, totalCount: CHECK_QUESTIONS.length, earned, avail, onMakePdf, onBlank
       });
-      body.querySelector('#c5BlankWsBtn')?.addEventListener('click', () => onOpenWorksheet('blank'));
     }
 
     render();
@@ -756,9 +753,9 @@
       destroy: cleanup,
       getStepsForWorksheet() {
         return [
-          { label: 'Card 1: Baking Soda vs. Baking Powder (Stove OFF)', done: cardDone(0) },
-          { label: 'Card 2: Student-Built Particle Model', done: cardDone(1) },
-          { label: 'Card 3: Living Yeast Dough Stretch', done: cardDone(2) },
+          { label: 'Baking Soda vs. Baking Powder (Stove OFF)', done: cardDone(0) },
+          { label: 'Student-Built Particle Model', done: cardDone(1) },
+          { label: 'Living Yeast Dough Stretch', done: cardDone(2) },
           { label: 'Challenge: Variable-Tagging Mini-Lab', done: challengeAllDone() }
         ];
       }

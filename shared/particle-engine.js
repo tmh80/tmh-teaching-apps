@@ -373,6 +373,7 @@
     let showAttractions = !!opts.showAttractions;
     let showSpeedTrails = !!opts.showSpeedTrails;
     let emptySpaceProbe = !!opts.emptySpaceProbe;
+    let syringeMode = !!opts.syringeMode;
     let plunger = Math.max(0, Math.min(1, Number(opts.plunger) || 0));
     let onProbeTap = opts.onProbeTap || (() => {});
     let probePing = null; // { x, y, text, isEmpty, t }
@@ -391,9 +392,12 @@
     }
 
     function effectivePlungerY() {
-      if (plunger <= 0.01) return box.y;
-      const maxTravel = isCompressibleGas() ? box.h * 0.62 : box.h * 0.05;
-      return box.y + plunger * maxTravel;
+      const baseTop = syringeMode ? box.y + 30 : box.y;
+      if (plunger <= 0.01) return baseTop;
+      const maxTravel = isCompressibleGas()
+        ? (syringeMode ? (box.h - 46) * 0.62 : box.h * 0.62)
+        : (syringeMode ? 3 : box.h * 0.04);
+      return baseTop + plunger * maxTravel;
     }
 
     function initParticles() {
@@ -661,26 +665,53 @@
         const spec = SUBSTANCES[subId] || SUBSTANCES.water;
         const initMelted = temp >= (spec.meltTemp ?? 999);
         const initGas = temp >= (spec.boilTemp ?? 999);
-        let idx = 0;
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const hx = x0 + c * sx + (r % 2 ? sx * 0.35 : 0);
-            const hy = yBottom - r * 17;
+        const chamberTop = syringeMode ? box.y + 38 : box.y + 18;
+        if (syringeMode && initGas) {
+          // Wide-spaced gas particles filling the full syringe chamber
+          const count = 20;
+          for (let i = 0; i < count; i++) {
             particles.push({
               kind: subId,
-              r: subId === 'chocolate' || subId === 'wood_fire' ? 8.5 : 7.2,
-              x: initGas ? box.x + 20 + Math.random() * (box.w - 40) : initMelted ? box.x + 22 + Math.random() * (box.w - 44) : hx,
-              y: initGas ? box.y + 18 + Math.random() * (box.h - 34) : initMelted ? box.y + box.h * 0.5 + Math.random() * (box.h * 0.42) : hy,
-              hx, hy,
-              vx: (Math.random() - 0.5) * 40,
-              vy: (Math.random() - 0.5) * 40,
-              phaseOffset: idx * 0.65,
-              meltFrac: (idx % 10) / 10,
-              evapFrac: ((idx * 7) % 40) / 40,
-              meltT: initMelted ? 1 : 0,
-              gasT: initGas ? 1 : 0
+              r: 7.2,
+              x: box.x + 28 + Math.random() * (box.w - 56),
+              y: chamberTop + 10 + Math.random() * (box.y + box.h - chamberTop - 24),
+              hx: box.x + box.w / 2, hy: box.y + box.h / 2,
+              vx: (Math.random() - 0.5) * 70,
+              vy: (Math.random() - 0.5) * 70,
+              phaseOffset: i * 0.65,
+              meltFrac: (i % 10) / 10,
+              evapFrac: 0,
+              meltT: 1,
+              gasT: 1
             });
-            idx++;
+          }
+        } else {
+          const useRows = syringeMode ? 8 : rows;
+          const useCols = syringeMode ? 12 : cols;
+          const useX0 = syringeMode ? box.x + 34 : x0;
+          const useSx = syringeMode ? (box.w - 68) / (useCols - 1) : sx;
+          const useSy = syringeMode ? (yBottom - (chamberTop + 4)) / (useRows - 1) : 17;
+          let idx = 0;
+          for (let r = 0; r < useRows; r++) {
+            for (let c = 0; c < useCols; c++) {
+              const hx = useX0 + c * useSx + (!syringeMode && r % 2 ? useSx * 0.35 : 0);
+              const hy = yBottom - r * useSy;
+              particles.push({
+                kind: subId,
+                r: subId === 'chocolate' || subId === 'wood_fire' ? 8.5 : (syringeMode ? 8.2 : 7.2),
+                x: initGas ? box.x + 20 + Math.random() * (box.w - 40) : initMelted ? (syringeMode ? hx + (Math.random() - 0.5) * 10 : box.x + 22 + Math.random() * (box.w - 44)) : hx,
+                y: initGas ? box.y + 18 + Math.random() * (box.h - 34) : initMelted ? (syringeMode ? hy + (Math.random() - 0.5) * 10 : box.y + box.h * 0.5 + Math.random() * (box.h * 0.42)) : hy,
+                hx, hy,
+                vx: (Math.random() - 0.5) * 40,
+                vy: (Math.random() - 0.5) * 40,
+                phaseOffset: idx * 0.65,
+                meltFrac: (idx % 10) / 10,
+                evapFrac: ((idx * 7) % 40) / 40,
+                meltT: initMelted ? 1 : 0,
+                gasT: initGas ? 1 : 0
+              });
+              idx++;
+            }
           }
         }
         if (subId === 'wood_fire') {
@@ -957,7 +988,7 @@
             p.vx += (Math.random() - 0.5) * jitter;
             p.vy += (Math.random() - 0.5) * jitter;
             if (wantsGas && p.y > box.y + box.h * 0.42 && plunger < 0.1) p.vy -= 45 * dt;
-            if (!wantsGas && p.y < box.y + box.h * 0.48) p.vy += 65 * dt;
+            if (!wantsGas && !syringeMode && p.y < box.y + box.h * 0.48) p.vy += 65 * dt;
             const maxS = (52 * (1 - g) + 92 * g) * speedScale;
             const spLen = Math.hypot(p.vx, p.vy);
             if (spLen > maxS) {
@@ -970,10 +1001,10 @@
             }
             p.x += p.vx * dt;
             p.y += p.vy * dt;
-            const rawTop = (box.y + box.h * 0.46) * (1 - g) + (box.y + 12) * g;
+            const rawTop = syringeMode ? (box.y + 36) : ((box.y + box.h * 0.46) * (1 - g) + (box.y + 12) * g);
             const topBound = Math.max(rawTop, pCeiling);
-            if (p.x < box.x + 14) { p.x = box.x + 14; p.vx = Math.abs(p.vx); }
-            if (p.x > box.x + box.w - 14) { p.x = box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
+            if (p.x < (syringeMode ? box.x + 28 : box.x + 14)) { p.x = syringeMode ? box.x + 28 : box.x + 14; p.vx = Math.abs(p.vx); }
+            if (p.x > (syringeMode ? box.x + box.w - 28 : box.x + box.w - 14)) { p.x = syringeMode ? box.x + box.w - 28 : box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
             if (p.y < topBound) { p.y = topBound; p.vy = Math.abs(p.vy); }
             if (p.y > box.y + box.h - 10) { p.y = box.y + box.h - 10; p.vy = -Math.abs(p.vy); }
           }
@@ -1233,32 +1264,91 @@
         }
       });
 
-      // Cartoon Squish Plunger overlay when plunger > 0
-      if (plunger > 0.01) {
+      // Sealed Syringe / Piston illustration (always visible in syringeMode, or when plunger > 0)
+      if (syringeMode || plunger > 0.01) {
         const py = effectivePlungerY();
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-        ctx.fillRect(box.x, box.y, box.w, Math.max(0, py - box.y));
-        // Plunger rod
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(box.x + box.w / 2 - 7, box.y, 14, Math.max(4, py - box.y));
-        // Plunger pad
-        ctx.fillStyle = isCompressibleGas() ? '#22c55e' : '#ef4444';
+        const wallL = syringeMode ? box.x + 18 : box.x + 2;
+        const wallR = syringeMode ? box.x + box.w - 18 : box.x + box.w - 2;
+        const wallW = wallR - wallL;
+        const midX = box.x + box.w / 2;
+
+        // Syringe barrel walls & mL graduation marks in syringeMode
+        if (syringeMode) {
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.78)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(wallL, box.y + 24, wallW, box.h - 24);
+          // mL tick marks along left wall
+          ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.fillStyle = '#cbd5e1';
+          ctx.textAlign = 'left';
+          [0, 1, 2, 3].forEach(ti => {
+            const ty = box.y + 36 + ti * ((box.h - 46) / 3.2);
+            ctx.strokeStyle = 'rgba(203, 213, 225, 0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(wallL, ty); ctx.lineTo(wallL + 10, ty); ctx.stroke();
+            ctx.fillText(`${100 - ti * 25}`, wallL + 12, ty + 3);
+          });
+          // Sealed cap badge on bottom of barrel
+          ctx.fillStyle = '#f59e0b';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.roundRect(midX - 54, box.y + box.h - 14, 108, 14, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🔒 SEALED NOZZLE', midX, box.y + box.h - 3.5);
+        }
+
+        // Empty space above stopper (pushed down region)
+        if (py > box.y + 24) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
+          ctx.fillRect(wallL + 1, box.y + 24, wallW - 2, Math.max(0, py - (box.y + 24)));
+        }
+
+        // Syringe T-Handle at top + metal piston rod pushing the rubber stopper
+        const handleY = Math.max(box.y + 2, py - 28);
+        ctx.fillStyle = '#e2e8f0';
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 2;
-        ctx.fillRect(box.x + 2, py - 10, box.w - 4, 10);
-        ctx.strokeRect(box.x + 2, py - 10, box.w - 4, 10);
-        // Plunger status pill clamped inside box
-        const msg = isCompressibleGas()
-          ? '✓ Squished! Huge empty space lets gas particles pack closer.'
-          : '✗ Won\'t squish! Particles are already packed close together.';
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-        ctx.beginPath();
-        ctx.roundRect(box.x + 10, Math.min(box.y + box.h - 32, py + 6), box.w - 20, 24, 7);
-        ctx.fill();
-        ctx.fillStyle = isCompressibleGas() ? '#86efac' : '#fca5a5';
-        ctx.font = 'bold 11px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(msg, box.x + box.w / 2, Math.min(box.y + box.h - 16, py + 22));
+        // Piston rod
+        ctx.fillRect(midX - 7, handleY + 7, 14, Math.max(8, py - handleY - 14));
+        ctx.strokeRect(midX - 7, handleY + 7, 14, Math.max(8, py - handleY - 14));
+        // Wide T-handle grip
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.roundRect(midX - 48, handleY, 96, 11, 5); ctx.fill(); ctx.stroke();
+        // Downward push arrow on T-handle when pushing
+        if (plunger > 0.05) {
+          ctx.fillStyle = isCompressibleGas() ? '#4ade80' : '#f87171';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('⬇ PUSH', midX + 54, handleY + 9);
+        }
+
+        // Thick rubber stopper with two seal rings
+        const stopperH = 14;
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.fillRect(wallL + 1, py - stopperH, wallW - 2, stopperH);
+        ctx.strokeRect(wallL + 1, py - stopperH, wallW - 2, stopperH);
+        // Colour status stripe on rubber stopper (green when squished, red when blocked, grey at rest)
+        ctx.fillStyle = plunger <= 0.05 ? '#94a3b8' : (isCompressibleGas() ? '#22c55e' : '#ef4444');
+        ctx.fillRect(wallL + 3, py - stopperH + 4, wallW - 6, 5);
+
+        // Status pill when pushing (> 5%)
+        if (plunger > 0.05) {
+          const msg = isCompressibleGas()
+            ? '✓ Squished! Empty space lets gas pack closer'
+            : '✗ Won\'t squish! Packed right up to stopper';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+          ctx.beginPath();
+          ctx.roundRect(wallL + 10, Math.min(box.y + box.h - 42, py + 6), wallW - 20, 24, 7);
+          ctx.fill();
+          ctx.fillStyle = isCompressibleGas() ? '#86efac' : '#fca5a5';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(msg, midX, Math.min(box.y + box.h - 26, py + 22), wallW - 30);
+        }
       }
 
       // Interactive Empty-Space Probe callout

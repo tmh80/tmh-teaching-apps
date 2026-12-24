@@ -25,7 +25,7 @@
   const TRY_THIS = [
     { title: '1. Physical vs. Chemical Heat Trap', text: 'Warm Kitchen Butter to 60 °C, then cool it back to 15 °C. Now do the same to Raw Egg at 80 °C, then cool it back. Which one stays changed forever?' },
     { title: '2. Baking Soda vs. Baking Powder', text: 'Leave the stove OFF (22 °C). Test Baking Soda + Water, then Baking Powder + Water. Why does only one fizz in plain water?' },
-    { title: '3. Empty Space Test', text: 'Turn on the Empty-Space Tap Probe and push the Squish Plunger on Air vs. Water. Where do the air particles go when you squish them?' }
+    { title: '3. Empty Space Test', text: 'Turn on the Empty-Space Tap Probe and push the Sealed Syringe on Air vs. Water. Where do the air particles go when you squish them?' }
   ];
 
   function renderExplore(host, ctx) {
@@ -85,7 +85,7 @@
               </div>
 
               <div style="margin-top:8px">
-                <label style="font-weight:800">🔽 Squish Plunger (0% to 100%):</label>
+                <label style="font-weight:800">💉 Push Sealed Syringe (0% to 100%):</label>
                 <div class="sc-slider-row">
                   <input type="range" id="scExpPlungeR" min="0" max="100" value="${Math.round(plunger * 100)}">
                   <input type="number" class="sc-num-input" id="scExpPlungeN" min="0" max="100" value="${Math.round(plunger * 100)}">
@@ -118,6 +118,7 @@
         showAttractions: showPull,
         showSpeedTrails: showSpeed,
         emptySpaceProbe: showProbe,
+        syringeMode: activeSub === 'air_gas',
         plunger,
         dry: protectedApple,
         onChange: updateNote

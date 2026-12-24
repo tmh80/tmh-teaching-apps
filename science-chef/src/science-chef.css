@@ -319,23 +319,103 @@ body {
   box-shadow: 2px 2px 0 var(--cartoon-ink);
 }
 
+/* ---- Slim Progress Bar (Non-Button Status) ---- */
+.sc-prog-track-wrap {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1.5px dashed var(--line);
+}
+.sc-prog-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .84rem;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.sc-prog-track {
+  width: 100%;
+  height: 9px;
+  background: #ece3d2;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1.5px solid var(--cartoon-ink);
+}
+.sc-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2e9e62, #1f7a4c);
+  transition: width .25s ease;
+}
+
+/* ---- Step Navigation Tabs (Clearly Distinct From Progress Status) ---- */
 .sc-step-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  align-items: center;
+  gap: 6px;
   margin-bottom: 14px;
+  padding: 6px 8px 0;
+  border-bottom: 3px solid var(--cartoon-ink);
+  background: #f5ecdc;
+  border-radius: 12px 12px 0 0;
+}
+.sc-step-label {
+  font-size: .78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+  padding: 0 6px 6px 4px;
 }
 .sc-step-pill {
-  padding: 7px 12px;
-  border-radius: 999px;
-  border: 2px solid var(--cartoon-ink);
-  background: #fff;
+  padding: 8px 13px;
+  border-radius: 10px 10px 0 0;
+  border: 2px solid var(--line);
+  border-bottom: none;
+  background: #fffaf0;
   font-weight: 700;
   font-size: .88rem;
   cursor: pointer;
+  color: var(--muted);
+  position: relative;
+  top: 2px;
+  transition: background .12s, color .12s;
 }
-.sc-step-pill.active { background: var(--butter); }
-.sc-step-pill.done { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.sc-step-pill:hover { background: #fff; color: var(--ink); }
+.sc-step-pill.done { color: var(--good); border-color: #9ed3b6; background: #f2fbf6; }
+.sc-step-pill.active {
+  background: #fff;
+  color: var(--ink);
+  border: 2.5px solid var(--cartoon-ink);
+  border-bottom: 3px solid #fff;
+  box-shadow: 0 -3px 0 var(--butter-deep) inset;
+  font-weight: 800;
+  z-index: 2;
+}
+
+/* ---- Check Bottom PDF Bar & Glowing Ready Button ---- */
+.sc-check-bottom {
+  margin-top: 16px;
+  background: #fffdf5;
+}
+.sc-check-bottom.ready {
+  background: #f0fbf5;
+  border-color: var(--good);
+}
+.sc-pdf-ready {
+  background: var(--good) !important;
+  border-color: #14532d !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 0 rgba(31, 122, 76, 0.55);
+  animation: scPdfGlow 1.8s ease-in-out infinite;
+}
+@keyframes scPdfGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(31, 122, 76, 0.55); }
+  50% { box-shadow: 0 0 0 8px rgba(31, 122, 76, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-pdf-ready { animation: none; box-shadow: 0 0 0 3px rgba(31, 122, 76, 0.35); }
+}
 
 /* ---- Bench & Simulation Arena ---- */
 .sc-bench {

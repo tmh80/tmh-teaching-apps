@@ -332,7 +332,7 @@
             WAB.flow.warnUnfinished({
               title: 'Unfinished Learn steps',
               message: 'Finishing the Learn steps first makes the Check much easier! Want to continue anyway?',
-              missing: [0, 1, 2, 3].filter(i => !cardDone(i)).map(i => ({ label: `Learn Card ${i + 1}` })),
+              missing: [0, 1, 2, 3].filter(i => !cardDone(i)).map(i => ({ label: ['Melt & Re-freeze', 'Evaporate & Boil', 'Cooling & Condensing', 'Flat-Step Graph'][i] })),
               onContinue: () => { st.stage = target; save(); render(); }
             });
             return;
@@ -349,15 +349,16 @@
       else renderCheck(body);
     }
 
-    /* ---------------- STAGE 1: LEARN (4 Cards) ---------------- */
+    /* ---------------- STAGE 1: LEARN (4 Steps) ---------------- */
     function renderLearn(body) {
-      const labels = ['1. Melt & Re-freeze', '2. Evaporate & Boil', '3. Cooling & Condensing', '4. Flat-Step Graph'];
-      WAB.flow.renderProgressBar(host.querySelector('#c2ProgBar'), labels.map((l, i) => ({
+      const labels = ['Melt & Re-freeze', 'Evaporate & Boil', 'Cooling & Condensing', 'Flat-Step Graph'];
+      SC.ui.renderStepProgress(host.querySelector('#c2ProgBar'), labels.map((l, i) => ({
         label: l, done: cardDone(i)
-      })));
+      })), 'Learn progress');
 
       body.innerHTML = `
-        <div class="sc-step-pills">
+        <div class="sc-step-pills" role="tablist" aria-label="Learn steps">
+          <span class="sc-step-label">Steps:</span>
           ${labels.map((l, i) => `<button type="button" class="sc-step-pill ${st.cardIdx === i ? 'active' : ''} ${cardDone(i) ? 'done' : ''}" data-ci="${i}">${cardDone(i) ? '✓ ' : ''}${l}</button>`).join('')}
         </div>
         <div id="c2CardHost"></div>
@@ -377,6 +378,7 @@
 
     function cardFooter(cardHost, idx) {
       const done = cardDone(idx);
+      const stepTitles = ['Melt & Re-freeze', 'Evaporate & Boil', 'Cooling & Condensing', 'Flat-Step Graph'];
       const wrap = document.createElement('div');
       wrap.className = 'sc-footer-nav';
       wrap.innerHTML = `
@@ -398,7 +400,7 @@
           WAB.flow.warnUnfinished({
             title: 'Step not finished yet',
             message: 'Try the stove activity and Key Idea check first, or continue anyway:',
-            missing: [{ label: `Card ${idx + 1} activity & Key Idea` }],
+            missing: [{ label: `${stepTitles[idx]} activity & Key Idea` }],
             onContinue: go
           });
         } else go();
@@ -764,9 +766,9 @@
 
     /* ---------------- STAGE 2: CHALLENGE (Sketch the Heating Curve!) ---------------- */
     function renderChallenge(body) {
-      WAB.flow.renderProgressBar(host.querySelector('#c2ProgBar'), [
+      SC.ui.renderStepProgress(host.querySelector('#c2ProgBar'), [
         { label: 'Sketch the 6 points', done: st.sketchChecked }
-      ]);
+      ], 'Challenge progress');
 
       const cols = ['0 min\n(Ice)', '2 min\n(Melt start)', '4 min\n(Still melting)', '6 min\n(Warming)', '8 min\n(Boil start)', '10 min\n(Still boiling)'];
 
@@ -951,12 +953,13 @@
 
     /* ---------------- STAGE 3: CHECK & WORKSHEET ---------------- */
     function renderCheck(body) {
-      let earned = 0, avail = 0;
+      let earned = 0, avail = 0, doneCount = 0;
       CHECK_QUESTIONS.forEach(q => {
         avail += WAB.questions.qMarks(q);
         const qst = store.get(`c2q.${q.id}`, {});
-        if (qst.locked) earned += (qst.earned || 0);
+        if (qst.locked) { earned += (qst.earned || 0); doneCount++; }
       });
+      const allDone = doneCount === CHECK_QUESTIONS.length;
 
       WAB.flow.renderProgressBar(host.querySelector('#c2ProgBar'), CHECK_QUESTIONS.map((q, i) => ({
         label: `Q${i + 1}`,
@@ -966,11 +969,11 @@
 
       body.innerHTML = `
         <div class="sc-card">
-          ${SC.ui.speechHTML('pip', 'Time for your <strong>Class 2 Check</strong>! You get one go per question, so read carefully before pressing Check. When you finish, save your worksheet PDF for Toddle.')}
+          ${SC.ui.speechHTML('pip', 'Time for your <strong>Class 2 Check</strong>! You get one go per question, so read carefully before pressing Check. When you finish, press <strong>Make my worksheet</strong> at the bottom to save your PDF for Toddle.')}
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0">
             <div style="font-weight:800;font-size:1.02rem">Points so far: <span style="color:var(--accent)">${earned} of ${avail}</span></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn primary" id="c2MakeWsBtn">📄 Make my worksheet (PDF)</button>
+              <button type="button" class="btn ${allDone ? 'good sc-pdf-ready' : ''}" id="c2MakeWsBtn">📄 Make my worksheet (PDF)</button>
               <button type="button" class="btn" id="c2BlankWsBtn">🖨️ Blank copy</button>
             </div>
           </div>
@@ -995,19 +998,13 @@
         }));
       });
 
-      body.querySelector('#c2MakeWsBtn')?.addEventListener('click', () => {
-        const missing = CHECK_QUESTIONS.map((q, i) => ({ q, i })).filter(({ q }) => !store.get(`c2q.${q.id}.locked`, false));
-        if (missing.length && !ctx.identity.getUser().teacher) {
-          WAB.flow.warnUnfinished({
-            title: 'Some Check questions are unanswered',
-            message: `You still have ${missing.length} unanswered Check question(s). Jump back to finish them, or make your worksheet anyway:`,
-            missing: missing.map(({ q, i }) => ({ label: `Question ${i + 1}`, targetId: `qcard-${q.id}` })),
-            continueLabel: 'Make it anyway',
-            onContinue: () => onOpenWorksheet('student')
-          });
-        } else onOpenWorksheet('student');
+      const onMakePdf = () => SC.ui.handleMakeWorksheetClick(CHECK_QUESTIONS, store, 'c2q', ctx.identity, onOpenWorksheet);
+      const onBlank = () => onOpenWorksheet('blank');
+      body.querySelector('#c2MakeWsBtn')?.addEventListener('click', onMakePdf);
+      body.querySelector('#c2BlankWsBtn')?.addEventListener('click', onBlank);
+      SC.ui.renderCheckBottomBar(body, {
+        allDone, doneCount, totalCount: CHECK_QUESTIONS.length, earned, avail, onMakePdf, onBlank
       });
-      body.querySelector('#c2BlankWsBtn')?.addEventListener('click', () => onOpenWorksheet('blank'));
     }
 
     render();
@@ -1015,10 +1012,10 @@
       destroy: cleanup,
       getStepsForWorksheet() {
         return [
-          { label: 'Card 1: Melt & Re-freeze Butter', done: cardDone(0) },
-          { label: 'Card 2: Evaporating & Boiling Water', done: cardDone(1) },
-          { label: 'Card 3: Cooling & Condensing', done: cardDone(2) },
-          { label: 'Card 4: Flat-Step Heating Curve', done: cardDone(3) },
+          { label: 'Melt & Re-freeze Butter', done: cardDone(0) },
+          { label: 'Evaporating & Boiling Water', done: cardDone(1) },
+          { label: 'Cooling & Condensing', done: cardDone(2) },
+          { label: 'Flat-Step Heating Curve', done: cardDone(3) },
           { label: 'Challenge: Sketch the Heating Curve', done: challengeAllDone() }
         ];
       }

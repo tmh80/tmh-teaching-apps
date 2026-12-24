@@ -23,6 +23,14 @@
    - `python3 science-chef/tests/test_session2_all_classes.py` + `python3 science-chef/tests/test_session3_workshop_qa.py` (100% pass across Desktop 1280 / iPad 820 / Phone 390, touch + mouse draggable calculator, worst-case 2-page Evidence PDF = 2 pages, 0 console errors, 0 external requests).
    - Fresh-eyes **"Confused Grade 6 Student"** independent-use QA subagent pass + visual inspection of 14-tile contact sheet and rendered PDFs — fixed all 10 findings (context-aware top-bar `Save my work`, BT3/BT4 log isolation & auto-defaults, live temp readout, BT2 air-only check & diagnostic log toasts, stale temp screenshot guard, live word/keyword counters, auto-opening How It Works, 4 Glossary additions, white print background & crisp `.ws-header` alignment).
 
+## Completed in Post-Session-3 Feedback Polish (Tom's 6 Items)
+1. **Class 1 Eye View (`1× Eye View` & `1,000× Close-Up`)**: Added live temperature-aware `#c1MacroCanvas` illustration (solid ice cubes / rippling liquid water / boiling steam pot & microscope close-up) toggling cleanly with `#c1XrayCanvas`, with live captions updating whenever the temperature slider or presets move.
+2. **Sealed Syringe Illustration & Full-Chamber Packing**: Replaced the plain plunger bar in `shared/particle-engine.js` with a cartoon Sealed Syringe (T-handle, piston rod, `⬇ PUSH` indicator, double-ring rubber stopper, mL tick marks, sealed nozzle cap) and packed solid & liquid particles to fill the entire chamber right up to the stopper.
+3. **Unnumbered Steps + `"👍 I've got it!"` Flow**: Removed numbered-card prefixes (`1. `, `Card 1:`), and upgraded Key Idea checks & Class 1/3 Challenges so wrong answers reveal the green correction + `"👍 I've got it!"` button and mark complete once acknowledged.
+4. **Numbered Containers in Questions**: Replaced `Jar A/B/C`, `Cup A/B`, `Pan A/B`, `Pot A/Bowl B`, and `Bowl A/B` with numbered labels (`Jar 1/2/3`, `Cup 1/2`, `Pan 1/2`, `Pot 1/Bowl 2`, `Bowl 1/2`) so they never clash with A/B/C/D options.
+5. **Top & Bottom Check PDF Buttons (Calm → Glowing)**: Added `"📄 Make my worksheet (PDF)"` at the bottom of every Check screen; buttons stay calm before completion with `"Question ___ is not yet complete. Make the PDF anyway?"` warning, and glow green (`.sc-pdf-ready`) once all Check questions are complete.
+6. **Distinct Section Progress vs. Step Navigation**: Replaced the duplicate top progress pill row in Learn & Challenge with a slim non-button progress track (`.sc-prog-track-wrap`) above folder-style navigation tabs (`.sc-step-pills`).
+
 ## Banked Ideas for Future Iterations
 - **Direct PDF download button** (`html2canvas` + `jsPDF` inlined) once Tom confirms the Sparks Through Time trial works smoothly on student laptops and iPads in Toddle.
 - **Vocab Flashcards mini-game** powered by the Journal's `Vocab` tab (`SC.GLOSSARY` terms met by the student).
