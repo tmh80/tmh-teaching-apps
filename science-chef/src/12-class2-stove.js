@@ -608,35 +608,42 @@
       cardFooter(cardHost, 1);
     }
 
-    /* Card 3: Cooling & Condensing on a Cold Lid */
+    /* Card 3: Cooling & Condensing on a Cold Lid (Interactive Drag-On Pot Lid!) */
     function renderCard3Condense(cardHost) {
-      const lidOn = !!st.condLidOn;
+      let lidOn = !!st.condLidOn;
+      let stuckCount = 0;
+      let dripCount = 0;
+
       cardHost.innerHTML = `
         <div class="sc-card">
-          ${SC.ui.speechHTML('pat', 'Ever lift a cool pot lid and see water drops dripping off it? Hold a <span class="sc-kw">cool lid</span> over our boiling pot to watch <span class="sc-kw">condensing</span> in action!')}
+          ${SC.ui.speechHTML('pat', 'Ever lift a cool pot lid and see water drops dripping off it? <strong>Drag the cool metal lid onto the boiling pot</strong> (or tap the button) to watch <span class="sc-kw">condensing</span> in action!')}
           <div class="sc-bench">
             <div>
-              <p style="margin:0 0 8px;font-weight:800">1. Hold the cool lid over the steam:</p>
+              <p style="margin:0 0 8px;font-weight:800">1. Put the cool lid on the boiling pot:</p>
               <div class="sc-toggle-row">
-                <button type="button" class="btn primary" id="c2CondBtn">${lidOn ? '❄️ Cool Lid ON — Steam Condensing!' : '🍲 Hold Cool Lid Over Steam'}</button>
+                <button type="button" class="btn primary" id="c2CondBtn">${lidOn ? 'Lift Lid Off Pot' : 'Place Cool Lid On Pot'}</button>
               </div>
               <div class="sc-chalkboard" style="margin-top:12px">
                 <h3>How Condensing Works</h3>
-                <p style="margin:4px 0;font-size:.92rem">1. Fast steam particles hit the cool lid and lose heat.</p>
-                <p style="margin:4px 0;font-size:.92rem">2. They <strong>slow down</strong> right away.</p>
-                <p style="margin:4px 0;font-size:.92rem">3. Their magnet <strong>pull</strong> grabs them back together into liquid water drops!</p>
+                <p style="margin:4px 0;font-size:.92rem">1. Fast steam particles rise from the boiling pot and hit the <strong>cool lid</strong>.</p>
+                <p style="margin:4px 0;font-size:.92rem">2. They <strong>stick, cool down, and slow down</strong> on the lid.</p>
+                <p style="margin:4px 0;font-size:.92rem">3. Drops <strong>collect and grow heavier</strong> until they <strong>fall back</strong> into the pot!</p>
+              </div>
+              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap" id="c2CondStats">
+                <span class="sh-pill todo">On lid: <strong id="c2StuckNum">0</strong></span>
+                <span class="sh-pill done">Dripped back: <strong id="c2DripNum">0</strong></span>
               </div>
               <div style="margin-top:10px;display:flex;align-items:center;gap:10px">
-                <img src="${art('prop-boiling-pot')}" alt="Boiling pot" style="width:68px;height:68px;object-fit:contain">
+                <img src="${art('prop-boiling-pot')}" alt="Boiling pot" style="width:62px;height:62px;object-fit:contain">
                 <div style="font-size:.9rem;color:var(--muted)">Because steam can condense back into liquid water, boiling and condensing are <strong>reversible</strong>!</div>
               </div>
             </div>
             <div>
-              <canvas id="c2CondCanvas" class="sc-canvas" width="460" height="285"></canvas>
-              <div class="q-fb ${st.sawCondense ? 'good' : 'info'}" style="margin-top:8px">
+              <canvas id="c2CondCanvas" class="sc-canvas" width="460" height="310" style="touch-action:none;cursor:grab"></canvas>
+              <div class="q-fb ${st.sawCondense ? 'good' : 'info'}" id="c2CondStatus" style="margin-top:8px">
                 ${lidOn
-                  ? '✓ Watch! Fast steam particles hit the cool top, slow down, and pull together into liquid drops!'
-                  : 'Press "Hold Cool Lid Over Steam" to cool the gas particles down!'}
+                  ? '✓ Cool lid ON! Watch steam stick to the top, collect into drops, and drip back down!'
+                  : 'Drag the icy-blue lid right onto the pot rim (or tap the button on the left)!'}
               </div>
             </div>
           </div>
@@ -644,29 +651,466 @@
         </div>
       `;
 
-      const engine = WAB.particles.create(cardHost.querySelector('#c2CondCanvas'), {
-        substance: 'water',
-        temp: lidOn ? 105 : 112,
-        condenser: lidOn,
-        showSpeedTrails: true
-      });
-      activeCleanup.push(() => engine && engine.destroy());
-      SC._activeEngine = engine;
+      const cv = cardHost.querySelector('#c2CondCanvas');
+      const ctx2 = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
 
-      cardHost.querySelector('#c2CondBtn')?.addEventListener('click', () => {
-        st.condLidOn = !lidOn;
-        if (st.condLidOn && !st.sawCondense) {
+      // Pot geometry (leaves clear space on the right for the parked Cool Lid!)
+      const potL = 42, potR = 266, potTop = 148, potBot = 274;
+      const potW = potR - potL, potMidX = (potL + potR) / 2;
+      const waterTop = 216;
+      const lidW = potW + 22, lidH = 22;
+
+      // Draggable lid state (parked cleanly at lower-right when OFF, zero steam hit & zero header overlap)
+      const lidRestX = potL - 11, lidRestY = potTop - lidH + 3; // snapped onto pot rim
+      const lidParkX = 294, lidParkY = 178, lidParkW = 150;
+      let lidX = lidOn ? lidRestX : lidParkX;
+      let lidY = lidOn ? lidRestY : lidParkY;
+      let curLidW = lidOn ? lidW : lidParkW;
+      let dragging = false, dragOffX = 0, dragOffY = 0;
+
+      // Particles: rising steam, hanging drops stuck on lid, falling rain-drops, bubbles in pot, splashes
+      let steams = [];
+      let drops = [];     // { x, y, mass (1..4), wobbly }
+      let falling = [];   // { x, y, vy, r }
+      let bubbles = [];   // { x, y, r, vy }
+      let splashes = [];  // { x, r, alpha }
+      let spawnT = 0;
+      let raf = null;
+      let destroyed = false;
+      let lastTs = performance.now();
+
+      function setLidState(on) {
+        const changed = lidOn !== on;
+        lidOn = on;
+        st.condLidOn = on;
+        if (!on) {
+          // Lifting lid releases any hanging drops back down into the pot
+          drops.forEach(d => falling.push({ x: d.x, y: lidRestY + lidH + 6, vy: 55, r: 4 + d.mass * 1.4 }));
+          drops = [];
+        }
+        const btn = cardHost.querySelector('#c2CondBtn');
+        if (btn) btn.textContent = on ? 'Lift Lid Off Pot' : 'Place Cool Lid On Pot';
+        const status = cardHost.querySelector('#c2CondStatus');
+        if (status) {
+          status.className = `q-fb ${on || st.sawCondense ? 'good' : 'info'}`;
+          status.textContent = on
+            ? '✓ Cool lid ON! Watch steam stick to the top, collect into drops, and drip back down!'
+            : 'Lid OFF — fast steam escapes into the air! Drag the lid back onto the pot to catch it.';
+        }
+        if (on && !st.sawCondense) {
           st.sawCondense = true;
           journal && journal.addRun({
             title: 'Stove Test: Steam Condensing on Cool Lid',
-            sentence: 'Fast steam particles hit the cool lid, slowed down, and pulled back into liquid water drops.',
+            sentence: 'Fast steam particles hit the cool lid, stuck and slowed down, collected into drops, and fell back into the pot.',
             chips: ['Condensing', 'Cooling', 'Reversible']
           });
+          save();
+          maybeAwardBadge();
+        } else if (changed) {
+          save();
         }
-        save();
-        maybeAwardBadge();
-        render();
+      }
+
+      // Pointer drag & click-toggle support
+      function ptFromEvent(e) {
+        const r = cv.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+      }
+      function hitLid(px, py) {
+        return px >= lidX - 12 && px <= lidX + curLidW + 12 && py >= lidY - 26 && py <= lidY + lidH + 14;
+      }
+      let movedDist = 0;
+      cv.addEventListener('pointerdown', e => {
+        const pt = ptFromEvent(e);
+        if (hitLid(pt.x, pt.y)) {
+          dragging = true;
+          movedDist = 0;
+          dragOffX = pt.x - lidX;
+          dragOffY = pt.y - lidY;
+          cv.setPointerCapture(e.pointerId);
+          cv.style.cursor = 'grabbing';
+        }
       });
+      cv.addEventListener('pointermove', e => {
+        const pt = ptFromEvent(e);
+        if (!dragging) {
+          cv.style.cursor = hitLid(pt.x, pt.y) ? 'grab' : 'default';
+          return;
+        }
+        const nx = clamp(pt.x - dragOffX, 8, W - curLidW - 8);
+        const ny = clamp(pt.y - dragOffY, 32, potBot - 40);
+        movedDist += Math.hypot(nx - lidX, ny - lidY);
+        lidX = nx;
+        lidY = ny;
+      });
+      cv.addEventListener('pointerup', e => {
+        if (!dragging) return;
+        dragging = false;
+        cv.style.cursor = 'grab';
+        try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (movedDist < 6) {
+          // Simple click toggles the lid smoothly
+          setLidState(!lidOn);
+        } else {
+          const closeToPot = Math.abs((lidX + curLidW / 2) - potMidX) < 120 && lidY < potTop + 65;
+          setLidState(closeToPot);
+        }
+      });
+
+      cardHost.querySelector('#c2CondBtn')?.addEventListener('click', () => {
+        setLidState(!lidOn);
+      });
+
+      function stepSim(dt, ts) {
+        // Smoothly glide lid to snapped spot (or side rack) when not dragging
+        if (!dragging) {
+          const tx = lidOn ? lidRestX : lidParkX;
+          const ty = lidOn ? lidRestY : lidParkY;
+          const tw = lidOn ? lidW : lidParkW;
+          lidX += (tx - lidX) * Math.min(1, dt * 10);
+          lidY += (ty - lidY) * Math.min(1, dt * 10);
+          curLidW += (tw - curLidW) * Math.min(1, dt * 10);
+        } else {
+          // Smoothly widen to full pot width while dragging near pot
+          curLidW += (lidW - curLidW) * Math.min(1, dt * 10);
+        }
+
+        // Spawn boiling bubbles & rising steam
+        spawnT += dt;
+        if (spawnT > 0.11) {
+          spawnT = 0;
+          if (steams.length < 34) {
+            steams.push({
+              x: potL + 22 + Math.random() * (potW - 44),
+              y: waterTop - 4,
+              vx: (Math.random() - 0.5) * 44,
+              vy: -95 - Math.random() * 55,
+              r: 4.5,
+              alpha: 1
+            });
+          }
+          if (bubbles.length < 18) {
+            bubbles.push({
+              x: potL + 18 + Math.random() * (potW - 36),
+              y: potBot - 10,
+              r: 3 + Math.random() * 4.5,
+              vy: -38 - Math.random() * 28
+            });
+          }
+        }
+
+        bubbles.forEach(b => { b.y += b.vy * dt; b.x += Math.sin(ts * 0.008 + b.y) * 0.35; });
+        bubbles = bubbles.filter(b => b.y > waterTop + 2);
+
+        const lidBottom = lidY + lidH;
+        const underLidActive = lidOn && Math.abs(lidY - lidRestY) < 18 && Math.abs(lidX - lidRestX) < 35;
+
+        steams.forEach(s => {
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          // Bounce gently off inner pot walls while inside the pot
+          if (s.y > potTop) {
+            if (s.x < potL + 10) { s.x = potL + 10; s.vx = Math.abs(s.vx); }
+            if (s.x > potR - 10) { s.x = potR - 10; s.vx = -Math.abs(s.vx); }
+          }
+          // Check hit on cool lid underside (even while dragging over the pot!)
+          if (s.y - s.r <= lidBottom + 4 && s.y + s.r >= lidY - 2 && s.x >= lidX + 10 && s.x <= lidX + curLidW - 10 && s.vy < 0) {
+            // Stick to the underside of the lid & merge with nearby drops!
+            s.gone = true;
+            stuckCount++;
+            const near = drops.find(d => Math.abs(d.x - s.x) < 20 && d.mass < 4);
+            if (near) {
+              near.mass += 1;
+              near.x = (near.x * 0.7 + s.x * 0.3);
+              near.flash = 0.45;
+              // When drop grows heavy (mass >= 4), detach and fall back into pot!
+              if (near.mass >= 4) {
+                falling.push({ x: near.x, y: lidBottom + 8, vy: 45, r: 8.5 });
+                near.dropOut = true;
+              }
+            } else {
+              drops.push({ x: clamp(s.x, lidX + 22, lidX + curLidW - 22), y: lidBottom + 4, mass: 1, flash: 0.45 });
+            }
+          } else if (underLidActive && s.y < potTop) {
+            s.vy = Math.abs(s.vy) * 0.5;
+          } else if (!lidOn && s.y < potTop - 16) {
+            // Escaping steam spreads & fades into kitchen air
+            s.vx += (Math.random() - 0.5) * 35 * dt;
+            s.alpha -= dt * 0.48;
+          }
+        });
+        steams = steams.filter(s => !s.gone && s.y > -20 && s.alpha > 0.05);
+        drops = drops.filter(d => !d.dropOut);
+        drops.forEach(d => {
+          d.flash = Math.max(0, (d.flash || 0) - dt);
+          // Slow drift along curved underside toward nearest neighbor
+          d.x = clamp(d.x + Math.sin(ts * 0.002 + d.x) * 4 * dt, lidX + 22, lidX + curLidW - 22);
+        });
+
+        // Falling condensed drops accelerate with gravity back into the boiling pot
+        falling.forEach(f => {
+          f.vy += 420 * dt;
+          f.y += f.vy * dt;
+          if (f.y >= waterTop + 2) {
+            f.done = true;
+            dripCount++;
+            splashes.push({ x: clamp(f.x, potL + 16, potR - 16), r: 3, alpha: 0.9 });
+          }
+        });
+        falling = falling.filter(f => !f.done);
+
+        splashes.forEach(sp => { sp.r += 42 * dt; sp.alpha -= dt * 1.8; });
+        splashes = splashes.filter(sp => sp.alpha > 0.04);
+
+        const stuckEl = cardHost.querySelector('#c2StuckNum');
+        const dripEl = cardHost.querySelector('#c2DripNum');
+        if (stuckEl) stuckEl.textContent = String(drops.reduce((a, d) => a + d.mass, 0));
+        if (dripEl) dripEl.textContent = String(dripCount);
+      }
+
+      function drawSim(ts) {
+        // Warm kitchen wall & counter background
+        ctx2.fillStyle = '#0f2230';
+        ctx2.fillRect(0, 0, W, H);
+        // Subtle header strip
+        ctx2.fillStyle = '#fef3c7';
+        ctx2.font = 'bold 13px system-ui, sans-serif';
+        ctx2.textAlign = 'left';
+        ctx2.fillText('Boiling Pot · 105 °C', 16, 24);
+        ctx2.textAlign = 'right';
+        ctx2.fillStyle = lidOn ? '#7dd3fc' : '#fdba74';
+        ctx2.fillText(lidOn ? '❄️ Cool Lid ON — Condensing!' : '💨 Lid OFF — Steam Escaping', W - 16, 24);
+
+        // Countertop & glowing electric burner ring
+        ctx2.fillStyle = '#292524';
+        ctx2.fillRect(0, potBot + 10, W, H - potBot);
+        ctx2.fillStyle = '#f97316';
+        ctx2.shadowColor = '#fb923c';
+        ctx2.shadowBlur = 14;
+        ctx2.beginPath();
+        ctx2.roundRect(potL + 16, potBot + 2, potW - 32, 10, 5);
+        ctx2.fill();
+        ctx2.shadowBlur = 0;
+
+        // Rising heat ripples under pot
+        ctx2.strokeStyle = 'rgba(251, 146, 60, 0.55)';
+        ctx2.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          const hx = potL + 38 + i * 48;
+          const off = Math.sin(ts * 0.008 + i) * 3;
+          ctx2.beginPath();
+          ctx2.moveTo(hx, potBot + 2);
+          ctx2.quadraticCurveTo(hx + off, potBot - 6, hx - off, potBot - 12);
+          ctx2.stroke();
+        }
+
+        // Cool Lid Rack stand on the right side
+        ctx2.fillStyle = '#334155';
+        ctx2.strokeStyle = '#64748b';
+        ctx2.lineWidth = 2;
+        ctx2.beginPath();
+        ctx2.roundRect(lidParkX - 4, lidParkY + lidH, lidParkW + 8, 8, 4);
+        ctx2.fill();
+        ctx2.stroke();
+        ctx2.fillStyle = '#94a3b8';
+        ctx2.font = 'bold 10px system-ui, sans-serif';
+        ctx2.textAlign = 'center';
+        ctx2.fillText('Cool Lid Shelf', lidParkX + lidParkW / 2, lidParkY + lidH + 22);
+
+        // Pot side handles
+        ctx2.fillStyle = '#1e293b';
+        ctx2.strokeStyle = '#64748b';
+        ctx2.lineWidth = 3;
+        ctx2.beginPath();
+        ctx2.roundRect(potL - 22, potTop + 26, 24, 14, 6);
+        ctx2.roundRect(potR - 2, potTop + 26, 24, 14, 6);
+        ctx2.fill();
+        ctx2.stroke();
+
+        // Pot interior background (cutaway X-ray view so students see inside!)
+        ctx2.fillStyle = '#1e3a4c';
+        ctx2.beginPath();
+        ctx2.roundRect(potL, potTop, potW, potBot - potTop, [0, 0, 18, 18]);
+        ctx2.fill();
+
+        // Boiling water pool at bottom of pot
+        const wGrad = ctx2.createLinearGradient(0, waterTop, 0, potBot);
+        wGrad.addColorStop(0, '#0ea5e9');
+        wGrad.addColorStop(1, '#0369a1');
+        ctx2.fillStyle = wGrad;
+        ctx2.beginPath();
+        ctx2.roundRect(potL + 2, waterTop, potW - 4, potBot - waterTop - 2, [4, 4, 16, 16]);
+        ctx2.fill();
+        // Gentle waving surface line
+        ctx2.strokeStyle = '#bae6fd';
+        ctx2.lineWidth = 2.5;
+        ctx2.beginPath();
+        for (let x = potL + 4; x <= potR - 4; x += 12) {
+          const wy = waterTop + Math.sin(ts * 0.008 + x * 0.08) * 2.2;
+          if (x === potL + 4) ctx2.moveTo(x, wy); else ctx2.lineTo(x, wy);
+        }
+        ctx2.stroke();
+
+        // Bubbles inside boiling water
+        bubbles.forEach(b => {
+          ctx2.fillStyle = 'rgba(224, 242, 254, 0.72)';
+          ctx2.beginPath();
+          ctx2.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx2.fill();
+        });
+
+        // Splash rings when heavy drops fall back into pot
+        splashes.forEach(sp => {
+          ctx2.strokeStyle = `rgba(186, 230, 253, ${sp.alpha.toFixed(2)})`;
+          ctx2.lineWidth = 2;
+          ctx2.beginPath();
+          ctx2.ellipse(sp.x, waterTop + 2, sp.r, sp.r * 0.28, 0, 0, Math.PI * 2);
+          ctx2.stroke();
+        });
+
+        // Steel pot rim & walls
+        ctx2.strokeStyle = '#cbd5e1';
+        ctx2.lineWidth = 6;
+        ctx2.beginPath();
+        ctx2.moveTo(potL, potTop);
+        ctx2.lineTo(potL, potBot - 16);
+        ctx2.quadraticCurveTo(potL, potBot, potL + 16, potBot);
+        ctx2.lineTo(potR - 16, potBot);
+        ctx2.quadraticCurveTo(potR, potBot, potR, potBot - 16);
+        ctx2.lineTo(potR, potTop);
+        ctx2.stroke();
+        // Top rim lip
+        ctx2.strokeStyle = '#e2e8f0';
+        ctx2.lineWidth = 4;
+        ctx2.beginPath();
+        ctx2.moveTo(potL - 6, potTop);
+        ctx2.lineTo(potL + 10, potTop);
+        ctx2.moveTo(potR - 10, potTop);
+        ctx2.lineTo(potR + 6, potTop);
+        ctx2.stroke();
+
+        // Fast rising steam particles (with speed trails!)
+        steams.forEach(s => {
+          ctx2.save();
+          ctx2.globalAlpha = clamp(s.alpha, 0, 1);
+          ctx2.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+          ctx2.lineWidth = 1.6;
+          ctx2.beginPath();
+          ctx2.moveTo(s.x, s.y);
+          ctx2.lineTo(s.x - s.vx * 0.08, s.y - s.vy * 0.08);
+          ctx2.stroke();
+          ctx2.fillStyle = '#7dd3fc';
+          ctx2.beginPath();
+          ctx2.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx2.fill();
+          ctx2.restore();
+        });
+
+        // Dashed drop target outline when lid is OFF
+        if (!lidOn && !dragging) {
+          ctx2.save();
+          ctx2.setLineDash([6, 5]);
+          ctx2.strokeStyle = 'rgba(125, 211, 252, 0.58)';
+          ctx2.lineWidth = 2;
+          ctx2.beginPath();
+          ctx2.roundRect(lidRestX, lidRestY + 2, lidW, lidH - 2, 6);
+          ctx2.stroke();
+          ctx2.fillStyle = '#bae6fd';
+          ctx2.font = 'bold 11px system-ui, sans-serif';
+          ctx2.textAlign = 'center';
+          ctx2.fillText('← Drag lid onto pot rim', potMidX + 6, potTop - 32);
+          ctx2.restore();
+        }
+
+        // Draggable Cool Metal Lid (with frosty blue underside + wooden knob)
+        ctx2.save();
+        const lidGrad = ctx2.createLinearGradient(0, lidY - 8, 0, lidY + lidH);
+        lidGrad.addColorStop(0, '#e0f2fe');
+        lidGrad.addColorStop(0.55, '#93c5fd');
+        lidGrad.addColorStop(1, '#3b82f6');
+        ctx2.fillStyle = lidGrad;
+        ctx2.strokeStyle = '#1e3a8a';
+        ctx2.lineWidth = 2.5;
+        ctx2.beginPath();
+        ctx2.moveTo(lidX, lidY + lidH);
+        ctx2.quadraticCurveTo(lidX + curLidW / 2, lidY - 10, lidX + curLidW, lidY + lidH);
+        ctx2.closePath();
+        ctx2.fill();
+        ctx2.stroke();
+
+        // Frosty cold bottom lip
+        ctx2.fillStyle = '#bae6fd';
+        ctx2.fillRect(lidX + 4, lidY + lidH - 4, curLidW - 8, 5);
+
+        // Wooden handle knob on top
+        ctx2.fillStyle = '#92400e';
+        ctx2.strokeStyle = '#451a03';
+        ctx2.lineWidth = 2;
+        ctx2.beginPath();
+        ctx2.roundRect(lidX + curLidW / 2 - 22, lidY - 14, 44, 14, 7);
+        ctx2.fill();
+        ctx2.stroke();
+
+        // Label on lid
+        ctx2.fillStyle = '#0f172a';
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.textAlign = 'center';
+        ctx2.fillText(lidOn ? '❄️ COOL LID' : '❄️ Drag me!', lidX + curLidW / 2, lidY + lidH - 7);
+        ctx2.restore();
+
+        // Hanging condensed drops stuck to the underside of the lid
+        drops.forEach(d => {
+          const r = 4.2 + d.mass * 1.45;
+          const dy = lidY + lidH + r * 0.65;
+          ctx2.save();
+          if ((d.flash || 0) > 0) {
+            ctx2.shadowColor = '#bae6fd';
+            ctx2.shadowBlur = 10;
+          }
+          // Teardrop shape hanging down
+          ctx2.fillStyle = d.mass >= 3 ? '#0284c7' : '#38bdf8';
+          ctx2.strokeStyle = '#e0f2fe';
+          ctx2.lineWidth = 1.4;
+          ctx2.beginPath();
+          ctx2.moveTo(d.x, lidY + lidH - 1);
+          ctx2.quadraticCurveTo(d.x + r, dy, d.x, dy + r * 0.85);
+          ctx2.quadraticCurveTo(d.x - r, dy, d.x, lidY + lidH - 1);
+          ctx2.closePath();
+          ctx2.fill();
+          ctx2.stroke();
+          ctx2.restore();
+        });
+
+        // Falling heavy condensed water drops
+        falling.forEach(f => {
+          ctx2.fillStyle = '#0284c7';
+          ctx2.strokeStyle = '#e0f2fe';
+          ctx2.lineWidth = 1.2;
+          ctx2.beginPath();
+          ctx2.ellipse(f.x, f.y, f.r * 0.68, f.r * 1.15, 0, 0, Math.PI * 2);
+          ctx2.fill();
+          ctx2.stroke();
+        });
+
+        // Pot label at bottom
+        ctx2.fillStyle = '#fef3c7';
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.textAlign = 'center';
+        ctx2.fillText('Liquid water (boiling into steam)', potMidX, potBot - 10);
+      }
+
+      function loop(ts) {
+        if (destroyed) return;
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        stepSim(dt, ts);
+        drawSim(ts);
+        raf = requestAnimationFrame(loop);
+      }
+      raf = requestAnimationFrame(loop);
+      activeCleanup.push(() => { destroyed = true; if (raf) cancelAnimationFrame(raf); });
+      SC._condenseCtrl = { setLidState, isLidOn: () => lidOn, getDrips: () => dripCount, getStuck: () => drops.reduce((a, d) => a + d.mass, 0) };
 
       SC.ui.renderTapSentence(cardHost.querySelector('#c2K3Host'), {
         id: 'c2_k3',

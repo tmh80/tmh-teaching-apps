@@ -958,7 +958,9 @@
         const targetMelt = meltThreshold >= 500 ? 0 : temp < meltThreshold - 2 ? 0 : temp > meltThreshold + 4 ? 1 : (temp - (meltThreshold - 2)) / 6;
         const evapTarget = boilThreshold >= 500 || temp < boilThreshold - 25 ? 0 : temp < boilThreshold ? ((temp - (boilThreshold - 25)) / 24) * 0.48 : 1;
 
-        particles.forEach(p => {
+        // First update motion & state per particle
+        const liqIdx = [];
+        particles.forEach((p, idx) => {
           if (p.kind === 'oxygen') {
             p.x += p.vx * heatFactor * dt;
             p.y += p.vy * heatFactor * dt;
@@ -982,33 +984,126 @@
             p.y += (p.hy - p.y) * pull + (Math.random() - 0.5) * vib * 0.85;
           } else {
             const wantsGas = evapTarget > (p.evapFrac || 0);
-            p.gasT = wantsGas ? Math.min(1, (p.gasT || 0) + dt * 0.65) : Math.max(0, (p.gasT || 0) - dt * 0.8);
+            p.gasT = wantsGas ? Math.min(1, (p.gasT || 0) + dt * 1.15) : Math.max(0, (p.gasT || 0) - dt * 0.9);
             const g = p.gasT;
-            const jitter = 180 * (1 - g * 0.65) * speedScale * dt;
-            p.vx += (Math.random() - 0.5) * jitter;
-            p.vy += (Math.random() - 0.5) * jitter;
-            if (wantsGas && p.y > box.y + box.h * 0.42 && plunger < 0.1) p.vy -= 45 * dt;
-            if (!wantsGas && !syringeMode && p.y < box.y + box.h * 0.48) p.vy += 65 * dt;
-            const maxS = (52 * (1 - g) + 92 * g) * speedScale;
-            const spLen = Math.hypot(p.vx, p.vy);
-            if (spLen > maxS) {
-              p.vx = (p.vx / spLen) * maxS;
-              p.vy = (p.vy / spLen) * maxS;
-            } else if (g > 0.5 && spLen < maxS * 0.45) {
-              const ang = Math.random() * Math.PI * 2;
-              p.vx += Math.cos(ang) * maxS * 0.35;
-              p.vy += Math.sin(ang) * maxS * 0.35;
+            if (g < 0.5 && !syringeMode) {
+              // Real liquid: gravity pulls it down, thermal jostling keeps it flowing & sliding
+              liqIdx.push(idx);
+              const thermal = 135 * speedScale * dt;
+              p.vx += (Math.random() - 0.5) * thermal;
+              p.vy += (Math.random() - 0.5) * (thermal * 0.65) + 340 * (1 - g) * dt;
+              // Gentle damping so pool settles instead of exploding
+              const damp = Math.pow(0.90, dt * 60);
+              p.vx *= damp;
+              p.vy *= damp;
+              const maxLiqS = 78 * speedScale;
+              const spL = Math.hypot(p.vx, p.vy);
+              if (spL > maxLiqS) { p.vx = (p.vx / spL) * maxLiqS; p.vy = (p.vy / spL) * maxLiqS; }
+            } else {
+              // Gas (or tightly packed syringe liquid)
+              const jitter = 210 * (1 - g * 0.55) * speedScale * dt;
+              p.vx += (Math.random() - 0.5) * jitter;
+              p.vy += (Math.random() - 0.5) * jitter;
+              if (wantsGas && p.y > box.y + box.h * 0.35 && plunger < 0.1) p.vy -= 140 * dt;
+              const maxS = (syringeMode ? 36 : (62 * (1 - g) + 128 * g)) * speedScale;
+              const spLen = Math.hypot(p.vx, p.vy);
+              if (spLen > maxS) {
+                p.vx = (p.vx / spLen) * maxS;
+                p.vy = (p.vy / spLen) * maxS;
+              } else if (g > 0.35 && spLen < maxS * 0.55) {
+                const ang = Math.random() * Math.PI * 2;
+                p.vx += Math.cos(ang) * maxS * 0.4;
+                p.vy += Math.sin(ang) * maxS * 0.4;
+              }
             }
             p.x += p.vx * dt;
             p.y += p.vy * dt;
-            const rawTop = syringeMode ? (box.y + 36) : ((box.y + box.h * 0.46) * (1 - g) + (box.y + 12) * g);
+            const leftW = syringeMode ? box.x + 28 : box.x + p.r + 3;
+            const rightW = syringeMode ? box.x + box.w - 28 : box.x + box.w - p.r - 3;
+            const botW = box.y + box.h - p.r - 3;
+            const rawTop = syringeMode ? (box.y + 36) : (box.y + p.r + 3);
             const topBound = Math.max(rawTop, pCeiling);
-            if (p.x < (syringeMode ? box.x + 28 : box.x + 14)) { p.x = syringeMode ? box.x + 28 : box.x + 14; p.vx = Math.abs(p.vx); }
-            if (p.x > (syringeMode ? box.x + box.w - 28 : box.x + box.w - 14)) { p.x = syringeMode ? box.x + box.w - 28 : box.x + box.w - 14; p.vx = -Math.abs(p.vx); }
+            if (p.x < leftW) { p.x = leftW; p.vx = Math.abs(p.vx) * (g < 0.5 && !syringeMode ? 0.55 : 1); }
+            if (p.x > rightW) { p.x = rightW; p.vx = -Math.abs(p.vx) * (g < 0.5 && !syringeMode ? 0.55 : 1); }
             if (p.y < topBound) { p.y = topBound; p.vy = Math.abs(p.vy); }
-            if (p.y > box.y + box.h - 10) { p.y = box.y + box.h - 10; p.vy = -Math.abs(p.vy); }
+            if (p.y > botW) {
+              p.y = botW;
+              p.vy = g < 0.5 && !syringeMode ? -Math.abs(p.vy) * 0.16 : -Math.abs(p.vy);
+            }
           }
         });
+
+        // Pairwise collision, sliding & short-range cohesion for liquid particles (and syringe liquid)
+        if (liqIdx.length > 1) {
+          for (let pass = 0; pass < 2; pass++) {
+            for (let ii = 0; ii < liqIdx.length; ii++) {
+              const a = particles[liqIdx[ii]];
+              for (let jj = ii + 1; jj < liqIdx.length; jj++) {
+                const b = particles[liqIdx[jj]];
+                let dx = b.x - a.x;
+                let dy = b.y - a.y;
+                let dist = Math.hypot(dx, dy);
+                if (dist < 0.001) { dx = 0.5; dy = -0.5; dist = Math.hypot(dx, dy); }
+                const minD = (a.r + b.r) * 1.16;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                if (dist < minD) {
+                  // Push apart so particles don't overlap; exchange normal velocity so they slide past!
+                  const push = (minD - dist) * 0.52;
+                  a.x -= nx * push;
+                  a.y -= ny * push;
+                  b.x += nx * push;
+                  b.y += ny * push;
+                  const rvx = b.vx - a.vx;
+                  const rvy = b.vy - a.vy;
+                  const vn = rvx * nx + rvy * ny;
+                  if (vn < 0) {
+                    const imp = -vn * 0.42;
+                    a.vx -= imp * nx;
+                    a.vy -= imp * ny;
+                    b.vx += imp * nx;
+                    b.vy += imp * ny;
+                  }
+                } else if (pass === 0 && dist < minD * 2.15) {
+                  // Gentle short-range pull keeps liquid together as a cohesive flowing pool
+                  const coh = 26 * dt;
+                  a.vx += nx * coh;
+                  a.vy += ny * coh;
+                  b.vx -= nx * coh;
+                  b.vy -= ny * coh;
+                }
+              }
+            }
+            // Also keep liquid particles from passing through still-solid particles when melting
+            for (let ii = 0; ii < liqIdx.length; ii++) {
+              const a = particles[liqIdx[ii]];
+              for (let k = 0; k < particles.length; k++) {
+                const s = particles[k];
+                if (s === a || s.kind === 'oxygen' || (s.meltT || 0) >= 0.5) continue;
+                const dx = a.x - s.x;
+                const dy = a.y - s.y;
+                const dist = Math.hypot(dx, dy) || 0.001;
+                const minD = (a.r + s.r) * 1.08;
+                if (dist < minD) {
+                  const nx = dx / dist;
+                  const ny = dy / dist;
+                  a.x += nx * (minD - dist);
+                  a.y += ny * (minD - dist);
+                  const vn = a.vx * nx + a.vy * ny;
+                  if (vn < 0) { a.vx -= 1.2 * vn * nx; a.vy -= 1.2 * vn * ny; }
+                }
+              }
+              // Re-clamp to vessel walls after separation
+              const lw = box.x + a.r + 3;
+              const rw = box.x + box.w - a.r - 3;
+              const bw = box.y + box.h - a.r - 3;
+              if (a.x < lw) a.x = lw;
+              if (a.x > rw) a.x = rw;
+              if (a.y > bw) a.y = bw;
+              if (a.y < box.y + a.r + 3) a.y = box.y + a.r + 3;
+            }
+          }
+        }
 
         if (isCharred && (subId === 'sugar' || subId === 'wood_fire') && gases.length < 22 && Math.random() < 0.25) {
           gases.push({
@@ -1059,8 +1154,23 @@
           : subId === 'suspension_mud' ? `rgba(180, 83, 9, ${settleMin >= 15 ? '0.09' : '0.26'})`
           : subId === 'colloid_tyndall' ? `rgba(250, 204, 21, 0.14)`
           : `rgba(56, 189, 248, ${(0.14 * a).toFixed(3)})`;
-        const topY = isG78Liq ? box.y + box.h * 0.34 : box.y + box.h * 0.44;
+        let topY = isG78Liq ? box.y + box.h * 0.34 : box.y + box.h * 0.44;
+        if (!isG78Liq && subId !== 'seawater' && subId !== 'dye_diffusion' && !syringeMode) {
+          const liqPs = particles.filter(p => (p.meltT || 0) >= 0.45 && (p.gasT || 0) < 0.5);
+          if (liqPs.length) {
+            const minPy = Math.min(...liqPs.map(p => p.y - p.r));
+            topY = Math.max(box.y + 8, Math.min(box.y + box.h - 14, minPy - 2));
+          }
+        }
         ctx.fillRect(box.x, topY, box.w, box.y + box.h - topY);
+        if (!isG78Liq && subId !== 'seawater' && subId !== 'dye_diffusion' && !syringeMode) {
+          ctx.strokeStyle = subId === 'butter' ? `rgba(253, 224, 71, ${(0.35 * a).toFixed(3)})` : `rgba(125, 211, 252, ${(0.38 * a).toFixed(3)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(box.x + 2, topY);
+          ctx.lineTo(box.x + box.w - 2, topY);
+          ctx.stroke();
+        }
       }
 
       // Tyndall laser beam visualization when active
