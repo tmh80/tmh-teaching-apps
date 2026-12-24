@@ -33,6 +33,11 @@ const SHARED_MODULES = [
 const SRC_JS = [
   'src/01-content-data.js',
   'src/11-class1-pantry.js',
+  'src/12-class2-stove.js',
+  'src/13-class3-mixing.js',
+  'src/14-class4-grill.js',
+  'src/15-class5-fizz.js',
+  'src/16-class6-test-kitchen.js',
   'src/20-explore-sandbox.js',
   'src/30-app.js'
 ];

@@ -947,6 +947,7 @@
     meta: SC.CLASSES_META[0],
     questions: CHECK_QUESTIONS,
     render: renderClass1,
-    qPrefix: 'c1q'
+    qPrefix: 'c1q',
+    stateKey: 'c1.state'
   };
 })(window);

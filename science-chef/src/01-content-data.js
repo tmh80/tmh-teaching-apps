@@ -105,7 +105,7 @@
       minutes: 25,
       badge: 'badge-stove',
       mapPos: { x: 48, y: 33 },
-      ready: false,
+      ready: true,
       scaffoldStage: 'Stage 1 → 2 · Guided Scaffolding',
       goal: 'Explain melting, freezing, evaporating, and boiling using particle speed and attraction.',
       vocab: ['heat', 'temperature', 'melt', 'freeze', 'evaporate', 'boil', 'condense', 'physical change']
@@ -118,7 +118,7 @@
       minutes: 25,
       badge: 'badge-mixing',
       mapPos: { x: 82, y: 45 },
-      ready: false,
+      ready: true,
       scaffoldStage: 'Stage 2 · Prompted Scaffolding (Predict before peeking)',
       goal: 'Explain dissolving as particles spreading into empty spaces with the same total mass.',
       vocab: ['dissolve', 'mixture', 'mass', 'physical change', 'reversible', 'mould']
@@ -131,7 +131,7 @@
       minutes: 25,
       badge: 'badge-grill',
       mapPos: { x: 16, y: 73 },
-      ready: false,
+      ready: true,
       scaffoldStage: 'Stage 2 · Prompted Scaffolding (Physical vs. Chemical lens)',
       goal: 'Explain what a chemical change is (particles snap into new substances) and test Heat and Air triggers.',
       vocab: ['chemical change', 'irreversible', 'reactant', 'product', 'oxygen', 'char', 'rust']
@@ -144,7 +144,7 @@
       minutes: 25,
       badge: 'badge-fizz',
       mapPos: { x: 50, y: 73 },
-      ready: false,
+      ready: true,
       scaffoldStage: 'Stage 3 · Student-Built Particle Models',
       goal: 'Compare baking soda vs. baking powder with water and sour liquids, plus a yeast dough stretch.',
       vocab: ['baking soda', 'baking powder', 'sour liquid', 'carbon dioxide', 'yeast', 'chemical change']
@@ -154,10 +154,10 @@
       id: 'class6_test',
       short: 'Test Kitchen',
       title: 'Class 6 · The Test Kitchen: Fair-Test Cook-Off & Graduation',
-      minutes: 25,
+      minutes: 28,
       badge: 'badge-test',
       mapPos: { x: 85, y: 73 },
-      ready: false,
+      ready: true,
       scaffoldStage: 'Stage 4 · Independent Explanation',
       goal: 'Plan a fair kitchen test, collect 3 trials, graph the results, and explain changes on your own.',
       vocab: ['fair test', 'independent variable', 'dependent variable', 'control variable', 'evidence']

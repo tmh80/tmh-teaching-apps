@@ -26,6 +26,8 @@
         goal: m.goal,
         vocab: m.vocab,
         questions: mod.questions || [],
+        cerItems: mod.cerItems || [],
+        articleItems: mod.articleItems || [],
         qPrefix: mod.qPrefix || 'q'
       };
     });
@@ -116,18 +118,22 @@
   }
 
   function showStampPopup(meta, opts = {}) {
+    const mod = SC.classes[meta.id];
+    const nextMeta = SC.CLASSES_META.find(m => m.num === meta.num + 1 && m.ready);
     const modal = document.createElement('div');
     modal.className = 'sc-stamp-modal';
     modal.innerHTML = `
       <div class="sc-stamp-card">
-        <img src="${SC.art(meta.badge)}" alt="${esc(meta.short)} Badge">
-        <h2 style="margin:10px 0 6px">🎉 Apron Badge Earned!</h2>
+        <img src="${SC.art(opts.graduated ? 'badge-grad' : meta.badge)}" alt="${esc(meta.short)} Badge">
+        <h2 style="margin:10px 0 6px">${opts.graduated ? '🎓 Head Science Chef Graduated!' : '🎉 Apron Badge Earned!'}</h2>
         <p style="margin:0 0 8px;font-weight:700">${esc(meta.title)}</p>
         ${opts.openedExplore ? `<div class="q-fb good" style="margin:10px 0">🔬 <strong>Explore Kitchen is now open!</strong> You can now test any kitchen experiment freely.</div>` : ''}
+        ${opts.graduated ? `<div class="q-fb good" style="margin:10px 0">🏆 You earned all 6 Apron Badges across Science Chef Academy!</div>` : ''}
         <p style="font-size:.92rem;color:var(--muted);margin:0 0 14px">Next up: finish the <strong>Check</strong> to make your worksheet PDF for Toddle!</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
           <button type="button" class="btn primary" id="scStampReview">Start the Check →</button>
           ${opts.openedExplore ? `<button type="button" class="btn" id="scStampExplore">Open Explore Kitchen</button>` : ''}
+          ${nextMeta ? `<button type="button" class="btn" id="scStampNextClass">Keep going: Class ${nextMeta.num} →</button>` : ''}
           <button type="button" class="btn" id="scStampClose">Keep going here</button>
         </div>
       </div>
@@ -137,14 +143,19 @@
     modal.querySelector('#scStampClose').addEventListener('click', close);
     modal.querySelector('#scStampReview').addEventListener('click', () => {
       close();
-      const cState = store.get('c1.state', {});
+      const sKey = (mod && mod.stateKey) || 'c1.state';
+      const cState = store.get(sKey, {});
       cState.stage = 'check';
-      store.set('c1.state', cState);
+      store.set(sKey, cState);
       openView('class', meta.id);
     });
     modal.querySelector('#scStampExplore')?.addEventListener('click', () => {
       close();
       openView('explore');
+    });
+    modal.querySelector('#scStampNextClass')?.addEventListener('click', () => {
+      close();
+      if (nextMeta) openView('class', nextMeta.id);
     });
   }
 
@@ -153,20 +164,28 @@
     const mod = SC.classes[classId] || SC.classes.class1_pantry;
     const meta = mod.meta;
     const lv = scaffold.getLevel();
-    const steps = activeController && activeController.getStepsForWorksheet
+    const isActive = activeController && activeClassId === meta.id;
+    const steps = isActive && activeController.getStepsForWorksheet
       ? activeController.getStepsForWorksheet()
       : [
-          { label: 'Class Learn Steps', done: !!store.get(`badges.${meta.id}`, false) },
-          { label: 'Class Check', done: mod.questions.every(q => !!store.get(`${mod.qPrefix}.${q.id}.locked`, false)) }
+          { label: `${meta.short} Learn Steps`, done: !!store.get(`badges.${meta.id}`, false) },
+          { label: `${meta.short} Check`, done: mod.questions.every(q => !!store.get(`${mod.qPrefix}.${q.id}.locked`, false)) }
         ];
+    const extraBlocks = isActive && activeController.getExtraBlocksForWorksheet
+      ? activeController.getExtraBlocksForWorksheet()
+      : (mod.getExtraBlocks ? mod.getExtraBlocks(store) : []);
     WAB.worksheet.openWorksheet({
       mode: mode || 'student',
       user: identity.getUser(),
       appTitle: 'Science Chef Academy',
+      gradeMode: 'G6',
       sectionTitle: meta.title,
       levelText: lv ? `${lv.name} (${scaffold.capText(lv.id)})` : '',
       steps,
       questions: mod.questions,
+      cerItems: mod.cerItems || [],
+      articleItems: mod.articleItems || [],
+      extraBlocks,
       store,
       qPrefix: mod.qPrefix
     });
@@ -176,6 +195,8 @@
   function renderHome(host) {
     const user = identity.getUser();
     const exploreOpen = isClass1Done() || user.teacher;
+    const nextUnfinished = SC.CLASSES_META.find(m => m.ready && !store.get(`badges.${m.id}`, false)) || SC.CLASSES_META[0];
+    const earnedCount = SC.CLASSES_META.filter(m => !!store.get(`badges.${m.id}`, false)).length;
 
     host.innerHTML = `
       <div class="sc-hero">
@@ -187,7 +208,7 @@
           <h1>Welcome to Science Chef Academy!</h1>
           <p>Team up with <strong>Chef Pat</strong> and <strong>Sous-Chef Pip</strong> to look inside everyday cooking with <strong>X-Ray Particle Goggles</strong>. Earn all 6 cartoon Apron Badges to graduate as Head Science Chef!</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <button type="button" class="btn primary" id="heroStartBtn">🚀 Start Class 1: The Pantry</button>
+            <button type="button" class="btn primary" id="heroStartBtn">🚀 ${earnedCount === 0 ? 'Start' : earnedCount === 6 ? 'Review' : 'Continue'} Class ${nextUnfinished.num}: ${esc(nextUnfinished.short)}</button>
             <button type="button" class="btn" id="heroExploreBtn">${exploreOpen ? '🔬 Open Explore Kitchen' : '🔒 Explore (opens after Class 1)'}</button>
           </div>
           ${!exploreOpen ? `<div style="margin-top:8px;font-size:.86rem;color:var(--muted)">Explore opens automatically when you finish Class 1. <button type="button" class="btn mini" id="heroExploreAnyway" style="margin-left:4px">Open it anyway</button></div>` : ''}
@@ -195,7 +216,7 @@
       </div>
 
       <div class="sc-badge-shelf">
-        <strong style="margin-right:6px">🏅 Your Apron Badges:</strong>
+        <strong style="margin-right:6px">🏅 Your Apron Badges (${earnedCount}/6):</strong>
         ${SC.CLASSES_META.map(m => {
           const earned = !!store.get(`badges.${m.id}`, false);
           return `<div class="sc-badge-slot">
@@ -203,6 +224,7 @@
             <span>${earned ? '✓ ' : ''}${esc(m.short)}</span>
           </div>`;
         }).join('')}
+        ${earnedCount === 6 ? `<div class="sc-badge-slot"><img class="sc-badge-img" src="${SC.art('badge-grad')}" alt="Head Science Chef"><span style="color:var(--good)">🎓 Graduated!</span></div>` : ''}
       </div>
 
       <h2 style="margin:0 0 8px">🗺️ Tap a Kitchen Station on the Academy Map</h2>
@@ -221,6 +243,8 @@
       <div class="sc-grid-3">
         ${SC.CLASSES_META.map(m => {
           const earned = !!store.get(`badges.${m.id}`, false);
+          const mod = SC.classes[m.id];
+          const chkDone = mod ? mod.questions.every(q => !!store.get(`${mod.qPrefix}.${q.id}.locked`, false)) : false;
           return `<div class="sc-class-card ${earned ? 'done' : ''} ${m.ready ? '' : 'soon'}">
             <div class="sc-class-head">
               <img class="sc-badge-img ${earned || m.ready ? '' : 'locked'}" src="${SC.art(m.badge)}" alt="">
@@ -231,7 +255,7 @@
             </div>
             <p style="margin:0;font-size:.88rem;line-height:1.4;color:var(--muted)">${esc(m.goal)}</p>
             <div style="margin-top:auto;padding-top:6px;display:flex;align-items:center;justify-content:space-between">
-              <span class="sh-pill ${earned ? 'done' : 'todo'}">${earned ? '✓ Badge earned' : m.ready ? 'Ready' : 'Coming in Session 2'}</span>
+              <span class="sh-pill ${earned ? 'done' : 'todo'}">${earned && chkDone ? '✓ Complete' : earned ? '✓ Badge · Check left' : m.ready ? 'Ready' : 'Coming soon'}</span>
               ${m.ready ? `<button type="button" class="btn primary mini" data-open-class="${m.id}">Open →</button>` : ''}
             </div>
           </div>`;
@@ -239,7 +263,7 @@
       </div>
     `;
 
-    host.querySelector('#heroStartBtn')?.addEventListener('click', () => openView('class', 'class1_pantry'));
+    host.querySelector('#heroStartBtn')?.addEventListener('click', () => openView('class', nextUnfinished.id));
     host.querySelector('#heroExploreBtn')?.addEventListener('click', () => {
       if (exploreOpen) openView('explore');
       else openView('class', 'class1_pantry');
@@ -249,7 +273,7 @@
       const id = b.dataset.openClass;
       const meta = SC.CLASSES_META.find(m => m.id === id);
       if (meta && meta.ready && SC.classes[id]) openView('class', id);
-      else WAB.core.toast(`${meta ? meta.short : 'This class'} is queued for Session 2! Start with Class 1 or Explore Kitchen today.`, 'info');
+      else WAB.core.toast(`${meta ? meta.short : 'This class'} is not ready yet.`, 'info');
     }));
   }
 
@@ -332,7 +356,7 @@
     scaffold,
     journal,
     openView,
-    openWorksheet: mode => openClassWorksheet(activeClassId, mode),
+    openWorksheet: (mode, cid) => openClassWorksheet(cid || activeClassId, mode),
     getSections: getReadySections,
     validatePlan: () => WAB.questions.validateQuestionPlan(getReadySections()),
     getActiveEngine: () => SC._activeEngine || SC._exploreEngine || null
