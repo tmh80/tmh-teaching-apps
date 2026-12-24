@@ -25,7 +25,50 @@
     ['kilograms', 'kilogram', 'kg'],
     ['grams', 'gram', 'g'],
     ['volts', 'volt', 'v'],
-    ['amps', 'amperes', 'ampere', 'a']
+    ['amps', 'amperes', 'ampere', 'a'],
+    ['solid', 'solids'],
+    ['liquid', 'liquids'],
+    ['gas', 'gases'],
+    ['vapour', 'vapor', 'steam', 'water vapour', 'water vapor'],
+    ['reversible', 'physical', 'physical change'],
+    ['irreversible', 'chemical', 'chemical change'],
+    ['melt', 'melts', 'melting'],
+    ['freeze', 'freezes', 'freezing', 'solidify', 'solidifies', 'solidifying'],
+    ['evaporate', 'evaporates', 'evaporation'],
+    ['condense', 'condenses', 'condensation'],
+    ['dissolve', 'dissolves', 'dissolving'],
+    ['react', 'reacts', 'reacting', 'reaction'],
+    ['carbon dioxide', 'co2'],
+    ['rust', 'rusts', 'rusting', 'iron oxide'],
+    ['minutes', 'minute', 'min', 'mins'],
+    ['degrees celsius', 'celsius', 'c', '°c'],
+    ['millilitres', 'milliliters', 'ml'],
+    ['vibrate', 'vibrates', 'vibrating', 'jiggle', 'shake'],
+    ['speed up', 'faster', 'move faster', 'quicker'],
+    ['element', 'elements', 'pure element'],
+    ['compound', 'compounds', 'pure compound'],
+    ['mixture', 'mixtures', 'impure', 'impure mixture'],
+    ['solution', 'solutions', 'homogeneous', 'homogeneous mixture', 'dissolved solution'],
+    ['suspension', 'suspensions', 'heterogeneous'],
+    ['colloid', 'colloids', 'tyndall', 'tyndall effect'],
+    ['alloy', 'alloys', 'brass'],
+    ['solute', 'solutes', 'dissolved solid'],
+    ['solvent', 'solvents'],
+    ['saturated', 'saturation'],
+    ['unsaturated'],
+    ['crystallization', 'crystallisation', 'crystallize', 'crystallise', 'crystals', 'precipitate'],
+    ['filtration', 'filter', 'filtering'],
+    ['filtrate'],
+    ['residue'],
+    ['distillation', 'distil', 'distill'],
+    ['distillate'],
+    ['chromatography', 'chromatogram'],
+    ['retention factor', 'rf', 'rf value'],
+    ['magnetism', 'magnetic'],
+    ['diffusion', 'diffuse', 'diffuses', 'diffusing'],
+    ['turbidity', 'ntu', 'cloudiness'],
+    ['soluble', 'dissolves'],
+    ['insoluble', 'does not dissolve']
   ];
 
   function normWord(s) {
@@ -163,6 +206,27 @@
     </div>`;
   }
 
+  function normPick(p) {
+    return Array.isArray(p) ? { options: p[0], answer: p[1] } : p;
+  }
+  function resolveSortGroup(item, groups) {
+    if (typeof item.group === 'number') return item.group;
+    return groups.indexOf(item.group);
+  }
+  function getInitialOrder(q, seed = 101) {
+    const list = q.steps || q.items || [];
+    const perm = WAB.core.shuffled(list.map((_, i) => i), WAB.core.hashStr(`${q.id || ''}:order:${seed}`));
+    if (perm.length >= 2 && perm.every((v, i) => v === i)) {
+      [perm[0], perm[1]] = [perm[1], perm[0]];
+    }
+    return perm;
+  }
+  function isOneAdjacentSwap(perm) {
+    const diffs = [];
+    for (let i = 0; i < perm.length; i++) if (perm[i] !== i) diffs.push(i);
+    return diffs.length === 2 && diffs[1] === diffs[0] + 1 && perm[diffs[0]] === diffs[1] && perm[diffs[1]] === diffs[0];
+  }
+
   /* ---- Render a single interactive question card (one-go lock) ---- */
   function renderQuestionCard(q, opts) {
     const { esc, shuffled, parseNum, near } = WAB.core;
@@ -171,6 +235,7 @@
     const seed = opts.seed || 101;
     const scaffold = opts.scaffold || null; // optional scaffold controller
     const onUpdate = opts.onUpdate || (() => {});
+    const qSeed = salt => WAB.core.shuffleSeed(store, `q.${q.id}:${salt}`);
 
     const key = `${storePrefix}.${q.id}`;
     const st = store.get(key, { locked: false, val: null, sure: null, earned: 0, ticks: [] });
@@ -192,10 +257,11 @@
         : `<span class="sh-pill todo">To do · ${maxPts} ${maxPts === 1 ? 'pt' : 'pts'}</span>`;
       const scCfg = scaffold ? scaffold.getConfig() : { frames: false, starters: true, wordBank: true, hints: true, checkMyAnswer: 'detailed' };
 
+      const unitOrder = q.units ? WAB.core.shuffledFor(q.units, store, `q.${q.id}:units`) : null;
       let inner = '';
 
       if (q.type === 'mcq') {
-        const order = shuffled(q.options.map((o, i) => ({ o, i })), seed + q.id.length * 17);
+        const order = shuffled(q.options.map((o, i) => ({ o, i })), qSeed('mcq'));
         inner = `<div class="q-opts">${order.map(({ o, i }, idx) => {
           const sel = st.val === i;
           let cls = sel ? 'selected' : '';
@@ -208,8 +274,24 @@
             <strong>${String.fromCharCode(65 + idx)}.</strong> <span>${esc(o)}</span>
           </button>`;
         }).join('')}</div>`;
+      } else if (q.type === 'tick') {
+        const picked = Array.isArray(st.val) ? st.val : [];
+        const rightSet = new Set(q.answers || []);
+        const order = shuffled((q.options || []).map((o, i) => ({ o, i })), qSeed('tick'));
+        inner = `<div class="q-opts">${order.map(({ o, i }) => {
+          const sel = picked.includes(i);
+          let cls = sel ? 'selected' : '';
+          if (st.locked) {
+            if (sel && rightSet.has(i)) cls = 'right';
+            else if (sel && !rightSet.has(i)) cls = 'wrong';
+            else if (!sel && rightSet.has(i)) cls = 'reveal-right';
+          }
+          return `<button type="button" class="q-opt ${cls}" data-tickopt="${i}" ${st.locked ? 'disabled' : ''}>
+            <strong>${sel ? '☑' : '☐'}</strong> <span>${esc(o)}</span>
+          </button>`;
+        }).join('')}</div>`;
       } else if (q.type === 'graph-pick') {
-        const order = shuffled(q.graphs.map((g, i) => ({ g, i })), seed + q.id.length * 29);
+        const order = shuffled(q.graphs.map((g, i) => ({ g, i })), qSeed('graph'));
         inner = `<div class="q-graph-grid">${order.map(({ g, i }, idx) => {
           const sel = st.val === i;
           let cls = sel ? 'selected' : '';
@@ -237,10 +319,63 @@
           html = html.replace(`{${i}}`, inp);
         });
         inner = `<p style="line-height:2.1">${html}</p>`;
+      } else if (q.type === 'pick') {
+        const picks = (q.picks || []).map(normPick);
+        const vals = Array.isArray(st.val) ? st.val : picks.map(() => '');
+        let html = esc(q.text);
+        picks.forEach((pk, i) => {
+          const v = vals[i] === '' || vals[i] == null ? '' : Number(vals[i]);
+          const ok = st.locked && v === pk.answer;
+          const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+          const tag = st.locked && !ok ? ` <span style="color:var(--good);font-weight:700">→ ${esc(pk.options[pk.answer])}</span>` : '';
+          const pickOrder = shuffled(pk.options.map((o, oi) => ({ o, oi })), qSeed(`pick:${i}`));
+          const sel = `<select class="q-pick-sel ${cls}" data-pick="${i}" ${st.locked ? 'disabled' : ''}>
+            <option value="">-- choose --</option>
+            ${pickOrder.map(({ o, oi }) => `<option value="${oi}" ${v === oi ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+          </select>${tag}`;
+          html = html.replace(`{${i}}`, sel);
+        });
+        inner = `<p style="line-height:2.2">${html}</p>`;
+      } else if (q.type === 'sort') {
+        const groups = q.groups || [];
+        const items = q.items || [];
+        const vals = Array.isArray(st.val) ? st.val : items.map(() => null);
+        const order = shuffled(items.map((it, i) => ({ it, i })), qSeed('sort'));
+        inner = `<div class="q-sort-list">${order.map(({ it, i }) => {
+          const picked = vals[i];
+          const expected = resolveSortGroup(it, groups);
+          const ok = st.locked && picked === expected;
+          const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+          return `<div class="q-sort-item ${cls}">
+            <span>${esc(it.text)}</span>
+            <div class="q-sort-btns">
+              ${groups.map((grp, gi) => `<button type="button" class="btn mini ${picked === gi ? 'primary' : ''}" data-sort-item="${i}" data-sort-grp="${gi}" ${st.locked ? 'disabled' : ''}>${esc(grp)}</button>`).join('')}
+              ${st.locked && !ok ? `<span class="sh-pill done">→ ${esc(groups[expected])}</span>` : ''}
+            </div>
+          </div>`;
+        }).join('')}</div>`;
+      } else if (q.type === 'order') {
+        const steps = q.steps || q.items || [];
+        const perm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : getInitialOrder(q, qSeed('order'));
+        if (!Array.isArray(st.val) || st.val.length !== steps.length) st.val = perm.slice();
+        inner = `
+          ${q.first ? `<div style="font-size:.82rem;color:var(--muted);margin-bottom:4px"><strong>First:</strong> ${esc(q.first)}</div>` : ''}
+          <div class="q-order-list">${perm.map((origIdx, pos) => {
+            const ok = st.locked && origIdx === pos;
+            const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+            return `<div class="q-order-card ${cls}">
+              <div><strong>${pos + 1}.</strong> ${esc(steps[origIdx])} ${st.locked && !ok ? `<span class="sh-pill done" style="margin-left:6px">→ Step ${origIdx + 1}</span>` : ''}</div>
+              ${!st.locked ? `<div class="q-order-btns">
+                <button type="button" class="btn mini" data-ord-up="${pos}" ${pos === 0 ? 'disabled' : ''} aria-label="Move up">▲</button>
+                <button type="button" class="btn mini" data-ord-dn="${pos}" ${pos === perm.length - 1 ? 'disabled' : ''} aria-label="Move down">▼</button>
+              </div>` : ''}
+            </div>`;
+          }).join('')}</div>
+          ${q.last ? `<div style="font-size:.82rem;color:var(--muted);margin-top:4px"><strong>Last:</strong> ${esc(q.last)}</div>` : ''}`;
       } else if (q.type === 'reason') {
         const v = st.val || { a: null, r: null };
-        const aOrder = shuffled(q.answers.map((o, i) => ({ o, i })), seed + 11);
-        const rOrder = shuffled(q.reasons.map((o, i) => ({ o, i })), seed + 23);
+        const aOrder = shuffled(q.answers.map((o, i) => ({ o, i })), qSeed('ra'));
+        const rOrder = shuffled(q.reasons.map((o, i) => ({ o, i })), qSeed('rr'));
         inner = `
           ${q.voices ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:10px 0">${q.voices.map(vc => `<div style="padding:10px;border-radius:10px;background:var(--chip);border:1.5px solid var(--line)"><strong>${esc(vc.name)}:</strong> “${esc(vc.say)}”</div>`).join('')}</div>` : ''}
           <div style="margin-top:8px"><strong>1. Choose the answer:</strong></div>
@@ -270,11 +405,11 @@
             <input type="text" id="qFixTxt-${q.id}" value="${esc(v.fix || '')}" ${st.locked ? 'disabled' : ''} placeholder="Type the corrected sentence or calculation..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:4px">
           </label>`;
       } else if (q.type === 'num') {
-        const v = st.val || { n: '', u: q.units ? q.units[0] : (q.unit || '') };
+        const v = st.val || { n: '', u: unitOrder ? unitOrder[0] : (q.unit || '') };
         inner = `
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0">
             <input type="text" id="qNum-${q.id}" value="${esc(v.n || '')}" ${st.locked ? 'disabled' : ''} placeholder="Type number..." style="width:140px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-family:var(--f-num)">
-            ${q.units ? `<select id="qUnit-${q.id}" ${st.locked ? 'disabled' : ''} style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px">${q.units.map(u => `<option value="${esc(u)}" ${v.u === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : `<span style="font-weight:700">${esc(q.unit || '')}</span>`}
+            ${unitOrder ? `<select id="qUnit-${q.id}" ${st.locked ? 'disabled' : ''} style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px">${unitOrder.map(u => `<option value="${esc(u)}" ${v.u === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : `<span style="font-weight:700">${esc(q.unit || '')}</span>`}
           </div>
           ${q.clue && scCfg.hints ? `<details style="margin:6px 0;font-size:.9rem"><summary style="cursor:pointer;color:var(--accent);font-weight:700">💡 Need a clue?</summary><p style="margin:6px 0 0;color:var(--muted)">${esc(q.clue)}</p></details>` : ''}`;
       } else if (q.type === 'explain') {
@@ -309,7 +444,7 @@
 
       const fbHtml = st.locked && q.type !== 'explain' ? `
         <div class="q-fb ${st.earned === maxPts ? 'good' : 'bad'}">
-          <strong>${st.earned === maxPts ? 'Spot on!' : 'Not quite — check why:'}</strong> ${esc(q.feedback || q.model || '')}
+          <strong>${st.earned === maxPts ? 'Correct!' : 'Not quite — check why:'}</strong> ${esc(q.feedback || q.model || '')}
         </div>` : '';
 
       card.className = 'q-card' + (st.locked ? ' done' : '');
@@ -323,23 +458,51 @@
         ${inner}
         ${sureHtml}
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px">
-          <span style="font-size:.82rem;color:var(--muted)">${st.locked ? 'Answer locked.' : 'You get one go, so check your answer carefully before pressing Check.'}</span>
+          <span style="font-size:.82rem;color:var(--muted)">${st.locked ? 'Answer locked.' : 'You get one try, so check your answer carefully before pressing Check.'}</span>
           ${!st.locked ? `<button type="button" class="btn primary mini" id="qCheck-${q.id}">Check answer</button>` : (q.type === 'explain' ? `<button type="button" class="btn mini" id="qEdit-${q.id}">Edit my answer</button>` : '')}
         </div>
         ${fbHtml}`;
 
       // Wire events
       card.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => saveState({ val: Number(b.dataset.opt) })));
+      card.querySelectorAll('[data-tickopt]').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.dataset.tickopt);
+        const cur = new Set(Array.isArray(st.val) ? st.val : []);
+        if (cur.has(idx)) cur.delete(idx); else cur.add(idx);
+        saveState({ val: [...cur] });
+      }));
       card.querySelectorAll('[data-gap]').forEach(inp => inp.addEventListener('input', () => {
         const vals = Array.isArray(st.val) ? st.val.slice() : q.gaps.map(() => '');
         vals[Number(inp.dataset.gap)] = inp.value;
         st.val = vals; store.set(key, st);
       }));
+      card.querySelectorAll('[data-pick]').forEach(sel => sel.addEventListener('change', () => {
+        const picks = (q.picks || []).map(normPick);
+        const vals = Array.isArray(st.val) ? st.val.slice() : picks.map(() => '');
+        vals[Number(sel.dataset.pick)] = sel.value === '' ? '' : Number(sel.value);
+        st.val = vals; store.set(key, st);
+      }));
+      card.querySelectorAll('[data-sort-item]').forEach(b => b.addEventListener('click', () => {
+        const items = q.items || [];
+        const vals = Array.isArray(st.val) ? st.val.slice() : items.map(() => null);
+        vals[Number(b.dataset.sortItem)] = Number(b.dataset.sortGrp);
+        saveState({ val: vals });
+      }));
+      card.querySelectorAll('[data-ord-up]').forEach(b => b.addEventListener('click', () => {
+        const pos = Number(b.dataset.ordUp);
+        const perm = st.val.slice();
+        if (pos > 0) { [perm[pos - 1], perm[pos]] = [perm[pos], perm[pos - 1]]; saveState({ val: perm }); }
+      }));
+      card.querySelectorAll('[data-ord-dn]').forEach(b => b.addEventListener('click', () => {
+        const pos = Number(b.dataset.ordDn);
+        const perm = st.val.slice();
+        if (pos < perm.length - 1) { [perm[pos + 1], perm[pos]] = [perm[pos], perm[pos + 1]]; saveState({ val: perm }); }
+      }));
       card.querySelectorAll('[data-ra]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), a: Number(b.dataset.ra) } })));
       card.querySelectorAll('[data-rr]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), r: Number(b.dataset.rr) } })));
       card.querySelectorAll('[data-fl]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), line: Number(b.dataset.fl) } })));
       card.querySelector(`#qFixTxt-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || {}), fix: e.target.value }; store.set(key, st); });
-      card.querySelector(`#qNum-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || { u: q.units ? q.units[0] : (q.unit || '') }), n: e.target.value }; store.set(key, st); });
+      card.querySelector(`#qNum-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || { u: unitOrder ? unitOrder[0] : (q.unit || '') }), n: e.target.value }; store.set(key, st); });
       card.querySelector(`#qUnit-${q.id}`)?.addEventListener('change', e => { st.val = { ...(st.val || { n: '' }), u: e.target.value }; store.set(key, st); });
       card.querySelector(`#qExp-${q.id}`)?.addEventListener('input', e => { st.val = e.target.value; store.set(key, st); });
       card.querySelectorAll('[data-ins]').forEach(b => b.addEventListener('click', () => {
@@ -365,10 +528,34 @@
         if (q.type === 'mcq' || q.type === 'graph-pick') {
           if (st.val == null) { WAB.core.toast('Choose an option first.'); return; }
           earned = st.val === q.answer ? 1 : 0;
+        } else if (q.type === 'tick') {
+          const picked = Array.isArray(st.val) ? st.val : [];
+          if (!picked.length) { WAB.core.toast('Tick at least one box first.'); return; }
+          const right = new Set(q.answers || []);
+          const pSet = new Set(picked);
+          let mistakes = 0;
+          right.forEach(r => { if (!pSet.has(r)) mistakes++; });
+          pSet.forEach(p => { if (!right.has(p)) mistakes++; });
+          earned = Math.max(0, 2 - mistakes);
         } else if (q.type === 'gap') {
           const vals = Array.isArray(st.val) ? st.val : [];
           if (!vals.some(v => v && v.trim())) { WAB.core.toast('Type at least one word first.'); return; }
           q.gaps.forEach((g, i) => { if (matchSynonym(vals[i], g.accept)) earned++; });
+        } else if (q.type === 'pick') {
+          const picks = (q.picks || []).map(normPick);
+          const vals = Array.isArray(st.val) ? st.val : [];
+          if (picks.some((_, i) => vals[i] === '' || vals[i] == null)) { WAB.core.toast('Choose a word in every drop-down first.'); return; }
+          picks.forEach((pk, i) => { if (Number(vals[i]) === pk.answer) earned++; });
+        } else if (q.type === 'sort') {
+          const items = q.items || [];
+          const vals = Array.isArray(st.val) ? st.val : [];
+          if (items.some((_, i) => vals[i] == null)) { WAB.core.toast('Sort every item before pressing Check.'); return; }
+          items.forEach((it, i) => { if (vals[i] === resolveSortGroup(it, q.groups || [])) earned++; });
+        } else if (q.type === 'order') {
+          const perm = Array.isArray(st.val) ? st.val : getInitialOrder(q, qSeed('order'));
+          if (perm.every((v, i) => v === i)) earned = 2;
+          else if (isOneAdjacentSwap(perm)) earned = 1;
+          else earned = 0;
         } else if (q.type === 'reason') {
           if (!st.val || st.val.a == null || st.val.r == null) { WAB.core.toast('Pick both an answer and a reason.'); return; }
           if (st.val.a === q.answerIdx) earned++;
@@ -444,7 +631,7 @@
   }
 
   WAB.questions = {
-    SYNONYM_GROUPS, normWord, expandSynonyms, matchSynonym,
+    SYNONYM_GROUPS, normWord, expandSynonyms, matchSynonym, normPick, resolveSortGroup, getInitialOrder,
     renderMiniGraphSVG, renderDataTableHTML, QLABEL, qMarks, renderQuestionCard,
     TWO_WAY_PAIRS, validateQuestionPlan
   };

@@ -519,6 +519,35 @@ body.journal-open .sh-main { margin-right: 0; }
     }
     return a;
   }
+  function hashStr(s) {
+    const str = String(s == null ? '' : s);
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h || 1;
+  }
+  function shuffleSeed(store, key) {
+    if (store && typeof store.get === 'function' && typeof store.set === 'function') {
+      let base = store.get('ui.shuffleSeed', 0);
+      if (!base) {
+        base = Math.floor(Math.random() * 2147483646) + 1;
+        store.set('ui.shuffleSeed', base);
+      }
+      return hashStr(`${base}:${key}`);
+    }
+    return hashStr(`static:${key}`);
+  }
+  function shuffledFor(arr, store, key) {
+    return shuffled(arr, shuffleSeed(store, key));
+  }
+  function renderOptionsHTML(options, selectedVal, store, key, placeholder) {
+    const norm = (options || []).map(o => typeof o === 'string' ? [o, o] : Array.isArray(o) ? o : [o.value, o.label]);
+    const ordered = shuffledFor(norm, store, key);
+    return (placeholder ? `<option value="">${esc(placeholder)}</option>` : '') +
+      ordered.map(([v, lbl]) => `<option value="${esc(v)}"${selectedVal === v ? ' selected' : ''}>${esc(lbl)}</option>`).join('');
+  }
 
   /* ---- Toast ---- */
   let toastTimer = null;
@@ -773,13 +802,14 @@ body.journal-open .sh-main { margin-right: 0; }
       }
     }
 
+    const api = { getUser, isTeacher, hasAccess, teacherCode, openGate: () => renderGate(true), renderWhoChip };
     if (!hasAccess()) renderGate(false);
-    else onReady(getUser());
+    else Promise.resolve().then(() => onReady(getUser()));
 
-    return { getUser, isTeacher, hasAccess, teacherCode, openGate: () => renderGate(true), renderWhoChip };
+    return api;
   }
 
-  WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, toast, createStore, makeDraggable, dragPlace, initIdentityGate };
+  WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, hashStr, shuffleSeed, shuffledFor, renderOptionsHTML, toast, createStore, makeDraggable, dragPlace, initIdentityGate };
 })(window);
 
 
@@ -1467,7 +1497,50 @@ body.journal-open .sh-main { margin-right: 0; }
     ['kilograms', 'kilogram', 'kg'],
     ['grams', 'gram', 'g'],
     ['volts', 'volt', 'v'],
-    ['amps', 'amperes', 'ampere', 'a']
+    ['amps', 'amperes', 'ampere', 'a'],
+    ['solid', 'solids'],
+    ['liquid', 'liquids'],
+    ['gas', 'gases'],
+    ['vapour', 'vapor', 'steam', 'water vapour', 'water vapor'],
+    ['reversible', 'physical', 'physical change'],
+    ['irreversible', 'chemical', 'chemical change'],
+    ['melt', 'melts', 'melting'],
+    ['freeze', 'freezes', 'freezing', 'solidify', 'solidifies', 'solidifying'],
+    ['evaporate', 'evaporates', 'evaporation'],
+    ['condense', 'condenses', 'condensation'],
+    ['dissolve', 'dissolves', 'dissolving'],
+    ['react', 'reacts', 'reacting', 'reaction'],
+    ['carbon dioxide', 'co2'],
+    ['rust', 'rusts', 'rusting', 'iron oxide'],
+    ['minutes', 'minute', 'min', 'mins'],
+    ['degrees celsius', 'celsius', 'c', '°c'],
+    ['millilitres', 'milliliters', 'ml'],
+    ['vibrate', 'vibrates', 'vibrating', 'jiggle', 'shake'],
+    ['speed up', 'faster', 'move faster', 'quicker'],
+    ['element', 'elements', 'pure element'],
+    ['compound', 'compounds', 'pure compound'],
+    ['mixture', 'mixtures', 'impure', 'impure mixture'],
+    ['solution', 'solutions', 'homogeneous', 'homogeneous mixture', 'dissolved solution'],
+    ['suspension', 'suspensions', 'heterogeneous'],
+    ['colloid', 'colloids', 'tyndall', 'tyndall effect'],
+    ['alloy', 'alloys', 'brass'],
+    ['solute', 'solutes', 'dissolved solid'],
+    ['solvent', 'solvents'],
+    ['saturated', 'saturation'],
+    ['unsaturated'],
+    ['crystallization', 'crystallisation', 'crystallize', 'crystallise', 'crystals', 'precipitate'],
+    ['filtration', 'filter', 'filtering'],
+    ['filtrate'],
+    ['residue'],
+    ['distillation', 'distil', 'distill'],
+    ['distillate'],
+    ['chromatography', 'chromatogram'],
+    ['retention factor', 'rf', 'rf value'],
+    ['magnetism', 'magnetic'],
+    ['diffusion', 'diffuse', 'diffuses', 'diffusing'],
+    ['turbidity', 'ntu', 'cloudiness'],
+    ['soluble', 'dissolves'],
+    ['insoluble', 'does not dissolve']
   ];
 
   function normWord(s) {
@@ -1605,6 +1678,27 @@ body.journal-open .sh-main { margin-right: 0; }
     </div>`;
   }
 
+  function normPick(p) {
+    return Array.isArray(p) ? { options: p[0], answer: p[1] } : p;
+  }
+  function resolveSortGroup(item, groups) {
+    if (typeof item.group === 'number') return item.group;
+    return groups.indexOf(item.group);
+  }
+  function getInitialOrder(q, seed = 101) {
+    const list = q.steps || q.items || [];
+    const perm = WAB.core.shuffled(list.map((_, i) => i), WAB.core.hashStr(`${q.id || ''}:order:${seed}`));
+    if (perm.length >= 2 && perm.every((v, i) => v === i)) {
+      [perm[0], perm[1]] = [perm[1], perm[0]];
+    }
+    return perm;
+  }
+  function isOneAdjacentSwap(perm) {
+    const diffs = [];
+    for (let i = 0; i < perm.length; i++) if (perm[i] !== i) diffs.push(i);
+    return diffs.length === 2 && diffs[1] === diffs[0] + 1 && perm[diffs[0]] === diffs[1] && perm[diffs[1]] === diffs[0];
+  }
+
   /* ---- Render a single interactive question card (one-go lock) ---- */
   function renderQuestionCard(q, opts) {
     const { esc, shuffled, parseNum, near } = WAB.core;
@@ -1613,6 +1707,7 @@ body.journal-open .sh-main { margin-right: 0; }
     const seed = opts.seed || 101;
     const scaffold = opts.scaffold || null; // optional scaffold controller
     const onUpdate = opts.onUpdate || (() => {});
+    const qSeed = salt => WAB.core.shuffleSeed(store, `q.${q.id}:${salt}`);
 
     const key = `${storePrefix}.${q.id}`;
     const st = store.get(key, { locked: false, val: null, sure: null, earned: 0, ticks: [] });
@@ -1634,10 +1729,11 @@ body.journal-open .sh-main { margin-right: 0; }
         : `<span class="sh-pill todo">To do · ${maxPts} ${maxPts === 1 ? 'pt' : 'pts'}</span>`;
       const scCfg = scaffold ? scaffold.getConfig() : { frames: false, starters: true, wordBank: true, hints: true, checkMyAnswer: 'detailed' };
 
+      const unitOrder = q.units ? WAB.core.shuffledFor(q.units, store, `q.${q.id}:units`) : null;
       let inner = '';
 
       if (q.type === 'mcq') {
-        const order = shuffled(q.options.map((o, i) => ({ o, i })), seed + q.id.length * 17);
+        const order = shuffled(q.options.map((o, i) => ({ o, i })), qSeed('mcq'));
         inner = `<div class="q-opts">${order.map(({ o, i }, idx) => {
           const sel = st.val === i;
           let cls = sel ? 'selected' : '';
@@ -1650,8 +1746,24 @@ body.journal-open .sh-main { margin-right: 0; }
             <strong>${String.fromCharCode(65 + idx)}.</strong> <span>${esc(o)}</span>
           </button>`;
         }).join('')}</div>`;
+      } else if (q.type === 'tick') {
+        const picked = Array.isArray(st.val) ? st.val : [];
+        const rightSet = new Set(q.answers || []);
+        const order = shuffled((q.options || []).map((o, i) => ({ o, i })), qSeed('tick'));
+        inner = `<div class="q-opts">${order.map(({ o, i }) => {
+          const sel = picked.includes(i);
+          let cls = sel ? 'selected' : '';
+          if (st.locked) {
+            if (sel && rightSet.has(i)) cls = 'right';
+            else if (sel && !rightSet.has(i)) cls = 'wrong';
+            else if (!sel && rightSet.has(i)) cls = 'reveal-right';
+          }
+          return `<button type="button" class="q-opt ${cls}" data-tickopt="${i}" ${st.locked ? 'disabled' : ''}>
+            <strong>${sel ? '☑' : '☐'}</strong> <span>${esc(o)}</span>
+          </button>`;
+        }).join('')}</div>`;
       } else if (q.type === 'graph-pick') {
-        const order = shuffled(q.graphs.map((g, i) => ({ g, i })), seed + q.id.length * 29);
+        const order = shuffled(q.graphs.map((g, i) => ({ g, i })), qSeed('graph'));
         inner = `<div class="q-graph-grid">${order.map(({ g, i }, idx) => {
           const sel = st.val === i;
           let cls = sel ? 'selected' : '';
@@ -1679,10 +1791,63 @@ body.journal-open .sh-main { margin-right: 0; }
           html = html.replace(`{${i}}`, inp);
         });
         inner = `<p style="line-height:2.1">${html}</p>`;
+      } else if (q.type === 'pick') {
+        const picks = (q.picks || []).map(normPick);
+        const vals = Array.isArray(st.val) ? st.val : picks.map(() => '');
+        let html = esc(q.text);
+        picks.forEach((pk, i) => {
+          const v = vals[i] === '' || vals[i] == null ? '' : Number(vals[i]);
+          const ok = st.locked && v === pk.answer;
+          const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+          const tag = st.locked && !ok ? ` <span style="color:var(--good);font-weight:700">→ ${esc(pk.options[pk.answer])}</span>` : '';
+          const pickOrder = shuffled(pk.options.map((o, oi) => ({ o, oi })), qSeed(`pick:${i}`));
+          const sel = `<select class="q-pick-sel ${cls}" data-pick="${i}" ${st.locked ? 'disabled' : ''}>
+            <option value="">-- choose --</option>
+            ${pickOrder.map(({ o, oi }) => `<option value="${oi}" ${v === oi ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+          </select>${tag}`;
+          html = html.replace(`{${i}}`, sel);
+        });
+        inner = `<p style="line-height:2.2">${html}</p>`;
+      } else if (q.type === 'sort') {
+        const groups = q.groups || [];
+        const items = q.items || [];
+        const vals = Array.isArray(st.val) ? st.val : items.map(() => null);
+        const order = shuffled(items.map((it, i) => ({ it, i })), qSeed('sort'));
+        inner = `<div class="q-sort-list">${order.map(({ it, i }) => {
+          const picked = vals[i];
+          const expected = resolveSortGroup(it, groups);
+          const ok = st.locked && picked === expected;
+          const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+          return `<div class="q-sort-item ${cls}">
+            <span>${esc(it.text)}</span>
+            <div class="q-sort-btns">
+              ${groups.map((grp, gi) => `<button type="button" class="btn mini ${picked === gi ? 'primary' : ''}" data-sort-item="${i}" data-sort-grp="${gi}" ${st.locked ? 'disabled' : ''}>${esc(grp)}</button>`).join('')}
+              ${st.locked && !ok ? `<span class="sh-pill done">→ ${esc(groups[expected])}</span>` : ''}
+            </div>
+          </div>`;
+        }).join('')}</div>`;
+      } else if (q.type === 'order') {
+        const steps = q.steps || q.items || [];
+        const perm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : getInitialOrder(q, qSeed('order'));
+        if (!Array.isArray(st.val) || st.val.length !== steps.length) st.val = perm.slice();
+        inner = `
+          ${q.first ? `<div style="font-size:.82rem;color:var(--muted);margin-bottom:4px"><strong>First:</strong> ${esc(q.first)}</div>` : ''}
+          <div class="q-order-list">${perm.map((origIdx, pos) => {
+            const ok = st.locked && origIdx === pos;
+            const cls = st.locked ? (ok ? 'right' : 'wrong') : '';
+            return `<div class="q-order-card ${cls}">
+              <div><strong>${pos + 1}.</strong> ${esc(steps[origIdx])} ${st.locked && !ok ? `<span class="sh-pill done" style="margin-left:6px">→ Step ${origIdx + 1}</span>` : ''}</div>
+              ${!st.locked ? `<div class="q-order-btns">
+                <button type="button" class="btn mini" data-ord-up="${pos}" ${pos === 0 ? 'disabled' : ''} aria-label="Move up">▲</button>
+                <button type="button" class="btn mini" data-ord-dn="${pos}" ${pos === perm.length - 1 ? 'disabled' : ''} aria-label="Move down">▼</button>
+              </div>` : ''}
+            </div>`;
+          }).join('')}</div>
+          ${q.last ? `<div style="font-size:.82rem;color:var(--muted);margin-top:4px"><strong>Last:</strong> ${esc(q.last)}</div>` : ''}`;
       } else if (q.type === 'reason') {
         const v = st.val || { a: null, r: null };
-        const aOrder = shuffled(q.answers.map((o, i) => ({ o, i })), seed + 11);
-        const rOrder = shuffled(q.reasons.map((o, i) => ({ o, i })), seed + 23);
+        const aOrder = shuffled(q.answers.map((o, i) => ({ o, i })), qSeed('ra'));
+        const rOrder = shuffled(q.reasons.map((o, i) => ({ o, i })), qSeed('rr'));
         inner = `
           ${q.voices ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:10px 0">${q.voices.map(vc => `<div style="padding:10px;border-radius:10px;background:var(--chip);border:1.5px solid var(--line)"><strong>${esc(vc.name)}:</strong> “${esc(vc.say)}”</div>`).join('')}</div>` : ''}
           <div style="margin-top:8px"><strong>1. Choose the answer:</strong></div>
@@ -1712,11 +1877,11 @@ body.journal-open .sh-main { margin-right: 0; }
             <input type="text" id="qFixTxt-${q.id}" value="${esc(v.fix || '')}" ${st.locked ? 'disabled' : ''} placeholder="Type the corrected sentence or calculation..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:4px">
           </label>`;
       } else if (q.type === 'num') {
-        const v = st.val || { n: '', u: q.units ? q.units[0] : (q.unit || '') };
+        const v = st.val || { n: '', u: unitOrder ? unitOrder[0] : (q.unit || '') };
         inner = `
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0">
             <input type="text" id="qNum-${q.id}" value="${esc(v.n || '')}" ${st.locked ? 'disabled' : ''} placeholder="Type number..." style="width:140px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-family:var(--f-num)">
-            ${q.units ? `<select id="qUnit-${q.id}" ${st.locked ? 'disabled' : ''} style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px">${q.units.map(u => `<option value="${esc(u)}" ${v.u === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : `<span style="font-weight:700">${esc(q.unit || '')}</span>`}
+            ${unitOrder ? `<select id="qUnit-${q.id}" ${st.locked ? 'disabled' : ''} style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px">${unitOrder.map(u => `<option value="${esc(u)}" ${v.u === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : `<span style="font-weight:700">${esc(q.unit || '')}</span>`}
           </div>
           ${q.clue && scCfg.hints ? `<details style="margin:6px 0;font-size:.9rem"><summary style="cursor:pointer;color:var(--accent);font-weight:700">💡 Need a clue?</summary><p style="margin:6px 0 0;color:var(--muted)">${esc(q.clue)}</p></details>` : ''}`;
       } else if (q.type === 'explain') {
@@ -1751,7 +1916,7 @@ body.journal-open .sh-main { margin-right: 0; }
 
       const fbHtml = st.locked && q.type !== 'explain' ? `
         <div class="q-fb ${st.earned === maxPts ? 'good' : 'bad'}">
-          <strong>${st.earned === maxPts ? 'Spot on!' : 'Not quite — check why:'}</strong> ${esc(q.feedback || q.model || '')}
+          <strong>${st.earned === maxPts ? 'Correct!' : 'Not quite — check why:'}</strong> ${esc(q.feedback || q.model || '')}
         </div>` : '';
 
       card.className = 'q-card' + (st.locked ? ' done' : '');
@@ -1765,23 +1930,51 @@ body.journal-open .sh-main { margin-right: 0; }
         ${inner}
         ${sureHtml}
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px">
-          <span style="font-size:.82rem;color:var(--muted)">${st.locked ? 'Answer locked.' : 'You get one go, so check your answer carefully before pressing Check.'}</span>
+          <span style="font-size:.82rem;color:var(--muted)">${st.locked ? 'Answer locked.' : 'You get one try, so check your answer carefully before pressing Check.'}</span>
           ${!st.locked ? `<button type="button" class="btn primary mini" id="qCheck-${q.id}">Check answer</button>` : (q.type === 'explain' ? `<button type="button" class="btn mini" id="qEdit-${q.id}">Edit my answer</button>` : '')}
         </div>
         ${fbHtml}`;
 
       // Wire events
       card.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => saveState({ val: Number(b.dataset.opt) })));
+      card.querySelectorAll('[data-tickopt]').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.dataset.tickopt);
+        const cur = new Set(Array.isArray(st.val) ? st.val : []);
+        if (cur.has(idx)) cur.delete(idx); else cur.add(idx);
+        saveState({ val: [...cur] });
+      }));
       card.querySelectorAll('[data-gap]').forEach(inp => inp.addEventListener('input', () => {
         const vals = Array.isArray(st.val) ? st.val.slice() : q.gaps.map(() => '');
         vals[Number(inp.dataset.gap)] = inp.value;
         st.val = vals; store.set(key, st);
       }));
+      card.querySelectorAll('[data-pick]').forEach(sel => sel.addEventListener('change', () => {
+        const picks = (q.picks || []).map(normPick);
+        const vals = Array.isArray(st.val) ? st.val.slice() : picks.map(() => '');
+        vals[Number(sel.dataset.pick)] = sel.value === '' ? '' : Number(sel.value);
+        st.val = vals; store.set(key, st);
+      }));
+      card.querySelectorAll('[data-sort-item]').forEach(b => b.addEventListener('click', () => {
+        const items = q.items || [];
+        const vals = Array.isArray(st.val) ? st.val.slice() : items.map(() => null);
+        vals[Number(b.dataset.sortItem)] = Number(b.dataset.sortGrp);
+        saveState({ val: vals });
+      }));
+      card.querySelectorAll('[data-ord-up]').forEach(b => b.addEventListener('click', () => {
+        const pos = Number(b.dataset.ordUp);
+        const perm = st.val.slice();
+        if (pos > 0) { [perm[pos - 1], perm[pos]] = [perm[pos], perm[pos - 1]]; saveState({ val: perm }); }
+      }));
+      card.querySelectorAll('[data-ord-dn]').forEach(b => b.addEventListener('click', () => {
+        const pos = Number(b.dataset.ordDn);
+        const perm = st.val.slice();
+        if (pos < perm.length - 1) { [perm[pos + 1], perm[pos]] = [perm[pos], perm[pos + 1]]; saveState({ val: perm }); }
+      }));
       card.querySelectorAll('[data-ra]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), a: Number(b.dataset.ra) } })));
       card.querySelectorAll('[data-rr]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), r: Number(b.dataset.rr) } })));
       card.querySelectorAll('[data-fl]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), line: Number(b.dataset.fl) } })));
       card.querySelector(`#qFixTxt-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || {}), fix: e.target.value }; store.set(key, st); });
-      card.querySelector(`#qNum-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || { u: q.units ? q.units[0] : (q.unit || '') }), n: e.target.value }; store.set(key, st); });
+      card.querySelector(`#qNum-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || { u: unitOrder ? unitOrder[0] : (q.unit || '') }), n: e.target.value }; store.set(key, st); });
       card.querySelector(`#qUnit-${q.id}`)?.addEventListener('change', e => { st.val = { ...(st.val || { n: '' }), u: e.target.value }; store.set(key, st); });
       card.querySelector(`#qExp-${q.id}`)?.addEventListener('input', e => { st.val = e.target.value; store.set(key, st); });
       card.querySelectorAll('[data-ins]').forEach(b => b.addEventListener('click', () => {
@@ -1807,10 +2000,34 @@ body.journal-open .sh-main { margin-right: 0; }
         if (q.type === 'mcq' || q.type === 'graph-pick') {
           if (st.val == null) { WAB.core.toast('Choose an option first.'); return; }
           earned = st.val === q.answer ? 1 : 0;
+        } else if (q.type === 'tick') {
+          const picked = Array.isArray(st.val) ? st.val : [];
+          if (!picked.length) { WAB.core.toast('Tick at least one box first.'); return; }
+          const right = new Set(q.answers || []);
+          const pSet = new Set(picked);
+          let mistakes = 0;
+          right.forEach(r => { if (!pSet.has(r)) mistakes++; });
+          pSet.forEach(p => { if (!right.has(p)) mistakes++; });
+          earned = Math.max(0, 2 - mistakes);
         } else if (q.type === 'gap') {
           const vals = Array.isArray(st.val) ? st.val : [];
           if (!vals.some(v => v && v.trim())) { WAB.core.toast('Type at least one word first.'); return; }
           q.gaps.forEach((g, i) => { if (matchSynonym(vals[i], g.accept)) earned++; });
+        } else if (q.type === 'pick') {
+          const picks = (q.picks || []).map(normPick);
+          const vals = Array.isArray(st.val) ? st.val : [];
+          if (picks.some((_, i) => vals[i] === '' || vals[i] == null)) { WAB.core.toast('Choose a word in every drop-down first.'); return; }
+          picks.forEach((pk, i) => { if (Number(vals[i]) === pk.answer) earned++; });
+        } else if (q.type === 'sort') {
+          const items = q.items || [];
+          const vals = Array.isArray(st.val) ? st.val : [];
+          if (items.some((_, i) => vals[i] == null)) { WAB.core.toast('Sort every item before pressing Check.'); return; }
+          items.forEach((it, i) => { if (vals[i] === resolveSortGroup(it, q.groups || [])) earned++; });
+        } else if (q.type === 'order') {
+          const perm = Array.isArray(st.val) ? st.val : getInitialOrder(q, qSeed('order'));
+          if (perm.every((v, i) => v === i)) earned = 2;
+          else if (isOneAdjacentSwap(perm)) earned = 1;
+          else earned = 0;
         } else if (q.type === 'reason') {
           if (!st.val || st.val.a == null || st.val.r == null) { WAB.core.toast('Pick both an answer and a reason.'); return; }
           if (st.val.a === q.answerIdx) earned++;
@@ -1886,7 +2103,7 @@ body.journal-open .sh-main { margin-right: 0; }
   }
 
   WAB.questions = {
-    SYNONYM_GROUPS, normWord, expandSynonyms, matchSynonym,
+    SYNONYM_GROUPS, normWord, expandSynonyms, matchSynonym, normPick, resolveSortGroup, getInitialOrder,
     renderMiniGraphSVG, renderDataTableHTML, QLABEL, qMarks, renderQuestionCard,
     TWO_WAY_PAIRS, validateQuestionPlan
   };
@@ -2425,6 +2642,38 @@ body.journal-open .sh-main { margin-right: 0; }
   'use strict';
   const WAB = global.WAB = global.WAB || {};
 
+  const DEFAULT_CER_CHECKLIST = [
+    'Clear Claim answering the question',
+    'Two specific pieces of Evidence with units',
+    'Scientific Reasoning explaining why'
+  ];
+  const DEFAULT_ART_CHECKLIST = [
+    'Explained how the science is applied to solve the problem',
+    'Included a specific benefit using evidence from the article',
+    'Included a drawback or limitation across Environment, Society, or Economy',
+    'Linked clearly to a Sustainable Development Goal (SDG)'
+  ];
+
+  function renderSelfCheckHTML(checklist, ticks, submitted) {
+    const { esc } = WAB.core;
+    const list = Array.isArray(checklist) ? checklist : [];
+    if (!list.length) return '';
+    const arr = Array.isArray(ticks) ? ticks : [];
+    const validSet = new Set(arr.map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < list.length));
+    const tickedCount = validSet.size;
+    const statusHTML = submitted
+      ? `<span class="ws-blue">${tickedCount} of ${list.length} ticked</span>${tickedCount === 0 ? ' <span style="color:#666">(submitted without ticking checklist)</span>' : ''}`
+      : `<span style="color:#666">Not self-checked yet (0 of ${list.length})</span>`;
+    const itemsHTML = list.map((item, idx) => validSet.has(idx)
+      ? `<li><span class="ws-blue">☑</span> ${esc(item)}</li>`
+      : `<li><span style="color:#777">☐ ${esc(item)}</span></li>`
+    ).join('');
+    return `<div class="ws-self-check" style="background:#f7fafc;border:1px solid #d5e0e6;border-radius:6px;padding:6px 8px;margin-top:6px;font-size:.84rem">
+      <div><strong>Student self-check:</strong> ${statusHTML}</div>
+      <ul style="list-style:none;padding:0;margin:4px 0 0;display:grid;gap:2px">${itemsHTML}</ul>
+    </div>`;
+  }
+
   function openWorksheet(opts) {
     const { esc, slugFile, toast } = WAB.core;
     const mode = opts.mode || 'student'; // 'student' | 'blank' | 'key'
@@ -2436,6 +2685,7 @@ body.journal-open .sh-main { margin-right: 0; }
     }
 
     const appTitle = opts.appTitle || 'Science Lab';
+    const gradeMode = opts.gradeMode || 'G6';
     const sectionTitle = opts.sectionTitle || 'Worksheet';
     const levelText = opts.levelText || '';
     const stepsDone = opts.steps || []; // [{ label, done }]
@@ -2451,6 +2701,9 @@ body.journal-open .sh-main { margin-right: 0; }
 
     let earnedTotal = 0, availTotal = 0;
     const certainWrong = [];
+    const extraBlocks = opts.extraBlocks || []; // [{ title, studentHTML, blankHTML, keyHTML }]
+
+    const wsSeed = (q, salt) => WAB.core.shuffleSeed(mode === 'student' ? store : null, `q.${q.id}:${salt}`);
 
     const qBlocks = questions.map((q, idx) => {
       const st = store ? store.get(`${qPrefix}.${q.id}`, {}) : {};
@@ -2463,7 +2716,7 @@ body.journal-open .sh-main { margin-right: 0; }
 
       let body = '';
       if (q.type === 'graph-pick') {
-        const order = WAB.core.shuffled(q.graphs.map((g, i) => ({ g, i })), 101 + q.id.length * 29);
+        const order = WAB.core.shuffled(q.graphs.map((g, i) => ({ g, i })), wsSeed(q, 'graph'));
         body = `<div class="q-graph-grid" style="margin:6px 0">${order.map(({ g, i }, gi) => {
           const picked = mode === 'student' && st.val === i;
           const isKey = mode === 'key' && i === q.answer;
@@ -2472,11 +2725,13 @@ body.journal-open .sh-main { margin-right: 0; }
             ${WAB.questions.renderMiniGraphSVG(g, q.axes)}
           </div>`;
         }).join('')}</div>`;
-      } else if (q.type === 'mcq') {
-        const order = WAB.core.shuffled(q.options.map((o, i) => ({ o, i })), 101 + q.id.length * 17);
+      } else if (q.type === 'mcq' || q.type === 'tick') {
+        const order = WAB.core.shuffled((q.options || []).map((o, i) => ({ o, i })), wsSeed(q, q.type === 'tick' ? 'tick' : 'mcq'));
+        const stuArr = Array.isArray(st.val) ? st.val : [];
+        const keySet = new Set(q.answers || []);
         body = `<ul style="list-style:none;padding:0;margin:4px 0">${order.map(({ o, i }, oi) => {
-          const picked = mode === 'student' && st.val === i;
-          const isKey = mode === 'key' && i === q.answer;
+          const picked = mode === 'student' && (q.type === 'tick' ? stuArr.includes(i) : st.val === i);
+          const isKey = mode === 'key' && (q.type === 'tick' ? keySet.has(i) : i === q.answer);
           return `<li style="margin:3px 0">${picked ? '<span class="ws-blue">☑</span>' : isKey ? '<strong style="color:var(--good)">☑</strong>' : '☐'} <strong>${String.fromCharCode(65 + oi)}.</strong> <span class="${picked ? 'ws-blue' : ''}">${esc(o)}</span></li>`;
         }).join('')}</ul>`;
       } else if (q.type === 'gap') {
@@ -2489,6 +2744,76 @@ body.journal-open .sh-main { margin-right: 0; }
           html = html.replace(`{${gi}}`, rep);
         });
         body = `<p>${html}</p>`;
+      } else if (q.type === 'pick') {
+        const picks = (q.picks || []).map(WAB.questions.normPick);
+        const vals = Array.isArray(st.val) ? st.val : [];
+        let html = esc(q.text);
+        picks.forEach((pk, pi) => {
+          const rep = mode === 'blank'
+            ? `<strong>(${WAB.core.shuffled(pk.options, wsSeed(q, `pick:${pi}`)).map(esc).join(' / ')})</strong>`
+            : mode === 'key'
+            ? `<strong style="color:var(--good)">${esc(pk.options[pk.answer])}</strong>`
+            : `<span class="ws-blue">${esc(vals[pi] !== '' && vals[pi] != null ? pk.options[Number(vals[pi])] : '_____')}</span>`;
+          html = html.replace(`{${pi}}`, rep);
+        });
+        body = `<p>${html}</p>`;
+      } else if (q.type === 'sort') {
+        const groups = q.groups || [];
+        const items = q.items || [];
+        const vals = Array.isArray(st.val) ? st.val : [];
+        const order = WAB.core.shuffled(items.map((it, i) => ({ it, i })), wsSeed(q, 'sort'));
+        body = `<table style="width:100%;border-collapse:collapse;font-size:.86rem;margin:6px 0">
+          <thead><tr style="background:#eef3f5"><th style="text-align:left;padding:5px 7px;border:1px solid #ccd">Item</th>${groups.map(g => `<th style="text-align:center;padding:5px 7px;border:1px solid #ccd">${esc(g)}</th>`).join('')}</tr></thead>
+          <tbody>${order.map(({ it, i }) => {
+            const exp = WAB.questions.resolveSortGroup(it, groups);
+            return `<tr><td style="padding:5px 7px;border:1px solid #ccd">${esc(it.text)}</td>${groups.map((_, gi) => {
+              const mark = mode === 'student' && vals[i] === gi ? '<span class="ws-blue">✓</span>'
+                : mode === 'key' && exp === gi ? '<strong style="color:var(--good)">✓</strong>' : '☐';
+              return `<td style="text-align:center;padding:5px 7px;border:1px solid #ccd">${mark}</td>`;
+            }).join('')}</tr>`;
+          }).join('')}</tbody></table>`;
+      } else if (q.type === 'order') {
+        const steps = q.steps || q.items || [];
+        const initPerm = WAB.questions.getInitialOrder(q, wsSeed(q, 'order'));
+        const letterOf = origIdx => String.fromCharCode(65 + initPerm.indexOf(origIdx));
+        const stuPerm = Array.isArray(st.val) && st.val.length === steps.length ? st.val : null;
+        body = `<div style="margin:4px 0">
+          ${initPerm.map((origIdx, li) => `<div><strong>${String.fromCharCode(65 + li)}.</strong> ${esc(steps[origIdx])}</div>`).join('')}
+          <div style="margin-top:6px"><strong>Order:</strong> ${steps.map((_, pos) => {
+            const ord = ['1st', '2nd', '3rd'][pos] || `${pos + 1}th`;
+            const val = mode === 'blank' ? '___'
+              : mode === 'key' ? `<strong style="color:var(--good)">${letterOf(pos)}</strong>`
+              : `<span class="ws-blue">${stuPerm ? letterOf(stuPerm[pos]) : '___'}</span>`;
+            return `${ord}: ${val}`;
+          }).join(' &nbsp; ')}</div>
+        </div>`;
+      } else if (q.type === 'reason') {
+        const v = st.val || {};
+        const aOrder = WAB.core.shuffled(q.answers.map((o, i) => ({ o, i })), wsSeed(q, 'ra'));
+        const rOrder = WAB.core.shuffled(q.reasons.map((o, i) => ({ o, i })), wsSeed(q, 'rr'));
+        body = `${q.voices ? `<div style="font-size:.86rem;margin:4px 0">${q.voices.map(vc => `<div><strong>${esc(vc.name)}:</strong> “${esc(vc.say)}”</div>`).join('')}</div>` : ''}
+          <div style="margin:4px 0"><strong>Answer:</strong> ${aOrder.map(({ o, i }, ai) => {
+            const picked = mode === 'student' && v.a === i;
+            const isKey = mode === 'key' && i === q.answerIdx;
+            return `<span style="margin-right:10px">${picked ? '<span class="ws-blue">☑</span>' : isKey ? '<strong style="color:var(--good)">☑</strong>' : '☐'} ${String.fromCharCode(65 + ai)}. <span class="${picked ? 'ws-blue' : ''}">${esc(o)}</span></span>`;
+          }).join('')}</div>
+          <div style="margin:4px 0"><strong>Reason:</strong> ${rOrder.map(({ o, i }, ri) => {
+            const picked = mode === 'student' && v.r === i;
+            const isKey = mode === 'key' && i === q.reasonIdx;
+            return `<div>${picked ? '<span class="ws-blue">☑</span>' : isKey ? '<strong style="color:var(--good)">☑</strong>' : '☐'} ${ri + 1}. <span class="${picked ? 'ws-blue' : ''}">${esc(o)}</span></div>`;
+          }).join('')}</div>`;
+      } else if (q.type === 'fix') {
+        const v = st.val || {};
+        body = `<div style="margin:4px 0">${q.lines.map((ln, i) => `<div><strong>Line ${i + 1}:</strong> ${esc(ln)}</div>`).join('')}</div>
+          <div style="margin-top:6px">Mistake in line: ${
+            mode === 'blank' ? '_____'
+            : mode === 'key' ? `<strong style="color:var(--good)">Line ${q.wrongLine + 1}</strong>`
+            : `<span class="ws-blue">${v.line != null ? 'Line ' + (v.line + 1) : '_____'}</span>`
+          } · Fix: ${
+            mode === 'blank' ? '____________________________________'
+            : mode === 'key' ? `<strong style="color:var(--good)">${esc(q.model || '')}</strong>`
+            : `<span class="ws-blue">${esc(v.fix || '(blank)')}</span>`
+          }</div>`;
       } else if (q.type === 'num') {
         const ans = mode === 'blank' ? '<div class="ws-blank-lines"></div>'
           : mode === 'key' ? `<strong style="color:var(--good)">${esc(q.answer)} ${esc(q.answerUnit || q.unit || '')}</strong> — ${esc(q.model || q.feedback || '')}`
@@ -2498,7 +2823,7 @@ body.journal-open .sh-main { margin-right: 0; }
         body = `${q.words ? `<div style="font-size:.84rem;color:#555;margin-bottom:4px">Words to use: ${esc(q.words.join(', '))}</div>` : ''}` +
           (mode === 'blank' ? '<div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>'
             : mode === 'key' ? `<div style="color:var(--good)"><strong>Model:</strong> ${esc(q.model)}</div>${q.checklist ? `<ul style="margin:4px 0 0;font-size:.86rem">${q.checklist.map(c => `<li>Look for: ${esc(c)}</li>`).join('')}</ul>` : ''}`
-            : `<div class="ws-blue" style="white-space:pre-wrap;padding:6px 8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.val || '(Not answered yet)')}</div>`);
+            : `<div class="ws-blue" style="white-space:pre-wrap;padding:6px 8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.val || '(Not answered yet)')}</div>${renderSelfCheckHTML(q.checklist, st.ticks, st.locked)}`);
       } else {
         const stuTxt = mode === 'student' ? esc(JSON.stringify(st.val || '')) : '';
         body = mode === 'blank' ? '<div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>'
@@ -2506,8 +2831,9 @@ body.journal-open .sh-main { margin-right: 0; }
           : `<div class="ws-blue">${stuTxt || '(Not answered yet)'}</div>`;
       }
 
+      const strandPrefix = gradeMode === 'G78' ? 'MYP Year 3' : 'Year 1 Criteria';
       const strandNote = mode === 'key' && Array.isArray(q.obj) && q.obj.length
-        ? ` <span style="font-size:.78rem;color:#666">[MYP: ${q.obj.join(', ')}]</span>` : '';
+        ? ` <span style="font-size:.78rem;color:#666">[${strandPrefix}: ${q.obj.join(', ')}]</span>` : '';
 
       return `<div class="ws-block">
         <div style="font-weight:700;margin-bottom:4px">Q${idx + 1}. ${q.prompt} <span style="font-weight:400;color:#555">(${maxPts} ${maxPts === 1 ? 'mark' : 'marks'})</span>${strandNote}</div>
@@ -2516,25 +2842,32 @@ body.journal-open .sh-main { margin-right: 0; }
       </div>`;
     }).join('');
 
+    const extraHTML = extraBlocks.map(b => {
+      const html = mode === 'blank' ? (b.blankHTML || '') : mode === 'key' ? (b.keyHTML || '') : (b.studentHTML || '');
+      return html ? `<div class="ws-block">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}${html}</div>` : '';
+    }).join('');
+
     const cerBlocks = cerItems.map(c => {
       const st = store ? store.get(`literacy.cer.${c.id}`, {}) : {};
+      const cList = (Array.isArray(c.checklist) && c.checklist.length) ? c.checklist : DEFAULT_CER_CHECKLIST;
       return `<div class="ws-block">
         <h3>CER Paragraph: ${esc(c.title || c.writePrompt)}</h3>
         ${c.words ? `<div style="font-size:.84rem;color:#555;margin-bottom:4px">Words to use: ${esc(c.words.join(', '))}</div>` : ''}
         ${mode === 'blank' ? '<div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>'
-          : mode === 'key' ? `<div style="color:var(--good)"><strong>Model CER:</strong> ${esc(c.model)}</div>`
-          : `<div class="ws-blue" style="white-space:pre-wrap;padding:8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.text || '(Not written yet)')}</div>`}
+          : mode === 'key' ? `<div style="color:var(--good)"><strong>Model CER:</strong> ${esc(c.model)}</div><ul style="margin:4px 0 0;font-size:.86rem">${cList.map(item => `<li>Look for: ${esc(item)}</li>`).join('')}</ul>`
+          : `<div class="ws-blue" style="white-space:pre-wrap;padding:8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.text || '(Not written yet)')}</div>${renderSelfCheckHTML(cList, st.ticks, st.writeLocked)}`}
       </div>`;
     }).join('');
 
     const artBlocks = articleItems.map(a => {
       const st = store ? store.get(`literacy.article.${a.id}`, {}) : {};
+      const aList = (Array.isArray(a.checklist) && a.checklist.length) ? a.checklist : DEFAULT_ART_CHECKLIST;
       return `<div class="ws-block">
         <h3>Real-World Science & Impacts: ${esc(a.title)}</h3>
         <div style="font-size:.88rem;margin-bottom:4px"><strong>Question:</strong> ${esc(a.writePrompt)}</div>
         ${mode === 'blank' ? '<div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>'
-          : mode === 'key' ? `<div style="color:var(--good)"><strong>Model response:</strong> ${esc(a.model)}</div>`
-          : `<div class="ws-blue" style="white-space:pre-wrap;padding:8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.response || '(Not written yet)')}</div>`}
+          : mode === 'key' ? `<div style="color:var(--good)"><strong>Model response:</strong> ${esc(a.model)}</div><ul style="margin:4px 0 0;font-size:.86rem">${aList.map(item => `<li>Look for: ${esc(item)}</li>`).join('')}</ul>`
+          : `<div class="ws-blue" style="white-space:pre-wrap;padding:8px;border:1px solid #d4dfee;border-radius:6px">${esc(st.response || '(Not written yet)')}</div>${renderSelfCheckHTML(aList, st.ticks, st.writeLocked)}`}
       </div>`;
     }).join('');
 
@@ -2546,17 +2879,38 @@ body.journal-open .sh-main { margin-right: 0; }
         </div>
       </div>` : '';
 
+    const countValidTicks = (list, ticks) => {
+      const arr = Array.isArray(ticks) ? ticks : [];
+      const valid = new Set(arr.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < list.length));
+      return valid.size;
+    };
+
     const feedbackPage = mode === 'student' ? `
       <div class="ws-page-break">
         <h2>Feedback Summary</h2>
-        <p><strong>Auto-marked score so far:</strong> <span class="ws-blue">${earnedTotal} of ${availTotal}</span> (Explain, CER, and Article paragraphs are marked by your teacher / Toddle).</p>
+        <p><strong>Points so far:</strong> <span class="ws-blue">${earnedTotal} of ${availTotal}</span> (includes auto-marked questions and student self-checks; written answers are reviewed by your teacher / Toddle).</p>
         ${certainWrong.length ? `<p style="color:var(--bad)"><strong>Certain but wrong (worth revisiting):</strong> ${esc(certainWrong.join(', '))}</p>` : ''}
         <table style="width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px">
           <thead><tr style="background:#eef3f5"><th style="text-align:left;padding:6px;border:1px solid #ccd">Question</th><th style="text-align:left;padding:6px;border:1px solid #ccd">Status</th><th style="text-align:left;padding:6px;border:1px solid #ccd">Points</th></tr></thead>
           <tbody>
             ${questions.map((q, i) => {
               const st = store ? store.get(`${qPrefix}.${q.id}`, {}) : {};
-              return `<tr><td style="padding:5px 6px;border:1px solid #ccd">Q${i + 1} (${esc(WAB.questions.QLABEL[q.type] || q.type)})</td><td style="padding:5px 6px;border:1px solid #ccd">${st.locked ? 'Completed' : 'Not finished'}</td><td style="padding:5px 6px;border:1px solid #ccd" class="ws-blue">${st.earned || 0} / ${WAB.questions.qMarks(q)}</td></tr>`;
+              const isSelf = q.type === 'explain';
+              const statusTxt = st.locked ? (isSelf ? 'Self-marked' : 'Completed') : 'Not finished';
+              const selfTag = isSelf ? ' <span style="font-size:.78rem;color:#555;font-weight:400">(self-check)</span>' : '';
+              return `<tr><td style="padding:5px 6px;border:1px solid #ccd">Q${i + 1} (${esc(WAB.questions.QLABEL[q.type] || q.type)})</td><td style="padding:5px 6px;border:1px solid #ccd">${statusTxt}</td><td style="padding:5px 6px;border:1px solid #ccd" class="ws-blue">${st.earned || 0} / ${WAB.questions.qMarks(q)}${selfTag}</td></tr>`;
+            }).join('')}
+            ${cerItems.map(c => {
+              const st = store ? store.get(`literacy.cer.${c.id}`, {}) : {};
+              const cList = (Array.isArray(c.checklist) && c.checklist.length) ? c.checklist : DEFAULT_CER_CHECKLIST;
+              const ticked = countValidTicks(cList, st.ticks);
+              return `<tr><td style="padding:5px 6px;border:1px solid #ccd">CER: ${esc(c.title || 'Written explanation')}</td><td style="padding:5px 6px;border:1px solid #ccd">${st.writeLocked ? 'Self-marked' : 'Not finished'}</td><td style="padding:5px 6px;border:1px solid #ccd" class="ws-blue">${ticked} / ${cList.length} <span style="font-size:.78rem;color:#555;font-weight:400">(self-check)</span></td></tr>`;
+            }).join('')}
+            ${articleItems.map(a => {
+              const st = store ? store.get(`literacy.article.${a.id}`, {}) : {};
+              const aList = (Array.isArray(a.checklist) && a.checklist.length) ? a.checklist : DEFAULT_ART_CHECKLIST;
+              const ticked = countValidTicks(aList, st.ticks);
+              return `<tr><td style="padding:5px 6px;border:1px solid #ccd">Article: ${esc(a.title || 'Real-World Impacts')}</td><td style="padding:5px 6px;border:1px solid #ccd">${st.writeLocked ? 'Self-marked' : 'Not finished'}</td><td style="padding:5px 6px;border:1px solid #ccd" class="ws-blue">${ticked} / ${aList.length} <span style="font-size:.78rem;color:#555;font-weight:400">(self-check)</span></td></tr>`;
             }).join('')}
           </tbody>
         </table>
@@ -2587,6 +2941,7 @@ body.journal-open .sh-main { margin-right: 0; }
         ${mode === 'student' ? `<p style="font-size:.84rem;color:#445;margin:-6px 0 12px"><em>Everything printed in <span class="ws-blue">blue</span> was added by the student in the sim.</em></p>` : ''}
         ${stepsHTML}
         ${qBlocks}
+        ${extraHTML}
         ${cerBlocks}
         ${artBlocks}
         ${feedbackPage}
@@ -2620,7 +2975,7 @@ body.journal-open .sh-main { margin-right: 0; }
     });
   }
 
-  WAB.worksheet = { openWorksheet };
+  WAB.worksheet = { openWorksheet, renderSelfCheckHTML };
 })(window);
 
 
@@ -2729,6 +3084,7 @@ body.journal-open .sh-main { margin-right: 0; }
       '- Student answers are printed in blue. Mark only what the student added; never mark printed frames, starters, choices or word banks.',
       '- Accept any correct scientific wording; do not take marks off for spelling unless meaning is unclear.',
       '- Check the Feedback Summary page at the end of the PDF to confirm auto-marked scores, but trust the visible answer if they disagree.',
+      '- Written answers include a "Student self-check" box showing which checklist items the student ticked in blue. Judge the actual written answer against the key — and briefly note if their self-marking was accurate or overly generous.',
       '- "Steps completed in the sim" ticks are not marked, but kindly mention any skipped steps.',
       '- A blank question scores 0 with a kind note saying what is missing.'
     ];
@@ -2746,9 +3102,14 @@ body.journal-open .sh-main { margin-right: 0; }
     lines.push('- (1 short stated point, or 2 if suitable — e.g. "Static discharge needs a conductor, not an insulator". If the student scored strongly on a lower challenge level, include: "Try a tougher level than [level]. You got this.")');
 
     if (strands.length) {
-      lines.push('', isG6 ? 'MYP BANDS (Year 1 — report bands only, never numbers or /8)' : 'MYP LEVELS (Year 3 Sciences)');
+      lines.push('', isG6 ? 'GRADE 6 ACHIEVEMENT BANDS (Beginning, Developing, Proficient, Mastering — report bands only, never numeric scores out of eight)' : 'MYP LEVELS (Year 3 Sciences)');
       strands.forEach(s => lines.push(`- ${strandLabel(s)}: ${dict[s]}`));
-      if (!isG6) {
+      if (isG6 && cfg.bandRubric) {
+        lines.push('Band descriptors:');
+        ['Beginning', 'Developing', 'Proficient', 'Mastering'].forEach(b => {
+          if (cfg.bandRubric[b]) lines.push(`  • ${b}: ${cfg.bandRubric[b]}`);
+        });
+      } else if (!isG6) {
         lines.push('Percentage to level cut-offs: ' + levelTableText() + ' (0% = level 0).');
       }
     }
@@ -2764,7 +3125,7 @@ body.journal-open .sh-main { margin-right: 0; }
         lines.push(`CER (${c.title || 'Paragraph'}): Model — ${c.model}. Look for: ${(c.checklist || []).join('; ')}.`);
       });
       (sec.articleItems || []).forEach(a => {
-        lines.push(`Criterion D Article (${a.title}): Model — ${a.model}. Look for: ${(a.checklist || []).join('; ')}.`);
+        lines.push(`Real-World Impacts (${a.title}): Model — ${a.model}. Look for: ${(a.checklist || []).join('; ')}.`);
       });
     });
 
@@ -2799,7 +3160,13 @@ body.journal-open .sh-main { margin-right: 0; }
           <h2>👩‍🏫 For teachers: set classwork or homework</h2>
           <p style="color:var(--muted)">Pick the sections you want to assign, then copy the prompt into Toddle's AI task maker and the locked feedback text into Toddle's AI feedback box.</p>
 
-          <h3>1. Choose sections</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <h3 style="margin:0">1. Choose sections</h3>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn mini" id="tpSelAll">Select all</button>
+              <button type="button" class="btn mini" id="tpSelNone">Clear</button>
+            </div>
+          </div>
           <div style="display:grid;gap:6px;margin:8px 0 14px">
             ${sections.map(s => `
               <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--chip);border-radius:8px;cursor:pointer">
@@ -2811,7 +3178,7 @@ body.journal-open .sh-main { margin-right: 0; }
 
           <h3>2. Details</h3>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0 14px">
-            <label>Class<br><input id="tpCls" type="text" value="${esc(cls)}" placeholder="e.g. 7A" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px"></label>
+            <label>Class<br><input id="tpCls" type="text" value="${esc(cls)}" placeholder="e.g. 6A" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px"></label>
             <label>Where<br>
               <select id="tpWhere" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px">
                 ${['In class', 'At home', 'Both'].map(w => `<option ${where === w ? 'selected' : ''}>${w}</option>`).join('')}
@@ -2819,6 +3186,16 @@ body.journal-open .sh-main { margin-right: 0; }
             </label>
             <label>Optional note to students<br><input id="tpNote" type="text" value="${esc(note)}" placeholder="e.g. Finish before Friday" style="width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;margin-top:3px"></label>
           </div>
+
+          ${cfg.bandRubric ? `
+            <h3>Grade 6 Achievement Bands</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0 14px">
+              ${['Beginning', 'Developing', 'Proficient', 'Mastering'].map(b => cfg.bandRubric[b] ? `
+                <div style="padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--chip)">
+                  <strong>${esc(b)}</strong>
+                  <p style="margin:4px 0 0;font-size:.86rem;color:var(--muted)">${esc(cfg.bandRubric[b])}</p>
+                </div>` : '').join('')}
+            </div>` : ''}
 
           <h3>3. Copy into Toddle's AI task maker</h3>
           <textarea readonly rows="8" id="tpPrompt" class="lit-textarea" style="font-family:var(--f-num);font-size:.82rem">${esc(promptTxt)}</textarea>
@@ -2841,6 +3218,8 @@ body.journal-open .sh-main { margin-right: 0; }
           </div>
         </div>`;
 
+      el.querySelector('#tpSelAll')?.addEventListener('click', () => { selected = new Set(sections.map(s => s.id)); draw(); });
+      el.querySelector('#tpSelNone')?.addEventListener('click', () => { selected = new Set(); draw(); });
       el.querySelectorAll('[data-tsec]').forEach(cb => cb.addEventListener('change', () => {
         if (cb.checked) selected.add(cb.dataset.tsec); else selected.delete(cb.dataset.tsec);
         draw();
