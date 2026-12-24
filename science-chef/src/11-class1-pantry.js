@@ -37,7 +37,7 @@
       pourResult: 'You lifted the lid on the steaming pot. The steam spread out fast to fill the whole kitchen!'
     },
     {
-      id: 'air', name: 'Air in a Kitchen Bag', img: 'icon-goggles', state: 'Gas',
+      id: 'air', name: 'Air in a Kitchen Bag', img: 'prop-air-bag', state: 'Gas',
       shape: 'Unfixed shape', volume: 'Unfixed volume (squishes!)',
       pourResult: 'You squeezed the sealed air bag with both hands. It squished smaller easily, then filled the whole bag again!'
     }
@@ -365,13 +365,18 @@
       });
     }
 
-    /* Card 1: Pantry Shape & Volume Tester */
+    /* Card 1: Pantry Shape & Volume Tester (with Interactive Visual Test Diagram) */
     function renderCard1ShapeVolume(cardHost) {
       const activeId = st.activePantry || 'ice';
       const item = PANTRY_ITEMS.find(p => p.id === activeId) || PANTRY_ITEMS[0];
+      const actionLabel = item.id === 'air' ? '👐 Squeeze Bag Again'
+        : item.id === 'steam' ? '🍲 Lift Lid Again'
+        : item.state === 'Liquid' ? '🫗 Pour Into Wide Bowl Again'
+        : '🍽️ Move to Plate Again';
+
       cardHost.innerHTML = `
         <div class="sc-card">
-          ${SC.ui.speechHTML('pat', 'Welcome to <strong>Science Chef Academy</strong>! Before we cook, let’s test 6 pantry items. Tap at least <span class="sc-kw">3 items</span> to pour or move them and watch their <span class="sc-kw">shape</span> and <span class="sc-kw">volume</span>.')}
+          ${SC.ui.speechHTML('pat', 'Welcome to <strong>Science Chef Academy</strong>! Before we cook, let’s test 6 pantry items. Tap at least <span class="sc-kw">3 items</span> to move, pour, or squeeze them and watch their <span class="sc-kw">shape</span> and <span class="sc-kw">volume</span>.')}
           <div class="sc-bench">
             <div>
               <p style="margin:0 0 8px;font-weight:800">1. Tap pantry items to test (${st.testedItems.length} of 6 tested — test at least 3):</p>
@@ -386,22 +391,197 @@
               </div>
             </div>
             <div class="sc-chalkboard">
-              <h3>📋 Kitchen Test Result: ${esc(item.name)}</h3>
-              <div style="display:flex;align-items:center;gap:12px;margin:10px 0">
-                <img src="${art(item.img)}" alt="" style="width:78px;height:78px;object-fit:contain;background:#fffdf5;border-radius:12px;padding:6px;border:2px solid #241c15">
-                <div>
-                  <div style="font-size:1.05rem;font-weight:800;color:#fef0b3">State: ${esc(item.state)}</div>
-                  <div style="margin-top:4px">• Shape: <strong>${esc(item.shape)}</strong></div>
-                  <div>• Volume: <strong>${esc(item.volume)}</strong></div>
-                </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <h3 style="margin:0">🔬 Kitchen Test: ${esc(item.name)}</h3>
+                <button type="button" class="btn mini" id="c1ReplayTest" style="background:#fef0b3;color:#241c15;border:2px solid #241c15">${actionLabel}</button>
               </div>
-              <p style="margin:8px 0 0;background:rgba(255,255,255,.12);padding:10px;border-radius:10px;line-height:1.45">${esc(item.pourResult)}</p>
-              <button type="button" class="btn mini" id="c1OpenRuns" style="margin-top:10px;background:#fef0b3;color:#241c15;border:2px solid #241c15">📋 See my runs in Journal</button>
+              <canvas id="c1PantryDemoCv" class="sc-canvas" width="440" height="190" style="background:#fffdf5;cursor:pointer;margin-bottom:10px"></canvas>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:.9rem">
+                <span style="background:rgba(254,240,179,.22);border:1.5px solid #fef0b3;border-radius:999px;padding:3px 10px;font-weight:800;color:#fef0b3">State: ${esc(item.state)}</span>
+                <span style="background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px">Shape: <strong>${esc(item.shape)}</strong></span>
+                <span style="background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px">Volume: <strong>${esc(item.volume)}</strong></span>
+              </div>
+              <p style="margin:0;background:rgba(255,255,255,.12);padding:9px 11px;border-radius:10px;line-height:1.45;font-size:.92rem">${esc(item.pourResult)}</p>
             </div>
           </div>
           <div id="c1K1Host"></div>
         </div>
       `;
+
+      /* Interactive animated Shape & Volume test canvas */
+      const demoCv = cardHost.querySelector('#c1PantryDemoCv');
+      let animStart = performance.now();
+      let rafId = null;
+      const DURATION = 1350;
+
+      function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+      function drawDemo(now) {
+        if (!demoCv) return;
+        const c = demoCv.getContext('2d');
+        const W = demoCv.width, H = demoCv.height;
+        const rawT = Math.min(1, (now - animStart) / DURATION);
+        const t = ease(rawT);
+
+        // Warm kitchen counter backdrop
+        c.fillStyle = '#fffdf5';
+        c.fillRect(0, 0, W, H);
+        c.fillStyle = '#efe2c6';
+        c.fillRect(0, H - 30, W, 30);
+        c.strokeStyle = '#241c15';
+        c.lineWidth = 2;
+        c.beginPath(); c.moveTo(0, H - 30); c.lineTo(W, H - 30); c.stroke();
+
+        // Helper for neat labels
+        function tag(txt, x, y, bg, fg) {
+          c.font = 'bold 11.5px system-ui, sans-serif';
+          const tw = c.measureText(txt).width + 14;
+          c.fillStyle = bg;
+          c.strokeStyle = '#241c15';
+          c.lineWidth = 1.5;
+          c.beginPath(); c.roundRect(x - tw / 2, y - 11, tw, 22, 8); c.fill(); c.stroke();
+          c.fillStyle = fg;
+          c.textAlign = 'center';
+          c.fillText(txt, x, y + 4);
+        }
+
+        if (item.id === 'ice' || item.id === 'butter') {
+          // Tall cup (left) -> Wide plate (right); solid moves across keeping exact shape & size!
+          // Cup
+          c.strokeStyle = '#241c15'; c.lineWidth = 2.5;
+          c.fillStyle = 'rgba(219, 234, 254, 0.35)';
+          c.fillRect(58, 72, 74, 88); c.strokeRect(58, 72, 74, 88);
+          // Wide bowl/plate
+          c.fillStyle = '#f8fafc';
+          c.beginPath(); c.roundRect(245, 134, 152, 26, [6, 6, 16, 16]); c.fill(); c.stroke();
+
+          // Arrow between containers
+          c.strokeStyle = '#266047'; c.lineWidth = 2.5;
+          c.beginPath(); c.moveTo(150, 108); c.lineTo(228, 108); c.stroke();
+          c.beginPath(); c.moveTo(220, 101); c.lineTo(230, 108); c.lineTo(220, 115); c.stroke();
+
+          // Moving solid block (exact same size!)
+          const sx = 95 + (320 - 95) * t;
+          const sy = 138 - Math.sin(t * Math.PI) * 52 + (120 - 138) * t;
+          if (item.id === 'ice') {
+            c.fillStyle = '#bae6fd'; c.strokeStyle = '#0369a1'; c.lineWidth = 2.5;
+            c.beginPath(); c.roundRect(sx - 20, sy - 20, 40, 40, 6); c.fill(); c.stroke();
+            c.strokeStyle = '#fff'; c.lineWidth = 2;
+            c.beginPath(); c.moveTo(sx - 11, sy - 10); c.lineTo(sx - 3, sy - 10); c.stroke();
+          } else {
+            c.fillStyle = '#fde047'; c.strokeStyle = '#854d0e'; c.lineWidth = 2.5;
+            c.beginPath(); c.roundRect(sx - 34, sy - 14, 68, 28, 4); c.fill(); c.stroke();
+          }
+          tag('Tall Cup', 95, 44, '#f3f4f6', '#241c15');
+          tag('Wide Plate', 321, 44, '#f3f4f6', '#241c15');
+          if (rawT > 0.85) tag('Same Shape & Same Size!', 321, 80, '#e6f6ed', '#1f7a4c');
+        } else if (item.id === 'melted_butter' || item.id === 'vinegar') {
+          // Tall graduated cylinder (left) pouring into wide shallow bowl (right) -> same mL!
+          const liqCol = item.id === 'melted_butter' ? '#facc15' : '#f59e0b';
+          const volTxt = item.id === 'melted_butter' ? '50 mL' : '100 mL';
+          const leftH = 74 * (1 - t);
+          const rightH = 26 * t;
+
+          // Tall cup
+          c.fillStyle = liqCol;
+          if (leftH > 1) c.fillRect(68, 160 - leftH, 54, leftH);
+          c.strokeStyle = '#241c15'; c.lineWidth = 2.5;
+          c.strokeRect(68, 72, 54, 88);
+          // Tick marks on tall cup
+          for (let y = 90; y <= 145; y += 18) { c.beginPath(); c.moveTo(68, y); c.lineTo(78, y); c.stroke(); }
+
+          // Pour stream while animating
+          if (rawT > 0.05 && rawT < 0.92) {
+            c.strokeStyle = liqCol; c.lineWidth = 6;
+            c.beginPath(); c.moveTo(124, 86); c.quadraticCurveTo(210, 62, 295, 134); c.stroke();
+          }
+
+          // Wide bowl
+          c.fillStyle = liqCol;
+          if (rightH > 1) {
+            c.beginPath(); c.roundRect(245, 158 - rightH, 152, rightH, [2, 2, 14, 14]); c.fill();
+          }
+          c.strokeStyle = '#241c15'; c.lineWidth = 2.5;
+          c.beginPath(); c.roundRect(243, 114, 156, 46, [4, 4, 16, 16]); c.stroke();
+
+          tag(`Tall Cup (${volTxt})`, 95, 44, '#f3f4f6', '#241c15');
+          tag(`Wide Bowl (${rawT > 0.85 ? volTxt : '...'})`, 321, 44, '#f3f4f6', '#241c15');
+          if (rawT > 0.85) tag(`New Shape · Still ${volTxt}!`, 321, 86, '#fef0b3', '#241c15');
+        } else if (item.id === 'steam') {
+          // Pot with lid lifting and steam spreading everywhere across the kitchen
+          c.fillStyle = '#94a3b8'; c.strokeStyle = '#241c15'; c.lineWidth = 2.5;
+          c.beginPath(); c.roundRect(160, 112, 120, 48, [4, 4, 14, 14]); c.fill(); c.stroke();
+          // Lifting lid
+          const lidY = 108 - 38 * t;
+          c.fillStyle = '#cbd5e1';
+          c.beginPath(); c.roundRect(154, lidY, 132, 10, 5); c.fill(); c.stroke();
+          // Spreading steam puffs
+          const puffs = [
+            [-120, -68], [-65, -82], [0, -88], [68, -76], [125, -62],
+            [-95, -35], [95, -38], [-35, -52], [38, -48]
+          ];
+          puffs.forEach(([dx, dy]) => {
+            const px = 220 + dx * t;
+            const py = 112 + dy * t;
+            const rad = 10 + 16 * t;
+            c.fillStyle = `rgba(186, 230, 253, ${0.55 - 0.15 * t})`;
+            c.beginPath(); c.arc(px, py, rad, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = `rgba(56, 189, 248, ${0.7 - 0.2 * t})`; c.lineWidth = 1.5; c.stroke();
+          });
+          tag(rawT > 0.75 ? 'Spreads Out to Fill the Whole Room!' : 'Lifting Lid...', 220, 24, '#e0f2fe', '#0369a1');
+        } else {
+          // Sealed air bag being squeezed smaller by two side push arrows, then bouncing back!
+          const squish = Math.sin(t * Math.PI); // 0 -> 1 -> 0
+          const bw = 134 - 58 * squish;
+          const bh = 104 + 10 * squish;
+          const bx = 220 - bw / 2;
+          const by = 152 - bh;
+
+          // Puffy bag
+          c.fillStyle = 'rgba(186, 230, 253, 0.55)';
+          c.strokeStyle = '#0369a1'; c.lineWidth = 2.5;
+          c.beginPath(); c.roundRect(bx, by, bw, bh, 14); c.fill(); c.stroke();
+          // Zip top stripe
+          c.fillStyle = '#fde047';
+          c.fillRect(bx + 4, by + 10, bw - 8, 6);
+          c.strokeStyle = '#0284c7'; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(bx + 3, by + 10); c.lineTo(bx + bw - 3, by + 10); c.stroke();
+
+          // Air swirl inside bag
+          c.strokeStyle = '#0284c7'; c.lineWidth = 2;
+          c.beginPath(); c.arc(220, by + bh * 0.58, 12 * (1 - 0.3 * squish), 0, Math.PI * 1.4); c.stroke();
+
+          // Left & right squeeze arrows pushing inward
+          const pushShift = 30 * squish;
+          c.fillStyle = '#d94e34'; c.strokeStyle = '#241c15'; c.lineWidth = 2;
+          // Left arrow
+          c.beginPath();
+          c.moveTo(78 + pushShift, 96); c.lineTo(116 + pushShift, 96); c.lineTo(116 + pushShift, 86);
+          c.lineTo(136 + pushShift, 104); c.lineTo(116 + pushShift, 122); c.lineTo(116 + pushShift, 112);
+          c.lineTo(78 + pushShift, 112); c.closePath(); c.fill(); c.stroke();
+          // Right arrow
+          c.beginPath();
+          c.moveTo(362 - pushShift, 96); c.lineTo(324 - pushShift, 96); c.lineTo(324 - pushShift, 86);
+          c.lineTo(304 - pushShift, 104); c.lineTo(324 - pushShift, 122); c.lineTo(324 - pushShift, 112);
+          c.lineTo(362 - pushShift, 112); c.closePath(); c.fill(); c.stroke();
+
+          tag(squish > 0.35 ? 'Squishes Smaller Easily!' : 'Sealed Bag Full of Air', 220, 24, '#fdece8', '#9a2413');
+        }
+
+        if (rawT < 1) {
+          rafId = requestAnimationFrame(drawDemo);
+        }
+      }
+      function startDemo() {
+        if (rafId) cancelAnimationFrame(rafId);
+        animStart = performance.now();
+        rafId = requestAnimationFrame(drawDemo);
+      }
+      startDemo();
+      activeCleanup.push(() => { if (rafId) cancelAnimationFrame(rafId); });
+
+      cardHost.querySelector('#c1ReplayTest')?.addEventListener('click', startDemo);
+      demoCv?.addEventListener('click', startDemo);
 
       cardHost.querySelectorAll('[data-pid]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -409,20 +589,11 @@
           st.activePantry = pid;
           if (!st.testedItems.includes(pid)) {
             st.testedItems.push(pid);
-            const it = PANTRY_ITEMS.find(p => p.id === pid);
-            if (it && journal) {
-              journal.addRun({
-                title: `Pantry test: ${it.name}`,
-                sentence: it.pourResult,
-                chips: [it.state, it.shape, it.volume]
-              });
-            }
           }
           save();
           render();
         });
       });
-      cardHost.querySelector('#c1OpenRuns')?.addEventListener('click', () => journal && journal.open('runs'));
 
       SC.ui.renderTapSentence(cardHost.querySelector('#c1K1Host'), {
         id: 'c1_k1',

@@ -4,16 +4,16 @@
 *Science Chef Academy* is a self-contained offline Grade 6 Chemistry simulation (**Chemistry in the Kitchen**) built for Tom's WAB MYP Year 1 classes. Students train with **Chef Pat** (tanned South Asian/Middle Eastern head chef) and **Sous-Chef Pip** (paler ethnically ambiguous boy sidekick with X-Ray Goggles) across 6 kitchen classes to earn 6 cartoon Apron Badges and graduate as Head Science Chef.
 
 - **Teacher Code:** `CHEF` (case-insensitive)
-- **Deliverable:** `science-chef/Science-Chef-offline.html` (~1,045 KB, zero external requests, packed with 26 WebP cartoon assets)
+- **Deliverable:** `science-chef/Science-Chef-offline.html` (~1,058 KB, zero external requests, packed with 27 WebP cartoon assets)
 - **Rebuild Command:** `node science-chef/build.js` (syntax-checks every shared + src JS file and packs `assets/*.webp` into `window.SC_ART` at build time)
 - **Automated Test Command:** `python3 science-chef/tests/test_session2_all_classes.py`
 
 ## File Structure
-- `assets/` — 26 compressed cartoon WebP images (~359 KB total):
+- `assets/` — 27 compressed cartoon WebP images (~372 KB total):
   - Backdrops: `hero-kitchen`, `kitchen-map`
   - Portraits: `pat-happy`, `pat-think`, `pip-goggles`, `pip-cheer`
   - Badges & icons: `badge-pantry`, `badge-stove`, `badge-mixing`, `badge-grill`, `badge-fizz`, `badge-test`, `icon-goggles`, `badge-grad`
-  - Kitchen props: `prop-butter-solid`, `prop-butter-melted`, `prop-ice-glass`, `prop-boiling-pot`, `prop-sugar-bowl`, `prop-egg-raw`, `prop-egg-cooked`, `prop-toast`, `prop-lemon-vinegar`, `prop-baking-powders`, `prop-apple-halves`, `prop-yeast-dough`
+  - Kitchen props: `prop-butter-solid`, `prop-butter-melted`, `prop-ice-glass`, `prop-boiling-pot`, `prop-sugar-bowl`, `prop-egg-raw`, `prop-egg-cooked`, `prop-toast`, `prop-lemon-vinegar`, `prop-baking-powders`, `prop-apple-halves`, `prop-yeast-dough`, `prop-air-bag`
 - `src/science-chef.css` — *Bob's Burgers*-inspired warm cartoon diner theme + responsive desktop/iPad/phone layout + print CSS.
 - `src/body.html` — Top bar + view containers (`#view-home`, `#view-class`, `#view-explore`, `#view-teacher`).
 - `src/01-content-data.js` — Grade 6 Glossary (~44 terms), 8 Misconceptions (`M1–M8`), 5 Particle Rules, `CLASSES_META` (all 6 classes `ready: true` with Kitchen Map hotspot coords), and Key Idea widgets (`SC.ui.speechHTML`, `renderTapSentence`, `renderKeyIdeaPopout`, `renderKeyWordGap`).

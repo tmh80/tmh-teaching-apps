@@ -11,7 +11,7 @@
   const KITCHEN_LAB_ITEMS = [
     { id: 'water', label: 'Ice / Water / Steam', img: 'prop-ice-glass', trigger: null },
     { id: 'butter', label: 'Kitchen Butter', img: 'prop-butter-solid', trigger: null },
-    { id: 'air_gas', label: 'Air in a Bag (Gas)', img: 'icon-goggles', trigger: null },
+    { id: 'air_gas', label: 'Air in a Bag (Gas)', img: 'prop-air-bag', trigger: null },
     { id: 'sugar_water', label: 'Sugar + Water', img: 'prop-sugar-bowl', trigger: 'Stir Sugar' },
     { id: 'cooking_egg', label: 'Raw Egg in Pan', img: 'prop-egg-raw', trigger: null },
     { id: 'bread_toast', label: 'Bread in Toaster', img: 'prop-toast', trigger: null },

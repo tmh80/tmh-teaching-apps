@@ -65,7 +65,11 @@
 
   const journal = WAB.flow.initJournal({
     store,
-    glossaryTerms: SC.GLOSSARY
+    glossaryTerms: SC.GLOSSARY,
+    tabs: [
+      { id: 'notes', label: '📝 Notes' },
+      { id: 'vocab', label: '🔤 Vocab' }
+    ]
   });
 
   WAB.tools.initCalculator({
@@ -90,7 +94,7 @@
     cards: [
       { title: 'Welcome to Science Chef Academy! 👨‍🍳', body: 'Learn Grade 6 Chemistry in the Kitchen with <strong>Chef Pat</strong> and <strong>Sous-Chef Pip</strong>. Tap any station on the Kitchen Map to start a class.' },
       { title: 'Put on Your X-Ray Goggles 🥽', body: 'Every dish hides tiny moving <strong>particles</strong>! Try each experiment first, look closely at the particles, and then answer the questions.' },
-      { title: 'Your Kitchen Tools 📓🧮', body: 'Open your <strong>Journal</strong> at the top to see your saved runs and glossary words. Need maths help? Tap the <strong>Calculator</strong> button in the bottom-right corner anytime.' },
+      { title: 'Your Kitchen Tools 📓🧮', body: 'Open your <strong>Journal</strong> at the top to write notes and look up glossary words. Need maths help? Tap the <strong>Calculator</strong> button in the bottom-right corner anytime.' },
       { title: 'Save Your Worksheet for Toddle 📄', body: 'Finish the Check at the end of each class, then press <strong>Make my worksheet</strong> → <strong>Print or Save as PDF</strong> to hand in on Toddle!' }
     ]
   });
