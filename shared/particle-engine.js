@@ -374,6 +374,9 @@
     let showSpeedTrails = !!opts.showSpeedTrails;
     let emptySpaceProbe = !!opts.emptySpaceProbe;
     let syringeMode = !!opts.syringeMode;
+    let zoomMode = opts.zoomMode === 'out' ? 'out' : 'in';
+    let hideZoomToggle = !!opts.hideZoomToggle;
+    let macroTime = 0;
     let plunger = Math.max(0, Math.min(1, Number(opts.plunger) || 0));
     let onProbeTap = opts.onProbeTap || (() => {});
     let probePing = null; // { x, y, text, isEmpty, t }
@@ -384,6 +387,7 @@
     let rafId = null;
     let lastTime = performance.now();
     let destroyed = false;
+    const zoomBtnRect = { x: W - 116, y: H - 30, w: 102, h: 24 };
 
     function isCompressibleGas() {
       if (subId === 'air_gas' || subId === 'pure_element_o2') return true;
@@ -410,10 +414,10 @@
       probePing = null;
       particles = [];
       gases = [];
-      const cols = 8, rows = 5;
-      const sx = box.w * 0.66 / (cols - 1 || 1);
-      const x0 = box.x + box.w * 0.17;
-      const yBottom = box.y + box.h - 14;
+      const cols = 12, rows = 6;
+      const sx = box.w * 0.72 / (cols - 1 || 1);
+      const x0 = box.x + box.w * 0.14;
+      const yBottom = box.y + box.h - 12;
 
       if (subId === 'seawater') {
         for (let i = 0; i < 34; i++) {
@@ -690,7 +694,7 @@
           const useCols = syringeMode ? 12 : cols;
           const useX0 = syringeMode ? box.x + 34 : x0;
           const useSx = syringeMode ? (box.w - 68) / (useCols - 1) : sx;
-          const useSy = syringeMode ? (yBottom - (chamberTop + 4)) / (useRows - 1) : 17;
+          const useSy = syringeMode ? (yBottom - (chamberTop + 4)) / (useRows - 1) : 13.5;
           let idx = 0;
           for (let r = 0; r < useRows; r++) {
             for (let c = 0; c < useCols; c++) {
@@ -698,12 +702,12 @@
               const hy = yBottom - r * useSy;
               particles.push({
                 kind: subId,
-                r: subId === 'chocolate' || subId === 'wood_fire' ? 8.5 : (syringeMode ? 8.2 : 7.2),
+                r: subId === 'chocolate' || subId === 'wood_fire' ? 6.4 : (syringeMode ? 8.2 : 5.6),
                 x: initGas ? box.x + 20 + Math.random() * (box.w - 40) : initMelted ? (syringeMode ? hx + (Math.random() - 0.5) * 10 : box.x + 22 + Math.random() * (box.w - 44)) : hx,
-                y: initGas ? box.y + 18 + Math.random() * (box.h - 34) : initMelted ? (syringeMode ? hy + (Math.random() - 0.5) * 10 : box.y + box.h * 0.5 + Math.random() * (box.h * 0.42)) : hy,
+                y: initGas ? box.y + 18 + Math.random() * (box.h - 34) : initMelted ? (syringeMode ? hy + (Math.random() - 0.5) * 10 : box.y + box.h * 0.52 + Math.random() * (box.h * 0.40)) : hy,
                 hx, hy,
-                vx: (Math.random() - 0.5) * 40,
-                vy: (Math.random() - 0.5) * 40,
+                vx: (Math.random() - 0.5) * 58,
+                vy: (Math.random() - 0.5) * 32,
                 phaseOffset: idx * 0.65,
                 meltFrac: (idx % 10) / 10,
                 evapFrac: ((idx * 7) % 40) / 40,
@@ -729,6 +733,7 @@
 
     function step(dt) {
       dt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+      macroTime += dt;
       const spec = SUBSTANCES[subId] || SUBSTANCES.water;
       const heatFactor = Math.max(0.25, (temp + 30) / 55);
 
@@ -987,16 +992,20 @@
             p.gasT = wantsGas ? Math.min(1, (p.gasT || 0) + dt * 1.15) : Math.max(0, (p.gasT || 0) - dt * 0.9);
             const g = p.gasT;
             if (g < 0.5 && !syringeMode) {
-              // Real liquid: gravity pulls it down, thermal jostling keeps it flowing & sliding
+              // Real liquid: gravity pools it at the bottom, gentle convection & thermal slide keep it ALIVE & gliding!
               liqIdx.push(idx);
-              const thermal = 135 * speedScale * dt;
-              p.vx += (Math.random() - 0.5) * thermal;
-              p.vy += (Math.random() - 0.5) * (thermal * 0.65) + 340 * (1 - g) * dt;
-              // Gentle damping so pool settles instead of exploding
-              const damp = Math.pow(0.90, dt * 60);
+              const nxNorm = (p.x - (box.x + box.w / 2)) / (box.w / 2); // -1..1
+              const nyNorm = (p.y - (box.y + box.h * 0.72)) / (box.h * 0.28); // roughly -1..1 in pool
+              // Gentle looping twin-eddy current so particles glide over and around each other continuously
+              const eddyVx = Math.sin(macroTime * 1.4 + p.phaseOffset * 0.25) * 24 + (-nyNorm) * Math.sin(macroTime * 0.7) * 42;
+              const eddyVy = Math.cos(macroTime * 1.2 + nxNorm * 2.5) * 18;
+              const thermal = 240 * speedScale * dt;
+              p.vx += (Math.random() - 0.5) * thermal + eddyVx * dt * 2.4;
+              p.vy += (Math.random() - 0.5) * (thermal * 0.8) + eddyVy * dt * 1.6 + 265 * (1 - g) * dt;
+              const damp = Math.pow(0.955, dt * 60);
               p.vx *= damp;
               p.vy *= damp;
-              const maxLiqS = 78 * speedScale;
+              const maxLiqS = 98 * speedScale;
               const spL = Math.hypot(p.vx, p.vy);
               if (spL > maxLiqS) { p.vx = (p.vx / spL) * maxLiqS; p.vy = (p.vy / spL) * maxLiqS; }
             } else {
@@ -1120,6 +1129,145 @@
       }
     }
 
+    function drawMacroView(spec, desc) {
+      const mx = box.x, my = box.y, mw = box.w, mh = box.h;
+      const midX = mx + mw / 2;
+      const meltT = spec.meltTemp;
+      const boilT = spec.boilTemp;
+      const isGasOnly = subId === 'air_gas' || subId === 'pure_element_o2';
+      const solidAmt = isGasOnly ? 0
+        : (meltT == null || meltT >= 500) ? (subId === 'seawater' || subId === 'sugar_water' || subId === 'dye_diffusion' || subId === 'baking_soda_water' || subId === 'baking_soda_sour' || subId === 'baking_powder_water' ? 0 : 1)
+        : Math.max(0, Math.min(1, ((meltT + 6) - temp) / 10));
+      const gasAmt = isGasOnly ? 1
+        : (boilT == null || boilT >= 500) ? 0
+        : Math.max(0, Math.min(1, (temp - (boilT - 20)) / 24));
+      const liqAmt = Math.max(0, Math.min(1, 1 - solidAmt * 0.9 - gasAmt * 0.72));
+
+      // Gentle light kitchen backdrop inside the container in Zoom Out mode
+      ctx.fillStyle = '#0f2738';
+      ctx.fillRect(mx, my, mw, mh);
+
+      // Liquid colour by substance
+      const liqCol = subId === 'butter' ? '#facc15'
+        : subId === 'chocolate' ? '#7c3f1e'
+        : subId === 'wax' ? '#fde68a'
+        : subId === 'sugar' ? '#d97706'
+        : subId === 'baking_soda_sour' ? '#fef08a'
+        : subId === 'cooking_egg' ? (burned ? '#fef3c7' : '#fbbf24')
+        : '#0ea5e9';
+      const solidCol = subId === 'butter' ? '#fde047'
+        : subId === 'chocolate' ? '#5c2d16'
+        : subId === 'wax' ? '#fef3c7'
+        : subId === 'sugar' ? '#f8fafc'
+        : subId === 'bread_toast' ? (burned ? '#78350f' : '#e6b87d')
+        : subId === 'apple_air' ? (dry ? '#fef9c3' : '#d97706')
+        : subId === 'cooking_egg' ? '#fef3c7'
+        : '#7dd3fc';
+
+      // Flowing liquid pool at bottom
+      if (liqAmt > 0.08 && subId !== 'bread_toast' && subId !== 'apple_air') {
+        const poolH = mh * (0.14 + liqAmt * 0.36);
+        const topY = my + mh - poolH;
+        ctx.save();
+        ctx.fillStyle = liqCol;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(mx, my + mh);
+        for (let x = mx; x <= mx + mw; x += 14) {
+          const wy = topY + Math.sin(macroTime * 2.8 + x * 0.04) * (temp > 50 ? 4 : 2.2);
+          ctx.lineTo(x, wy);
+        }
+        ctx.lineTo(mx + mw, my + mh);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        // Surface highlight
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = mx; x <= mx + mw; x += 14) {
+          const wy = topY + Math.sin(macroTime * 2.8 + x * 0.04) * (temp > 50 ? 4 : 2.2);
+          if (x === mx) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+
+        // Fizzing / boiling bubbles in macro view
+        if ((boilT != null && temp >= boilT - 12) || (reacted && (subId === 'baking_soda_sour' || subId === 'baking_powder_water' || subId === 'yeast_dough'))) {
+          for (let i = 0; i < 12; i++) {
+            const bx = mx + 26 + ((i * 31) % (mw - 52));
+            const by = my + mh - 10 - ((macroTime * 55 + i * 29) % Math.max(20, poolH - 8));
+            ctx.fillStyle = 'rgba(255,255,255,0.68)';
+            ctx.beginPath();
+            ctx.arc(bx, by, 3.5 + (i % 3), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Solid block sitting on bottom (shrinks cleanly into the liquid as it melts!)
+      if (solidAmt > 0.05 && !isGasOnly) {
+        const bw = mw * (0.28 + solidAmt * 0.34);
+        const bh = mh * (0.14 + solidAmt * 0.36);
+        const bx = midX - bw / 2;
+        const by = my + mh - bh - 4;
+        ctx.save();
+        ctx.fillStyle = solidCol;
+        ctx.strokeStyle = 'rgba(15,23,42,0.7)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, solidAmt < 0.8 ? 16 : 8);
+        ctx.fill();
+        ctx.stroke();
+        // Gloss highlight on solid block
+        ctx.fillStyle = 'rgba(255,255,255,0.32)';
+        ctx.beginPath();
+        ctx.roundRect(bx + 10, by + 10, bw * 0.38, Math.max(8, bh * 0.16), 5);
+        ctx.fill();
+        // Label inside block
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        const lbl = subId === 'water' ? 'Solid Ice' : subId === 'butter' ? 'Butter Block' : subId === 'bread_toast' ? (burned ? 'Toast!' : 'Bread') : subId === 'apple_air' ? (dry ? 'Wrapped Apple' : 'Cut Apple') : spec.name.split('(')[0].trim();
+        ctx.fillText(lbl, midX, by + bh / 2 + 4);
+        ctx.restore();
+      }
+
+      // Swirling vapor / gas cloud when gas or hot steam
+      if (gasAmt > 0.08) {
+        ctx.save();
+        for (let i = 0; i < 8; i++) {
+          const cx = midX + Math.sin(macroTime * 0.9 + i * 1.1) * (mw * 0.32);
+          const cy = my + 30 + ((i * 27 + macroTime * (isGasOnly ? 16 : -28)) % (mh - 60) + (mh - 60)) % (mh - 60);
+          ctx.fillStyle = `rgba(224, 242, 254, ${(0.18 + gasAmt * 0.24).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 24 + (i % 3) * 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (isGasOnly && plunger > 0.05) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+          ctx.fillRect(mx + 14, my + mh * 0.5, mw - 28, 24);
+          ctx.fillStyle = '#86efac';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Squished smaller!', midX, my + mh * 0.5 + 16);
+        }
+        ctx.restore();
+      }
+
+      // Friendly hint pill at top of macro view
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.beginPath();
+      ctx.roundRect(mx + 10, my + 10, Math.min(mw - 20, 290), 22, 6);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('🔭 1× Real-World View · Tap Zoom In for particles!', mx + 18, my + 25);
+      ctx.restore();
+    }
+
     function draw() {
       const spec = SUBSTANCES[subId] || SUBSTANCES.water;
       const stInfo = getState();
@@ -1139,6 +1287,38 @@
       ctx.fill();
       ctx.stroke();
       ctx.clip();
+
+      if (zoomMode === 'out') {
+        drawMacroView(spec, desc);
+        ctx.restore();
+        // Draw header & footer bar + Zoom button cleanly below
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(spec.name, 16, 22);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = 'bold 14px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${Math.round(temp)} °C`, W - 16, 22);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${desc.phase} · ${desc.change}`, 16, 40);
+        if (!hideZoomToggle) {
+          ctx.fillStyle = '#0f766e';
+          ctx.strokeStyle = '#99f6e4';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(zoomBtnRect.x, zoomBtnRect.y, zoomBtnRect.w, zoomBtnRect.h, 7);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🔬 Zoom In', zoomBtnRect.x + zoomBtnRect.w / 2, zoomBtnRect.y + 16);
+        }
+        return;
+      }
 
       // Liquid background tint if liquid / solution (scales smoothly as particles evaporate)
       const isG78Liq = subId === 'pure_compound_h2o' || subId === 'river_mixture' || subId === 'suspension_mud' || subId === 'colloid_tyndall';
@@ -1545,6 +1725,7 @@
         let lx = 16;
         ctx.font = '11.5px system-ui, sans-serif';
         (spec.legend || []).forEach(([col, lbl]) => {
+          if (!hideZoomToggle && lx + 60 > zoomBtnRect.x) return;
           ctx.fillStyle = col;
           ctx.beginPath();
           ctx.arc(lx + 5, H - 18, 4.5, 0, Math.PI * 2);
@@ -1553,6 +1734,20 @@
           ctx.fillText(lbl, lx + 13, H - 14);
           lx += ctx.measureText(lbl).width + 20;
         });
+
+        if (!hideZoomToggle) {
+          ctx.fillStyle = '#1e3a5f';
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(zoomBtnRect.x, zoomBtnRect.y, zoomBtnRect.w, zoomBtnRect.h, 7);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🔭 Zoom Out', zoomBtnRect.x + zoomBtnRect.w / 2, zoomBtnRect.y + 16);
+        }
       }
     }
 
@@ -1575,14 +1770,30 @@
     }
 
     function onCanvasPointerDown(ev) {
-      if (!emptySpaceProbe) return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const cx = (ev.clientX - rect.left) * (W / rect.width);
       const cy = (ev.clientY - rect.top) * (H / rect.height);
+      if (!hideZoomToggle && cx >= zoomBtnRect.x && cx <= zoomBtnRect.x + zoomBtnRect.w && cy >= zoomBtnRect.y && cy <= zoomBtnRect.y + zoomBtnRect.h) {
+        zoomMode = zoomMode === 'in' ? 'out' : 'in';
+        draw();
+        onChange(getState());
+        return;
+      }
+      if (!emptySpaceProbe || zoomMode === 'out') return;
       probeAt(cx, cy);
     }
+    function onCanvasPointerMove(ev) {
+      if (hideZoomToggle) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const cx = (ev.clientX - rect.left) * (W / rect.width);
+      const cy = (ev.clientY - rect.top) * (H / rect.height);
+      const overBtn = cx >= zoomBtnRect.x && cx <= zoomBtnRect.x + zoomBtnRect.w && cy >= zoomBtnRect.y && cy <= zoomBtnRect.y + zoomBtnRect.h;
+      canvas.style.cursor = overBtn ? 'pointer' : (emptySpaceProbe && zoomMode === 'in' ? 'crosshair' : 'default');
+    }
     canvas.addEventListener('pointerdown', onCanvasPointerDown);
+    canvas.addEventListener('pointermove', onCanvasPointerMove);
 
     function loop(now) {
       if (destroyed) return;
@@ -1610,6 +1821,7 @@
         showAttractions,
         showSpeedTrails,
         emptySpaceProbe,
+        zoomMode,
         plunger,
         compressible: isCompressibleGas(),
         particleCount: particles.length,
@@ -1649,6 +1861,8 @@
       setShowAttractions(b) { showAttractions = !!b; draw(); onChange(getState()); },
       setShowSpeedTrails(b) { showSpeedTrails = !!b; draw(); onChange(getState()); },
       setEmptySpaceProbe(b) { emptySpaceProbe = !!b; if (!b) probePing = null; draw(); onChange(getState()); },
+      setZoomMode(m) { zoomMode = m === 'out' ? 'out' : 'in'; draw(); onChange(getState()); },
+      getZoomMode() { return zoomMode; },
       setPlunger(v) { plunger = Math.max(0, Math.min(1, Number(v) || 0)); step(0.04); draw(); onChange(getState()); },
       triggerProbeAt(cx, cy) { return probeAt(cx != null ? cx : box.x + box.w * 0.5, cy != null ? cy : box.y + 34); },
       setSettleMin(m) { settleMin = Math.max(0, Math.min(30, Number(m) || 0)); step(0.05); draw(); onChange(getState()); },
@@ -1660,6 +1874,7 @@
       destroy() {
         destroyed = true;
         canvas.removeEventListener('pointerdown', onCanvasPointerDown);
+        canvas.removeEventListener('pointermove', onCanvasPointerMove);
         if (rafId) cancelAnimationFrame(rafId);
       }
     };

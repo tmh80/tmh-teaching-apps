@@ -611,6 +611,7 @@
     /* Card 3: Cooling & Condensing on a Cold Lid (Interactive Drag-On Pot Lid!) */
     function renderCard3Condense(cardHost) {
       let lidOn = !!st.condLidOn;
+      let potZoom = 'in'; // 'in' = particles, 'out' = real-world steam cloud & pot view
       let stuckCount = 0;
       let dripCount = 0;
 
@@ -622,6 +623,7 @@
               <p style="margin:0 0 8px;font-weight:800">1. Put the cool lid on the boiling pot:</p>
               <div class="sc-toggle-row">
                 <button type="button" class="btn primary" id="c2CondBtn">${lidOn ? 'Lift Lid Off Pot' : 'Place Cool Lid On Pot'}</button>
+                <button type="button" class="btn" id="c2CondZoomBtn">🔭 Zoom Out</button>
               </div>
               <div class="sc-chalkboard" style="margin-top:12px">
                 <h3>How Condensing Works</h3>
@@ -760,6 +762,11 @@
 
       cardHost.querySelector('#c2CondBtn')?.addEventListener('click', () => {
         setLidState(!lidOn);
+      });
+      cardHost.querySelector('#c2CondZoomBtn')?.addEventListener('click', () => {
+        potZoom = potZoom === 'in' ? 'out' : 'in';
+        const zb = cardHost.querySelector('#c2CondZoomBtn');
+        if (zb) zb.textContent = potZoom === 'in' ? '🔭 Zoom Out' : '🔬 Zoom In';
       });
 
       function stepSim(dt, ts) {
@@ -990,22 +997,34 @@
         ctx2.lineTo(potR + 6, potTop);
         ctx2.stroke();
 
-        // Fast rising steam particles (with speed trails!)
-        steams.forEach(s => {
-          ctx2.save();
-          ctx2.globalAlpha = clamp(s.alpha, 0, 1);
-          ctx2.strokeStyle = 'rgba(224, 242, 254, 0.55)';
-          ctx2.lineWidth = 1.6;
-          ctx2.beginPath();
-          ctx2.moveTo(s.x, s.y);
-          ctx2.lineTo(s.x - s.vx * 0.08, s.y - s.vy * 0.08);
-          ctx2.stroke();
-          ctx2.fillStyle = '#7dd3fc';
-          ctx2.beginPath();
-          ctx2.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx2.fill();
-          ctx2.restore();
-        });
+        // Steam view: Zoom Out = puffy clouds, Zoom In = fast individual particles with trails!
+        if (potZoom === 'out') {
+          steams.forEach(s => {
+            ctx2.save();
+            ctx2.globalAlpha = clamp(s.alpha * 0.28, 0, 0.34);
+            ctx2.fillStyle = '#e0f2fe';
+            ctx2.beginPath();
+            ctx2.arc(s.x, s.y, s.r * 3.8, 0, Math.PI * 2);
+            ctx2.fill();
+            ctx2.restore();
+          });
+        } else {
+          steams.forEach(s => {
+            ctx2.save();
+            ctx2.globalAlpha = clamp(s.alpha, 0, 1);
+            ctx2.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+            ctx2.lineWidth = 1.6;
+            ctx2.beginPath();
+            ctx2.moveTo(s.x, s.y);
+            ctx2.lineTo(s.x - s.vx * 0.08, s.y - s.vy * 0.08);
+            ctx2.stroke();
+            ctx2.fillStyle = '#7dd3fc';
+            ctx2.beginPath();
+            ctx2.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx2.fill();
+            ctx2.restore();
+          });
+        }
 
         // Dashed drop target outline when lid is OFF
         if (!lidOn && !dragging) {

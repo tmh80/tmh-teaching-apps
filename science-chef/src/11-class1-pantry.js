@@ -674,7 +674,8 @@
         substance: 'water',
         temp: st.temp,
         showSpeedTrails: true,
-        showAttractions: false
+        showAttractions: false,
+        hideZoomToggle: true
       });
       activeCleanup.push(() => engine && engine.destroy());
 
