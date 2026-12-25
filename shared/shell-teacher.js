@@ -135,7 +135,8 @@
       steps.push(`${n++}. Open "${s.title}" (approx. ${s.minutes || 20} min) and complete ${activeParts || 'the activities'}: ${s.goal || 'work through the steps and check your answers.'}`);
     });
     selTasks.forEach(t => {
-      steps.push(`${n++}. Open the Workshop and complete "${t.title}" (approx. ${t.minutes || 15} min): ${t.goal || t.brief}`);
+      const place = t.kind === 'bistro' ? "Open Chef Pat's Secret Bistro" : 'Open the Workshop';
+      steps.push(`${n++}. ${place} and complete "${t.title}" (approx. ${t.minutes || 15} min): ${t.goal || t.brief}`);
     });
     if (doParts.explore) {
       steps.push(`${n++}. Spend approx. 10 min testing your own kitchen ideas in Explore Kitchen or the Open Kitchen Investigation.`);
@@ -145,8 +146,11 @@
     if (selSecs.length && doParts.review) {
       submitParts.push('For each finished class, press "Make my worksheet" → "Print or Save as PDF" and upload the PDF to Toddle.');
     }
-    if (selTasks.length) {
+    if (selTasks.some(t => t.kind !== 'bistro')) {
       submitParts.push('For each finished Build Task, press "Make my build sheet" → "Print or Save as PDF" and upload the Build Sheet PDF to Toddle.');
+    }
+    if (selTasks.some(t => t.kind === 'bistro')) {
+      submitParts.push('For Chef Pat\'s Secret Bistro, finish the 4-round Pitch, press "Make Tasting Card PDF" → "Print or Save as PDF", and upload the Tasting Card PDF to Toddle.');
     }
     if (submitParts.length) {
       steps.push(`${n++}. Submit your work: ${submitParts.join(' ')}`);
@@ -259,8 +263,10 @@
       grandTotal += m;
       const tStrands = collectStrands([], [task]).map(strandLabel).join(', ');
       lines.push(`\n=== ${task.title} (${m} marks${tStrands ? ' · ' + tStrands : ''}) ===`);
-      lines.push(`Model Build: ${task.modelBuild || ''}`);
-      lines.push('Results Table: Example numbers only — mark for consistency with the student\'s own logged runs.');
+      lines.push(`${task.kind === 'bistro' ? 'Sample Tasting Card' : 'Model Build'}: ${task.modelBuild || ''}`);
+      lines.push(task.kind === 'bistro'
+        ? 'Cooking Steps Table: Student plates vary — check that Round 2 classifications match the actual dish outcome printed in blue.'
+        : 'Results Table: Example numbers only — mark for consistency with the student\'s own logged runs.');
       (task.rubric || []).forEach(r => {
         lines.push(`Rubric — ${r[0]}: ${r[1]} marks (${(r[2] || task.obj || []).map(strandLabel).join(', ')})`);
       });
@@ -493,7 +499,7 @@
               </div>`).join('')}
             ${selTasks.map(t => `
               <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fffdf5">
-                <div><strong>${esc(t.title)}</strong> <span style="font-size:.82rem;color:var(--muted)">(Build Sheet · ${taskTotalMarks(t)} marks)</span></div>
+                <div><strong>${esc(t.title)}</strong> <span style="font-size:.82rem;color:var(--muted)">(${t.kind === 'bistro' ? 'Tasting Card' : 'Build Sheet'} · ${taskTotalMarks(t)} marks)</span></div>
                 <div style="display:flex;flex-wrap:wrap;gap:6px">
                   <button type="button" class="btn mini" data-pr="blank" data-pt="task" data-pid="${esc(t.id)}">📄 Blank template</button>
                   <button type="button" class="btn mini" data-pr="key" data-pt="task" data-pid="${esc(t.id)}">${unlocked ? '🔑 Answer key' : '🔒 Answer key'}</button>

@@ -104,6 +104,12 @@
     ]
   });
 
+  function getTeacherTasks() {
+    const tasks = [...getBuildTasks()];
+    if (SC.bistro && SC.bistro.getTeacherTask) tasks.push(SC.bistro.getTeacherTask());
+    return tasks;
+  }
+
   const teacherCfg = {
     appTitle: 'Science Chef Academy',
     gradeLabel: 'Grade 6',
@@ -113,9 +119,11 @@
     identity,
     scaffold,
     sections: getReadySections(),
-    buildTasks: getBuildTasks(),
+    buildTasks: getTeacherTasks(),
     onPrintItem: (mode, ptype, item) => {
-      if (ptype === 'task') {
+      if (ptype === 'task' && item && item.kind === 'bistro') {
+        SC.bistro.openTastingCard(mode, { store, identity });
+      } else if (ptype === 'task') {
         SC.workshop.openBuildSheet(item, mode, { store, identity });
       } else {
         openClassWorksheet(item.id, mode);
@@ -438,7 +446,7 @@
   $('#journalBtn')?.addEventListener('click', () => journal.toggle());
   $('#savePdfBtn')?.addEventListener('click', () => {
     if (activeView === 'bistro') {
-      WAB.core.toast('Cook a dish first — the Bistro Tasting Card PDF & Chef Pat Pitch arrive in Session 3!', 'info');
+      SC.bistro.openTastingCard('student', { store, identity });
       return;
     }
     if (activeView === 'workshop') {
@@ -477,14 +485,16 @@
       const task = getBuildTasks().find(t => t.id === taskId) || getBuildTasks()[0];
       if (task) SC.workshop.openBuildSheet(task, mode || 'student', { store, identity });
     },
+    openTastingCard: (mode, rec) => SC.bistro.openTastingCard(mode || 'student', { store, identity }, rec),
     openMarkingScheme: (ptype, id) => {
       const item = ptype === 'task'
-        ? getBuildTasks().find(t => t.id === id)
+        ? getTeacherTasks().find(t => t.id === id)
         : getReadySections().find(s => s.id === id);
       if (item) WAB.teacher.openMarkingScheme(item, teacherCfg, ptype === 'task');
     },
     getSections: getReadySections,
     getBuildTasks,
+    getTeacherTasks,
     teacherCfg,
     buildAIFeedbackText: (secs, tasks) => WAB.teacher.buildAIFeedbackText(teacherCfg, secs, scaffold, tasks),
     buildMarkingSchemeText: (item, isTask) => WAB.teacher.buildMarkingSchemeText(item, teacherCfg, isTask),

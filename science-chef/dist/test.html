@@ -1483,6 +1483,256 @@ body {
 @keyframes bs-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes bs-pop-in { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: scale(1); } }
 
+/* ---- Session 3: Quick Actions, Plate Log Buttons, Comic Pitch & Verdict Stamp ---- */
+.bs-quick-pitch { background: #ffd45e !important; color: #2b2118 !important; border: 2px solid #2b2118 !important; font-weight: 800; }
+.bs-cook-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bs-card-btn { background: #fff3d1 !important; color: #2b2118 !important; border: 2px solid #2b2118 !important; font-weight: 800; }
+.bs-log-info { flex: 1; min-width: 0; }
+.bs-log-stamp { font-weight: 800; color: #196843; }
+.bs-log-actions { display: flex; flex-wrap: wrap; gap: 5px; flex: 0 0 auto; }
+
+.bs-pitch-card {
+  position: relative; background: #fffaf0; color: #2b2118;
+  border: 4px solid #2b2118; border-radius: 22px; box-shadow: 0 8px 0 #2b2118;
+  max-width: 720px; width: 100%; padding: 18px 20px; max-height: 92vh; overflow-y: auto;
+  animation: bs-pop-in .26s cubic-bezier(.22,1.3,.4,1);
+}
+.bs-pitch-head { display: flex; align-items: center; gap: 12px; padding-right: 36px; margin-bottom: 10px; }
+.bs-pitch-thumb { position: relative; width: 76px; height: 48px; flex: 0 0 76px; }
+.bs-pitch-kicker { font-size: .75rem; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #c75a1a; }
+.bs-pitch-title { margin: 2px 0 0; font-size: 1.2rem; line-height: 1.2; }
+
+.bs-pitch-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
+.bs-pstep {
+  font: inherit; font-size: .74rem; font-weight: 800; padding: 6px 4px;
+  border: 2px solid #2b2118; border-radius: 10px; background: #efe6d8; color: #4a3a2a; cursor: pointer;
+}
+.bs-pstep.done { background: #d8f6e4; color: #134d2b; }
+.bs-pstep.cur { background: #ffd45e; color: #2b2118; box-shadow: 0 2px 0 #2b2118; }
+.bs-pstep:disabled { opacity: .48; cursor: not-allowed; }
+
+.bs-comic-bubble {
+  display: flex; align-items: center; gap: 11px;
+  background: #fff; border: 3px solid #2b2118; border-radius: 16px;
+  padding: 8px 13px; margin-bottom: 10px; box-shadow: 3px 3px 0 #2b2118;
+}
+.bs-comic-bubble.bs-bubble-pip { background: #f2f9ff; }
+.bs-comic-bubble img { width: 58px; height: 58px; object-fit: contain; flex: 0 0 58px; }
+.bs-bubble-who { font-size: .7rem; font-weight: 900; letter-spacing: .05em; color: #c75a1a; margin-bottom: 2px; }
+.bs-bubble-pip .bs-bubble-who { color: #1b65a6; }
+.bs-bubble-text p { margin: 0; font-size: .92rem; font-weight: 700; line-height: 1.35; }
+
+.bs-pitch-choices { gap: 8px; }
+.bs-pchoice { font-size: .86rem; padding: 7px 13px; }
+.bs-pitch-ta {
+  width: 100%; font: inherit; font-size: .94rem; line-height: 1.45;
+  border: 2.5px solid #2b2118; border-radius: 12px; padding: 9px 12px;
+  background: #fff; color: #124899; font-weight: 600; resize: vertical;
+}
+.bs-pitch-ta:focus { outline: none; border-color: #1351a8; box-shadow: 0 0 0 3px rgba(19,81,168,.18); }
+.bs-pitch-meta { font-size: .78rem; color: #6a5744; margin-top: 4px; font-weight: 700; }
+
+.bs-r2-pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.bs-r2-box { background: #fff; border: 2.5px solid #2b2118; border-radius: 14px; padding: 8px 10px; }
+.bs-r2-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: .88rem; }
+.bs-r2-item img { width: 42px; height: 38px; object-fit: contain; }
+.bs-r2-opts { display: flex; flex-direction: column; gap: 5px; }
+.bs-r2-btn {
+  text-align: left; font: inherit; padding: 5px 8px; border-radius: 9px;
+  border: 2px solid #2b2118; background: #fffdf8; color: #2b2118; cursor: pointer;
+  display: flex; flex-direction: column; gap: 0;
+}
+.bs-r2-btn span { font-size: .82rem; font-weight: 800; }
+.bs-r2-btn small { font-size: .7rem; color: #6a5744; }
+.bs-r2-btn.sel { background: #2d8f61; color: #fff; box-shadow: 0 2px 0 #2b2118; }
+.bs-r2-btn.sel small { color: #e2faec; }
+
+.bs-clue-picker { gap: 5px; }
+.bs-clue-chip { font-size: .73rem; padding: 4px 8px; }
+
+.bs-word-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.bs-wchip {
+  font: inherit; font-size: .8rem; font-weight: 800; padding: 5px 11px;
+  border-radius: 999px; border: 2px solid #2b2118; background: #fff3c7; color: #2b2118; cursor: pointer;
+  transition: transform .1s, background .12s;
+}
+.bs-wchip:hover { transform: translateY(-1px); background: #ffe48f; }
+.bs-wchip.used { background: #2d8f61; color: #fff; box-shadow: 0 2px 0 #2b2118; }
+
+.bs-trap-callout {
+  display: flex; align-items: center; gap: 10px; margin-top: 10px;
+  background: #ffe9d6; border: 2.5px solid #c7421a; border-radius: 13px;
+  padding: 8px 11px; font-size: .86rem; line-height: 1.35; box-shadow: 2px 2px 0 #c7421a;
+}
+.bs-trap-callout img { width: 48px; height: 48px; object-fit: contain; flex: 0 0 48px; }
+
+.bs-pitch-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 14px; padding-top: 12px; border-top: 2px dashed #d3c2a8;
+}
+
+.bs-verdict-hero {
+  display: flex; align-items: center; gap: 14px; justify-content: space-between;
+  background: linear-gradient(135deg, #fff6da 0%, #fffdf8 100%);
+  border: 3px solid #2b2118; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px;
+}
+.bs-verdict-pat { width: 88px; height: 88px; object-fit: contain; flex: 0 0 88px; }
+.bs-verdict-center { flex: 1; min-width: 0; }
+.bs-v-sub { font-size: .74rem; font-weight: 800; color: #80684d; text-transform: uppercase; letter-spacing: .04em; }
+.bs-verdict-center h3 { margin: 2px 0 4px; font-size: 1.15rem; line-height: 1.2; }
+.bs-v-stars { font-size: .82rem; font-weight: 700; color: #544232; }
+
+.bs-verdict-stamp {
+  flex: 0 0 auto; width: 128px; text-align: center; padding: 8px 6px;
+  border: 4px double #b83227; border-radius: 14px; background: #fffdf8; color: #b83227;
+  transform: rotate(-7deg); box-shadow: 0 3px 0 rgba(43,33,24,.18);
+  animation: bs-stamp-slam .42s cubic-bezier(.18,1.55,.4,1);
+}
+.bs-verdict-stamp.stamp-gold { border-color: #c27803; color: #a15c00; background: #fff7d6; }
+.bs-verdict-stamp.stamp-green { border-color: #1a7a4c; color: #166640; background: #e6f9ef; }
+.bs-verdict-stamp.stamp-purple { border-color: #6b3b8c; color: #5a2e78; background: #f4ebfc; }
+.bs-verdict-stamp.stamp-amber { border-color: #b45309; color: #92400e; background: #fef3c7; }
+.bs-vs-emoji { font-size: 1.35rem; line-height: 1.1; }
+.bs-vs-title { font-size: .78rem; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; line-height: 1.15; margin: 2px 0; }
+.bs-vs-score { font-size: 1.25rem; font-weight: 900; }
+
+.bs-verdict-traps { margin-bottom: 10px; }
+.bs-verdict-fb { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.bs-vfb-row {
+  display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px;
+  border-radius: 10px; border: 2px solid #2b2118; font-size: .86rem; line-height: 1.35;
+}
+.bs-vfb-row.ok { background: #e3f9ec; }
+.bs-vfb-row.tip { background: #fff5d9; }
+.bs-vfb-badge {
+  flex: 0 0 auto; font-size: .72rem; font-weight: 900; background: #2b2118; color: #fff;
+  padding: 2px 7px; border-radius: 999px; margin-top: 1px;
+}
+.bs-verdict-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+@keyframes bs-stamp-slam {
+  0% { opacity: 0; transform: scale(2.1) rotate(-18deg); }
+  70% { opacity: 1; transform: scale(.94) rotate(-5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-7deg); }
+}
+
+/* ---- Bistro Tasting Card PDF (Strictly <= 2 A4 Pages, Zero Teacher Comment Box) ---- */
+.bt-sheet { font-size: 9.2pt; line-height: 1.32; color: #1f1914; }
+.bt-header {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  border-bottom: 3px solid #c75a1a; padding-bottom: 8px; margin-bottom: 6px;
+}
+.bt-brand { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #c75a1a; }
+.bt-header h1 { margin: 2px 0 0; font-size: 1.35rem; color: #2b2118; }
+.bt-id-box { text-align: right; font-size: .82rem; line-height: 1.45; white-space: nowrap; }
+.bt-blue-note { margin: 0 0 8px; font-size: .76rem; color: #445; }
+
+.bt-hero-row {
+  display: flex; align-items: center; gap: 14px;
+  background: linear-gradient(135deg, #fff8e6 0%, #fffdf8 100%);
+  border: 2px solid #2b2118; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+  break-inside: avoid;
+}
+.bt-hero-row.is-dubious { background: #f5eff9; }
+.bt-plate-visual { position: relative; width: 176px; height: 104px; flex: 0 0 176px; }
+.bt-pv-burst { position: absolute; left: 50%; top: 50%; width: 148px; height: 112px; transform: translate(-50%,-50%); object-fit: contain; opacity: .55; }
+.bt-pv-plate { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 170px; height: 78px; object-fit: contain; }
+.bt-pv-main { position: absolute; left: 16px; bottom: 18px; width: 88px; height: 68px; object-fit: contain; }
+.bt-pv-side { position: absolute; right: 12px; bottom: 20px; width: 72px; height: 58px; object-fit: contain; }
+.bt-pv-fx { position: absolute; width: 32px; height: 32px; object-fit: contain; }
+.bt-pv-fx-0 { top: 0; left: 30px; }
+.bt-pv-fx-1 { top: 2px; right: 24px; }
+
+.bt-blank-plate-box {
+  width: 176px; height: 102px; flex: 0 0 176px; border: 2px dashed #9a8a78; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: .72rem; color: #665848; text-align: center; background: #fff;
+}
+.bt-hero-meta { flex: 1; min-width: 0; }
+.bt-dish-kicker { font-size: .68rem; font-weight: 900; letter-spacing: .05em; color: #c75a1a; }
+.bt-dish-title { margin: 2px 0 4px; font-size: 1.18rem; line-height: 1.18; }
+.bt-aim-line { font-size: .8rem; margin-bottom: 5px; }
+.bt-star-strip { display: flex; flex-wrap: wrap; gap: 10px; font-size: .78rem; }
+.bt-field { margin-bottom: 8px; font-size: .82rem; }
+.bt-line { border-bottom: 1px solid #889; height: 18px; }
+.bt-stars-blank { font-size: .78rem; color: #444; margin-top: 6px; }
+
+.bt-section-title { font-size: .84rem; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; color: #2b2118; margin: 8px 0 4px; }
+.bt-table { width: 100%; border-collapse: collapse; font-size: .75rem; margin-bottom: 9px; }
+.bt-table th { background: #f3e4cf; border: 1px solid #bfa98e; padding: 5px 5px; text-align: left; font-weight: 800; color: #2b2118; }
+.bt-table td { border: 1px solid #cbb9a2; padding: 6px 5px; vertical-align: top; }
+
+.bt-tags-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; break-inside: avoid; }
+.bt-tag-box {
+  border: 1.5px solid #cbb9a2; border-radius: 9px; padding: 7px 9px; background: #faf7f2; font-size: .75rem; line-height: 1.32;
+}
+.bt-tag-box.done { background: #eef7ff; border-color: #84aadb; }
+.bt-tag-pill {
+  display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px;
+  font-size: .64rem; font-weight: 800; background: #e8e0d6; color: #55483a;
+}
+.bt-tag-pill.ok { background: #d4f3e1; color: #166640; }
+.bt-tag-detail { margin-top: 3px; color: #3a3028; font-size: .72rem; }
+
+.bt-mini-banner {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border-bottom: 2.5px solid #c75a1a; padding-bottom: 5px; margin-bottom: 9px; font-size: .88rem;
+}
+.bt-mini-banner span { font-size: .76rem; color: #6a5744; font-weight: 700; }
+
+.bt-round {
+  border: 1.5px solid #cbb9a2; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px;
+  background: #fff; break-inside: avoid;
+}
+.bt-r-head { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: .82rem; color: #2b2118; margin-bottom: 3px; }
+.bt-pts { font-size: .7rem; font-weight: 700; color: #6a5744; background: #f3e4cf; padding: 1px 7px; border-radius: 999px; }
+.bt-r-prompt { font-size: .77rem; color: #403429; margin-bottom: 5px; }
+.bt-r-choices { font-size: .78rem; margin-bottom: 4px; }
+.bt-ans-box {
+  border: 1px solid #d4dfee; background: #f8fbff; border-radius: 6px; padding: 6px 8px;
+  font-size: .8rem; white-space: pre-wrap; min-height: 30px;
+}
+.bt-r2-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; font-size: .78rem; }
+.bt-r2-cell { border: 1px solid #ddd0be; background: #faf7f2; border-radius: 6px; padding: 5px 7px; }
+.bt-clue-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 10px; font-size: .71rem; color: #403429; }
+.bt-clue-grid span.picked { font-weight: 700; }
+.bt-word-bank { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .7rem; margin-bottom: 6px; }
+.bt-wb-chip { border: 1px solid #cbb9a2; background: #faf7f2; border-radius: 999px; padding: 1px 7px; }
+.bt-wb-chip.used { border-color: #1a7a4c; background: #e3f9ec; color: #166640; font-weight: 800; }
+.bt-key-text { color: #15623d; font-weight: 600; font-size: .78rem; }
+.bt-look-for { font-size: .71rem; color: #555; margin-top: 3px; font-style: italic; }
+
+.bt-verdict-box {
+  display: flex; align-items: center; gap: 12px; margin-top: 8px;
+  border: 2px solid #2b2118; border-radius: 12px; padding: 9px 11px;
+  background: #fff8e6; break-inside: avoid;
+}
+.bt-verdict-box img { width: 64px; height: 64px; object-fit: contain; flex: 0 0 64px; }
+.bt-v-info { flex: 1; min-width: 0; }
+.bt-v-kicker { font-size: .68rem; font-weight: 900; letter-spacing: .04em; color: #c75a1a; margin-bottom: 3px; }
+.bt-fb-list { margin: 0; padding-left: 14px; font-size: .72rem; line-height: 1.32; }
+.bt-trap-print { margin-top: 4px; font-size: .71rem; background: #ffe9d6; border: 1px solid #c7421a; border-radius: 6px; padding: 3px 6px; color: #6e220c; }
+.bt-stamp-print {
+  flex: 0 0 112px; text-align: center; padding: 6px 5px; border: 3px double #b83227;
+  border-radius: 11px; background: #fffdf8; color: #b83227; transform: rotate(-5deg);
+}
+.bt-stamp-print.stamp-gold { border-color: #c27803; color: #a15c00; background: #fff7d6; }
+.bt-stamp-print.stamp-green { border-color: #1a7a4c; color: #166640; background: #e6f9ef; }
+.bt-stamp-print.stamp-purple { border-color: #6b3b8c; color: #5a2e78; background: #f4ebfc; }
+.bt-stamp-print.stamp-amber { border-color: #b45309; color: #92400e; background: #fef3c7; }
+.bt-stamp-print.stamp-pending { border-color: #888; color: #666; transform: none; }
+.bt-sp-emoji { font-size: 1.05rem; line-height: 1.1; }
+.bt-sp-title { font-size: .66rem; font-weight: 900; text-transform: uppercase; line-height: 1.15; }
+.bt-sp-score { font-size: 1.05rem; font-weight: 900; }
+.bt-stamp-outline {
+  flex: 0 0 100px; text-align: center; padding: 10px 6px; border: 2px dashed #888;
+  border-radius: 10px; font-size: .74rem; font-weight: 800; color: #666;
+}
+.bt-key-rubric {
+  margin-top: 8px; padding: 7px 9px; border: 1px solid #bcd0c7; border-radius: 8px;
+  background: #f1f8f4; font-size: .72rem; line-height: 1.35; break-inside: avoid;
+}
+
 @media (max-width: 960px) {
   .bs-aim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bs-two-col { grid-template-columns: 1fr; }
@@ -1492,16 +1742,25 @@ body {
   .bs-mobile-slot-tabs { display: flex; }
   .bs-two-col[data-active-slot="main"] .bs-side-card { display: none; }
   .bs-two-col[data-active-slot="side"] .bs-main-card { display: none; }
-  .bs-controls-row, .bs-science-cards { grid-template-columns: 1fr; }
+  .bs-controls-row, .bs-science-cards, .bs-r2-pick-grid { grid-template-columns: 1fr; }
   .bs-chef-react { display: none; }
   .bs-lock-card { flex-direction: column; text-align: center; }
   .bs-cook-bar { flex-direction: column; align-items: stretch; }
-  .bs-cook-btn { width: 100%; }
+  .bs-cook-btns { width: 100%; }
+  .bs-cook-btn, .bs-card-btn { width: 100%; }
+  .bs-pitch-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bs-verdict-hero { flex-direction: column; text-align: center; }
+  .bs-verdict-stamp { transform: rotate(-3deg); }
+  .bs-log-row { flex-wrap: wrap; }
+  .bs-log-actions { width: 100%; justify-content: flex-end; }
+  .bs-comic-bubble { flex-direction: column; text-align: center; }
 }
 
+@page { size: A4; margin: 10mm; }
 @media print {
   .sc-topbar, .no-print { display: none !important; }
   html, body, .ws-overlay, .ws-sheet { background: #fff !important; }
+  .bt-sheet { font-size: 8.8pt; }
 }
 
 </style>
@@ -4195,7 +4454,8 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
       steps.push(`${n++}. Open "${s.title}" (approx. ${s.minutes || 20} min) and complete ${activeParts || 'the activities'}: ${s.goal || 'work through the steps and check your answers.'}`);
     });
     selTasks.forEach(t => {
-      steps.push(`${n++}. Open the Workshop and complete "${t.title}" (approx. ${t.minutes || 15} min): ${t.goal || t.brief}`);
+      const place = t.kind === 'bistro' ? "Open Chef Pat's Secret Bistro" : 'Open the Workshop';
+      steps.push(`${n++}. ${place} and complete "${t.title}" (approx. ${t.minutes || 15} min): ${t.goal || t.brief}`);
     });
     if (doParts.explore) {
       steps.push(`${n++}. Spend approx. 10 min testing your own kitchen ideas in Explore Kitchen or the Open Kitchen Investigation.`);
@@ -4205,8 +4465,11 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
     if (selSecs.length && doParts.review) {
       submitParts.push('For each finished class, press "Make my worksheet" → "Print or Save as PDF" and upload the PDF to Toddle.');
     }
-    if (selTasks.length) {
+    if (selTasks.some(t => t.kind !== 'bistro')) {
       submitParts.push('For each finished Build Task, press "Make my build sheet" → "Print or Save as PDF" and upload the Build Sheet PDF to Toddle.');
+    }
+    if (selTasks.some(t => t.kind === 'bistro')) {
+      submitParts.push('For Chef Pat\'s Secret Bistro, finish the 4-round Pitch, press "Make Tasting Card PDF" → "Print or Save as PDF", and upload the Tasting Card PDF to Toddle.');
     }
     if (submitParts.length) {
       steps.push(`${n++}. Submit your work: ${submitParts.join(' ')}`);
@@ -4319,8 +4582,10 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
       grandTotal += m;
       const tStrands = collectStrands([], [task]).map(strandLabel).join(', ');
       lines.push(`\n=== ${task.title} (${m} marks${tStrands ? ' · ' + tStrands : ''}) ===`);
-      lines.push(`Model Build: ${task.modelBuild || ''}`);
-      lines.push('Results Table: Example numbers only — mark for consistency with the student\'s own logged runs.');
+      lines.push(`${task.kind === 'bistro' ? 'Sample Tasting Card' : 'Model Build'}: ${task.modelBuild || ''}`);
+      lines.push(task.kind === 'bistro'
+        ? 'Cooking Steps Table: Student plates vary — check that Round 2 classifications match the actual dish outcome printed in blue.'
+        : 'Results Table: Example numbers only — mark for consistency with the student\'s own logged runs.');
       (task.rubric || []).forEach(r => {
         lines.push(`Rubric — ${r[0]}: ${r[1]} marks (${(r[2] || task.obj || []).map(strandLabel).join(', ')})`);
       });
@@ -4553,7 +4818,7 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
               </div>`).join('')}
             ${selTasks.map(t => `
               <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fffdf5">
-                <div><strong>${esc(t.title)}</strong> <span style="font-size:.82rem;color:var(--muted)">(Build Sheet · ${taskTotalMarks(t)} marks)</span></div>
+                <div><strong>${esc(t.title)}</strong> <span style="font-size:.82rem;color:var(--muted)">(${t.kind === 'bistro' ? 'Tasting Card' : 'Build Sheet'} · ${taskTotalMarks(t)} marks)</span></div>
                 <div style="display:flex;flex-wrap:wrap;gap:6px">
                   <button type="button" class="btn mini" data-pr="blank" data-pt="task" data-pid="${esc(t.id)}">📄 Blank template</button>
                   <button type="button" class="btn mini" data-pr="key" data-pt="task" data-pid="${esc(t.id)}">${unlocked ? '🔑 Answer key' : '🔒 Answer key'}</button>
@@ -17611,21 +17876,48 @@ function evFigHTML(id,n){
 
 /* === src/24-bistro-kitchen.js === */
 /* ==========================================================================
-   Science Chef Academy — Chef Pat's Secret Bistro UI (Session 2)
+   Science Chef Academy — Chef Pat's Secret Bistro UI (Sessions 2 & 3)
    Two-piece open kitchen: Aim Picker, Main + Side Prep Stations with
    Class 1–6 reward unlocks, Cool-Down Undo Test, optional X-Ray Peek,
-   animated Breath-of-the-Wild reveal modal, and Recipe Discovery Book.
-   (Session 3 adds the 4-round Chef Pat Pitch + Tasting Card PDF.)
+   animated Breath-of-the-Wild reveal modal, Recipe Discovery Book,
+   4-round Chef Pat Comic Pitch + Verdict Stamp, and 1–2 page Bistro
+   Tasting Card PDF (student / blank / key + Teacher Page integration).
    ========================================================================== */
 (function (global) {
   'use strict';
   const SC = global.SC = global.SC || {};
-  const { esc, toast } = WAB.core;
+  const { esc, toast, slugFile } = WAB.core;
 
   const DIET_META = {
     meat:  { label: 'Meat',  cls: 'diet-meat',  emoji: '🍖' },
     veg:   { label: 'Veg',   cls: 'diet-veg',   emoji: '🥚' },
     vegan: { label: 'Vegan', cls: 'diet-vegan', emoji: '🌱' }
+  };
+
+  const CHANGE_OPTIONS = [
+    { id: 'physical', label: 'Physical change', emoji: '↩️', sub: 'Same stuff, can often undo' },
+    { id: 'chemical', label: 'Chemical change', emoji: '🧪', sub: 'Brand-new stuff, cannot undo' },
+    { id: 'none',     label: 'No real change',  emoji: '⏸️', sub: 'Still raw / unchanged' }
+  ];
+
+  const KEY_SAMPLE_RECORD = {
+    at: 0,
+    aimId: 'contrast',
+    mainCfg: { foodId: 'egg', role: 'main', stationId: 'pan', prepId: 'whole', helperId: 'none', heatId: 'medium', timeId: '300' },
+    sideCfg: { foodId: 'butter', role: 'side', stationId: 'pan', prepId: 'whole', helperId: 'none', heatId: 'low', timeId: '60' },
+    undoTested: true,
+    xrayUsed: true,
+    pitch: {
+      answers: {
+        r1Hit: 'yes',
+        r1Note: 'Yes! The egg turned firm and white while the butter melted into a golden puddle.',
+        r2MainType: 'chemical',
+        r2SideType: 'physical',
+        r2Clues: ['state_change', 'undo_yes', 'perm_colour', 'undo_no'],
+        r3Why: 'Heat made the butter particles move faster and weaken their pull on each other so it melted (a physical change that cools back solid). Heat gave the egg particles enough energy to link into a new substance we cannot undo (a chemical change).',
+        r4WhatIf: 'If I turned the butter up to High heat for 15 min, it would brown and burn — turning from a physical change into a chemical change because new brown substances form.'
+      }
+    }
   };
 
   function art(key) {
@@ -17639,6 +17931,858 @@ function evFigHTML(id,n){
 
   function defaultPiece(role, foodId, stationId, heatId, timeId) {
     return { foodId, role, stationId, prepId: 'whole', helperId: 'none', heatId, timeId };
+  }
+
+  function buildFullPlate(record) {
+    const B = SC.bistroData;
+    if (!record || !record.mainCfg || !record.sideCfg) return null;
+    return B.simulatePlate(record.mainCfg, record.sideCfg, record.aimId || 'contrast');
+  }
+
+  function wordCount(str) {
+    return String(str || '').trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  function matchedWordsFor(plate, text) {
+    const low = String(text || '').toLowerCase();
+    return plate.wordsToUse.filter(w => low.includes(w.toLowerCase().split(' ')[0]));
+  }
+
+  function detectRound2Traps(plate, ans) {
+    const traps = [];
+    const chosenClues = Array.isArray(ans.r2Clues) ? ans.r2Clues : [];
+    if (plate.side.traps.includes('boiling_not_chem') && ans.r2SideType === 'chemical' && chosenClues.includes('boiling_bubbles')) {
+      traps.push({
+        who: 'Chef Pat',
+        mood: 'bistro-pat-skeptic',
+        msg: 'Wait a second! Boiling water bubbles are just STEAM (liquid water turning to gas) — that is a physical change!'
+      });
+    } else if (
+      (plate.main.traps.includes('heat_not_always_chem') && ans.r2MainType === 'chemical') ||
+      (plate.side.traps.includes('heat_not_always_chem') && ans.r2SideType === 'chemical')
+    ) {
+      traps.push({
+        who: 'Chef Pat',
+        mood: 'bistro-pat-skeptic',
+        msg: 'Heat trap! Just because the stove was ON does not prove it was chemical — try picturing the Cool Back Down test!'
+      });
+    }
+    if (plate.side.traps.includes('butter_time_flip') && plate.side.outcome === 'burnt' && ans.r2SideType === 'physical') {
+      traps.push({
+        who: 'Chef Pat',
+        mood: 'bistro-pat-skeptic',
+        msg: 'Butter flipped! Gentle heat melts it (physical), but high heat turned it brown and nutty (chemical).'
+      });
+    }
+    if (plate.side.traps.includes('sugar_dissolve_vs_caramel') && plate.side.outcome === 'dissolved' && ans.r2SideType === 'chemical') {
+      traps.push({
+        who: 'Sous-Chef Pip',
+        mood: 'bistro-pip-judge',
+        msg: 'Psst! Dissolving sugar just spreads it into empty spaces between water particles — it is still sugar!'
+      });
+    }
+    return traps;
+  }
+
+  function savePitchToStore(store, record, answers, result) {
+    const pitch = { answers: Object.assign({}, answers, { r2Clues: [...(answers.r2Clues || [])] }), result, pitchedAt: Date.now() };
+    record.pitch = pitch;
+    const last = store.get('bistro.lastPlate', null);
+    if (last && (last.at === record.at || !record.at)) {
+      last.pitch = pitch;
+      last.undoTested = !!(last.undoTested || record.undoTested);
+      last.xrayUsed = !!(last.xrayUsed || record.xrayUsed);
+      store.set('bistro.lastPlate', last);
+    }
+    const hist = store.get('bistro.history', []);
+    let touched = false;
+    const nextHist = hist.map(item => {
+      if (item && item.at === record.at) {
+        touched = true;
+        return Object.assign({}, item, {
+          pitch,
+          undoTested: !!(item.undoTested || record.undoTested),
+          xrayUsed: !!(item.xrayUsed || record.xrayUsed)
+        });
+      }
+      return item;
+    });
+    if (touched) store.set('bistro.history', nextHist);
+    return pitch;
+  }
+
+  function getStampTone(score, dubious) {
+    if (score >= 5) return 'stamp-gold';
+    if (score >= 3) return 'stamp-green';
+    if (dubious) return 'stamp-purple';
+    return 'stamp-amber';
+  }
+
+  function getTeacherTask() {
+    const B = SC.bistroData;
+    const samplePlate = buildFullPlate(KEY_SAMPLE_RECORD);
+    return {
+      id: 'bistro_tasting_card',
+      kind: 'bistro',
+      title: "Chef Pat's Secret Bistro · Two-Piece Meal & Pitch",
+      shortTitle: 'Bistro Tasting Card',
+      minutes: 25,
+      obj: ['Ai', 'Aii', 'Aiii', 'Diii'],
+      vocab: ['particles', 'heat', 'physical change', 'chemical change', 'reversible', 'cannot undo', 'new substance', 'dissolve', 'state change', 'gas bubbles'],
+      goal: 'Design and cook a two-piece meal (Main + Side), test Undo & X-Ray Goggles, explain the particle science to Chef Pat in a 4-round pitch, and save a Bistro Tasting Card PDF.',
+      brief: '1. Open Chef Pat’s Secret Bistro and pick an Aim ticket.\n2. Build a Main + Side plate (station, prep, helper, heat, time) and cook it.\n3. Run the Cool-Down Undo Test and X-Ray Goggles Peek.\n4. Complete all 4 rounds of Chef Pat’s Comic Pitch and save your Tasting Card PDF.',
+      modelBuild: `Sample plate: "${samplePlate.dishName}" (Aim: ${samplePlate.aim.title}). Egg cooks in the pan (chemical — cannot undo, new substance). Butter melts on low heat (physical — cools back solid). Both Undo Test & X-Ray Goggles completed.`,
+      resultsColumns: ['Piece', 'Station', 'Heat / Time', 'Change Type', 'Mass'],
+      exampleResults: [
+        [samplePlate.main.food.name, samplePlate.main.station.label, `${samplePlate.main.heat.label} · ${samplePlate.main.time.label}`, samplePlate.main.changeType, `${samplePlate.main.massBeforeG} g → ${samplePlate.main.massAfterG} g`],
+        [samplePlate.side.food.name, samplePlate.side.station.label, `${samplePlate.side.heat.label} · ${samplePlate.side.time.label}`, samplePlate.side.changeType, `${samplePlate.side.massBeforeG} g → ${samplePlate.side.massAfterG} g`]
+      ],
+      questions: [
+        {
+          id: 'bt_r1',
+          type: 'explain',
+          obj: ['Ai', 'Aiii'],
+          prompt: 'Round 1 · Aim Check: Did you hit your aim, and what did you actually see on the plate?',
+          checklist: ['Honest Yes/Partly/No match to the Aim check', '4+ word observation describing visible changes on the dish'],
+          model: KEY_SAMPLE_RECORD.pitch.answers.r1Note
+        },
+        {
+          id: 'bt_r2',
+          type: 'sort',
+          obj: ['Ai', 'Aii'],
+          prompt: 'Round 2 · Change Detective: Classify both Main and Side correctly as Physical, Chemical, or No real change.',
+          groups: ['Physical', 'Chemical', 'No change'],
+          items: [
+            { text: 'Main piece (1 pt)', group: 1 },
+            { text: 'Side piece (1 pt)', group: 0 }
+          ],
+          model: '1 mark for Main piece matching the sim outcome + 1 mark for Side piece matching the sim outcome. Watch for heat/boiling-bubble/sugar-dissolving traps.'
+        },
+        {
+          id: 'bt_r3',
+          type: 'explain',
+          obj: ['Aii', 'Diii'],
+          prompt: 'Round 3 · Particle "Why?": Explain why a piece changed using particle ideas and dynamic Words to use chips.',
+          words: ['particles', 'heat', 'physical change', 'chemical change'],
+          checklist: ['Writes 8+ clear words explaining how particles behaved', 'Uses at least 2 science words from the dynamic Words to use chips'],
+          model: KEY_SAMPLE_RECORD.pitch.answers.r3Why
+        },
+        {
+          id: 'bt_r4',
+          type: 'explain',
+          obj: ['Aii', 'Aiii'],
+          prompt: 'Round 4 · What-If Twist: Predict what would change under a different condition and explain why.',
+          checklist: ['Predicts a plausible outcome AND explains why in 6+ words'],
+          model: KEY_SAMPLE_RECORD.pitch.answers.r4WhatIf
+        }
+      ],
+      rubric: [
+        ['Round 1 · Aim Check & honest visible observation (4+ words)', 1, ['Ai', 'Aiii']],
+        ['Round 2 · Main & Side classified correctly (1 pt each)', 2, ['Ai', 'Aii']],
+        ['Round 3 · Particle "Why?" explanation (8+ words, 2+ science words)', 2, ['Aii', 'Diii']],
+        ['Round 4 · What-If prediction and reason (6+ words)', 1, ['Aii', 'Aiii']]
+      ]
+    };
+  }
+
+  /* ---- Bistro Tasting Card PDF (Student / Blank / Key — strictly <= 2 A4 pages) ---- */
+  function openTastingCard(mode, ctx, recordOverride) {
+    const B = SC.bistroData;
+    const store = ctx.store;
+    const identity = ctx.identity;
+    const user = (identity && identity.getUser) ? identity.getUser() : { name: '', cls: '', teacher: false };
+    mode = mode || 'student';
+
+    if (mode === 'student' && !user.teacher && (!user.name || !user.cls)) {
+      toast('No name, no Tasting Card! Enter your name and class first.', 'bad');
+      return;
+    }
+
+    const record = mode === 'key'
+      ? KEY_SAMPLE_RECORD
+      : mode === 'blank'
+      ? null
+      : (recordOverride || store.get('bistro.lastPlate', null));
+
+    if (mode === 'student' && !record) {
+      toast('Cook a dish in the Secret Bistro first to make your Tasting Card PDF!', 'info');
+      return;
+    }
+
+    const plate = record ? buildFullPlate(record) : null;
+    const pitch = (record && record.pitch) ? record.pitch : null;
+    const ans = (pitch && pitch.answers) ? pitch.answers : {};
+    const evalRes = (plate && (pitch && pitch.result ? pitch.result : (mode === 'key' ? B.evaluateInterview(plate, KEY_SAMPLE_RECORD.pitch.answers) : null))) || null;
+
+    const dishLabel = mode === 'blank' ? 'Blank template' : mode === 'key' ? 'Answer key' : (user.name || 'Student');
+    const shortDish = plate ? plate.dishName.slice(0, 42) : "Chef Pat's Secret Bistro";
+    const fileTitle = slugFile(`Bistro Tasting Card - ${shortDish} - ${dishLabel}`);
+
+    const fxList = plate ? [...new Set([...plate.main.fxKeys, ...plate.side.fxKeys])].slice(0, 2) : [];
+    const stuBlue = (txt) => `<span class="ws-blue">${esc(txt)}</span>`;
+
+    function pieceRowHTML(label, p) {
+      if (mode === 'blank') {
+        return `<tr>
+          <td><strong>${label}</strong></td>
+          <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+        </tr>`;
+      }
+      const cls = mode === 'student' ? 'ws-blue' : '';
+      const heatTxt = p.station.usesHeat ? p.heat.label : 'OFF (Cold)';
+      const changeTxt = p.changeType === 'both' ? 'Physical + Chemical' : (p.changeType ? p.changeType[0].toUpperCase() + p.changeType.slice(1) : '—');
+      return `<tr>
+        <td><strong>${label}</strong></td>
+        <td class="${cls}">${esc(p.food.name)} <span style="font-size:.68rem;color:#555">(${esc(DIET_META[p.food.diet].label)})</span></td>
+        <td class="${cls}">${esc(p.prep.label)}</td>
+        <td class="${cls}">${esc(p.station.label)}</td>
+        <td class="${cls}">${esc(p.helper.label)}</td>
+        <td class="${cls}">${esc(heatTxt)}</td>
+        <td class="${cls}">${esc(p.time.label)}</td>
+        <td class="${cls}">${esc(changeTxt)}</td>
+        <td class="${cls}">${p.massBeforeG}g → ${p.massAfterG}g</td>
+      </tr>`;
+    }
+
+    const heroSection = mode === 'blank' ? `
+      <div class="bt-hero-row bt-blank-hero">
+        <div class="bt-blank-plate-box">
+          <span>Draw or paste your plated dish here</span>
+          <img src="${art('bistro-plate')}" alt="" style="width:110px;opacity:.35;margin-top:4px">
+        </div>
+        <div class="bt-hero-meta">
+          <div class="bt-field"><strong>Dish Name:</strong> <div class="bt-line"></div></div>
+          <div class="bt-field"><strong>Aim Ticket:</strong> <div class="bt-line"></div></div>
+          <div class="bt-stars-blank">Aim: ☆ ☆ ☆ &nbsp;·&nbsp; Science: ☆ ☆ ☆ &nbsp;·&nbsp; Creativity: ☆ ☆ ☆</div>
+        </div>
+      </div>
+    ` : `
+      <div class="bt-hero-row ${plate.dubious ? 'is-dubious' : ''}">
+        <div class="bt-plate-visual">
+          <img class="bt-pv-burst" src="${art(plate.dubious ? 'bistro-fx-dubious' : 'bistro-sunburst')}" alt="">
+          <img class="bt-pv-plate" src="${art('bistro-plate')}" alt="Diner plate">
+          <img class="bt-pv-main" src="${art(plate.main.spriteKey)}" alt="${esc(plate.main.food.name)}">
+          <img class="bt-pv-side" src="${art(plate.side.spriteKey)}" alt="${esc(plate.side.food.name)}">
+          ${fxList.map((k, i) => `<img class="bt-pv-fx bt-pv-fx-${i}" src="${art(k)}" alt="">`).join('')}
+        </div>
+        <div class="bt-hero-meta">
+          <div class="bt-dish-kicker">${plate.dubious ? '💨 DUBIOUS DISH' : '✨ PLATED DISH'} · ${mode === 'key' ? 'TEACHER SAMPLE' : 'SECRET BISTRO'}</div>
+          <h2 class="bt-dish-title ${mode === 'student' ? 'ws-blue' : ''}">${esc(plate.dishName)}</h2>
+          <div class="bt-aim-line"><strong>Aim:</strong> <span class="${mode === 'student' ? 'ws-blue' : ''}">${plate.aim.emoji} ${esc(plate.aim.title)}</span> — <span style="font-size:.79rem">${esc(plate.aimRes.note)}</span></div>
+          <div class="bt-star-strip">
+            <span>Aim <strong class="${mode === 'student' ? 'ws-blue' : ''}">${renderStars(plate.stars.aim)}</strong></span>
+            <span>Science <strong class="${mode === 'student' ? 'ws-blue' : ''}">${renderStars(plate.stars.science)}</strong></span>
+            <span>Creativity <strong class="${mode === 'student' ? 'ws-blue' : ''}">${renderStars(plate.stars.creativity)}</strong></span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const undoXraySection = mode === 'blank' ? `
+      <div class="bt-tags-row">
+        <div class="bt-tag-box">☐ <strong>Cool-Down Undo Test:</strong> Main: ☐ Can undo ☐ Cannot &nbsp;|&nbsp; Side: ☐ Can undo ☐ Cannot</div>
+        <div class="bt-tag-box">☐ <strong>X-Ray Goggles Peek:</strong> Note 1 particle clue you saw: ___________________________</div>
+      </div>
+    ` : `
+      <div class="bt-tags-row">
+        <div class="bt-tag-box ${record.undoTested ? 'done' : 'skipped'}">
+          <span class="${mode === 'student' && record.undoTested ? 'ws-blue' : ''}">${record.undoTested ? '☑' : '☐'}</span>
+          <strong>Cool-Down Undo Test</strong>
+          <span class="bt-tag-pill ${record.undoTested ? 'ok' : ''}">${record.undoTested ? 'Tested' : 'Not opened yet'}</span>
+          <div class="bt-tag-detail">
+            <strong>${esc(plate.main.food.name)}:</strong> ${plate.main.reversible ? 'Can undo' : 'Cannot undo'} ·
+            <strong>${esc(plate.side.food.name)}:</strong> ${plate.side.reversible ? 'Can undo' : 'Cannot undo'}
+          </div>
+        </div>
+        <div class="bt-tag-box ${record.xrayUsed ? 'done' : 'skipped'}">
+          <span class="${mode === 'student' && record.xrayUsed ? 'ws-blue' : ''}">${record.xrayUsed ? '☑' : '☐'}</span>
+          <strong>X-Ray Goggles Peek</strong>
+          <span class="bt-tag-pill ${record.xrayUsed ? 'ok' : ''}">${record.xrayUsed ? 'Used' : 'Not opened yet'}</span>
+          <div class="bt-tag-detail">
+            <strong>Main:</strong> ${esc(plate.main.particles.rule)}
+            <br><strong>Side:</strong> ${esc(plate.side.particles.rule)}
+          </div>
+        </div>
+      </div>
+    `;
+
+    const cluesSet = new Set(Array.isArray(ans.r2Clues) ? ans.r2Clues : []);
+    const wordsToShow = plate ? plate.wordsToUse : ['particles', 'heat', 'physical change', 'chemical change', 'new substance', 'cannot undo'];
+    const matchedKw = (plate && ans.r3Why) ? matchedWordsFor(plate, ans.r3Why) : [];
+
+    const r1Prompt = plate ? plate.interview.round1Prompt : 'You aimed for your ticket. Did you hit it — and what happened to the food you could actually see?';
+    const r3Prompt = plate ? plate.interview.round3Prompt : 'Pick ONE piece on your plate and explain WHY it changed (or stayed the same) using particle ideas!';
+    const r4Prompt = plate ? plate.interview.round4Prompt : 'What if you changed heat, time, or station next time — what would happen and why?';
+
+    const r1Block = `
+      <div class="bt-round">
+        <div class="bt-r-head"><span>Round 1 · Aim Check</span><span class="bt-pts">1 mark</span></div>
+        <div class="bt-r-prompt">${esc(r1Prompt)}</div>
+        ${mode === 'blank' ? `
+          <div class="bt-r-choices">Hit my aim? &nbsp; ☐ Yes &nbsp; ☐ Partly &nbsp; ☐ Not quite</div>
+          <div class="ws-blank-lines"></div>
+        ` : mode === 'key' ? `
+          <div class="bt-key-text"><strong>Model (Yes/Partly/No matches sim):</strong> ${esc(ans.r1Note)}</div>
+          <div class="bt-look-for">Look for: honest match to aim result + 4+ word visible observation.</div>
+        ` : `
+          <div class="bt-r-choices">Hit my aim? &nbsp; ${ans.r1Hit ? stuBlue(ans.r1Hit === 'yes' ? '☑ Yes' : ans.r1Hit === 'partly' ? '☑ Partly' : '☑ Not quite') : '<span style="color:#777">(Not pitched yet)</span>'}</div>
+          <div class="bt-ans-box ws-blue">${esc(ans.r1Note || '(No Round 1 note saved yet — click Pitch to Chef Pat!)')}</div>
+        `}
+      </div>
+    `;
+
+    const fmtChange = (id) => id === 'physical' ? 'Physical change' : id === 'chemical' ? 'Chemical change' : id === 'none' ? 'No real change' : '(Not chosen)';
+    const r2Block = `
+      <div class="bt-round">
+        <div class="bt-r-head"><span>Round 2 · Change Detective (Main, Side &amp; Clues)</span><span class="bt-pts">2 marks</span></div>
+        ${mode === 'blank' ? `
+          <div class="bt-r2-grid">
+            <div class="bt-r2-cell"><strong>Main:</strong> ☐ Physical &nbsp; ☐ Chemical &nbsp; ☐ No change</div>
+            <div class="bt-r2-cell"><strong>Side:</strong> ☐ Physical &nbsp; ☐ Chemical &nbsp; ☐ No change</div>
+          </div>
+          <div class="bt-clue-grid">${B.CLUE_CHIPS.map(c => `<span>☐ ${esc(c.label)}</span>`).join('')}</div>
+        ` : mode === 'key' ? `
+          <div class="bt-r2-grid">
+            <div class="bt-r2-cell"><strong>Main (${esc(plate.main.food.name)}):</strong> <span class="bt-key-text">${fmtChange(plate.interview.round2MainExpected)}</span></div>
+            <div class="bt-r2-cell"><strong>Side (${esc(plate.side.food.name)}):</strong> <span class="bt-key-text">${fmtChange(plate.interview.round2SideExpected)}</span></div>
+          </div>
+          <div class="bt-look-for">Look for: 1 mark Main + 1 mark Side. Watch for boiling-water steam, heat-always-chemical, melted-vs-burnt butter, and dissolving sugar traps.</div>
+        ` : `
+          <div class="bt-r2-grid">
+            <div class="bt-r2-cell"><strong>Main (${esc(plate.main.food.name)}):</strong> ${ans.r2MainType ? stuBlue(fmtChange(ans.r2MainType)) : '<span style="color:#777">(Not chosen)</span>'}</div>
+            <div class="bt-r2-cell"><strong>Side (${esc(plate.side.food.name)}):</strong> ${ans.r2SideType ? stuBlue(fmtChange(ans.r2SideType)) : '<span style="color:#777">(Not chosen)</span>'}</div>
+          </div>
+          <div class="bt-clue-grid">
+            ${B.CLUE_CHIPS.map(c => {
+              const on = cluesSet.has(c.id);
+              return `<span class="${on ? 'picked' : ''}">${on ? '<span class="ws-blue">☑</span>' : '☐'} <span class="${on ? 'ws-blue' : ''}">${esc(c.label)}</span></span>`;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    `;
+
+    const r3Block = `
+      <div class="bt-round">
+        <div class="bt-r-head"><span>Round 3 · Particle “Why?”</span><span class="bt-pts">2 marks</span></div>
+        <div class="bt-r-prompt">${esc(r3Prompt)}</div>
+        <div class="bt-word-bank">
+          <strong>Words to use:</strong>
+          ${wordsToShow.map(w => {
+            const used = mode === 'student' && matchedKw.includes(w);
+            return `<span class="bt-wb-chip ${used ? 'used' : ''}">${used ? '✓ ' : ''}${esc(w)}</span>`;
+          }).join('')}
+        </div>
+        ${mode === 'blank' ? `
+          <div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>
+        ` : mode === 'key' ? `
+          <div class="bt-key-text"><strong>Model:</strong> ${esc(ans.r3Why)}</div>
+          <div class="bt-look-for">Look for: 8+ clear words explaining particle behaviour + at least 2 words from the dynamic Words to use list.</div>
+        ` : `
+          <div class="bt-ans-box ws-blue">${esc(ans.r3Why || '(No Round 3 explanation saved yet)')}</div>
+        `}
+      </div>
+    `;
+
+    const r4Block = `
+      <div class="bt-round">
+        <div class="bt-r-head"><span>Round 4 · What-If Twist</span><span class="bt-pts">1 mark</span></div>
+        <div class="bt-r-prompt">${esc(r4Prompt)}</div>
+        ${mode === 'blank' ? `
+          <div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>
+        ` : mode === 'key' ? `
+          <div class="bt-key-text"><strong>Model:</strong> ${esc(ans.r4WhatIf)}</div>
+          <div class="bt-look-for">Look for: clear prediction of what changes AND scientific reason why (6+ words).</div>
+        ` : `
+          <div class="bt-ans-box ws-blue">${esc(ans.r4WhatIf || '(No Round 4 answer saved yet)')}</div>
+        `}
+      </div>
+    `;
+
+    const verdictSection = mode === 'blank' ? `
+      <div class="bt-verdict-box bt-verdict-blank">
+        <img src="${art('bistro-pat-kiss')}" alt="Chef Pat">
+        <div>
+          <div class="bt-v-kicker">CHEF PAT’S VERDICT STAMP</div>
+          <div style="font-size:.82rem;color:#555;margin-top:2px">Pitch score: ____ / 6 &nbsp;·&nbsp; Stamp: _______________________</div>
+        </div>
+        <div class="bt-stamp-outline">VERDICT<br>____ / 6</div>
+      </div>
+    ` : `
+      <div class="bt-verdict-box">
+        <img src="${art(evalRes ? evalRes.patMood : 'bistro-pat-skeptic')}" alt="Chef Pat">
+        <div class="bt-v-info">
+          <div class="bt-v-kicker">${mode === 'key' ? 'SAMPLE VERDICT (6-MARK RUBRIC)' : 'CHEF PAT’S VERDICT &amp; ROUND CHECK'}</div>
+          ${evalRes ? `
+            <ul class="bt-fb-list">
+              ${evalRes.feedback.map(f => `<li><strong>R${f.round}:</strong> ${f.ok ? '✓' : '→'} ${esc(f.msg)}</li>`).join('')}
+            </ul>
+            ${evalRes.trapsCaught && evalRes.trapsCaught.length ? `<div class="bt-trap-print">⚠ <strong>Trap note:</strong> ${esc(evalRes.trapsCaught.join(' '))}</div>` : ''}
+          ` : `<div style="font-size:.8rem;color:#666">Open <strong>Pitch to Chef Pat</strong> in the Secret Bistro to earn your Verdict Stamp and score out of 6!</div>`}
+        </div>
+        <div class="bt-stamp-print ${evalRes ? getStampTone(evalRes.score, plate.dubious) : 'stamp-pending'}">
+          <div class="bt-sp-emoji">${evalRes ? evalRes.stampEmoji : '📝'}</div>
+          <div class="bt-sp-title">${evalRes ? esc(evalRes.stamp) : 'Unpitched'}</div>
+          <div class="bt-sp-score">${evalRes ? `${evalRes.score} / ${evalRes.maxScore}` : '— / 6'}</div>
+        </div>
+      </div>
+    `;
+
+    const rubricKey = mode === 'key' ? `
+      <div class="bt-key-rubric">
+        <strong>Marking Rubric (6 marks · MYP Year 1: Ai, Aii, Aiii, Diii)</strong> —
+        R1 Aim Check &amp; observation (1m) · R2 Main &amp; Side classification (2m) · R3 Particle “Why?” (2m) · R4 What-If twist (1m).
+        <em>Accept any correct scientific wording; no marks off for spelling unless meaning is unclear. Feedback in Toddle uses STATED bullet points.</em>
+      </div>
+    ` : '';
+
+    const overlay = document.createElement('div');
+    overlay.className = 'ws-overlay';
+    overlay.innerHTML = `
+      <div class="ws-bar no-print">
+        <div><strong>${esc(fileTitle)}</strong></div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn primary mini" id="wsPrintBtn">🖨️ Print or Save as PDF</button>
+          <button type="button" class="btn mini" id="wsCloseBtn" style="background:#fff;color:#111">Close ✕</button>
+        </div>
+      </div>
+      <div class="ws-sheet bt-sheet" id="wsSheetInner">
+        <div class="bt-page-1">
+          <div class="bt-header">
+            <div>
+              <div class="bt-brand">Science Chef Academy · Chef Pat’s Secret Bistro</div>
+              <h1>Bistro Tasting Card ${mode === 'blank' ? '(Blank Template)' : mode === 'key' ? '(Answer Key — Teacher Only)' : ''}</h1>
+            </div>
+            <div class="bt-id-box">
+              <div>Name: ${mode === 'student' ? stuBlue(user.name) : '_________________'}</div>
+              <div>Class: ${mode === 'student' ? stuBlue(user.cls) : '_______'} · Date: ${new Date().toLocaleDateString('en-GB')}</div>
+            </div>
+          </div>
+          ${mode === 'student' ? `<p class="bt-blue-note"><em>Everything printed in <span class="ws-blue">blue</span> was added by the student in the sim.</em></p>` : ''}
+
+          ${heroSection}
+
+          <div class="bt-section-title">Cooking Steps Log</div>
+          <table class="bt-table">
+            <thead>
+              <tr>
+                <th>Slot</th><th>Food</th><th>Prep</th><th>Station</th><th>Helper</th><th>Heat</th><th>Time</th><th>Change</th><th>Mass</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${pieceRowHTML('Main', plate ? plate.main : null)}
+              ${pieceRowHTML('Side', plate ? plate.side : null)}
+            </tbody>
+          </table>
+
+          ${undoXraySection}
+          ${r1Block}
+        </div>
+
+        <div class="bt-page-2 ws-page-break">
+          <div class="bt-mini-banner">
+            <strong>Chef Pat’s 4-Round Pitch</strong>
+            <span>${mode === 'student' && plate ? esc(plate.dishName) : mode === 'key' && plate ? `Sample: ${esc(plate.dishName)}` : 'Tasting Card · Page 2'}</span>
+          </div>
+          ${r2Block}
+          ${r3Block}
+          ${r4Block}
+          ${verdictSection}
+          ${rubricKey}
+        </div>
+      </div>
+    `;
+
+    document.body.dataset.ws = '1';
+    document.body.appendChild(overlay);
+
+    // Ensure strict <= 2 A4 pages even on long student answers
+    const sheet = overlay.querySelector('#wsSheetInner');
+    if (sheet) {
+      const targetH = 2 * 1020;
+      let z = 1;
+      while (sheet.scrollHeight * z > targetH && z > 0.72) {
+        z = Math.round((z - 0.03) * 100) / 100;
+      }
+      sheet.style.setProperty('--ws-zoom', String(z));
+    }
+
+    overlay.querySelector('#wsCloseBtn').addEventListener('click', () => {
+      delete document.body.dataset.ws;
+      overlay.remove();
+    });
+    overlay.querySelector('#wsPrintBtn').addEventListener('click', () => {
+      const oldTitle = document.title;
+      document.title = fileTitle;
+      const restore = () => { document.title = oldTitle; window.removeEventListener('afterprint', restore); };
+      window.addEventListener('afterprint', restore);
+      window.print();
+      setTimeout(restore, 1500);
+    });
+  }
+
+  /* ---- 4-Round Chef Pat Comic Pitch + Verdict Stamp Modal ---- */
+  function openPitchModal(record, opts) {
+    const B = SC.bistroData;
+    const store = opts.store;
+    const identity = opts.identity;
+    const sfx = SC.bistroSfx;
+    const onDone = opts.onDone || (() => {});
+
+    const plate = buildFullPlate(record);
+    if (!plate) {
+      toast('Cook a dish first before pitching to Chef Pat!', 'info');
+      return null;
+    }
+
+    const existing = (record.pitch && record.pitch.answers) ? record.pitch.answers : {};
+    const draft = {
+      r1Hit: existing.r1Hit || '',
+      r1Note: existing.r1Note || '',
+      r2MainType: existing.r2MainType || '',
+      r2SideType: existing.r2SideType || '',
+      r2Clues: Array.isArray(existing.r2Clues) ? [...existing.r2Clues] : [],
+      r3Why: existing.r3Why || '',
+      r4WhatIf: existing.r4WhatIf || ''
+    };
+
+    let step = (record.pitch && record.pitch.result && opts.startAtVerdict) ? 5 : 1; // 1..4 = rounds, 5 = verdict
+    let verdict = (record.pitch && record.pitch.result) ? record.pitch.result : null;
+    let trapNotice = [];
+
+    const modal = document.createElement('div');
+    modal.className = 'bs-modal-bg bs-pitch-bg';
+    document.body.appendChild(modal);
+
+    function closeModal() {
+      modal.remove();
+      onDone();
+    }
+
+    function updateDraftFromDom() {
+      const n1 = modal.querySelector('#bsR1Note');
+      if (n1) draft.r1Note = n1.value;
+      const n3 = modal.querySelector('#bsR3Why');
+      if (n3) draft.r3Why = n3.value;
+      const n4 = modal.querySelector('#bsR4WhatIf');
+      if (n4) draft.r4WhatIf = n4.value;
+    }
+
+    function refreshRound3Chips() {
+      const matched = new Set(matchedWordsFor(plate, draft.r3Why));
+      modal.querySelectorAll('[data-wchip]').forEach(el => {
+        const w = el.dataset.wchip;
+        el.classList.toggle('used', matched.has(w));
+      });
+      const wc = wordCount(draft.r3Why);
+      const countEl = modal.querySelector('#bsR3Meta');
+      if (countEl) {
+        countEl.textContent = `${wc} words · ${matched.size} of ${plate.wordsToUse.length} science words used (aim for 8+ words & 2+ words from the chips)`;
+      }
+    }
+
+    function renderRoundBody() {
+      if (step === 1) {
+        return `
+          <div class="bs-comic-bubble">
+            <img src="${art('bistro-pat-skeptic')}" alt="Chef Pat">
+            <div class="bs-bubble-text">
+              <div class="bs-bubble-who">CHEF PAT · ROUND 1</div>
+              <p>${esc(plate.interview.round1Prompt)}</p>
+            </div>
+          </div>
+          <div class="bs-sublabel">Did your dish hit the aim “${esc(plate.aim.title)}”?</div>
+          <div class="bs-chip-row bs-pitch-choices">
+            <button type="button" class="bs-chip bs-pchoice ${draft.r1Hit === 'yes' ? 'sel' : ''}" data-r1hit="yes">✅ Yes, nailed it!</button>
+            <button type="button" class="bs-chip bs-pchoice ${draft.r1Hit === 'partly' ? 'sel' : ''}" data-r1hit="partly">🤏 Partly</button>
+            <button type="button" class="bs-chip bs-pchoice ${draft.r1Hit === 'no' ? 'sel' : ''}" data-r1hit="no">❌ Not quite</button>
+          </div>
+          <label class="bs-sublabel" for="bsR1Note" style="display:block;margin-top:10px">What happened to the food that you could actually see?</label>
+          <textarea id="bsR1Note" class="bs-pitch-ta" rows="3" placeholder="e.g. The egg turned firm and white while the butter melted into a golden liquid...">${esc(draft.r1Note)}</textarea>
+          <div class="bs-pitch-meta" id="bsR1Meta">${wordCount(draft.r1Note)} words (aim for 4+ words)</div>
+        `;
+      }
+
+      if (step === 2) {
+        const clueSet = new Set(draft.r2Clues);
+        const liveTraps = trapNotice.length ? trapNotice : detectRound2Traps(plate, draft);
+        return `
+          <div class="bs-comic-bubble">
+            <img src="${art('bistro-pat-skeptic')}" alt="Chef Pat">
+            <div class="bs-bubble-text">
+              <div class="bs-bubble-who">CHEF PAT · ROUND 2</div>
+              <p>Be the Change Detective! What happened to your <strong>Main</strong> and <strong>Side</strong> — and which clues prove it?</p>
+            </div>
+          </div>
+          <div class="bs-r2-pick-grid">
+            <div class="bs-r2-box">
+              <div class="bs-r2-item">
+                <img src="${art(plate.main.spriteKey)}" alt="${esc(plate.main.food.name)}">
+                <div><strong>Main:</strong> ${esc(plate.main.food.name)}</div>
+              </div>
+              <div class="bs-r2-opts">
+                ${CHANGE_OPTIONS.map(o => `<button type="button" class="bs-r2-btn ${draft.r2MainType === o.id ? 'sel' : ''}" data-r2main="${o.id}"><span>${o.emoji} ${esc(o.label)}</span><small>${esc(o.sub)}</small></button>`).join('')}
+              </div>
+            </div>
+            <div class="bs-r2-box">
+              <div class="bs-r2-item">
+                <img src="${art(plate.side.spriteKey)}" alt="${esc(plate.side.food.name)}">
+                <div><strong>Side:</strong> ${esc(plate.side.food.name)}</div>
+              </div>
+              <div class="bs-r2-opts">
+                ${CHANGE_OPTIONS.map(o => `<button type="button" class="bs-r2-btn ${draft.r2SideType === o.id ? 'sel' : ''}" data-r2side="${o.id}"><span>${o.emoji} ${esc(o.label)}</span><small>${esc(o.sub)}</small></button>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="bs-sublabel" style="margin-top:10px">Tap any clues you observed on your plate:</div>
+          <div class="bs-chip-row bs-clue-picker">
+            ${B.CLUE_CHIPS.map(c => `<button type="button" class="bs-chip bs-clue-chip ${clueSet.has(c.id) ? 'sel' : ''}" data-clue="${c.id}">${clueSet.has(c.id) ? '✓ ' : ''}${esc(c.label)}</button>`).join('')}
+          </div>
+          ${liveTraps.map(t => `
+            <div class="bs-trap-callout">
+              <img src="${art(t.mood)}" alt="${esc(t.who)}">
+              <div><strong>${esc(t.who)} trap check!</strong> ${esc(t.msg)}</div>
+            </div>
+          `).join('')}
+        `;
+      }
+
+      if (step === 3) {
+        const matched = new Set(matchedWordsFor(plate, draft.r3Why));
+        return `
+          <div class="bs-comic-bubble bs-bubble-pip">
+            <img src="${art('bistro-pip-judge')}" alt="Sous-Chef Pip">
+            <div class="bs-bubble-text">
+              <div class="bs-bubble-who">SOUS-CHEF PIP · ROUND 3</div>
+              <p>${esc(plate.interview.round3Prompt)}</p>
+            </div>
+          </div>
+          <div class="bs-sublabel">Words to use <span class="bs-hint">(tap a chip to drop it into your answer!)</span></div>
+          <div class="bs-word-chips">
+            ${plate.wordsToUse.map(w => `<button type="button" class="bs-wchip ${matched.has(w) ? 'used' : ''}" data-wchip="${esc(w)}">+ ${esc(w)}</button>`).join('')}
+          </div>
+          <textarea id="bsR3Why" class="bs-pitch-ta" rows="4" placeholder="Talk about particles, heat, empty space, or new substances...">${esc(draft.r3Why)}</textarea>
+          <div class="bs-pitch-meta" id="bsR3Meta">${wordCount(draft.r3Why)} words · ${matched.size} of ${plate.wordsToUse.length} science words used (aim for 8+ words &amp; 2+ words from the chips)</div>
+        `;
+      }
+
+      if (step === 4) {
+        return `
+          <div class="bs-comic-bubble">
+            <img src="${art('bistro-pat-laugh')}" alt="Chef Pat">
+            <div class="bs-bubble-text">
+              <div class="bs-bubble-who">CHEF PAT · ROUND 4 (FINAL TWIST!)</div>
+              <p>${esc(plate.interview.round4Prompt)}</p>
+            </div>
+          </div>
+          <label class="bs-sublabel" for="bsR4WhatIf" style="display:block;margin-top:6px">Tell Chef Pat what would happen AND why:</label>
+          <textarea id="bsR4WhatIf" class="bs-pitch-ta" rows="4" placeholder="If I changed that, then... because...">${esc(draft.r4WhatIf)}</textarea>
+          <div class="bs-pitch-meta" id="bsR4Meta">${wordCount(draft.r4WhatIf)} words (aim for 6+ words)</div>
+        `;
+      }
+
+      // Step 5: Verdict Stamp!
+      const res = verdict || B.evaluateInterview(plate, draft);
+      const tone = getStampTone(res.score, plate.dubious);
+      return `
+        <div class="bs-verdict-hero">
+          <img class="bs-verdict-pat" src="${art(res.patMood)}" alt="Chef Pat">
+          <div class="bs-verdict-center">
+            <div class="bs-v-sub">Chef Pat’s Verdict on</div>
+            <h3>${esc(plate.dishName)}</h3>
+            <div class="bs-v-stars">Aim ${renderStars(plate.stars.aim)} · Science ${renderStars(plate.stars.science)} · Creativity ${renderStars(plate.stars.creativity)}</div>
+          </div>
+          <div class="bs-verdict-stamp ${tone}" id="bsVerdictStamp">
+            <div class="bs-vs-emoji">${res.stampEmoji}</div>
+            <div class="bs-vs-title">${esc(res.stamp)}</div>
+            <div class="bs-vs-score">${res.score} / ${res.maxScore}</div>
+          </div>
+        </div>
+
+        ${res.trapsCaught && res.trapsCaught.length ? `
+          <div class="bs-verdict-traps">
+            ${res.trapsCaught.map((msg, i) => `
+              <div class="bs-trap-callout">
+                <img src="${art(msg.startsWith('Pip') ? 'bistro-pip-judge' : 'bistro-pat-skeptic')}" alt="">
+                <div><strong>${i === 0 ? 'Chef’s Trap Callout!' : 'Another Catch!'}</strong> ${esc(msg)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="bs-verdict-fb">
+          ${res.feedback.map(f => `
+            <div class="bs-vfb-row ${f.ok ? 'ok' : 'tip'}">
+              <span class="bs-vfb-badge">R${f.round}</span>
+              <span>${f.ok ? '✅' : '💡'} ${esc(f.msg)}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="bs-verdict-actions">
+          <button type="button" class="btn primary" id="bsVerdictPdfBtn">📄 Make Tasting Card PDF</button>
+          <button type="button" class="btn" id="bsRevisePitchBtn">✏️ Revise Pitch</button>
+          <button type="button" class="btn" id="bsVerdictBookBtn">📖 Discovery Book</button>
+          <button type="button" class="btn" id="bsVerdictDoneBtn">🔄 Back to Kitchen</button>
+        </div>
+      `;
+    }
+
+    function paintModal() {
+      const steps = [
+        { n: 1, lbl: 'R1 · Aim' },
+        { n: 2, lbl: 'R2 · Clues' },
+        { n: 3, lbl: 'R3 · Why?' },
+        { n: 4, lbl: 'R4 · What If' },
+        { n: 5, lbl: 'Stamp!' }
+      ];
+      modal.innerHTML = `
+        <div class="bs-pitch-card">
+          <button type="button" class="bs-x-close" id="bsPitchClose" aria-label="Close pitch">✕</button>
+          <div class="bs-pitch-head">
+            <div class="bs-pitch-thumb">
+              <img src="${art('bistro-plate')}" alt="" class="bs-lt-plate">
+              <img src="${art(plate.main.spriteKey)}" alt="" class="bs-lt-main">
+              <img src="${art(plate.side.spriteKey)}" alt="" class="bs-lt-side">
+            </div>
+            <div>
+              <div class="bs-pitch-kicker">🎤 Chef Pat’s 4-Round Comic Pitch</div>
+              <h2 class="bs-pitch-title">${esc(plate.dishName)}</h2>
+            </div>
+          </div>
+
+          <div class="bs-pitch-steps">
+            ${steps.map(s => `<button type="button" class="bs-pstep ${step === s.n ? 'cur' : ''} ${(s.n < step || (s.n === 5 && verdict)) ? 'done' : ''}" data-pstep="${s.n}" ${s.n === 5 && !verdict ? 'disabled' : ''}>${s.lbl}</button>`).join('')}
+          </div>
+
+          <div class="bs-pitch-body">
+            ${renderRoundBody()}
+          </div>
+
+          ${step < 5 ? `
+            <div class="bs-pitch-nav">
+              <button type="button" class="btn" id="bsPitchBack" ${step === 1 ? 'style="visibility:hidden"' : ''}>← Back</button>
+              <span class="bs-muted">Round ${step} of 4</span>
+              ${step < 4
+                ? `<button type="button" class="btn primary" id="bsPitchNext">Next Round →</button>`
+                : `<button type="button" class="btn primary" id="bsPitchSubmit">🥁 Get Chef Pat’s Verdict!</button>`
+              }
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      modal.querySelector('#bsPitchClose').addEventListener('click', closeModal);
+      modal.querySelectorAll('[data-pstep]').forEach(btn => btn.addEventListener('click', () => {
+        updateDraftFromDom();
+        step = Number(btn.dataset.pstep);
+        trapNotice = [];
+        paintModal();
+      }));
+
+      // Round 1 bindings
+      modal.querySelectorAll('[data-r1hit]').forEach(btn => btn.addEventListener('click', () => {
+        updateDraftFromDom();
+        draft.r1Hit = btn.dataset.r1hit;
+        sfx && sfx.play('tick');
+        paintModal();
+      }));
+      modal.querySelector('#bsR1Note')?.addEventListener('input', e => {
+        draft.r1Note = e.target.value;
+        const m = modal.querySelector('#bsR1Meta');
+        if (m) m.textContent = `${wordCount(draft.r1Note)} words (aim for 4+ words)`;
+      });
+
+      // Round 2 bindings
+      modal.querySelectorAll('[data-r2main]').forEach(btn => btn.addEventListener('click', () => {
+        draft.r2MainType = btn.dataset.r2main;
+        trapNotice = detectRound2Traps(plate, draft);
+        sfx && sfx.play('tick');
+        paintModal();
+      }));
+      modal.querySelectorAll('[data-r2side]').forEach(btn => btn.addEventListener('click', () => {
+        draft.r2SideType = btn.dataset.r2side;
+        trapNotice = detectRound2Traps(plate, draft);
+        sfx && sfx.play('tick');
+        paintModal();
+      }));
+      modal.querySelectorAll('[data-clue]').forEach(btn => btn.addEventListener('click', () => {
+        const cid = btn.dataset.clue;
+        if (draft.r2Clues.includes(cid)) draft.r2Clues = draft.r2Clues.filter(x => x !== cid);
+        else draft.r2Clues.push(cid);
+        trapNotice = detectRound2Traps(plate, draft);
+        sfx && sfx.play('tick');
+        paintModal();
+      }));
+
+      // Round 3 bindings (dynamic Words to use chips!)
+      modal.querySelectorAll('[data-wchip]').forEach(btn => btn.addEventListener('click', () => {
+        const ta = modal.querySelector('#bsR3Why');
+        const word = btn.dataset.wchip;
+        if (ta) {
+          const cur = ta.value;
+          const sep = cur && !/\s$/.test(cur) ? ' ' : '';
+          ta.value = cur + sep + word + ' ';
+          draft.r3Why = ta.value;
+          ta.focus();
+        }
+        sfx && sfx.play('tick');
+        refreshRound3Chips();
+      }));
+      modal.querySelector('#bsR3Why')?.addEventListener('input', e => {
+        draft.r3Why = e.target.value;
+        refreshRound3Chips();
+      });
+
+      // Round 4 bindings
+      modal.querySelector('#bsR4WhatIf')?.addEventListener('input', e => {
+        draft.r4WhatIf = e.target.value;
+        const m = modal.querySelector('#bsR4Meta');
+        if (m) m.textContent = `${wordCount(draft.r4WhatIf)} words (aim for 6+ words)`;
+      });
+
+      // Navigation
+      modal.querySelector('#bsPitchBack')?.addEventListener('click', () => {
+        updateDraftFromDom();
+        step = Math.max(1, step - 1);
+        trapNotice = [];
+        paintModal();
+      });
+      modal.querySelector('#bsPitchNext')?.addEventListener('click', () => {
+        updateDraftFromDom();
+        step = Math.min(4, step + 1);
+        trapNotice = [];
+        sfx && sfx.play('tick');
+        paintModal();
+      });
+      modal.querySelector('#bsPitchSubmit')?.addEventListener('click', () => {
+        updateDraftFromDom();
+        verdict = B.evaluateInterview(plate, draft);
+        savePitchToStore(store, record, draft, verdict);
+        step = 5;
+        sfx && sfx.play('stamp');
+        paintModal();
+      });
+
+      // Verdict actions
+      modal.querySelector('#bsRevisePitchBtn')?.addEventListener('click', () => {
+        step = 1;
+        trapNotice = [];
+        paintModal();
+      });
+      modal.querySelector('#bsVerdictPdfBtn')?.addEventListener('click', () => {
+        closeModal();
+        openTastingCard('student', { store, identity }, record);
+      });
+      modal.querySelector('#bsVerdictBookBtn')?.addEventListener('click', () => {
+        if (global.__bistro && global.__bistro.openDiscoveryBook) global.__bistro.openDiscoveryBook('log');
+      });
+      modal.querySelector('#bsVerdictDoneBtn')?.addEventListener('click', closeModal);
+    }
+
+    paintModal();
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    return modal;
   }
 
   function render(host, opts) {
@@ -17669,6 +18813,7 @@ function evFigHTML(id,n){
 
     function getDiscoveries() { return store.get('bistro.discoveries', []); }
     function getHistory() { return store.get('bistro.history', []); }
+    function getLastPlate() { return store.get('bistro.lastPlate', null); }
 
     function getProgress() {
       const user = (identity && identity.getUser) ? identity.getUser() : {};
@@ -17849,7 +18994,7 @@ function evFigHTML(id,n){
       const modal = document.createElement('div');
       modal.className = 'bs-modal-bg';
 
-      function paint() {
+      function paintBook() {
         modal.innerHTML = `
           <div class="bs-book-card">
             <div class="bs-book-head">
@@ -17877,7 +19022,7 @@ function evFigHTML(id,n){
             ` : `
               ${history.length === 0 ? `<div class="bs-empty-log">No plates cooked yet — hit <strong>Cook &amp; Reveal My Dish!</strong> to start your log.</div>` : `
                 <div class="bs-log-list">
-                  ${history.map(item => `
+                  ${history.map((item, idx) => `
                     <div class="bs-log-row">
                       <div class="bs-log-thumb">
                         <img src="${art('bistro-plate')}" alt="" class="bs-lt-plate">
@@ -17886,7 +19031,14 @@ function evFigHTML(id,n){
                       </div>
                       <div class="bs-log-info">
                         <div class="bs-log-name">${esc(item.dishName)}</div>
-                        <div class="bs-log-meta">${esc(item.aimTitle)} · ${esc(item.mainChange)} + ${esc(item.sideChange)} · Aim ${renderStars(item.stars.aim)}</div>
+                        <div class="bs-log-meta">
+                          ${esc(item.aimTitle)} · ${esc(item.mainChange)} + ${esc(item.sideChange)} · Aim ${renderStars(item.stars.aim)}
+                          ${item.pitch && item.pitch.result ? ` · <span class="bs-log-stamp">${item.pitch.result.stampEmoji} ${esc(item.pitch.result.stamp)} (${item.pitch.result.score}/${item.pitch.result.maxScore})</span>` : ''}
+                        </div>
+                      </div>
+                      <div class="bs-log-actions">
+                        <button type="button" class="btn mini" data-log-pitch="${idx}">${item.pitch ? '✏️ Pitch' : '🎤 Pitch'}</button>
+                        <button type="button" class="btn mini" data-log-pdf="${idx}">📄 PDF</button>
                       </div>
                     </div>
                   `).join('')}
@@ -17898,10 +19050,22 @@ function evFigHTML(id,n){
         modal.querySelector('#bsBookClose').addEventListener('click', () => modal.remove());
         modal.querySelectorAll('[data-btab]').forEach(btn => btn.addEventListener('click', () => {
           tab = btn.dataset.btab;
-          paint();
+          paintBook();
+        }));
+        modal.querySelectorAll('[data-log-pitch]').forEach(btn => btn.addEventListener('click', () => {
+          const item = history[Number(btn.dataset.logPitch)];
+          if (!item) return;
+          modal.remove();
+          openPitchModal(item, { store, identity, onDone: paint });
+        }));
+        modal.querySelectorAll('[data-log-pdf]').forEach(btn => btn.addEventListener('click', () => {
+          const item = history[Number(btn.dataset.logPdf)];
+          if (!item) return;
+          modal.remove();
+          openTastingCard('student', { store, identity }, item);
         }));
       }
-      paint();
+      paintBook();
       modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
       document.body.appendChild(modal);
     }
@@ -17926,11 +19090,19 @@ function evFigHTML(id,n){
         mainCfg: Object.assign({}, state.main),
         sideCfg: Object.assign({}, state.side),
         undoTested: false,
-        xrayUsed: false
+        xrayUsed: false,
+        pitch: null
       };
       store.set('bistro.lastPlate', histEntry);
       const nextHist = [histEntry, ...getHistory()].slice(0, 20);
       store.set('bistro.history', nextHist);
+
+      // Helper to keep lastPlate & history flags in sync
+      function syncEntryFlags() {
+        store.set('bistro.lastPlate', histEntry);
+        const curHist = getHistory().map(h => h && h.at === histEntry.at ? Object.assign({}, h, { undoTested: histEntry.undoTested, xrayUsed: histEntry.xrayUsed }) : h);
+        store.set('bistro.history', curHist);
+      }
 
       // Play cooking station sound
       const mainSt = B.getStation(state.main.stationId);
@@ -18037,7 +19209,7 @@ function evFigHTML(id,n){
             ` : ''}
 
             <div class="bs-reveal-actions">
-              <button type="button" class="btn primary" id="bsPitchBtn">🎤 Pitch to Chef Pat (Coming in Session 3)</button>
+              <button type="button" class="btn primary" id="bsPitchBtn">🎤 Pitch to Chef Pat!</button>
               <button type="button" class="btn" id="bsRevBookBtn">📖 Discovery Book</button>
               <button type="button" class="btn" id="bsCookAgainBtn">🔄 Cook Another Plate</button>
             </div>
@@ -18051,7 +19223,7 @@ function evFigHTML(id,n){
           showUndo = !showUndo;
           if (showUndo) {
             histEntry.undoTested = true;
-            store.set('bistro.lastPlate', histEntry);
+            syncEntryFlags();
             sfx && sfx.play('tick');
           }
           paintReveal();
@@ -18060,13 +19232,14 @@ function evFigHTML(id,n){
           showXray = !showXray;
           if (showXray) {
             histEntry.xrayUsed = true;
-            store.set('bistro.lastPlate', histEntry);
+            syncEntryFlags();
             sfx && sfx.play('tick');
           }
           paintReveal();
         });
         modal.querySelector('#bsPitchBtn').addEventListener('click', () => {
-          toast('Your plate is saved! Session 3 adds Chef Pat’s 4-round Pitch & Tasting Card PDF.', 'info');
+          modal.remove();
+          openPitchModal(histEntry, { store, identity, onDone: paint });
         });
       }
 
@@ -18074,7 +19247,6 @@ function evFigHTML(id,n){
         if (destroyed || !modal.isConnected) return;
         sfx && sfx.play(plate.dubious ? 'dubious' : 'reveal');
         paintReveal();
-        // Refresh discovery count badge in background
         paint();
       }, 650);
     }
@@ -18087,6 +19259,14 @@ function evFigHTML(id,n){
         }
       });
       host.querySelector('#bsBookBtn')?.addEventListener('click', () => openDiscoveryBook('discoveries'));
+      host.querySelector('#bsPitchLatestBtn')?.addEventListener('click', () => {
+        const last = getLastPlate();
+        if (!last) { toast('Cook a dish first before pitching!', 'info'); return; }
+        openPitchModal(last, { store, identity, onDone: paint });
+      });
+      host.querySelector('#bsTastingCardBtn')?.addEventListener('click', () => {
+        openTastingCard('student', { store, identity });
+      });
       host.querySelector('#bsOpenAnywayBtn')?.addEventListener('click', () => {
         state.openedAnyway = true;
         saveState();
@@ -18208,6 +19388,7 @@ function evFigHTML(id,n){
       const { user, unlocked } = getProgress();
       ensureUnlockedSelection(unlocked);
       const discs = getDiscoveries();
+      const lastPlate = getLastPlate();
       const canEnter = unlocked.bistroOpen || state.openedAnyway;
       const curAim = B.getAim(state.aimId);
 
@@ -18238,6 +19419,7 @@ function evFigHTML(id,n){
       const mainFood = B.getFood(state.main.foodId);
       const sideFood = B.getFood(state.side.foodId);
       const soundMuted = sfx ? sfx.isMuted() : true;
+      const lastPitchRes = lastPlate && lastPlate.pitch ? lastPlate.pitch.result : null;
 
       host.innerHTML = `
         <div class="bs-shell">
@@ -18254,6 +19436,7 @@ function evFigHTML(id,n){
                 <div class="bs-hero-actions">
                   <span class="bs-stat-pill">🧺 ${unlocked.unlockedFoods.length}/${B.FOODS.length} Foods</span>
                   <button type="button" class="btn mini" id="bsBookBtn">📖 Discoveries (${discs.length}/${B.DISCOVERIES.length})</button>
+                  ${lastPlate ? `<button type="button" class="btn mini bs-quick-pitch" id="bsPitchLatestBtn">🎤 ${lastPitchRes ? `Verdict (${lastPitchRes.score}/6)` : 'Pitch Latest Plate'}</button>` : ''}
                   <button type="button" class="btn mini ${soundMuted ? '' : 'primary'}" id="bsSfxToggle">${soundMuted ? '🔇 Sound Off' : '🔊 Sound On'}</button>
                   ${user.teacher ? `<button type="button" class="btn mini" id="bsTeacherUnlockBtn">${unlocked.unlockAll ? '🔒 Test Normal Unlocks' : '🔓 Unlock All (Teacher)'}</button>` : ''}
                 </div>
@@ -18310,7 +19493,10 @@ function evFigHTML(id,n){
                 <div class="bs-cs-sub">${curAim.emoji} ${esc(curAim.title)} · Ready to cook!</div>
               </div>
             </div>
-            <button type="button" class="btn primary bs-cook-btn" id="bsCookBtn">🍽️ Cook &amp; Reveal My Dish!</button>
+            <div class="bs-cook-btns">
+              ${lastPlate ? `<button type="button" class="btn bs-card-btn" id="bsTastingCardBtn">📄 Tasting Card</button>` : ''}
+              <button type="button" class="btn primary bs-cook-btn" id="bsCookBtn">🍽️ Cook &amp; Reveal My Dish!</button>
+            </div>
           </div>
         </div>
       `;
@@ -18327,6 +19513,12 @@ function evFigHTML(id,n){
       refresh: paint,
       getState: () => state,
       openDiscoveryBook,
+      openPitchLatest: () => {
+        const last = getLastPlate();
+        if (last) return openPitchModal(last, { store, identity, onDone: paint });
+        return null;
+      },
+      openTastingCard: (mode, rec) => openTastingCard(mode || 'student', { store, identity }, rec),
       cookNow: () => openRevealModal(B.simulatePlate(state.main, state.side, state.aimId)),
       destroy: () => {
         destroyed = true;
@@ -18337,7 +19529,7 @@ function evFigHTML(id,n){
     return api;
   }
 
-  SC.bistro = { render };
+  SC.bistro = { render, openPitchModal, openTastingCard, getTeacherTask };
 })(window);
 
 
@@ -18448,6 +19640,12 @@ function evFigHTML(id,n){
     ]
   });
 
+  function getTeacherTasks() {
+    const tasks = [...getBuildTasks()];
+    if (SC.bistro && SC.bistro.getTeacherTask) tasks.push(SC.bistro.getTeacherTask());
+    return tasks;
+  }
+
   const teacherCfg = {
     appTitle: 'Science Chef Academy',
     gradeLabel: 'Grade 6',
@@ -18457,9 +19655,11 @@ function evFigHTML(id,n){
     identity,
     scaffold,
     sections: getReadySections(),
-    buildTasks: getBuildTasks(),
+    buildTasks: getTeacherTasks(),
     onPrintItem: (mode, ptype, item) => {
-      if (ptype === 'task') {
+      if (ptype === 'task' && item && item.kind === 'bistro') {
+        SC.bistro.openTastingCard(mode, { store, identity });
+      } else if (ptype === 'task') {
         SC.workshop.openBuildSheet(item, mode, { store, identity });
       } else {
         openClassWorksheet(item.id, mode);
@@ -18782,7 +19982,7 @@ function evFigHTML(id,n){
   $('#journalBtn')?.addEventListener('click', () => journal.toggle());
   $('#savePdfBtn')?.addEventListener('click', () => {
     if (activeView === 'bistro') {
-      WAB.core.toast('Cook a dish first — the Bistro Tasting Card PDF & Chef Pat Pitch arrive in Session 3!', 'info');
+      SC.bistro.openTastingCard('student', { store, identity });
       return;
     }
     if (activeView === 'workshop') {
@@ -18821,14 +20021,16 @@ function evFigHTML(id,n){
       const task = getBuildTasks().find(t => t.id === taskId) || getBuildTasks()[0];
       if (task) SC.workshop.openBuildSheet(task, mode || 'student', { store, identity });
     },
+    openTastingCard: (mode, rec) => SC.bistro.openTastingCard(mode || 'student', { store, identity }, rec),
     openMarkingScheme: (ptype, id) => {
       const item = ptype === 'task'
-        ? getBuildTasks().find(t => t.id === id)
+        ? getTeacherTasks().find(t => t.id === id)
         : getReadySections().find(s => s.id === id);
       if (item) WAB.teacher.openMarkingScheme(item, teacherCfg, ptype === 'task');
     },
     getSections: getReadySections,
     getBuildTasks,
+    getTeacherTasks,
     teacherCfg,
     buildAIFeedbackText: (secs, tasks) => WAB.teacher.buildAIFeedbackText(teacherCfg, secs, scaffold, tasks),
     buildMarkingSchemeText: (item, isTask) => WAB.teacher.buildMarkingSchemeText(item, teacherCfg, isTask),
