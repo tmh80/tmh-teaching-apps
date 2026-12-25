@@ -40,6 +40,8 @@ const SRC_JS = [
   'src/16-class6-test-kitchen.js',
   'src/20-explore-sandbox.js',
   'src/22-workshop-builders.js',
+  'src/23-bistro-sfx.js',
+  'src/25-bistro-data.js',
   'src/30-app.js'
 ];
 
