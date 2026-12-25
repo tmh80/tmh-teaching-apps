@@ -42,6 +42,7 @@ const SRC_JS = [
   'src/22-workshop-builders.js',
   'src/23-bistro-sfx.js',
   'src/25-bistro-data.js',
+  'src/24-bistro-kitchen.js',
   'src/30-app.js'
 ];
 

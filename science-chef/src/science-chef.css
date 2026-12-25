@@ -823,6 +823,250 @@ body {
   margin-left: auto;
 }
 
+/* ==========================================================================
+   Chef Pat's Secret Bistro (Open-Ended Two-Piece Kitchen)
+   ========================================================================== */
+.bs-shell { display: flex; flex-direction: column; gap: 16px; padding-bottom: 18px; }
+.bs-muted { color: var(--muted, #6a5a49); font-size: .9rem; }
+.bs-hero-banner {
+  border-radius: 18px; overflow: hidden; border: 3px solid #2b2118;
+  background-size: cover; background-position: center bottom;
+  box-shadow: 0 5px 0 #2b2118;
+}
+.bs-hero-scrim {
+  background: linear-gradient(180deg, rgba(43,33,24,.46) 0%, rgba(43,33,24,.74) 100%);
+  color: #fffaf0; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;
+}
+.bs-hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.bs-hero-title-wrap { display: flex; align-items: center; gap: 12px; }
+.bs-hero-pat { width: 64px; height: 64px; object-fit: contain; background: #fff3d1; border-radius: 50%; border: 3px solid #2b2118; }
+.bs-kicker { font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #ffd45e; }
+.bs-hero-banner h1 { margin: 2px 0 0; font-size: 1.55rem; color: #fffaf0; }
+.bs-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bs-stat-pill {
+  background: #fff3d1; color: #2b2118; font-weight: 800; font-size: .82rem;
+  padding: 5px 10px; border-radius: 999px; border: 2px solid #2b2118;
+}
+.bs-next-crate {
+  background: rgba(255,243,209,.16); border: 1.5px dashed rgba(255,212,94,.7);
+  border-radius: 12px; padding: 7px 12px; font-size: .86rem; color: #fff5d8;
+}
+.bs-next-crate.bs-all-unlocked { border-color: #7ee3a5; background: rgba(46,160,96,.24); }
+.bs-lock-card {
+  background: #fffaf0; color: #2b2118; border: 3px solid #2b2118; border-radius: 16px;
+  padding: 18px; display: flex; align-items: center; gap: 16px; max-width: 680px; margin: 16px auto;
+}
+.bs-lock-card img { width: 92px; height: 92px; object-fit: contain; flex: 0 0 auto; }
+.bs-lock-card h2 { margin: 0 0 6px; }
+.bs-lock-card p { margin: 0; line-height: 1.45; }
+
+.bs-aim-section, .bs-kitchen-section {
+  background: #fffdf8; border: 3px solid #2b2118; border-radius: 18px;
+  padding: 14px 16px; box-shadow: 0 4px 0 #2b2118;
+}
+.bs-sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.bs-sec-head h2 { margin: 0; font-size: 1.15rem; }
+
+.bs-aim-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.bs-aim-card {
+  text-align: left; background: #fff6e1; border: 2.5px solid #2b2118; border-radius: 13px;
+  padding: 9px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+  transition: transform .12s, background .12s; color: #2b2118; font: inherit;
+}
+.bs-aim-card:hover { transform: translateY(-2px); background: #ffedc2; }
+.bs-aim-card.sel { background: #ffd45e; box-shadow: 0 3px 0 #2b2118; transform: translateY(-2px); }
+.bs-aim-emoji { font-size: 1.25rem; }
+.bs-aim-card strong { font-size: .88rem; }
+.bs-aim-card span:last-child { font-size: .77rem; line-height: 1.3; color: #4a3a2a; }
+
+.bs-mobile-slot-tabs { display: none; gap: 8px; margin-bottom: 10px; }
+.bs-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.bs-piece-card {
+  background: #fff8ea; border: 2.5px solid #2b2118; border-radius: 15px;
+  padding: 12px; display: flex; flex-direction: column; gap: 10px;
+}
+.bs-main-card { background: #fff6e0; }
+.bs-side-card { background: #f2fbf6; }
+.bs-piece-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bs-piece-head h3 { margin: 0; font-size: 1.05rem; }
+.bs-diet-pill { font-size: .76rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; border: 1.5px solid #2b2118; }
+.diet-meat  { background: #ffd6cc; color: #6e1e12; }
+.diet-veg   { background: #fff0b8; color: #664900; }
+.diet-vegan { background: #ccf2da; color: #134d2b; }
+
+.bs-preview-stage {
+  display: flex; align-items: center; gap: 12px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f1dfc0 100%);
+  border: 2px solid #2b2118; border-radius: 12px; padding: 8px 10px;
+}
+.bs-preview-plate-wrap { position: relative; width: 112px; height: 76px; flex: 0 0 112px; }
+.bs-preview-plate { position: absolute; inset: auto 0 0 0; width: 112px; height: 54px; object-fit: contain; }
+.bs-preview-food { position: absolute; left: 50%; bottom: 15px; transform: translateX(-50%); width: 76px; height: 60px; object-fit: contain; }
+.bs-preview-info { min-width: 0; }
+.bs-food-title { font-weight: 800; font-size: 1rem; }
+.bs-food-tag { margin: 2px 0 6px; font-size: .8rem; line-height: 1.3; color: #544232; }
+.bs-live-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.bs-live-chips span { font-size: .73rem; font-weight: 700; background: #fff; border: 1.5px solid #cbb79a; border-radius: 999px; padding: 2px 7px; }
+
+.bs-sublabel { font-size: .8rem; font-weight: 800; color: #3a2c20; margin-bottom: 4px; }
+.bs-hint { font-weight: 600; color: #7a6650; }
+.bs-food-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bs-food-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 4px; border-radius: 11px; border: 2px solid #2b2118;
+  background: #fff; cursor: pointer; font: inherit; color: #2b2118; transition: transform .1s;
+}
+.bs-food-btn img { width: 46px; height: 42px; object-fit: contain; }
+.bs-food-btn:hover:not(:disabled) { transform: translateY(-2px); background: #fff3d1; }
+.bs-food-btn.sel { background: #ffd45e; box-shadow: 0 2px 0 #2b2118; font-weight: 800; }
+.bs-food-btn.locked { opacity: .52; filter: grayscale(.8); cursor: not-allowed; background: #efe8dc; }
+.bs-fb-name { font-size: .76rem; font-weight: 700; text-align: center; line-height: 1.15; }
+.bs-fb-meta { font-size: .68rem; color: #6a5744; }
+
+.bs-controls-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bs-ctrl-group { min-width: 0; }
+.bs-chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.bs-chip {
+  font: inherit; font-size: .76rem; font-weight: 700; padding: 4px 8px;
+  border-radius: 999px; border: 2px solid #2b2118; background: #fff; color: #2b2118; cursor: pointer;
+}
+.bs-chip.sel { background: #2d8f61; color: #fff; box-shadow: 0 2px 0 #2b2118; }
+.bs-chip.bs-heat-low.sel { background: #f3b53b; color: #2b2118; }
+.bs-chip.bs-heat-medium.sel { background: #ef7c2d; color: #fff; }
+.bs-chip.bs-heat-high.sel { background: #d64531; color: #fff; }
+.bs-chip.locked { opacity: .52; cursor: not-allowed; background: #ece4d7; }
+.bs-cold-note { font-size: .8rem; font-weight: 700; background: #e1f3fc; border: 1.5px solid #2b2118; border-radius: 10px; padding: 6px 9px; color: #194d66; }
+
+.bs-time-slider { width: 100%; accent-color: #d64531; cursor: pointer; }
+.bs-time-ticks { display: flex; justify-content: space-between; gap: 3px; flex-wrap: wrap; }
+.bs-tick { font: inherit; font-size: .69rem; padding: 2px 5px; border-radius: 6px; border: 1px solid #b5a184; background: #fff; cursor: pointer; }
+.bs-tick.sel { background: #2b2118; color: #fff; font-weight: 700; }
+.bs-helper-note { font-size: .79rem; background: #fff3d1; border: 1.5px dashed #a8832c; border-radius: 10px; padding: 6px 9px; }
+
+.bs-cook-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  background: #2b2118; color: #fffaf0; border: 3px solid #2b2118; border-radius: 16px;
+  padding: 12px 18px; box-shadow: 0 5px 0 #17110b;
+}
+.bs-cook-summary { display: flex; align-items: center; gap: 12px; }
+.bs-mini-plate { position: relative; width: 76px; height: 48px; flex: 0 0 76px; }
+.bs-mp-plate { position: absolute; inset: auto 0 0 0; width: 76px; height: 38px; object-fit: contain; }
+.bs-mp-main { position: absolute; left: 4px; bottom: 10px; width: 44px; height: 36px; object-fit: contain; }
+.bs-mp-side { position: absolute; right: 2px; bottom: 11px; width: 36px; height: 30px; object-fit: contain; }
+.bs-cs-title { font-weight: 800; font-size: 1rem; color: #ffd45e; }
+.bs-cs-sub { font-size: .82rem; color: #f1e3c8; }
+.bs-cook-btn { font-size: 1.02rem; padding: 11px 20px; border-radius: 12px; }
+
+/* ---- Modals: Crate, Discovery Book & BoTW Reveal ---- */
+.bs-modal-bg {
+  position: fixed; inset: 0; z-index: 1200; background: rgba(28,20,14,.74);
+  display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+}
+.bs-crate-card, .bs-book-card, .bs-reveal-card, .bs-suspense-card {
+  position: relative; background: #fffaf0; color: #2b2118;
+  border: 4px solid #2b2118; border-radius: 22px; box-shadow: 0 8px 0 #2b2118;
+  max-width: 720px; width: 100%; padding: 18px 20px; max-height: 92vh; overflow-y: auto;
+}
+.bs-crate-card { max-width: 540px; text-align: center; }
+.bs-crate-badge { display: inline-block; background: #ffd45e; border: 2px solid #2b2118; border-radius: 999px; font-weight: 800; font-size: .8rem; padding: 3px 10px; }
+.bs-crate-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px 0; }
+.bs-crate-item { background: #fff; border: 2px solid #2b2118; border-radius: 12px; padding: 8px 10px; width: 112px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 700; font-size: .82rem; }
+.bs-crate-item img { width: 58px; height: 50px; object-fit: contain; }
+.bs-big-emoji { font-size: 2.2rem; line-height: 50px; }
+
+.bs-suspense-card { max-width: 340px; text-align: center; padding: 28px 20px; }
+.bs-suspense-icon img { width: 110px; height: 110px; object-fit: contain; animation: bs-rattle .22s ease-in-out infinite alternate; }
+.bs-suspense-text { font-weight: 900; font-size: 1.25rem; margin-top: 8px; }
+.bs-suspense-sub { font-size: .9rem; color: #6a5744; margin-top: 4px; }
+
+.bs-reveal-card { animation: bs-pop-in .32s cubic-bezier(.22,1.35,.4,1); text-align: center; }
+.bs-reveal-card.is-dubious { background: #f4eef7; }
+.bs-x-close { position: absolute; right: 12px; top: 10px; border: 2px solid #2b2118; background: #fff; border-radius: 50%; width: 32px; height: 32px; font-weight: 900; cursor: pointer; }
+.bs-reveal-kicker { font-weight: 900; letter-spacing: .04em; font-size: .82rem; color: #c75a1a; }
+.bs-reveal-card.is-dubious .bs-reveal-kicker { color: #6b3b8c; }
+.bs-dish-name { margin: 4px 0 8px; font-size: 1.45rem; line-height: 1.2; color: #2b2118; }
+
+.bs-reveal-stage { position: relative; height: 176px; display: flex; align-items: center; justify-content: center; margin: 2px 0 6px; }
+.bs-sunburst-wrap { position: absolute; left: 50%; top: 50%; width: 204px; height: 204px; transform: translate(-50%,-50%); pointer-events: none; }
+.bs-sunburst { width: 100%; height: 100%; object-fit: contain; animation: bs-spin 12s linear infinite; opacity: .9; }
+.bs-sunburst-wrap.dubious-spin .bs-sunburst { animation: bs-wobble 1.6s ease-in-out infinite; opacity: .65; }
+.bs-hero-plate-comp { position: relative; width: 246px; height: 138px; z-index: 2; }
+.bs-hp-plate { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 240px; height: 110px; object-fit: contain; }
+.bs-hp-main { position: absolute; left: 26px; bottom: 26px; width: 124px; height: 94px; object-fit: contain; }
+.bs-hp-side { position: absolute; right: 20px; bottom: 30px; width: 100px; height: 82px; object-fit: contain; }
+.bs-hp-fx { position: absolute; width: 52px; height: 52px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(43,33,24,.32)); animation: bs-float 2.2s ease-in-out infinite; }
+.bs-hp-fx-0 { top: 0; left: 46px; }
+.bs-hp-fx-1 { top: 6px; right: 32px; animation-delay: .45s; }
+.bs-hp-fx-2 { top: -4px; left: 50%; animation-delay: .9s; }
+.bs-chef-react { position: absolute; right: 8px; bottom: 6px; width: 92px; height: 92px; object-fit: contain; z-index: 3; }
+
+.bs-pip-strip {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  background: #fff3d1; border: 2px solid #2b2118; border-radius: 12px; padding: 7px 12px; margin-bottom: 10px; font-size: .9rem;
+}
+.bs-pip-strip img { width: 44px; height: 44px; object-fit: contain; flex: 0 0 44px; }
+.bs-stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.bs-stat-box { background: #fff; border: 2px solid #2b2118; border-radius: 12px; padding: 7px; display: flex; flex-direction: column; }
+.bs-stat-box span { font-size: .74rem; font-weight: 700; color: #6a5744; }
+.bs-stat-box strong { font-size: 1.15rem; color: #e09a12; letter-spacing: 2px; }
+.bs-aim-result { border-radius: 12px; padding: 8px 12px; font-size: .88rem; border: 2px solid #2b2118; margin-bottom: 10px; text-align: left; }
+.bs-aim-result.good { background: #d8f6e4; }
+.bs-aim-result.warn { background: #fff1cc; }
+.bs-new-disc-bar { background: #ffe48f; border: 2px solid #2b2118; border-radius: 12px; padding: 7px 10px; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-size: .85rem; }
+.bs-new-disc-chip { background: #fff; border: 1.5px solid #2b2118; border-radius: 999px; padding: 2px 8px; font-weight: 800; }
+
+.bs-tool-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.bs-science-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; text-align: left; }
+.bs-sci-card { background: #fff; border: 2px solid #2b2118; border-radius: 12px; padding: 9px 11px; font-size: .83rem; }
+.bs-sci-card.rev-yes { background: #e6f6ff; }
+.bs-sci-card.rev-no { background: #ffe9e4; }
+.bs-sci-card.bs-xray-card { background: #f3ecff; }
+.bs-sci-head { font-weight: 800; margin-bottom: 4px; }
+.bs-sci-card p { margin: 0 0 5px; line-height: 1.38; }
+.bs-mass-note, .bs-rule-note { font-size: .78rem; font-weight: 700; color: #3a2c20; }
+.bs-reveal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+
+.bs-book-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.bs-book-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.bs-disc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.bs-disc-card { background: #fff; border: 2px solid #2b2118; border-radius: 12px; padding: 9px; text-align: center; }
+.bs-disc-card.earned { background: #fff3c7; }
+.bs-disc-card.hidden-disc { opacity: .66; background: #ede6da; }
+.bs-disc-emoji { font-size: 1.5rem; }
+.bs-disc-title { font-weight: 800; font-size: .8rem; margin: 2px 0; }
+.bs-disc-desc { font-size: .72rem; color: #544232; line-height: 1.25; }
+.bs-log-list { display: flex; flex-direction: column; gap: 8px; }
+.bs-log-row { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid #2b2118; border-radius: 12px; padding: 7px 10px; }
+.bs-log-thumb { position: relative; width: 72px; height: 46px; flex: 0 0 72px; }
+.bs-lt-plate { position: absolute; bottom: 0; left: 0; width: 72px; height: 34px; object-fit: contain; }
+.bs-lt-main { position: absolute; bottom: 8px; left: 4px; width: 38px; height: 34px; object-fit: contain; }
+.bs-lt-side { position: absolute; bottom: 9px; right: 2px; width: 34px; height: 30px; object-fit: contain; }
+.bs-log-name { font-weight: 800; font-size: .9rem; }
+.bs-log-meta { font-size: .78rem; color: #6a5744; }
+.bs-empty-log { text-align: center; padding: 24px 12px; color: #6a5744; }
+
+@keyframes bs-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes bs-wobble { 0%,100% { transform: rotate(-6deg) scale(.96); } 50% { transform: rotate(6deg) scale(1.04); } }
+@keyframes bs-rattle { from { transform: translateX(-5px) rotate(-6deg); } to { transform: translateX(5px) rotate(6deg); } }
+@keyframes bs-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes bs-pop-in { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: scale(1); } }
+
+@media (max-width: 960px) {
+  .bs-aim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bs-two-col { grid-template-columns: 1fr; }
+  .bs-disc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .bs-mobile-slot-tabs { display: flex; }
+  .bs-two-col[data-active-slot="main"] .bs-side-card { display: none; }
+  .bs-two-col[data-active-slot="side"] .bs-main-card { display: none; }
+  .bs-controls-row, .bs-science-cards { grid-template-columns: 1fr; }
+  .bs-chef-react { display: none; }
+  .bs-lock-card { flex-direction: column; text-align: center; }
+  .bs-cook-bar { flex-direction: column; align-items: stretch; }
+  .bs-cook-btn { width: 100%; }
+}
+
 @media print {
   .sc-topbar, .no-print { display: none !important; }
   html, body, .ws-overlay, .ws-sheet { background: #fff !important; }

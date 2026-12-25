@@ -154,6 +154,7 @@
           <button type="button" class="btn primary" id="scStampReview">Start the Check →</button>
           ${opts.openedExplore ? `<button type="button" class="btn" id="scStampExplore">Open Explore Kitchen</button>` : ''}
           ${opts.openedExplore ? `<button type="button" class="btn" id="scStampWorkshop">Open Workshop</button>` : ''}
+          ${opts.openedExplore ? `<button type="button" class="btn" id="scStampBistro">Open Bistro</button>` : ''}
           ${nextMeta ? `<button type="button" class="btn" id="scStampNextClass">Keep going: Class ${nextMeta.num} →</button>` : ''}
           <button type="button" class="btn" id="scStampClose">Keep going here</button>
         </div>
@@ -177,6 +178,10 @@
     modal.querySelector('#scStampWorkshop')?.addEventListener('click', () => {
       close();
       openView('workshop');
+    });
+    modal.querySelector('#scStampBistro')?.addEventListener('click', () => {
+      close();
+      openView('bistro');
     });
     modal.querySelector('#scStampNextClass')?.addEventListener('click', () => {
       close();
@@ -300,6 +305,22 @@
           </div>
         </div>
       </div>
+
+      <div class="sc-card" style="margin-top:14px;background:linear-gradient(135deg,#fff0d4 0%,#ffe3b8 100%)">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:240px">
+            <img src="${SC.art('bistro-pat-kiss')}" alt="Chef Pat" style="width:62px;height:62px;object-fit:contain;flex:0 0 62px">
+            <div>
+              <h2 style="margin:0 0 4px">🍽️ Chef Pat’s Secret Bistro ${freeOpen ? `· ${(SC.bistroData.getUnlocked(store)).unlockedFoods.length}/16 Foods` : '· Unlocks after Class 1'}</h2>
+              <p style="margin:0;font-size:.92rem;color:#4a3a2a">Cook a two-piece meal (Main + Side), pick your aim and time, get a wild dish name, and unlock new ingredients after every class!</p>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button type="button" class="btn primary" id="cardBistroBtn">${freeOpen ? '🍽️ Open Bistro →' : '🚀 Start Class 1 First'}</button>
+            ${!freeOpen ? `<button type="button" class="btn" id="cardBistroAnyway">Open it anyway</button>` : ''}
+          </div>
+        </div>
+      </div>
     `;
 
     host.querySelector('#heroStartBtn')?.addEventListener('click', () => openView('class', nextUnfinished.id));
@@ -318,6 +339,11 @@
       else openView('class', 'class1_pantry');
     });
     host.querySelector('#cardWorkshopAnyway')?.addEventListener('click', () => openView('workshop'));
+    host.querySelector('#cardBistroBtn')?.addEventListener('click', () => {
+      if (freeOpen) openView('bistro');
+      else openView('class', 'class1_pantry');
+    });
+    host.querySelector('#cardBistroAnyway')?.addEventListener('click', () => openView('bistro'));
     host.querySelectorAll('[data-open-class]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.openClass;
       const meta = SC.CLASSES_META.find(m => m.id === id);
@@ -338,7 +364,7 @@
     const slot = $('#exploreReminderSlot');
     if (!slot) return;
     const user = identity.getUser();
-    if ((activeView === 'explore' || activeView === 'workshop') && !user.teacher && !isClass1CheckDone()) {
+    if ((activeView === 'explore' || activeView === 'workshop' || activeView === 'bistro') && !user.teacher && !isClass1CheckDone()) {
       slot.innerHTML = `<div class="sc-reminder-banner">
         <div><strong>📄 Don’t forget your worksheet!</strong> Finish the Class 1 Check so you can save your PDF for Toddle.</div>
         <button type="button" class="btn primary mini" id="remGoCheck">Go to Class 1 Check →</button>
@@ -356,7 +382,7 @@
 
   function renderCurrentView() {
     destroyActive();
-    ['home', 'class', 'explore', 'workshop', 'teacher'].forEach(v => {
+    ['home', 'class', 'explore', 'workshop', 'bistro', 'teacher'].forEach(v => {
       const el = $(`#view-${v}`);
       if (el) el.hidden = v !== activeView;
     });
@@ -384,6 +410,12 @@
         journal,
         onProgressChange: () => { if (teacherCtrl) teacherCtrl.refresh(); }
       });
+    } else if (activeView === 'bistro') {
+      activeController = SC.bistro.render($('#view-bistro'), {
+        store,
+        identity,
+        onOpenClass: cid => openView('class', cid)
+      });
     } else if (activeView === 'teacher') {
       teacherCtrl.refresh();
     }
@@ -401,9 +433,14 @@
   $('#homeNavBtn')?.addEventListener('click', () => openView('home'));
   $('#exploreNavBtn')?.addEventListener('click', () => openView('explore'));
   $('#workshopNavBtn')?.addEventListener('click', () => openView('workshop'));
+  $('#bistroNavBtn')?.addEventListener('click', () => openView('bistro'));
   $('#tourBtn')?.addEventListener('click', () => tour.open(true));
   $('#journalBtn')?.addEventListener('click', () => journal.toggle());
   $('#savePdfBtn')?.addEventListener('click', () => {
+    if (activeView === 'bistro') {
+      WAB.core.toast('Cook a dish first — the Bistro Tasting Card PDF & Chef Pat Pitch arrive in Session 3!', 'info');
+      return;
+    }
     if (activeView === 'workshop') {
       const tab = store.get('ws.activeTab', 'particle_box');
       if (tab === 'open_investigation' && global.__wsInvestigation) {
