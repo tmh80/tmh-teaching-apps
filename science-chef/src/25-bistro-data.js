@@ -10,12 +10,12 @@
 
   /* ---- Stations (unlock across Classes 1–4) ---- */
   const STATIONS = [
-    { id: 'board', label: 'Chopping Board', emoji: '🔪', icon: 'bistro-st-board', unlockClass: 1, usesHeat: false, sfx: 'chop',     desc: 'Chop, slice, or mash food. No heat!' },
-    { id: 'air',   label: 'Countertop',     emoji: '🌬️', icon: null,              unlockClass: 1, usesHeat: false, sfx: 'tick',     desc: 'Let food sit out in the open air.' },
-    { id: 'pan',   label: 'Frying Pan',     emoji: '🍳', icon: 'bistro-st-pan',   unlockClass: 1, usesHeat: true,  sfx: 'sizzle',   desc: 'Fast, hot cooking straight on the pan.' },
-    { id: 'pot',   label: 'Boiling Pot',    emoji: '🍲', icon: 'bistro-st-pot',   unlockClass: 2, usesHeat: true,  sfx: 'boil',     desc: 'Hot simmering or boiling water.' },
-    { id: 'bowl',  label: 'Cold Bowl',      emoji: '🥣', icon: null,              unlockClass: 3, usesHeat: false, sfx: 'fizz',     desc: 'Mix, stir, and dissolve with the stove OFF.' },
-    { id: 'oven',  label: 'Oven (Bake)',    emoji: '🔥', icon: 'bistro-st-oven',  unlockClass: 4, usesHeat: true,  sfx: 'oven',     desc: 'Steady dry heat all around the food.' }
+    { id: 'board', label: 'Chopping Board', emoji: '🔪', icon: 'bistro-st-board',     liveSprite: 'bistro-st-board',     unlockClass: 1, usesHeat: false, sfx: 'chop',   desc: 'Chop, slice, or mash food. No heat!' },
+    { id: 'air',   label: 'Countertop',     emoji: '🌬️', icon: null,                  liveSprite: 'bistro-plate',        unlockClass: 1, usesHeat: false, sfx: 'tick',   desc: 'Let food sit out in the open air.' },
+    { id: 'pan',   label: 'Frying Pan',     emoji: '🍳', icon: 'bistro-app-pan-top',  liveSprite: 'bistro-app-pan-top',  unlockClass: 1, usesHeat: true,  sfx: 'sizzle', desc: 'Fast, hot cooking straight on the pan.' },
+    { id: 'pot',   label: 'Boiling Pot',    emoji: '🍲', icon: 'bistro-app-pot-top',  liveSprite: 'bistro-app-pot-top',  unlockClass: 2, usesHeat: true,  sfx: 'boil',   desc: 'Hot simmering or boiling water.' },
+    { id: 'bowl',  label: 'Mixer Bowl',     emoji: '🥣', icon: 'bistro-app-mixer',    liveSprite: 'bistro-app-mixer',    unlockClass: 3, usesHeat: false, sfx: 'fizz',   desc: 'Drop ingredients in & press Start to mix with stove OFF.' },
+    { id: 'oven',  label: 'Oven (Bake)',    emoji: '🔥', icon: 'bistro-st-oven',      liveSprite: 'bistro-app-oven-open',unlockClass: 4, usesHeat: true,  sfx: 'oven',   desc: 'Open door, slide dish inside, close & bake!' }
   ];
 
   const PREPS = [
@@ -707,46 +707,265 @@
     };
   }
 
-  /* ---- Full Two-Piece Plate Simulation + BoTW Reveal + Chef Pat Interview ---- */
-  function buildDishName(m, s) {
-    if (m.dubious && s.dubious) return `Dubious ${m.nameParts.adj} ${m.food.name} & ${s.nameParts.adj} ${s.food.name}`;
+  /* ---- Real Diner Menu Structure: Main (Base + Mix-Ins) + Side + Drink/Treat ---- */
+  const MAIN_BASE_IDS = ['egg', 'bread', 'tofu', 'burger', 'pancake', 'chicken', 'pizza'];
+  const MIXIN_IDS = ['butter', 'potato', 'egg', 'apple', 'cheese', 'chocolate', 'sugar', 'veggies'];
+  const SIDE_IDS = ['potato', 'veggies', 'apple', 'bread'];
+  const DRINK_IDS = ['berryice', 'chocolate', 'fizzcup'];
+
+  const DISH_LABELS = {
+    potato: 'Crispy Chips / Roast Potatoes',
+    veggies: 'Veggie Medley',
+    apple: 'Apple Slices',
+    bread: 'Side Toast',
+    berryice: 'Berry Ice Slush',
+    chocolate: 'Hot Chocolate Mug',
+    fizzcup: 'Fizzy Lemonade'
+  };
+
+  function getMenuLists(store) {
+    const unlocked = getUnlocked(store);
+    const openFoodIds = new Set(unlocked.unlockedFoods.map(f => f.id));
+    return {
+      unlocked,
+      openFoodIds,
+      bases: MAIN_BASE_IDS.map(id => getFood(id)),
+      mixIns: MIXIN_IDS.map(id => getFood(id)),
+      sides: SIDE_IDS.map(id => getFood(id)),
+      drinks: DRINK_IDS.map(id => getFood(id))
+    };
+  }
+
+  function computeDoneness(cfg) {
+    const food = getFood(cfg.foodId);
+    const st = getStation(cfg.stationId);
+    const prep = getPrep(cfg.prepId);
+    const heat = st.usesHeat ? getHeat(cfg.heatId) : HEATS[0];
+    const time = getTime(cfg.timeId);
+    const [lo, hi] = food.cookRange || [0.55, 1.9];
+    const rawScore = st.usesHeat
+      ? (heat.mult * time.minMult * prep.speedMult * (st.id === 'pot' ? 0.9 : st.id === 'oven' ? 0.95 : 1.05))
+      : 0;
+    const maxScale = hi * 1.45;
+    const progress = st.usesHeat ? Math.max(0, Math.min(1, rawScore / maxScale)) : 0;
+    const idealStart = Math.max(0.15, Math.min(0.65, lo / maxScale));
+    const idealEnd = Math.max(idealStart + 0.18, Math.min(0.86, hi / maxScale));
+    let zone = 'raw';
+    if (!st.usesHeat) zone = 'cold';
+    else if (rawScore >= lo * 0.45 && rawScore < lo) zone = 'warming';
+    else if (rawScore >= lo && rawScore <= hi) zone = 'golden';
+    else if (rawScore > hi && rawScore <= hi * 1.25) zone = 'over';
+    else if (rawScore > hi * 1.25) zone = 'burnt';
+    return { rawScore, lo, hi, progress, idealStart, idealEnd, zone };
+  }
+
+  function sideHeroFor(sideSim) {
+    if (!sideSim) return null;
+    if (sideSim.dubious) return 'bistro-dish-dubious';
+    if (sideSim.food.id === 'potato' && sideSim.stage === 'cooked') return 'bistro-side-chips';
+    if (sideSim.food.id === 'bread' && sideSim.stage === 'cooked') return 'bistro-dish-toast-butter';
+    return sideSim.spriteKey;
+  }
+
+  function drinkHeroFor(drinkSim) {
+    if (!drinkSim) return null;
+    if (drinkSim.food.id === 'fizzcup') return 'bistro-drink-lemonade';
+    if (drinkSim.food.id === 'berryice') return 'bistro-drink-berryslush';
+    if (drinkSim.food.id === 'chocolate') return 'bistro-drink-hotchoc';
+    return drinkSim.spriteKey;
+  }
+
+  function resolveMainRecipe(mainSim, mixSims) {
+    const ids = new Set([mainSim.food.id, ...mixSims.map(x => x.food.id)]);
+    const has = (id) => ids.has(id);
+    const anyDubious = mainSim.dubious || mixSims.some(x => x.dubious);
+
+    if (anyDubious) {
+      return {
+        id: 'dubious_dish',
+        title: `Dubious ${mainSim.nameParts.adj} ${mainSim.food.name}${mixSims.length ? ' Surprise' : ''}`,
+        heroSprite: 'bistro-dish-dubious',
+        isCombo: mixSims.length > 0,
+        isWeird: false
+      };
+    }
+
+    // Hilarious weird combos (savoury protein + dark chocolate!)
+    if ((has('burger') || has('chicken') || has('tofu') || has('egg')) && has('chocolate') && !has('pancake')) {
+      return {
+        id: 'weird_choc',
+        title: `Mystery Chocolate ${mainSim.food.name} Creation`,
+        heroSprite: 'bistro-dish-dubious',
+        isCombo: true,
+        isWeird: true
+      };
+    }
+
+    const cookedish = mainSim.stage !== 'raw' || mainSim.outcome === 'puffed' || mixSims.some(x => x.stage !== 'raw');
+
+    if (has('burger') && (has('bread') || has('cheese'))) {
+      return {
+        id: has('cheese') ? 'cheeseburger' : 'burger_classic',
+        title: has('cheese') ? 'Classic Diner Cheeseburger' : 'Classic Toasted Burger',
+        heroSprite: 'bistro-dish-burger',
+        isCombo: true,
+        isWeird: false
+      };
+    }
+    if (has('burger') && has('potato')) {
+      return {
+        id: 'meat_potato_pie',
+        title: mainSim.station.id === 'oven' ? 'Golden Meat & Potato Pie' : 'Skillet Beef & Potato Hash',
+        heroSprite: 'bistro-dish-pie',
+        isCombo: true,
+        isWeird: false
+      };
+    }
+    if (has('pizza') && (has('cheese') || has('veggies'))) {
+      return {
+        id: 'veggie_pizza',
+        title: has('veggies') ? 'Homemade Veggie Pizza' : 'Cheesy Homemade Pizza',
+        heroSprite: 'bistro-dish-pizza',
+        isCombo: true,
+        isWeird: false
+      };
+    }
+    if (has('egg') && has('potato') && cookedish) {
+      return {
+        id: 'spanish_omelette',
+        title: 'Spanish Omelette',
+        heroSprite: 'bistro-dish-omelette',
+        isCombo: true,
+        isWeird: false
+      };
+    }
+    if (has('egg') && has('bread') && cookedish) {
+      return {
+        id: 'egg_toast',
+        title: 'Sunny Egg on Toast',
+        heroSprite: 'bistro-dish-egg-toast',
+        isCombo: true,
+        isWeird: false
+      };
+    }
+    if (has('bread') && has('cheese') && cookedish) {
+      return {
+        id: 'cheesy_toastie',
+        title: 'Cheesy Toastie',
+        heroSprite: 'bistro-dish-toastie',
+        isCombo: true,
+        isWeird: false
+      };
+    }
+    if (has('bread') && has('butter') && cookedish) {
+      return {
+        id: 'buttered_toast',
+        title: 'Buttered Toast',
+        heroSprite: 'bistro-dish-toast-butter',
+        isCombo: true,
+        isWeird: false
+      };
+    }
+    if (has('tofu') && has('veggies') && cookedish) {
+      return {
+        id: 'tofu_stirfry',
+        title: 'Crispy Tofu Stir-Fry',
+        heroSprite: 'bistro-dish-stirfry',
+        isCombo: true,
+        isWeird: false
+      };
+    }
+    if (has('chicken') && (has('veggies') || has('potato')) && cookedish) {
+      return {
+        id: 'roast_chicken_bake',
+        title: 'Roast Chicken Traybake',
+        heroSprite: 'bistro-dish-roast-chicken',
+        isCombo: true,
+        isWeird: false
+      };
+    }
+    if (has('pancake') && has('chocolate') && cookedish) {
+      return {
+        id: 'choc_pancake',
+        title: 'Choc-Chip Pancake Stack',
+        heroSprite: 'bistro-dish-choc-pancake',
+        isCombo: true,
+        isWeird: false
+      };
+    }
+    if (has('pancake') && has('apple') && cookedish) {
+      return {
+        id: 'apple_pancake',
+        title: 'Caramel Apple Pancake Stack',
+        heroSprite: 'bistro-dish-apple-pancake',
+        isCombo: true,
+        isWeird: false
+      };
+    }
+
+    const mixLabel = mixSims.length ? ` with ${mixSims.map(x => x.food.name).join(' & ')}` : '';
+    return {
+      id: `custom_${mainSim.food.id}`,
+      title: `${mainSim.nameParts.adj} ${mainSim.nameParts.method} ${mainSim.food.name}${mixLabel}`,
+      heroSprite: mainSim.spriteKey,
+      isCombo: mixSims.length > 0,
+      isWeird: false
+    };
+  }
+
+  /* ---- Full Plate Simulation + BoTW Reveal + Chef Pat Interview ---- */
+  function buildDishName(m, s, mixSims, drinkSim, recipe) {
+    if (mixSims && mixSims.length && recipe) {
+      const sideShort = s ? (s.food.id === 'potato' && s.stage === 'cooked' ? 'Crispy Chips' : s.food.name) : '';
+      const drinkShort = drinkSim ? ` + ${DISH_LABELS[drinkSim.food.id] || drinkSim.food.name}` : '';
+      return `${recipe.title}${sideShort ? ` & ${sideShort}` : ''}${drinkShort}`;
+    }
+    if (m.dubious && s && s.dubious) return `Dubious ${m.nameParts.adj} ${m.food.name} & ${s.nameParts.adj} ${s.food.name}`;
+    if (!s) return `${m.nameParts.adj} ${m.nameParts.method} ${m.food.name}`;
     const sMethod = (s.outcome !== 'raw' && s.nameParts.method && !s.nameParts.adj.includes(s.nameParts.method) && !['Uncooked','Room-Temp','Chilled','Board-Cut'].includes(s.nameParts.method)) ? `${s.nameParts.method} ` : '';
-    return `${m.nameParts.adj} ${m.nameParts.method} ${m.food.name} with ${s.nameParts.adj} ${sMethod}${s.food.name}`;
+    const dShort = drinkSim ? ` + ${DISH_LABELS[drinkSim.food.id] || drinkSim.food.name}` : '';
+    return `${m.nameParts.adj} ${m.nameParts.method} ${m.food.name} with ${s.nameParts.adj} ${sMethod}${s.food.name}${dShort}`;
   }
 
-  function detectDiscoveries(m, s, aimId) {
+  function detectDiscoveries(m, s, aimId, extraParts) {
+    const all = [m, s, ...(extraParts || [])].filter(Boolean);
     const found = [];
-    if (m.dubious || s.dubious) found.push('dubious');
-    if (aimId === 'heattrap' && AIMS.find(a => a.id === 'heattrap').check(m, s).ok) found.push('heat_trap');
-    if (s.food.id === 'butter' && s.outcome === 'burnt') found.push('butter_flip');
-    if (s.food.id === 'sugar' && s.outcome === 'dissolved') found.push('sugar_dissolve');
-    if (s.food.id === 'sugar' && s.outcome === 'perfect') found.push('caramel_magic');
-    if ([m, s].some(p => !p.usedHeat && (p.triggers.includes('sour_soda') || p.triggers.includes('powder_water')))) found.push('cold_fizz');
-    if (s.food.id === 'fizzcup' && s.outcome === 'erupted') found.push('volcano_cup');
-    if (s.food.id === 'apple' && s.outcome === 'fresh_guarded') found.push('lemon_shield');
-    if (s.food.id === 'apple' && s.outcome === 'browned_air') found.push('brown_apple');
-    if (m.food.id === 'pancake' && m.outcome === 'puffed') found.push('fluffy_pancake');
-    if (m.food.id === 'pizza' && m.outcome === 'puffed') found.push('yeast_pizza');
-    if (m.food.id === 'pizza' && m.outcome === 'yeast_killed') found.push('yeast_stopped');
-    if (m.choppedBoost || s.choppedBoost) found.push('chop_speed');
-    if (s.food.id === 'berryice' && s.outcome === 'boiled') found.push('boiling_trap');
-    if (m.changeType === 'physical' && s.changeType === 'physical') found.push('double_phys');
-    if ((m.changeType === 'chemical' || m.changeType === 'both') && (s.changeType === 'chemical' || s.changeType === 'both') && !m.dubious && !s.dubious) found.push('double_chem');
-    return found;
+    if (all.some(p => p.dubious)) found.push('dubious');
+    if (s && aimId === 'heattrap' && AIMS.find(a => a.id === 'heattrap').check(m, s).ok) found.push('heat_trap');
+    if (all.some(p => p.food.id === 'butter' && p.outcome === 'burnt')) found.push('butter_flip');
+    if (all.some(p => p.food.id === 'sugar' && p.outcome === 'dissolved')) found.push('sugar_dissolve');
+    if (all.some(p => p.food.id === 'sugar' && p.outcome === 'perfect')) found.push('caramel_magic');
+    if (all.some(p => !p.usedHeat && (p.triggers.includes('sour_soda') || p.triggers.includes('powder_water')))) found.push('cold_fizz');
+    if (all.some(p => p.food.id === 'fizzcup' && p.outcome === 'erupted')) found.push('volcano_cup');
+    if (all.some(p => p.food.id === 'apple' && p.outcome === 'fresh_guarded')) found.push('lemon_shield');
+    if (all.some(p => p.food.id === 'apple' && p.outcome === 'browned_air')) found.push('brown_apple');
+    if (all.some(p => p.food.id === 'pancake' && p.outcome === 'puffed')) found.push('fluffy_pancake');
+    if (all.some(p => p.food.id === 'pizza' && p.outcome === 'puffed')) found.push('yeast_pizza');
+    if (all.some(p => p.food.id === 'pizza' && p.outcome === 'yeast_killed')) found.push('yeast_stopped');
+    if (all.some(p => p.choppedBoost)) found.push('chop_speed');
+    if (all.some(p => p.food.id === 'berryice' && p.outcome === 'boiled')) found.push('boiling_trap');
+    if (m.changeType === 'physical' && s && s.changeType === 'physical') found.push('double_phys');
+    if ((m.changeType === 'chemical' || m.changeType === 'both') && s && (s.changeType === 'chemical' || s.changeType === 'both') && !m.dubious && !s.dubious) found.push('double_chem');
+    return [...new Set(found)];
   }
 
-  function pickWhatIfPrompt(m, s) {
+  function pickWhatIfPrompt(m, s, mixSims, drinkSim) {
+    const all = [m, ...(mixSims || []), s, drinkSim].filter(Boolean);
     if (m.food.id === 'pizza' && m.helper.id === 'yeast') {
       return 'What if you swapped the warm oven for boiling water on the Yeast Dough — and why?';
     }
-    if (s.food.id === 'butter' && s.outcome === 'melted') {
+    const butter = all.find(p => p.food.id === 'butter' && p.outcome === 'melted');
+    if (butter) {
       return 'What if you turned the Butter up to High heat for 15 min — would it still be physical? Why?';
     }
-    if (s.food.id === 'apple' && s.outcome === 'fresh_guarded') {
+    if (all.some(p => p.food.id === 'apple' && p.outcome === 'fresh_guarded')) {
       return 'What would happen if you left those cut Apple Slices in the open air WITHOUT lemon juice?';
     }
-    if (s.food.id === 'sugar' && s.outcome === 'dissolved') {
+    if (all.some(p => p.food.id === 'sugar' && p.outcome === 'dissolved')) {
       return 'If you heated dry Sugar in a pan instead of stirring it in water, how would the change be different?';
+    }
+    if (drinkSim && drinkSim.food.id === 'fizzcup') {
+      return 'What if you mixed Baking Soda into plain water WITHOUT lemon juice for your Fizzy Lemonade — and why?';
     }
     if (m.prep.id === 'whole' && m.usedHeat) {
       return `If you chopped your ${m.food.name} into small pieces first, how would the cooking time change — and why?`;
@@ -754,59 +973,89 @@
     if (m.outcome === 'raw' && !m.usedHeat) {
       return `What would happen to your ${m.food.name} if you moved it to the Frying Pan on Medium for 5 min?`;
     }
-    if (m.dubious || s.dubious) {
-      const burnt = m.dubious ? m : s;
+    if (all.some(p => p.dubious)) {
+      const burnt = all.find(p => p.dubious);
       return `How would you fix your ${burnt.food.name} next time — change time, heat, or station — and why?`;
     }
     return `If you cooked your ${m.food.name} for TWICE as long on High heat, what would change — and why?`;
   }
 
-  function buildWordsToUse(m, s) {
+  function buildWordsToUse(m, s, mixSims, drinkSim) {
+    const all = [m, ...(mixSims || []), s, drinkSim].filter(Boolean);
     const words = ['particles', 'heat', 'physical change', 'chemical change'];
-    const allTr = [...m.triggers, ...s.triggers];
-    const allCl = [...m.clues, ...s.clues];
+    const allTr = all.flatMap(p => p.triggers);
+    const allCl = all.flatMap(p => p.clues);
     if (allCl.includes('state_change')) words.push('move faster', 'pull on each other');
     if (allCl.includes('dissolved')) words.push('empty space', 'same mass');
     if (allCl.includes('perm_colour') || allCl.includes('undo_no')) words.push('new substance', 'cannot undo');
     if (allTr.includes('sour_soda') || allTr.includes('powder_water')) words.push('sour liquid', 'gas bubbles');
-    if (allTr.includes('air') || s.outcome === 'fresh_guarded') words.push('open air');
+    if (allTr.includes('air') || all.some(p => p.outcome === 'fresh_guarded')) words.push('open air');
     if (allTr.includes('yeast_warm')) words.push('living yeast');
-    if (m.prep.id === 'chopped' || s.prep.id === 'chopped') words.push('smaller pieces');
+    if (all.some(p => p.prep.id === 'chopped')) words.push('smaller pieces');
     return [...new Set(words)].slice(0, 7);
   }
 
-  function simulatePlate(mainCfg, sideCfg, aimId) {
+  function simulatePlate(mainCfg, sideCfg, aimId, drinkCfg) {
     const aim = getAim(aimId || 'contrast');
     const main = simulatePiece(mainCfg);
+    const mixIds = Array.isArray(mainCfg.mixIns)
+      ? [...new Set(mainCfg.mixIns)].filter(id => id && id !== mainCfg.foodId).slice(0, 2)
+      : [];
+    const mixIns = mixIds.map(id => simulatePiece(Object.assign({}, mainCfg, { foodId: id })));
     const side = simulatePiece(sideCfg);
-    const dishName = buildDishName(main, side);
-    const dubious = main.dubious || side.dubious;
-    const aimRes = aim.check(main, side);
-    const discoveries = detectDiscoveries(main, side, aim.id);
+    const drink = (drinkCfg && drinkCfg.foodId && drinkCfg.foodId !== 'none') ? simulatePiece(drinkCfg) : null;
 
-    const hasVariety = main.changeType !== side.changeType;
+    const recipe = resolveMainRecipe(main, mixIns);
+    const dishName = buildDishName(main, side, mixIns, drink, recipe);
+    const allParts = [main, ...mixIns, side, drink].filter(Boolean);
+    const dubious = allParts.some(p => p.dubious) || recipe.isWeird;
+
+    // Check aim across Main/MixIns + Side (or Drink if drink fits fizzy/melted aim!)
+    let aimRes = aim.check(main, side);
+    if (!aimRes.ok && mixIns.length) {
+      for (const mx of mixIns) {
+        const tryRes = aim.check(main, mx);
+        if (tryRes.ok) { aimRes = tryRes; break; }
+      }
+    }
+    if (!aimRes.ok && drink) {
+      const tryDrink = aim.check(main, drink);
+      if (tryDrink.ok) aimRes = tryDrink;
+    }
+
+    const discoveries = detectDiscoveries(main, side, aim.id, [...mixIns, drink]);
+    const typesSet = new Set(allParts.map(p => p.changeType));
+    const hasVariety = typesSet.size >= 2 || (typesSet.has('both'));
     const stars = {
       aim: aimRes.ok ? 3 : (!dubious ? 2 : 1),
-      science: (hasVariety && !dubious) ? 3 : (main.changeType !== 'none' || side.changeType !== 'none' ? 2 : 1),
-      creativity: Math.min(3, 1 + (discoveries.length > 0 ? 1 : 0) + ((main.helper.id !== 'none' || side.helper.id !== 'none') ? 1 : 0))
+      science: (hasVariety && !dubious) ? 3 : (allParts.some(p => p.changeType !== 'none') ? 2 : 1),
+      creativity: Math.min(3, 1 + (recipe.isCombo ? 1 : 0) + ((discoveries.length > 0 || drink) ? 1 : 0))
     };
 
     const chefMood = dubious ? 'bistro-pat-laugh' : (stars.aim === 3 && stars.science === 3 ? 'bistro-pat-kiss' : 'bistro-pat-skeptic');
-    const pipLine = dubious
+    const pipLine = recipe.isWeird
+      ? 'WHOA — Chef Pat is crying laughing! That combo belongs on the Secret Weird Menu!'
+      : dubious
       ? 'WHOA! Put on your safety goggles — that one made a cloud!'
+      : !recipe.id.startsWith('custom_') && recipe.isCombo && hasVariety
+      ? `OH! A real ${recipe.title} with TWO different science changes on ONE plate!`
       : (hasVariety ? 'Ooh! Two different science stories on ONE plate! Chef Pat will love comparing them!' : 'Plate ready! Time to explain your cooking science to Chef Pat.');
 
-    const wordsToUse = buildWordsToUse(main, side);
-    const whatIfPrompt = pickWhatIfPrompt(main, side);
+    const wordsToUse = buildWordsToUse(main, side, mixIns, drink);
+    const whatIfPrompt = pickWhatIfPrompt(main, side, mixIns, drink);
 
     return {
-      aim, main, side, dishName, dubious, aimRes, discoveries, stars, chefMood, pipLine,
+      aim, main, mixIns, side, drink, allParts, recipe,
+      heroSprite: recipe.heroSprite,
+      sideHeroSprite: sideHeroFor(side),
+      drinkHeroSprite: drinkHeroFor(drink),
+      dishName, dubious, aimRes, discoveries, stars, chefMood, pipLine,
       wordsToUse,
       interview: {
         round1Prompt: `You aimed for "${aim.title}". Did you hit it — and what happened to the food you could actually see?`,
         round2MainExpected: main.changeType === 'both' ? 'chemical' : main.changeType,
         round2SideExpected: side.changeType === 'both' ? 'chemical' : side.changeType,
-        round3Prompt: `Pick ONE piece on your plate and explain WHY it changed (or stayed the same) using particle ideas!`,
+        round3Prompt: `Pick ONE ingredient on your plate (or drink) and explain WHY it changed using particle ideas!`,
         round4Prompt: whatIfPrompt
       }
     };
@@ -836,18 +1085,19 @@
     if (mRight) score += 1;
     if (sRight) score += 1;
 
-    // Smart misconception trap callouts!
+    // Smart misconception trap callouts across plate + drink!
     const trapsCaught = [];
     const chosenClues = Array.isArray(ans.r2Clues) ? ans.r2Clues : [];
-    if (plate.side.traps.includes('boiling_not_chem') && ans.r2SideType === 'chemical' && chosenClues.includes('boiling_bubbles')) {
+    const allTraps = (plate.allParts || [plate.main, plate.side]).flatMap(p => p.traps || []);
+    if ((plate.side.traps.includes('boiling_not_chem') || (plate.drink && plate.drink.traps.includes('boiling_not_chem'))) && ans.r2SideType === 'chemical' && chosenClues.includes('boiling_bubbles')) {
       trapsCaught.push('Chef Pat raises an eyebrow: boiling water bubbles are just STEAM (water turning to gas) — a physical change!');
     } else if ((plate.main.traps.includes('heat_not_always_chem') && ans.r2MainType === 'chemical') || (plate.side.traps.includes('heat_not_always_chem') && ans.r2SideType === 'chemical')) {
       trapsCaught.push('Heat trap! Just because the stove was ON does not prove it was chemical — try the Cool Back Down button!');
     }
-    if (plate.side.traps.includes('butter_time_flip') && plate.side.outcome === 'burnt' && ans.r2SideType === 'physical') {
+    if (allTraps.includes('butter_time_flip') && plate.side.outcome === 'burnt' && ans.r2SideType === 'physical') {
       trapsCaught.push('Butter flipped! Gentle heat melts it (physical), but high heat turned it brown and nutty (chemical).');
     }
-    if (plate.side.traps.includes('sugar_dissolve_vs_caramel') && plate.side.outcome === 'dissolved' && ans.r2SideType === 'chemical') {
+    if (allTraps.includes('sugar_dissolve_vs_caramel') && plate.side.outcome === 'dissolved' && ans.r2SideType === 'chemical') {
       trapsCaught.push('Pip whispers: dissolving sugar just spreads it into empty spaces between water particles — still sugar!');
     }
     if (mRight && sRight) {
@@ -894,7 +1144,9 @@
 
   SC.bistroData = {
     STATIONS, PREPS, HELPERS, HEATS, TIMES, FOODS, CLUE_CHIPS, AIMS, DISCOVERIES,
+    MAIN_BASE_IDS, MIXIN_IDS, SIDE_IDS, DRINK_IDS, DISH_LABELS,
     getFood, getStation, getPrep, getHelper, getHeat, getTime, getAim,
-    getUnlocked, simulatePiece, simulatePlate, evaluateInterview
+    getUnlocked, getMenuLists, computeDoneness, resolveMainRecipe,
+    simulatePiece, simulatePlate, evaluateInterview
   };
 })(typeof window !== 'undefined' ? window : globalThis);
