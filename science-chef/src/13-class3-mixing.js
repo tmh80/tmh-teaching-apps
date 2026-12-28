@@ -70,7 +70,7 @@
       story: 'Sous-Chef Pip mixes 120 g of white icing with 4 g of blue food dye so the whole bowl looks bright blue.',
       massOpts: ['120 g (colour has no mass)', '124 g (icing + dye particles)', '140 g (colour makes it heavier)'],
       massAns: 1,
-      kindOpts: ['Physical change — just mixing dye particles evenly (colour trap!)', 'Chemical change — any colour change proves a new substance formed'],
+      kindOpts: ['Physical change — just mixing dye particles evenly', 'Chemical change — any colour change proves a new substance formed'],
       kindAns: 0,
       why: '120 g + 4 g = 124 g. Adding food dye is a classic colour trap — dye particles just mix in without making a new substance!'
     },

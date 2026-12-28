@@ -930,23 +930,28 @@
       };
     }
     const isMixed = mainSim.prep.id === 'mixed' || mainSim.station.id === 'bowl';
-    if (has('chicken') && has('potato') && isMixed) {
+    const isFritter = isFritterCombo(ids);
+    if (isMixed && isFritter) {
+      const fName = fritterDishName(mainSim.food.id, mixSims.map(x => x.food.id));
       if (mainSim.station.id === 'oven' && cookedish) {
-        return { id: 'chicken_fritter_oven', title: 'Oven-Baked Chicken-Potato Fritters', heroSprite: 'bistro-dish-fritter-oven', isCombo: true, isWeird: false };
+        return { id: `fritter_oven_${mainSim.food.id}`, title: `Oven-Baked ${fName}`, heroSprite: 'bistro-dish-fritter-oven', isCombo: true, isWeird: false };
       }
       if (mainSim.station.id === 'pan' && cookedish) {
-        return { id: 'chicken_fritter_pan', title: 'Crispy Chicken-Potato Fritters', heroSprite: 'bistro-dish-fritter-pan', isCombo: true, isWeird: false };
+        return { id: `fritter_pan_${mainSim.food.id}`, title: `Crispy ${fName}`, heroSprite: 'bistro-dish-fritter-pan', isCombo: true, isWeird: false };
       }
-      return { id: 'chicken_fritter_raw', title: 'Chicken-Potato Fritter Mix', heroSprite: 'bistro-dish-fritter-raw', isCombo: true, isWeird: false };
+      if (mainSim.station.id === 'bowl' || !cookedish) {
+        return { id: `fritter_raw_${mainSim.food.id}`, title: `${fName.replace(/s$/, '')} Mix`, heroSprite: 'bistro-dish-fritter-raw', isCombo: true, isWeird: false };
+      }
     }
-    if (has('tofu') && has('potato') && isMixed) {
-      if (mainSim.station.id === 'oven' && cookedish) {
-        return { id: 'tofu_fritter_oven', title: 'Oven-Baked Tofu-Potato Fritters', heroSprite: 'bistro-dish-fritter-oven', isCombo: true, isWeird: false };
-      }
-      if (mainSim.station.id === 'pan' && cookedish) {
-        return { id: 'tofu_fritter_pan', title: 'Crispy Tofu-Potato Fritters', heroSprite: 'bistro-dish-fritter-pan', isCombo: true, isWeird: false };
-      }
-      return { id: 'tofu_fritter_raw', title: 'Tofu-Potato Fritter Mix', heroSprite: 'bistro-dish-fritter-raw', isCombo: true, isWeird: false };
+    if (isMixed && mixSims.length > 0 && (mainSim.station.id === 'bowl' || !cookedish)) {
+      const baseTitle = /batter/i.test(mainSim.food.name) ? mainSim.food.name : `${mainSim.food.name} Batter`;
+      return {
+        id: `mixed_batter_${mainSim.food.id}`,
+        title: `Mixed ${baseTitle}`,
+        heroSprite: 'bistro-mix-batter',
+        isCombo: true,
+        isWeird: false
+      };
     }
     if (has('chicken') && (has('veggies') || has('potato')) && cookedish) {
       return {
@@ -984,6 +989,23 @@
       isCombo: mixSims.length > 0,
       isWeird: false
     };
+  }
+
+  function isFritterCombo(idSet) {
+    const ids = idSet instanceof Set ? idSet : new Set(idSet || []);
+    if (ids.size < 2) return false;
+    if (ids.has('pancake') || ids.has('chocolate') || ids.has('sugar') || ids.has('apple')) return false;
+    const savoryBases = ['chicken', 'tofu', 'burger', 'egg', 'bread', 'pizza'];
+    const fritterBinders = ['potato', 'veggies', 'cheese'];
+    return savoryBases.some(b => ids.has(b)) && fritterBinders.some(m => ids.has(m));
+  }
+
+  function fritterDishName(mainId, mixIds) {
+    const SHORT = { chicken: 'Chicken', tofu: 'Tofu', burger: 'Beef', egg: 'Egg', bread: 'Bread', pizza: 'Dough', potato: 'Potato', veggies: 'Veggie', cheese: 'Cheese', butter: 'Buttery' };
+    const hasCheese = mixIds.includes('cheese') || mainId === 'cheese';
+    const others = [mainId, ...mixIds].filter((id, i, arr) => id !== 'cheese' && arr.indexOf(id) === i).slice(0, 2);
+    const core = others.map(id => SHORT[id] || getFood(id).name.split(' ')[0]).join('-');
+    return `${hasCheese ? 'Cheesy ' : ''}${core || 'Savory'} Fritters`;
   }
 
   /* ---- Full Plate Simulation + BoTW Reveal + Chef Pat Interview ---- */
@@ -1248,6 +1270,6 @@
     FRIDGE_FOOD_IDS, PANTRY_FOOD_IDS, FRIDGE_HELPER_IDS, PANTRY_HELPER_IDS,
     getFood, getStation, getPrep, getHelper, getHeat, getTime, getAim,
     getUnlocked, getMenuLists, computeDoneness, resolveMainRecipe,
-    helperFlavorBadge, simulatePiece, simulatePlate, evaluateInterview
+    isFritterCombo, fritterDishName, helperFlavorBadge, simulatePiece, simulatePlate, evaluateInterview
   };
 })(typeof window !== 'undefined' ? window : globalThis);

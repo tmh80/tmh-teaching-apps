@@ -233,7 +233,7 @@
     const mixFoods = (currentSlot === 'main' && Array.isArray(cfg.mixIns) ? cfg.mixIns : []).filter(id => id && id !== cfg.foodId).map(id => B.getFood(id));
     const helper = B.getHelper(cfg.helperId);
     const comboIds = new Set([food.id, ...mixFoods.map(f => f.id)]);
-    const isFritter = (comboIds.has('chicken') || comboIds.has('tofu')) && comboIds.has('potato');
+    const isFritter = B.isFritterCombo(comboIds);
     const isMixedBatter = (cfg.prepId === 'mixed' || cfg.chainedFrom === 'bowl') && mixFoods.length > 0;
     const flavorTag = B.helperFlavorBadge(helper.id, stationId);
     const sprExtra = { isFritter, isMixedBatter };
@@ -242,7 +242,7 @@
       ? [
           {
             id: food.id, foodId: food.id,
-            label: isFritter ? `${comboIds.has('chicken') ? 'Chicken' : 'Tofu'}-Potato Fritter Mix` : `Mixed ${food.name} Batter`,
+            label: isFritter ? `${B.fritterDishName(food.id, mixFoods.map(f => f.id)).replace(/s$/, '')} Mix` : `Mixed ${food.name} Batter`,
             sprite: isFritter ? 'bistro-dish-fritter-raw' : 'bistro-mix-batter',
             kind: 'base'
           },

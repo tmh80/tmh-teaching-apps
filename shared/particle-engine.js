@@ -314,10 +314,10 @@
       minTemp: 15,
       maxTemp: 60,
       defaultTemp: 22,
-      legend: [['#f8fafc', 'Baking soda'], ['#facc15', 'Sour lemon'], ['#38bdf8', 'New CO₂ gas']],
+      legend: [['#f8fafc', 'Soda'], ['#facc15', 'Sour'], ['#38bdf8', 'CO₂ gas'], ['#34d399', 'New salt']],
       describe(T, st) {
-        if (st.reacted) return { phase: 'Cold Fizz! (New Gas Made)', change: 'Chemical · No heat needed', note: 'Baking soda + sour lemon particles broke apart and snapped into brand-new carbon dioxide gas bubbles!' };
-        return { phase: 'Ready to Mix (Stove OFF)', change: 'Room temperature', note: 'Press Mix with the stove OFF! Watch what happens when baking soda meets sour juice.' };
+        if (st.reacted) return { phase: 'Cold Fizz! (Particles Rearranged)', change: 'Chemical · Same total particles', note: 'White soda + yellow sour particles collide and rearrange into cyan CO₂ gas bubbles + green dissolved salt — no extra particles appear!' };
+        return { phase: 'Ready to Pour (Stove OFF)', change: 'Room temperature', note: 'Pour the sour lemon juice in! Watch white soda and yellow sour particles bump and transform into new products.' };
       }
     },
     baking_powder_water: {
@@ -326,10 +326,10 @@
       minTemp: 15,
       maxTemp: 80,
       defaultTemp: 22,
-      legend: [['#f8fafc', 'Baking soda'], ['#facc15', 'Dry sour partner'], ['#38bdf8', 'New CO₂ gas']],
+      legend: [['#f8fafc', 'Soda'], ['#facc15', 'Dry sour'], ['#38bdf8', 'CO₂ gas'], ['#34d399', 'New salt']],
       describe(T, st) {
-        if (st.reacted) return { phase: 'Instant Fizz in Plain Water!', change: 'Chemical · Irreversible', note: 'Baking powder already has a dry sour partner packed inside! Water lets the particles move, bump, and make new CO₂ bubbles.' };
-        return { phase: 'Dry Baking Powder (Wait for Water)', change: 'Dry particles stuck in place', note: 'Both dry powders sit side by side without reacting until you press Add Water!' };
+        if (st.reacted) return { phase: 'Instant Fizz in Plain Water!', change: 'Chemical · Same total particles', note: 'Water lets the dry soda and sour partner move, collide, and rearrange into cyan CO₂ gas + green dissolved salt!' };
+        return { phase: 'Dry Baking Powder (Wait for Water)', change: 'Dry particles stuck in place', note: 'Both dry powders sit side by side without reacting until you pour plain water in!' };
       }
     },
     yeast_dough: {
@@ -385,6 +385,8 @@
     let onChange = opts.onChange || (() => {});
     let particles = [];
     let gases = [];
+    let reactionFlashes = [];
+    let reactionCooldown = 0;
     let rafId = null;
     let lastTime = performance.now();
     let destroyed = false;
@@ -415,6 +417,8 @@
       probePing = null;
       particles = [];
       gases = [];
+      reactionFlashes = [];
+      reactionCooldown = 0;
       const cols = 12, rows = 6;
       const sx = box.w * 0.72 / (cols - 1 || 1);
       const x0 = box.x + box.w * 0.14;
@@ -476,23 +480,22 @@
           }
         }
       } else if (subId === 'baking_soda_acid' || subId === 'baking_soda_sour') {
-        for (let i = 0; i < 16; i++) {
+        for (let i = 0; i < 12; i++) {
+          const hx = box.x + 42 + (i % 6) * ((box.w - 84) / 5);
+          const hy = yBottom - Math.floor(i / 6) * 16;
           particles.push({
             kind: 'soda', r: 7.5,
-            x: box.x + 40 + (i % 8) * ((box.w - 80) / 7),
-            y: yBottom - Math.floor(i / 8) * 16,
-            hx: box.x + 40 + (i % 8) * ((box.w - 80) / 7),
-            hy: yBottom - Math.floor(i / 8) * 16,
-            vx: 0, vy: 0
+            x: hx, y: hy, hx, hy,
+            vx: (Math.random() - 0.5) * 62, vy: -32 - Math.random() * 34
           });
         }
         if (!separatedStart) {
-          for (let i = 0; i < 16; i++) {
+          for (let i = 0; i < 12; i++) {
             particles.push({
-              kind: subId === 'baking_soda_sour' ? 'sour' : 'acid', r: 6.5,
-              x: box.x + 32 + Math.random() * (box.w - 64),
-              y: box.y + box.h * 0.38 + Math.random() * (box.h * 0.35),
-              vx: (Math.random() - 0.5) * 55, vy: (Math.random() - 0.5) * 55
+              kind: subId === 'baking_soda_sour' ? 'sour' : 'acid', r: 6.8,
+              x: box.x + 36 + Math.random() * (box.w - 72),
+              y: box.y + box.h * 0.40 + Math.random() * (box.h * 0.34),
+              vx: (Math.random() - 0.5) * 68, vy: (Math.random() - 0.5) * 62
             });
           }
         }
@@ -503,7 +506,7 @@
           particles.push({
             kind: i % 2 === 0 ? 'soda' : 'sour', r: 7.2,
             x: hx, y: hy, hx, hy,
-            vx: (Math.random() - 0.5) * 52, vy: (Math.random() - 0.5) * 52
+            vx: (Math.random() - 0.5) * 64, vy: -28 - Math.random() * 34
           });
         }
       } else if (subId === 'yeast_dough') {
@@ -836,43 +839,59 @@
           }
         });
       } else if (subId === 'baking_soda_acid' || subId === 'baking_soda_sour' || subId === 'baking_powder_water') {
+        const topLiq = box.y + box.h * 0.36;
+        const topGas = box.y + 18;
+        const gasFloor = box.y + box.h * 0.32;
+        reactionCooldown = Math.max(0, reactionCooldown - dt);
         particles.forEach(p => {
-          if (subId === 'baking_powder_water') {
-            if (reacted) {
-              p.x += p.vx * heatFactor * dt;
-              p.y += p.vy * heatFactor * dt;
-              if (p.x < box.x + 14 || p.x > box.x + box.w - 14) p.vx *= -1;
-              if (p.y < box.y + box.h * 0.36 || p.y > box.y + box.h - 14) p.vy *= -1;
-              p.x = Math.max(box.x + 14, Math.min(box.x + box.w - 14, p.x));
-              p.y = Math.max(box.y + box.h * 0.36, Math.min(box.y + box.h - 14, p.y));
-            } else {
+          if (!reacted) {
+            if (subId === 'baking_powder_water' || p.kind === 'soda') {
               p.x = p.hx + (Math.random() - 0.5) * 1.2;
               p.y = p.hy + (Math.random() - 0.5) * 1.2;
+              return;
             }
-          } else if (p.kind === 'acid' || p.kind === 'sour') {
-            p.x += p.vx * heatFactor * dt;
-            p.y += p.vy * heatFactor * dt;
-            if (p.x < box.x + 14 || p.x > box.x + box.w - 14) p.vx *= -1;
-            if (p.y < box.y + box.h * 0.35 || p.y > box.y + box.h - 14) p.vy *= -1;
-            p.x = Math.max(box.x + 14, Math.min(box.x + box.w - 14, p.x));
-            p.y = Math.max(box.y + box.h * 0.35, Math.min(box.y + box.h - 14, p.y));
+          }
+          p.x += p.vx * heatFactor * dt;
+          p.y += p.vy * heatFactor * dt;
+          if (p.x < box.x + 16) { p.x = box.x + 16; p.vx = Math.abs(p.vx); }
+          if (p.x > box.x + box.w - 16) { p.x = box.x + box.w - 16; p.vx = -Math.abs(p.vx); }
+          if (p.kind === 'co2_gas') {
+            if (p.y > gasFloor) p.vy -= 140 * dt;
+            if (p.y < topGas) { p.y = topGas; p.vy = Math.abs(p.vy) * 0.72; }
+            else if (p.y > gasFloor && p.vy > 0 && Math.random() < 0.08) { p.vy = -Math.abs(p.vy); }
+            p.vy = Math.max(-95, Math.min(48, p.vy));
           } else {
-            p.x = p.hx + (Math.random() - 0.5) * (reacted ? 4 : 1.5);
-            p.y = p.hy + (Math.random() - 0.5) * (reacted ? 4 : 1.5);
+            if (p.y < topLiq) { p.y = topLiq; p.vy = Math.abs(p.vy); }
+            if (p.y > box.y + box.h - 14) { p.y = box.y + box.h - 14; p.vy = -Math.abs(p.vy); }
           }
         });
-        if (reacted && gases.length < 30 && Math.random() < 0.38 * heatFactor) {
-          gases.push({
-            x: box.x + 30 + Math.random() * (box.w - 60),
-            y: box.y + box.h - 24,
-            vy: -55 - Math.random() * 55,
-            vx: (Math.random() - 0.5) * 28,
-            r: 5 + Math.random() * 3,
-            color: '#38bdf8'
-          });
+        if (reacted && reactionCooldown <= 0) {
+          let paired = false;
+          for (let i = 0; i < particles.length && !paired; i++) {
+            const p = particles[i];
+            if (p.kind !== 'soda') continue;
+            for (let j = 0; j < particles.length && !paired; j++) {
+              const q = particles[j];
+              if (q.kind !== 'sour' && q.kind !== 'acid') continue;
+              const dist = Math.hypot(p.x - q.x, p.y - q.y);
+              if (dist < 28) {
+                p.kind = 'co2_gas';
+                p.r = 7.4;
+                p.vx = (Math.random() - 0.5) * 44;
+                p.vy = -62 - Math.random() * 34;
+                q.kind = 'salt_prod';
+                q.r = 6.6;
+                q.vx = (Math.random() - 0.5) * 48;
+                q.vy = 20 + Math.random() * 30;
+                reactionFlashes.push({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, t: 0 });
+                reactionCooldown = 0.22;
+                paired = true;
+              }
+            }
+          }
         }
-        gases.forEach(g => { g.x += g.vx * dt; g.y += g.vy * dt; });
-        gases = gases.filter(g => g.y > box.y + 8);
+        reactionFlashes.forEach(f => { f.t += dt; });
+        reactionFlashes = reactionFlashes.filter(f => f.t < 0.55);
       } else if (subId === 'yeast_dough') {
         const yeastRate = temp >= 65 ? 0 : temp < 14 ? 0.04 : (temp >= 25 && temp <= 45 ? 0.28 : 0.14);
         const topLiq = box.y + box.h * 0.36;
@@ -1532,9 +1551,12 @@
         else if (p.kind === 'sugar') {
           fill = burned ? '#1c1917' : temp >= 160 ? '#f59e0b' : '#f8fafc';
           stroke = burned ? '#57534e' : '#94a3b8';
-        } else if (p.kind === 'soda') { fill = reacted ? '#cbd5e1' : '#f8fafc'; stroke = '#64748b'; }
+        } else if (p.kind === 'soda') { fill = '#f8fafc'; stroke = '#64748b'; }
         else if (p.kind === 'acid') { fill = '#84cc16'; stroke = '#3f6212'; }
         else if (p.kind === 'sour') { fill = '#facc15'; stroke = '#a16207'; }
+        else if (p.kind === 'co2_gas') { fill = '#38bdf8'; stroke = '#0369a1'; }
+        else if (p.kind === 'salt_prod') { fill = '#34d399'; stroke = '#065f46'; }
+        else if (p.kind === 'water_drop') { fill = 'rgba(125,211,252,0.5)'; stroke = '#0284c7'; }
         else if (p.kind === 'iron') { fill = p.rusted ? '#d97706' : '#94a3b8'; stroke = p.rusted ? '#78350f' : '#475569'; }
         else if (p.kind === 'oxygen') { fill = '#ef4444'; stroke = '#7f1d1d'; }
         else if (p.kind === 'wood_fire') { fill = burned ? '#9ca3af' : '#92400e'; stroke = '#451a03'; }
@@ -1562,6 +1584,32 @@
           ctx.stroke();
         }
       });
+
+      // Golden rearrangement rings & conservation count pill for soda/powder reactions
+      if (reactionFlashes.length) {
+        reactionFlashes.forEach(f => {
+          const alpha = Math.max(0, 1 - f.t / 0.55);
+          ctx.strokeStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, 10 + f.t * 42, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+      }
+      if ((subId === 'baking_soda_sour' || subId === 'baking_soda_acid' || subId === 'baking_powder_water') && reacted) {
+        const leftCnt = particles.filter(p => p.kind === 'soda' || p.kind === 'sour' || p.kind === 'acid').length;
+        const prodCnt = particles.filter(p => p.kind === 'co2_gas' || p.kind === 'salt_prod').length;
+        const pill = leftCnt === 0 ? `All rearranged! 0 reactants → ${prodCnt} products` : `Reactants left: ${leftCnt} → New products: ${prodCnt}`;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        const pw = ctx.measureText(pill).width + 18;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+        ctx.beginPath();
+        ctx.roundRect(box.x + 10, box.y + 8, pw, 22, 6);
+        ctx.fill();
+        ctx.fillStyle = leftCnt === 0 ? '#86efac' : '#fde047';
+        ctx.textAlign = 'left';
+        ctx.fillText(pill, box.x + 19, box.y + 23);
+      }
 
       // Sealed Syringe / Piston illustration (always visible in syringeMode, or when plunger > 0)
       if (syringeMode || plunger > 0.01) {
@@ -1891,9 +1939,9 @@
           };
           if (subId === 'sugar_water') pour('sugar_cube', 6.8, 12);
           else if (subId === 'baking_soda_water') pour('soda', 7.2, 12);
-          else if (subId === 'baking_soda_sour') pour('sour', 6.5, 16);
-          else if (subId === 'baking_soda_acid') pour('acid', 6.5, 16);
-          else if (subId === 'baking_powder_water') pour('water', 6.8, 22);
+          else if (subId === 'baking_soda_sour') pour('sour', 6.8, 12);
+          else if (subId === 'baking_soda_acid') pour('acid', 6.8, 12);
+          else if (subId === 'baking_powder_water') pour('water_drop', 6.4, 10);
           else if (subId === 'yeast_dough') pour('sugar_cube', 6, 16);
         }
         reacted = true;

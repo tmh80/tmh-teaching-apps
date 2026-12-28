@@ -6213,10 +6213,10 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
       minTemp: 15,
       maxTemp: 60,
       defaultTemp: 22,
-      legend: [['#f8fafc', 'Baking soda'], ['#facc15', 'Sour lemon'], ['#38bdf8', 'New CO₂ gas']],
+      legend: [['#f8fafc', 'Soda'], ['#facc15', 'Sour'], ['#38bdf8', 'CO₂ gas'], ['#34d399', 'New salt']],
       describe(T, st) {
-        if (st.reacted) return { phase: 'Cold Fizz! (New Gas Made)', change: 'Chemical · No heat needed', note: 'Baking soda + sour lemon particles broke apart and snapped into brand-new carbon dioxide gas bubbles!' };
-        return { phase: 'Ready to Mix (Stove OFF)', change: 'Room temperature', note: 'Press Mix with the stove OFF! Watch what happens when baking soda meets sour juice.' };
+        if (st.reacted) return { phase: 'Cold Fizz! (Particles Rearranged)', change: 'Chemical · Same total particles', note: 'White soda + yellow sour particles collide and rearrange into cyan CO₂ gas bubbles + green dissolved salt — no extra particles appear!' };
+        return { phase: 'Ready to Pour (Stove OFF)', change: 'Room temperature', note: 'Pour the sour lemon juice in! Watch white soda and yellow sour particles bump and transform into new products.' };
       }
     },
     baking_powder_water: {
@@ -6225,10 +6225,10 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
       minTemp: 15,
       maxTemp: 80,
       defaultTemp: 22,
-      legend: [['#f8fafc', 'Baking soda'], ['#facc15', 'Dry sour partner'], ['#38bdf8', 'New CO₂ gas']],
+      legend: [['#f8fafc', 'Soda'], ['#facc15', 'Dry sour'], ['#38bdf8', 'CO₂ gas'], ['#34d399', 'New salt']],
       describe(T, st) {
-        if (st.reacted) return { phase: 'Instant Fizz in Plain Water!', change: 'Chemical · Irreversible', note: 'Baking powder already has a dry sour partner packed inside! Water lets the particles move, bump, and make new CO₂ bubbles.' };
-        return { phase: 'Dry Baking Powder (Wait for Water)', change: 'Dry particles stuck in place', note: 'Both dry powders sit side by side without reacting until you press Add Water!' };
+        if (st.reacted) return { phase: 'Instant Fizz in Plain Water!', change: 'Chemical · Same total particles', note: 'Water lets the dry soda and sour partner move, collide, and rearrange into cyan CO₂ gas + green dissolved salt!' };
+        return { phase: 'Dry Baking Powder (Wait for Water)', change: 'Dry particles stuck in place', note: 'Both dry powders sit side by side without reacting until you pour plain water in!' };
       }
     },
     yeast_dough: {
@@ -6284,6 +6284,8 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
     let onChange = opts.onChange || (() => {});
     let particles = [];
     let gases = [];
+    let reactionFlashes = [];
+    let reactionCooldown = 0;
     let rafId = null;
     let lastTime = performance.now();
     let destroyed = false;
@@ -6314,6 +6316,8 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
       probePing = null;
       particles = [];
       gases = [];
+      reactionFlashes = [];
+      reactionCooldown = 0;
       const cols = 12, rows = 6;
       const sx = box.w * 0.72 / (cols - 1 || 1);
       const x0 = box.x + box.w * 0.14;
@@ -6375,23 +6379,22 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
           }
         }
       } else if (subId === 'baking_soda_acid' || subId === 'baking_soda_sour') {
-        for (let i = 0; i < 16; i++) {
+        for (let i = 0; i < 12; i++) {
+          const hx = box.x + 42 + (i % 6) * ((box.w - 84) / 5);
+          const hy = yBottom - Math.floor(i / 6) * 16;
           particles.push({
             kind: 'soda', r: 7.5,
-            x: box.x + 40 + (i % 8) * ((box.w - 80) / 7),
-            y: yBottom - Math.floor(i / 8) * 16,
-            hx: box.x + 40 + (i % 8) * ((box.w - 80) / 7),
-            hy: yBottom - Math.floor(i / 8) * 16,
-            vx: 0, vy: 0
+            x: hx, y: hy, hx, hy,
+            vx: (Math.random() - 0.5) * 62, vy: -32 - Math.random() * 34
           });
         }
         if (!separatedStart) {
-          for (let i = 0; i < 16; i++) {
+          for (let i = 0; i < 12; i++) {
             particles.push({
-              kind: subId === 'baking_soda_sour' ? 'sour' : 'acid', r: 6.5,
-              x: box.x + 32 + Math.random() * (box.w - 64),
-              y: box.y + box.h * 0.38 + Math.random() * (box.h * 0.35),
-              vx: (Math.random() - 0.5) * 55, vy: (Math.random() - 0.5) * 55
+              kind: subId === 'baking_soda_sour' ? 'sour' : 'acid', r: 6.8,
+              x: box.x + 36 + Math.random() * (box.w - 72),
+              y: box.y + box.h * 0.40 + Math.random() * (box.h * 0.34),
+              vx: (Math.random() - 0.5) * 68, vy: (Math.random() - 0.5) * 62
             });
           }
         }
@@ -6402,7 +6405,7 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
           particles.push({
             kind: i % 2 === 0 ? 'soda' : 'sour', r: 7.2,
             x: hx, y: hy, hx, hy,
-            vx: (Math.random() - 0.5) * 52, vy: (Math.random() - 0.5) * 52
+            vx: (Math.random() - 0.5) * 64, vy: -28 - Math.random() * 34
           });
         }
       } else if (subId === 'yeast_dough') {
@@ -6735,43 +6738,59 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
           }
         });
       } else if (subId === 'baking_soda_acid' || subId === 'baking_soda_sour' || subId === 'baking_powder_water') {
+        const topLiq = box.y + box.h * 0.36;
+        const topGas = box.y + 18;
+        const gasFloor = box.y + box.h * 0.32;
+        reactionCooldown = Math.max(0, reactionCooldown - dt);
         particles.forEach(p => {
-          if (subId === 'baking_powder_water') {
-            if (reacted) {
-              p.x += p.vx * heatFactor * dt;
-              p.y += p.vy * heatFactor * dt;
-              if (p.x < box.x + 14 || p.x > box.x + box.w - 14) p.vx *= -1;
-              if (p.y < box.y + box.h * 0.36 || p.y > box.y + box.h - 14) p.vy *= -1;
-              p.x = Math.max(box.x + 14, Math.min(box.x + box.w - 14, p.x));
-              p.y = Math.max(box.y + box.h * 0.36, Math.min(box.y + box.h - 14, p.y));
-            } else {
+          if (!reacted) {
+            if (subId === 'baking_powder_water' || p.kind === 'soda') {
               p.x = p.hx + (Math.random() - 0.5) * 1.2;
               p.y = p.hy + (Math.random() - 0.5) * 1.2;
+              return;
             }
-          } else if (p.kind === 'acid' || p.kind === 'sour') {
-            p.x += p.vx * heatFactor * dt;
-            p.y += p.vy * heatFactor * dt;
-            if (p.x < box.x + 14 || p.x > box.x + box.w - 14) p.vx *= -1;
-            if (p.y < box.y + box.h * 0.35 || p.y > box.y + box.h - 14) p.vy *= -1;
-            p.x = Math.max(box.x + 14, Math.min(box.x + box.w - 14, p.x));
-            p.y = Math.max(box.y + box.h * 0.35, Math.min(box.y + box.h - 14, p.y));
+          }
+          p.x += p.vx * heatFactor * dt;
+          p.y += p.vy * heatFactor * dt;
+          if (p.x < box.x + 16) { p.x = box.x + 16; p.vx = Math.abs(p.vx); }
+          if (p.x > box.x + box.w - 16) { p.x = box.x + box.w - 16; p.vx = -Math.abs(p.vx); }
+          if (p.kind === 'co2_gas') {
+            if (p.y > gasFloor) p.vy -= 140 * dt;
+            if (p.y < topGas) { p.y = topGas; p.vy = Math.abs(p.vy) * 0.72; }
+            else if (p.y > gasFloor && p.vy > 0 && Math.random() < 0.08) { p.vy = -Math.abs(p.vy); }
+            p.vy = Math.max(-95, Math.min(48, p.vy));
           } else {
-            p.x = p.hx + (Math.random() - 0.5) * (reacted ? 4 : 1.5);
-            p.y = p.hy + (Math.random() - 0.5) * (reacted ? 4 : 1.5);
+            if (p.y < topLiq) { p.y = topLiq; p.vy = Math.abs(p.vy); }
+            if (p.y > box.y + box.h - 14) { p.y = box.y + box.h - 14; p.vy = -Math.abs(p.vy); }
           }
         });
-        if (reacted && gases.length < 30 && Math.random() < 0.38 * heatFactor) {
-          gases.push({
-            x: box.x + 30 + Math.random() * (box.w - 60),
-            y: box.y + box.h - 24,
-            vy: -55 - Math.random() * 55,
-            vx: (Math.random() - 0.5) * 28,
-            r: 5 + Math.random() * 3,
-            color: '#38bdf8'
-          });
+        if (reacted && reactionCooldown <= 0) {
+          let paired = false;
+          for (let i = 0; i < particles.length && !paired; i++) {
+            const p = particles[i];
+            if (p.kind !== 'soda') continue;
+            for (let j = 0; j < particles.length && !paired; j++) {
+              const q = particles[j];
+              if (q.kind !== 'sour' && q.kind !== 'acid') continue;
+              const dist = Math.hypot(p.x - q.x, p.y - q.y);
+              if (dist < 28) {
+                p.kind = 'co2_gas';
+                p.r = 7.4;
+                p.vx = (Math.random() - 0.5) * 44;
+                p.vy = -62 - Math.random() * 34;
+                q.kind = 'salt_prod';
+                q.r = 6.6;
+                q.vx = (Math.random() - 0.5) * 48;
+                q.vy = 20 + Math.random() * 30;
+                reactionFlashes.push({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, t: 0 });
+                reactionCooldown = 0.22;
+                paired = true;
+              }
+            }
+          }
         }
-        gases.forEach(g => { g.x += g.vx * dt; g.y += g.vy * dt; });
-        gases = gases.filter(g => g.y > box.y + 8);
+        reactionFlashes.forEach(f => { f.t += dt; });
+        reactionFlashes = reactionFlashes.filter(f => f.t < 0.55);
       } else if (subId === 'yeast_dough') {
         const yeastRate = temp >= 65 ? 0 : temp < 14 ? 0.04 : (temp >= 25 && temp <= 45 ? 0.28 : 0.14);
         const topLiq = box.y + box.h * 0.36;
@@ -7431,9 +7450,12 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
         else if (p.kind === 'sugar') {
           fill = burned ? '#1c1917' : temp >= 160 ? '#f59e0b' : '#f8fafc';
           stroke = burned ? '#57534e' : '#94a3b8';
-        } else if (p.kind === 'soda') { fill = reacted ? '#cbd5e1' : '#f8fafc'; stroke = '#64748b'; }
+        } else if (p.kind === 'soda') { fill = '#f8fafc'; stroke = '#64748b'; }
         else if (p.kind === 'acid') { fill = '#84cc16'; stroke = '#3f6212'; }
         else if (p.kind === 'sour') { fill = '#facc15'; stroke = '#a16207'; }
+        else if (p.kind === 'co2_gas') { fill = '#38bdf8'; stroke = '#0369a1'; }
+        else if (p.kind === 'salt_prod') { fill = '#34d399'; stroke = '#065f46'; }
+        else if (p.kind === 'water_drop') { fill = 'rgba(125,211,252,0.5)'; stroke = '#0284c7'; }
         else if (p.kind === 'iron') { fill = p.rusted ? '#d97706' : '#94a3b8'; stroke = p.rusted ? '#78350f' : '#475569'; }
         else if (p.kind === 'oxygen') { fill = '#ef4444'; stroke = '#7f1d1d'; }
         else if (p.kind === 'wood_fire') { fill = burned ? '#9ca3af' : '#92400e'; stroke = '#451a03'; }
@@ -7461,6 +7483,32 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
           ctx.stroke();
         }
       });
+
+      // Golden rearrangement rings & conservation count pill for soda/powder reactions
+      if (reactionFlashes.length) {
+        reactionFlashes.forEach(f => {
+          const alpha = Math.max(0, 1 - f.t / 0.55);
+          ctx.strokeStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, 10 + f.t * 42, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+      }
+      if ((subId === 'baking_soda_sour' || subId === 'baking_soda_acid' || subId === 'baking_powder_water') && reacted) {
+        const leftCnt = particles.filter(p => p.kind === 'soda' || p.kind === 'sour' || p.kind === 'acid').length;
+        const prodCnt = particles.filter(p => p.kind === 'co2_gas' || p.kind === 'salt_prod').length;
+        const pill = leftCnt === 0 ? `All rearranged! 0 reactants → ${prodCnt} products` : `Reactants left: ${leftCnt} → New products: ${prodCnt}`;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        const pw = ctx.measureText(pill).width + 18;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+        ctx.beginPath();
+        ctx.roundRect(box.x + 10, box.y + 8, pw, 22, 6);
+        ctx.fill();
+        ctx.fillStyle = leftCnt === 0 ? '#86efac' : '#fde047';
+        ctx.textAlign = 'left';
+        ctx.fillText(pill, box.x + 19, box.y + 23);
+      }
 
       // Sealed Syringe / Piston illustration (always visible in syringeMode, or when plunger > 0)
       if (syringeMode || plunger > 0.01) {
@@ -7790,9 +7838,9 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
           };
           if (subId === 'sugar_water') pour('sugar_cube', 6.8, 12);
           else if (subId === 'baking_soda_water') pour('soda', 7.2, 12);
-          else if (subId === 'baking_soda_sour') pour('sour', 6.5, 16);
-          else if (subId === 'baking_soda_acid') pour('acid', 6.5, 16);
-          else if (subId === 'baking_powder_water') pour('water', 6.8, 22);
+          else if (subId === 'baking_soda_sour') pour('sour', 6.8, 12);
+          else if (subId === 'baking_soda_acid') pour('acid', 6.8, 12);
+          else if (subId === 'baking_powder_water') pour('water_drop', 6.4, 10);
           else if (subId === 'yeast_dough') pour('sugar_cube', 6, 16);
         }
         reacted = true;
@@ -11707,7 +11755,7 @@ function evFigHTML(id,n){
       story: 'Sous-Chef Pip mixes 120 g of white icing with 4 g of blue food dye so the whole bowl looks bright blue.',
       massOpts: ['120 g (colour has no mass)', '124 g (icing + dye particles)', '140 g (colour makes it heavier)'],
       massAns: 1,
-      kindOpts: ['Physical change — just mixing dye particles evenly (colour trap!)', 'Chemical change — any colour change proves a new substance formed'],
+      kindOpts: ['Physical change — just mixing dye particles evenly', 'Chemical change — any colour change proves a new substance formed'],
       kindAns: 0,
       why: '120 g + 4 g = 124 g. Adding food dye is a classic colour trap — dye particles just mix in without making a new substance!'
     },
@@ -13374,40 +13422,46 @@ function evFigHTML(id,n){
     {
       id: 'bs_water', engineSub: 'baking_soda_water',
       name: 'Cup 1: Baking Soda + Plain Water', img: 'prop-baking-powders',
+      pour: { emoji: '🥄', name: 'Baking Soda Scoop', jar: 'Plain Water', btn: 'Pour Baking Soda In' },
       temp: 22, foamCm: '0.0 cm',
       result: 'No fizz! Baking soda just dissolved into plain water (physical change). It needs a sour partner to react!'
     },
     {
       id: 'bs_sour', engineSub: 'baking_soda_sour',
       name: 'Cup 2: Baking Soda + Sour Lemon Juice', img: 'prop-lemon-vinegar',
+      pour: { emoji: '🍋', name: 'Sour Lemon Juice Jug', jar: 'Baking Soda Pile', btn: 'Pour Lemon Juice In' },
       temp: 22, foamCm: '7.4 cm',
-      result: 'BIG cold fizz! Baking soda + sour lemon juice broke apart and snapped into brand-new carbon dioxide gas bubbles — with the stove OFF!'
+      result: 'BIG cold fizz! White soda + yellow sour particles bump and rearrange into cyan CO₂ gas bubbles + green dissolved salt — stove OFF!'
     },
     {
       id: 'bp_water', engineSub: 'baking_powder_water',
       name: 'Cup 3: Baking Powder + Plain Water', img: 'prop-baking-powders',
+      pour: { emoji: '💧', name: 'Plain Water Beaker', jar: 'Dry Baking Powder', btn: 'Pour Plain Water In' },
       temp: 22, foamCm: '4.8 cm',
-      result: 'Instant fizz in plain water! Baking powder already has a dry sour partner packed inside. Water lets the particles move, bump, and react!'
+      result: 'Instant fizz in plain water! Baking powder already carries a dry sour partner inside — water lets both move, bump, and rearrange into CO₂ + new salt!'
     }
   ];
 
-  /* ---- Stage 3 Particle Model Cards (Card 2 — Student Builds Before & After) ---- */
+  /* ---- Stage 3 Particle Model Cards (Card 2 — Shuffled, NO '(Trap!)' giveaways) ---- */
   const MODEL_TOKENS = [
     { id: 'bs', label: '⚪ White Baking Soda particles', slot: 'before' },
     { id: 'dry_sour', label: '🟡 Yellow Dry Sour Partner particles', slot: 'before' },
     { id: 'water', label: '🔵 Blue Plain Water particles', slot: 'before' },
     { id: 'co2', label: '🫧 Rising Carbon Dioxide (CO₂) gas bubbles', slot: 'after' },
     { id: 'new_mix', label: '🟢 New dissolved product particles', slot: 'after' },
-    { id: 'trap_steam', label: '🔥 Boiling steam at 100 °C (Trap!)', slot: 'trap' },
-    { id: 'trap_melted', label: '🫠 Melted powder puddles (Trap!)', slot: 'trap' }
+    { id: 'trap_steam', label: '🔥 Boiling steam at 100 °C', slot: 'trap' },
+    { id: 'trap_melted', label: '🫠 Melted powder puddles', slot: 'trap' }
   ];
+  const BEFORE_ORDER = ['water', 'trap_steam', 'co2', 'bs', 'trap_melted', 'new_mix', 'dry_sour'];
+  const AFTER_ORDER  = ['trap_melted', 'dry_sour', 'new_mix', 'water', 'trap_steam', 'bs', 'co2'];
+  const tokenById = (id) => MODEL_TOKENS.find(t => t.id === id);
 
-  /* ---- Challenge: Variable-Tagging Mini-Lab ---- */
+  /* ---- Challenge: Variable-Tagging Mini-Lab (mixed order) ---- */
   const VAR_CARDS = [
-    { id: 'v1', text: 'Which powder you test (Baking Soda vs. Baking Powder)', ans: 'iv', why: 'This is the ONE thing you choose to change — the Independent Variable!' },
-    { id: 'v2', text: 'How high the foam bubbles rise (measured in cm)', ans: 'dv', why: 'This is what you measure to see what happened — the Dependent Variable!' },
     { id: 'v3', text: 'Amount of plain water in every cup (50 mL)', ans: 'cv', why: 'Keeping the water amount identical makes it a fair test — a Control Variable!' },
+    { id: 'v2', text: 'How high the foam bubbles rise (measured in cm)', ans: 'dv', why: 'This is what you measure to see what happened — the Dependent Variable!' },
     { id: 'v4', text: 'Amount of dry powder in every cup (1 level teaspoon)', ans: 'cv', why: 'Using the exact same scoop size keeps the test fair — a Control Variable!' },
+    { id: 'v1', text: 'Which powder you test (Baking Soda vs. Baking Powder)', ans: 'iv', why: 'This is the ONE thing you choose to change — the Independent Variable!' },
     { id: 'v5', text: 'Starting water temperature (22 °C — stove OFF)', ans: 'cv', why: 'Same temperature in every cup ensures only the powder caused the difference — a Control Variable!' },
     { id: 'v6', text: 'Size and shape of the testing cup', ans: 'cv', why: 'A narrow cup would make foam look taller than a wide bowl — keep it the same (Control Variable)!' }
   ];
@@ -13422,9 +13476,9 @@ function evFigHTML(id,n){
       prompt: 'Chef Pat wants to test whether <strong>baking soda</strong> or <strong>baking powder</strong> makes taller fizz foam in plain water. Choose the best words to plan a fair test:',
       text: '1. The ONE thing Chef Pat should change between Cup 1 and Cup 2 is the {0}. 2. To keep the test fair, the water temperature and scoop size must {1}. 3. If the dry baking powder already carries a sour partner inside, it will {2} when plain water is added.',
       picks: [
-        { options: ['type of white powder', 'size of the cup and water amount', 'height of the foam'], answer: 0 },
-        { options: ['stay the exact same', 'change in every cup', 'heat up to 100 °C'], answer: 0 },
-        { options: ['fizz right away in plain water', 'stay completely flat with zero bubbles', 'freeze the cup into solid ice'], answer: 0 }
+        { options: ['height of the foam', 'type of white powder', 'size of the cup and water amount'], answer: 1 },
+        { options: ['change in every cup', 'heat up to 100 °C', 'stay the exact same'], answer: 2 },
+        { options: ['stay completely flat with zero bubbles', 'fizz right away in plain water', 'freeze the cup into solid ice'], answer: 1 }
       ],
       model: '1. type of white powder; 2. stay the exact same; 3. fizz right away in plain water.',
       feedback: 'In a fair test, change only ONE thing (the type of powder), keep everything else the same, and predict using what you know about baking powder’s built-in sour partner!'
@@ -13726,13 +13780,28 @@ function evFigHTML(id,n){
 
               <div class="sc-chalkboard">
                 <h3>🧪 ${esc(cup.name)}</h3>
-                <div style="font-size:.9rem;margin:4px 0;color:#fef0b3">Temperature: <strong>${cup.temp} °C (Stove OFF)</strong> · Foam Height: <strong>${mixed ? cup.foamCm : 'Press Mix!'}</strong></div>
-                <p style="margin:6px 0 10px;font-size:.92rem">${mixed ? esc(cup.result) : 'Press Mix below to stir the cup and watch what happens in the X-Ray Lens!'}</p>
-                <button type="button" class="btn primary" id="c5MixCupBtn" ${!st.fizzPredict ? 'disabled' : ''}>⚡ Mix This Cup (Stove OFF)</button>
+                <div style="font-size:.9rem;margin:4px 0;color:#fef0b3">Temperature: <strong>${cup.temp} °C (Stove OFF)</strong> · Foam Height: <strong>${mixed ? cup.foamCm : 'Pour to test!'}</strong></div>
+                <p style="margin:6px 0 10px;font-size:.92rem">${mixed ? esc(cup.result) : `Drag or tap the <strong>${esc(cup.pour.name)}</strong> above the cup (or press the button below) to pour it into <strong>${esc(cup.pour.jar)}</strong>!`}</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <button type="button" class="btn primary" id="c5MixCupBtn" ${!st.fizzPredict || mixed ? 'disabled' : ''}>${mixed ? '✓ Poured In!' : `🫗 ${esc(cup.pour.btn)}`}</button>
+                  ${mixed ? `<button type="button" class="btn mini" id="c5ReplayPourBtn">↺ Replay Pour</button>` : ''}
+                </div>
               </div>
             </div>
             <div>
-              <canvas id="c5FizzCv" class="sc-canvas" width="460" height="295"></canvas>
+              <div class="sc-pour-strip ${mixed ? 'is-poured' : ''}">
+                <button type="button" class="sc-pour-source ${mixed ? 'tipped' : ''}" id="c5PourSourceBtn" ${!st.fizzPredict || mixed ? 'disabled' : ''}>
+                  <span class="sc-ps-emoji">${cup.pour.emoji}</span>
+                  <span>
+                    <strong>${mixed ? '✓ Poured In!' : esc(cup.pour.name)}</strong>
+                    <small>${mixed ? 'Watch particles bump & rearrange below!' : (!st.fizzPredict ? 'Lock a prediction in step 1 first!' : `Drag down or tap to pour into ${esc(cup.pour.jar)} ↓`)}</small>
+                  </span>
+                </button>
+                ${mixed ? `<span class="sc-pour-badge">✓ Mixed!</span>` : `<span class="sc-pour-arrow">⤵</span>`}
+              </div>
+              <div class="sc-canvas-drop" id="c5DropWrap">
+                <canvas id="c5FizzCv" class="sc-canvas" width="460" height="295"></canvas>
+              </div>
               <div id="c5FizzNote" class="q-fb info" style="margin-top:8px"></div>
             </div>
           </div>
@@ -13743,6 +13812,7 @@ function evFigHTML(id,n){
       const engine = WAB.particles.create(cardHost.querySelector('#c5FizzCv'), {
         substance: cup.engineSub,
         temp: 22,
+        separatedStart: true,
         showSpeedTrails: true
       });
       if (mixed) engine.triggerReaction();
@@ -13751,11 +13821,11 @@ function evFigHTML(id,n){
 
       const d = engine.getState().description;
       const nEl = cardHost.querySelector('#c5FizzNote');
-      if (nEl) nEl.innerHTML = `<strong>${esc(d.phase)}:</strong> ${esc(d.note)}`;
+      if (nEl) nEl.innerHTML = mixed ? `<strong>${esc(d.phase)}:</strong> ${esc(d.note)}` : `<strong>Waiting to pour (${esc(cup.pour.jar)} inside):</strong> Drag or tap <strong>${esc(cup.pour.name)}</strong> above to start!`;
 
-      cardHost.querySelectorAll('[data-fpred]').forEach(b => b.addEventListener('click', () => { st.fizzPredict = b.dataset.fpred; save(); render(); }));
-      cardHost.querySelectorAll('[data-fcup]').forEach(b => b.addEventListener('click', () => { st.activeCup = b.dataset.fcup; save(); render(); }));
-      cardHost.querySelector('#c5MixCupBtn')?.addEventListener('click', () => {
+      function doPourCup() {
+        if (!st.fizzPredict) return;
+        SC.bistroSfx && SC.bistroSfx.play(cup.id === 'bs_water' ? 'boil' : 'fizz');
         if (!st.testedCups.includes(cup.id)) {
           st.testedCups.push(cup.id);
           journal && journal.addRun({
@@ -13763,11 +13833,49 @@ function evFigHTML(id,n){
             sentence: `${cup.result} (Foam: ${cup.foamCm}, Stove OFF at 22 °C)`,
             chips: ['22 °C Stove OFF', `Foam: ${cup.foamCm}`]
           });
+          save();
+          maybeAwardBadge();
         }
+        engine.triggerReaction();
+        render();
+      }
+
+      cardHost.querySelectorAll('[data-fpred]').forEach(b => b.addEventListener('click', () => { st.fizzPredict = b.dataset.fpred; save(); render(); }));
+      cardHost.querySelectorAll('[data-fcup]').forEach(b => b.addEventListener('click', () => { st.activeCup = b.dataset.fcup; save(); render(); }));
+      cardHost.querySelector('#c5MixCupBtn')?.addEventListener('click', doPourCup);
+      cardHost.querySelector('#c5ReplayPourBtn')?.addEventListener('click', () => {
+        st.testedCups = st.testedCups.filter(id => id !== cup.id);
         save();
-        maybeAwardBadge();
         render();
       });
+
+      const pourBtn = cardHost.querySelector('#c5PourSourceBtn');
+      const dropWrap = cardHost.querySelector('#c5DropWrap');
+      if (pourBtn && st.fizzPredict && !mixed) {
+        let dragY = null;
+        pourBtn.addEventListener('pointerdown', (e) => {
+          if (e.button && e.button !== 0) return;
+          dragY = e.clientY;
+          pourBtn.setPointerCapture && pourBtn.setPointerCapture(e.pointerId);
+          dropWrap && dropWrap.classList.add('is-over');
+        });
+        pourBtn.addEventListener('pointermove', (e) => {
+          if (dragY == null) return;
+          const dy = Math.max(0, Math.min(80, e.clientY - dragY));
+          pourBtn.style.transform = `translateY(${dy}px) rotate(${dy * 0.45}deg)`;
+        });
+        const finishDrag = (e) => {
+          if (dragY == null) return;
+          pourBtn.style.transform = '';
+          dropWrap && dropWrap.classList.remove('is-over');
+          const dRect = dropWrap ? dropWrap.getBoundingClientRect() : null;
+          const moved = Math.abs(e.clientY - dragY);
+          dragY = null;
+          if (moved < 10 || (dRect && e.clientY >= dRect.top - 24)) doPourCup();
+        };
+        pourBtn.addEventListener('pointerup', finishDrag);
+        pourBtn.addEventListener('pointercancel', finishDrag);
+      }
 
       SC.ui.renderKeyWordGap(cardHost.querySelector('#c5K1Host'), {
         id: 'c5_k1',
@@ -13793,7 +13901,7 @@ function evFigHTML(id,n){
               <h3 style="margin:0 0 6px">1. BEFORE Reacting (Starting Reactants)</h3>
               <p style="font-size:.85rem;color:var(--muted);margin:0 0 8px">Tap the 3 cards that go in the cup at the start:</p>
               <div style="display:grid;gap:6px">
-                ${MODEL_TOKENS.map(tk => {
+                ${BEFORE_ORDER.map(id => tokenById(id)).map(tk => {
                   const on = st.beforePicked.includes(tk.id);
                   const cls = st.modelChecked
                     ? (on && tk.slot === 'before' ? 'right' : on && tk.slot !== 'before' ? 'wrong' : !on && tk.slot === 'before' ? 'reveal-right' : '')
@@ -13807,7 +13915,7 @@ function evFigHTML(id,n){
               <h3 style="margin:0 0 6px">2. AFTER Reacting (New Products!)</h3>
               <p style="font-size:.85rem;color:var(--muted);margin:0 0 8px">Tap the 2 brand-new things made after water mixes them:</p>
               <div style="display:grid;gap:6px">
-                ${MODEL_TOKENS.map(tk => {
+                ${AFTER_ORDER.map(id => tokenById(id)).map(tk => {
                   const on = st.afterPicked.includes(tk.id);
                   const cls = st.modelChecked
                     ? (on && tk.slot === 'after' ? 'right' : on && tk.slot !== 'after' ? 'wrong' : !on && tk.slot === 'after' ? 'reveal-right' : '')
@@ -13833,7 +13941,7 @@ function evFigHTML(id,n){
               <canvas id="c5CompareCv" class="sc-canvas" width="440" height="245"></canvas>
               <div class="sc-chalkboard">
                 <h3>🥽 Live X-Ray Comparison</h3>
-                <p style="font-size:.92rem;margin:6px 0">Watch the white baking soda dots and yellow dry sour dots mix in water and snap into rising blue <strong>CO₂ bubbles</strong>!</p>
+                <p style="font-size:.92rem;margin:6px 0">Watch the white baking soda dots and yellow dry sour dots collide in water and rearrange into rising cyan <strong>CO₂ bubbles</strong> + green <strong>dissolved salt</strong>!</p>
                 <p style="font-size:.88rem;margin:6px 0;color:#fef0b3">Notice the temperature stays 22 °C — bubbles without boiling!</p>
               </div>
             </div>` : ''}
@@ -14019,12 +14127,12 @@ function evFigHTML(id,n){
         id: 'c5_k3',
         prompt: 'Tap the sentence that correctly compares Baking Powder and Yeast:',
         sentences: [
-          'Both make carbon dioxide gas bubbles to puff up food, but baking powder fizzes instantly while living yeast works slowly in warm sugar water.',
           'Yeast works fastest in boiling 100 °C water because living yeast helpers love boiling heat.',
           'Baking powder is made of tiny living bugs while yeast is a dry rock powder.',
+          'Both make carbon dioxide gas bubbles to puff up food, but baking powder fizzes instantly while living yeast works slowly in warm sugar water.',
           'Neither baking powder nor yeast makes any gas bubbles when mixed into kitchen recipes.'
         ],
-        answer: 0,
+        answer: 2,
         hint: 'Test 35 °C vs 75 °C above! What happened to the yeast at 75 °C?',
         why: 'Awesome! Both make CO₂ gas — baking powder is a fast powder reaction, while yeast is a living helper that loves warm (not boiling!) water.'
       }, store, () => { maybeAwardBadge(); render(); });
@@ -19546,23 +19654,28 @@ function evFigHTML(id,n){
       };
     }
     const isMixed = mainSim.prep.id === 'mixed' || mainSim.station.id === 'bowl';
-    if (has('chicken') && has('potato') && isMixed) {
+    const isFritter = isFritterCombo(ids);
+    if (isMixed && isFritter) {
+      const fName = fritterDishName(mainSim.food.id, mixSims.map(x => x.food.id));
       if (mainSim.station.id === 'oven' && cookedish) {
-        return { id: 'chicken_fritter_oven', title: 'Oven-Baked Chicken-Potato Fritters', heroSprite: 'bistro-dish-fritter-oven', isCombo: true, isWeird: false };
+        return { id: `fritter_oven_${mainSim.food.id}`, title: `Oven-Baked ${fName}`, heroSprite: 'bistro-dish-fritter-oven', isCombo: true, isWeird: false };
       }
       if (mainSim.station.id === 'pan' && cookedish) {
-        return { id: 'chicken_fritter_pan', title: 'Crispy Chicken-Potato Fritters', heroSprite: 'bistro-dish-fritter-pan', isCombo: true, isWeird: false };
+        return { id: `fritter_pan_${mainSim.food.id}`, title: `Crispy ${fName}`, heroSprite: 'bistro-dish-fritter-pan', isCombo: true, isWeird: false };
       }
-      return { id: 'chicken_fritter_raw', title: 'Chicken-Potato Fritter Mix', heroSprite: 'bistro-dish-fritter-raw', isCombo: true, isWeird: false };
+      if (mainSim.station.id === 'bowl' || !cookedish) {
+        return { id: `fritter_raw_${mainSim.food.id}`, title: `${fName.replace(/s$/, '')} Mix`, heroSprite: 'bistro-dish-fritter-raw', isCombo: true, isWeird: false };
+      }
     }
-    if (has('tofu') && has('potato') && isMixed) {
-      if (mainSim.station.id === 'oven' && cookedish) {
-        return { id: 'tofu_fritter_oven', title: 'Oven-Baked Tofu-Potato Fritters', heroSprite: 'bistro-dish-fritter-oven', isCombo: true, isWeird: false };
-      }
-      if (mainSim.station.id === 'pan' && cookedish) {
-        return { id: 'tofu_fritter_pan', title: 'Crispy Tofu-Potato Fritters', heroSprite: 'bistro-dish-fritter-pan', isCombo: true, isWeird: false };
-      }
-      return { id: 'tofu_fritter_raw', title: 'Tofu-Potato Fritter Mix', heroSprite: 'bistro-dish-fritter-raw', isCombo: true, isWeird: false };
+    if (isMixed && mixSims.length > 0 && (mainSim.station.id === 'bowl' || !cookedish)) {
+      const baseTitle = /batter/i.test(mainSim.food.name) ? mainSim.food.name : `${mainSim.food.name} Batter`;
+      return {
+        id: `mixed_batter_${mainSim.food.id}`,
+        title: `Mixed ${baseTitle}`,
+        heroSprite: 'bistro-mix-batter',
+        isCombo: true,
+        isWeird: false
+      };
     }
     if (has('chicken') && (has('veggies') || has('potato')) && cookedish) {
       return {
@@ -19600,6 +19713,23 @@ function evFigHTML(id,n){
       isCombo: mixSims.length > 0,
       isWeird: false
     };
+  }
+
+  function isFritterCombo(idSet) {
+    const ids = idSet instanceof Set ? idSet : new Set(idSet || []);
+    if (ids.size < 2) return false;
+    if (ids.has('pancake') || ids.has('chocolate') || ids.has('sugar') || ids.has('apple')) return false;
+    const savoryBases = ['chicken', 'tofu', 'burger', 'egg', 'bread', 'pizza'];
+    const fritterBinders = ['potato', 'veggies', 'cheese'];
+    return savoryBases.some(b => ids.has(b)) && fritterBinders.some(m => ids.has(m));
+  }
+
+  function fritterDishName(mainId, mixIds) {
+    const SHORT = { chicken: 'Chicken', tofu: 'Tofu', burger: 'Beef', egg: 'Egg', bread: 'Bread', pizza: 'Dough', potato: 'Potato', veggies: 'Veggie', cheese: 'Cheese', butter: 'Buttery' };
+    const hasCheese = mixIds.includes('cheese') || mainId === 'cheese';
+    const others = [mainId, ...mixIds].filter((id, i, arr) => id !== 'cheese' && arr.indexOf(id) === i).slice(0, 2);
+    const core = others.map(id => SHORT[id] || getFood(id).name.split(' ')[0]).join('-');
+    return `${hasCheese ? 'Cheesy ' : ''}${core || 'Savory'} Fritters`;
   }
 
   /* ---- Full Plate Simulation + BoTW Reveal + Chef Pat Interview ---- */
@@ -19864,7 +19994,7 @@ function evFigHTML(id,n){
     FRIDGE_FOOD_IDS, PANTRY_FOOD_IDS, FRIDGE_HELPER_IDS, PANTRY_HELPER_IDS,
     getFood, getStation, getPrep, getHelper, getHeat, getTime, getAim,
     getUnlocked, getMenuLists, computeDoneness, resolveMainRecipe,
-    helperFlavorBadge, simulatePiece, simulatePlate, evaluateInterview
+    isFritterCombo, fritterDishName, helperFlavorBadge, simulatePiece, simulatePlate, evaluateInterview
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -20105,7 +20235,7 @@ function evFigHTML(id,n){
     const mixFoods = (currentSlot === 'main' && Array.isArray(cfg.mixIns) ? cfg.mixIns : []).filter(id => id && id !== cfg.foodId).map(id => B.getFood(id));
     const helper = B.getHelper(cfg.helperId);
     const comboIds = new Set([food.id, ...mixFoods.map(f => f.id)]);
-    const isFritter = (comboIds.has('chicken') || comboIds.has('tofu')) && comboIds.has('potato');
+    const isFritter = B.isFritterCombo(comboIds);
     const isMixedBatter = (cfg.prepId === 'mixed' || cfg.chainedFrom === 'bowl') && mixFoods.length > 0;
     const flavorTag = B.helperFlavorBadge(helper.id, stationId);
     const sprExtra = { isFritter, isMixedBatter };
@@ -20114,7 +20244,7 @@ function evFigHTML(id,n){
       ? [
           {
             id: food.id, foodId: food.id,
-            label: isFritter ? `${comboIds.has('chicken') ? 'Chicken' : 'Tofu'}-Potato Fritter Mix` : `Mixed ${food.name} Batter`,
+            label: isFritter ? `${B.fritterDishName(food.id, mixFoods.map(f => f.id)).replace(/s$/, '')} Mix` : `Mixed ${food.name} Batter`,
             sprite: isFritter ? 'bistro-dish-fritter-raw' : 'bistro-mix-batter',
             kind: 'base'
           },

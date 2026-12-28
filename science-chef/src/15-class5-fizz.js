@@ -17,40 +17,46 @@
     {
       id: 'bs_water', engineSub: 'baking_soda_water',
       name: 'Cup 1: Baking Soda + Plain Water', img: 'prop-baking-powders',
+      pour: { emoji: '🥄', name: 'Baking Soda Scoop', jar: 'Plain Water', btn: 'Pour Baking Soda In' },
       temp: 22, foamCm: '0.0 cm',
       result: 'No fizz! Baking soda just dissolved into plain water (physical change). It needs a sour partner to react!'
     },
     {
       id: 'bs_sour', engineSub: 'baking_soda_sour',
       name: 'Cup 2: Baking Soda + Sour Lemon Juice', img: 'prop-lemon-vinegar',
+      pour: { emoji: '🍋', name: 'Sour Lemon Juice Jug', jar: 'Baking Soda Pile', btn: 'Pour Lemon Juice In' },
       temp: 22, foamCm: '7.4 cm',
-      result: 'BIG cold fizz! Baking soda + sour lemon juice broke apart and snapped into brand-new carbon dioxide gas bubbles — with the stove OFF!'
+      result: 'BIG cold fizz! White soda + yellow sour particles bump and rearrange into cyan CO₂ gas bubbles + green dissolved salt — stove OFF!'
     },
     {
       id: 'bp_water', engineSub: 'baking_powder_water',
       name: 'Cup 3: Baking Powder + Plain Water', img: 'prop-baking-powders',
+      pour: { emoji: '💧', name: 'Plain Water Beaker', jar: 'Dry Baking Powder', btn: 'Pour Plain Water In' },
       temp: 22, foamCm: '4.8 cm',
-      result: 'Instant fizz in plain water! Baking powder already has a dry sour partner packed inside. Water lets the particles move, bump, and react!'
+      result: 'Instant fizz in plain water! Baking powder already carries a dry sour partner inside — water lets both move, bump, and rearrange into CO₂ + new salt!'
     }
   ];
 
-  /* ---- Stage 3 Particle Model Cards (Card 2 — Student Builds Before & After) ---- */
+  /* ---- Stage 3 Particle Model Cards (Card 2 — Shuffled, NO '(Trap!)' giveaways) ---- */
   const MODEL_TOKENS = [
     { id: 'bs', label: '⚪ White Baking Soda particles', slot: 'before' },
     { id: 'dry_sour', label: '🟡 Yellow Dry Sour Partner particles', slot: 'before' },
     { id: 'water', label: '🔵 Blue Plain Water particles', slot: 'before' },
     { id: 'co2', label: '🫧 Rising Carbon Dioxide (CO₂) gas bubbles', slot: 'after' },
     { id: 'new_mix', label: '🟢 New dissolved product particles', slot: 'after' },
-    { id: 'trap_steam', label: '🔥 Boiling steam at 100 °C (Trap!)', slot: 'trap' },
-    { id: 'trap_melted', label: '🫠 Melted powder puddles (Trap!)', slot: 'trap' }
+    { id: 'trap_steam', label: '🔥 Boiling steam at 100 °C', slot: 'trap' },
+    { id: 'trap_melted', label: '🫠 Melted powder puddles', slot: 'trap' }
   ];
+  const BEFORE_ORDER = ['water', 'trap_steam', 'co2', 'bs', 'trap_melted', 'new_mix', 'dry_sour'];
+  const AFTER_ORDER  = ['trap_melted', 'dry_sour', 'new_mix', 'water', 'trap_steam', 'bs', 'co2'];
+  const tokenById = (id) => MODEL_TOKENS.find(t => t.id === id);
 
-  /* ---- Challenge: Variable-Tagging Mini-Lab ---- */
+  /* ---- Challenge: Variable-Tagging Mini-Lab (mixed order) ---- */
   const VAR_CARDS = [
-    { id: 'v1', text: 'Which powder you test (Baking Soda vs. Baking Powder)', ans: 'iv', why: 'This is the ONE thing you choose to change — the Independent Variable!' },
-    { id: 'v2', text: 'How high the foam bubbles rise (measured in cm)', ans: 'dv', why: 'This is what you measure to see what happened — the Dependent Variable!' },
     { id: 'v3', text: 'Amount of plain water in every cup (50 mL)', ans: 'cv', why: 'Keeping the water amount identical makes it a fair test — a Control Variable!' },
+    { id: 'v2', text: 'How high the foam bubbles rise (measured in cm)', ans: 'dv', why: 'This is what you measure to see what happened — the Dependent Variable!' },
     { id: 'v4', text: 'Amount of dry powder in every cup (1 level teaspoon)', ans: 'cv', why: 'Using the exact same scoop size keeps the test fair — a Control Variable!' },
+    { id: 'v1', text: 'Which powder you test (Baking Soda vs. Baking Powder)', ans: 'iv', why: 'This is the ONE thing you choose to change — the Independent Variable!' },
     { id: 'v5', text: 'Starting water temperature (22 °C — stove OFF)', ans: 'cv', why: 'Same temperature in every cup ensures only the powder caused the difference — a Control Variable!' },
     { id: 'v6', text: 'Size and shape of the testing cup', ans: 'cv', why: 'A narrow cup would make foam look taller than a wide bowl — keep it the same (Control Variable)!' }
   ];
@@ -65,9 +71,9 @@
       prompt: 'Chef Pat wants to test whether <strong>baking soda</strong> or <strong>baking powder</strong> makes taller fizz foam in plain water. Choose the best words to plan a fair test:',
       text: '1. The ONE thing Chef Pat should change between Cup 1 and Cup 2 is the {0}. 2. To keep the test fair, the water temperature and scoop size must {1}. 3. If the dry baking powder already carries a sour partner inside, it will {2} when plain water is added.',
       picks: [
-        { options: ['type of white powder', 'size of the cup and water amount', 'height of the foam'], answer: 0 },
-        { options: ['stay the exact same', 'change in every cup', 'heat up to 100 °C'], answer: 0 },
-        { options: ['fizz right away in plain water', 'stay completely flat with zero bubbles', 'freeze the cup into solid ice'], answer: 0 }
+        { options: ['height of the foam', 'type of white powder', 'size of the cup and water amount'], answer: 1 },
+        { options: ['change in every cup', 'heat up to 100 °C', 'stay the exact same'], answer: 2 },
+        { options: ['stay completely flat with zero bubbles', 'fizz right away in plain water', 'freeze the cup into solid ice'], answer: 1 }
       ],
       model: '1. type of white powder; 2. stay the exact same; 3. fizz right away in plain water.',
       feedback: 'In a fair test, change only ONE thing (the type of powder), keep everything else the same, and predict using what you know about baking powder’s built-in sour partner!'
@@ -369,13 +375,28 @@
 
               <div class="sc-chalkboard">
                 <h3>🧪 ${esc(cup.name)}</h3>
-                <div style="font-size:.9rem;margin:4px 0;color:#fef0b3">Temperature: <strong>${cup.temp} °C (Stove OFF)</strong> · Foam Height: <strong>${mixed ? cup.foamCm : 'Press Mix!'}</strong></div>
-                <p style="margin:6px 0 10px;font-size:.92rem">${mixed ? esc(cup.result) : 'Press Mix below to stir the cup and watch what happens in the X-Ray Lens!'}</p>
-                <button type="button" class="btn primary" id="c5MixCupBtn" ${!st.fizzPredict ? 'disabled' : ''}>⚡ Mix This Cup (Stove OFF)</button>
+                <div style="font-size:.9rem;margin:4px 0;color:#fef0b3">Temperature: <strong>${cup.temp} °C (Stove OFF)</strong> · Foam Height: <strong>${mixed ? cup.foamCm : 'Pour to test!'}</strong></div>
+                <p style="margin:6px 0 10px;font-size:.92rem">${mixed ? esc(cup.result) : `Drag or tap the <strong>${esc(cup.pour.name)}</strong> above the cup (or press the button below) to pour it into <strong>${esc(cup.pour.jar)}</strong>!`}</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <button type="button" class="btn primary" id="c5MixCupBtn" ${!st.fizzPredict || mixed ? 'disabled' : ''}>${mixed ? '✓ Poured In!' : `🫗 ${esc(cup.pour.btn)}`}</button>
+                  ${mixed ? `<button type="button" class="btn mini" id="c5ReplayPourBtn">↺ Replay Pour</button>` : ''}
+                </div>
               </div>
             </div>
             <div>
-              <canvas id="c5FizzCv" class="sc-canvas" width="460" height="295"></canvas>
+              <div class="sc-pour-strip ${mixed ? 'is-poured' : ''}">
+                <button type="button" class="sc-pour-source ${mixed ? 'tipped' : ''}" id="c5PourSourceBtn" ${!st.fizzPredict || mixed ? 'disabled' : ''}>
+                  <span class="sc-ps-emoji">${cup.pour.emoji}</span>
+                  <span>
+                    <strong>${mixed ? '✓ Poured In!' : esc(cup.pour.name)}</strong>
+                    <small>${mixed ? 'Watch particles bump & rearrange below!' : (!st.fizzPredict ? 'Lock a prediction in step 1 first!' : `Drag down or tap to pour into ${esc(cup.pour.jar)} ↓`)}</small>
+                  </span>
+                </button>
+                ${mixed ? `<span class="sc-pour-badge">✓ Mixed!</span>` : `<span class="sc-pour-arrow">⤵</span>`}
+              </div>
+              <div class="sc-canvas-drop" id="c5DropWrap">
+                <canvas id="c5FizzCv" class="sc-canvas" width="460" height="295"></canvas>
+              </div>
               <div id="c5FizzNote" class="q-fb info" style="margin-top:8px"></div>
             </div>
           </div>
@@ -386,6 +407,7 @@
       const engine = WAB.particles.create(cardHost.querySelector('#c5FizzCv'), {
         substance: cup.engineSub,
         temp: 22,
+        separatedStart: true,
         showSpeedTrails: true
       });
       if (mixed) engine.triggerReaction();
@@ -394,11 +416,11 @@
 
       const d = engine.getState().description;
       const nEl = cardHost.querySelector('#c5FizzNote');
-      if (nEl) nEl.innerHTML = `<strong>${esc(d.phase)}:</strong> ${esc(d.note)}`;
+      if (nEl) nEl.innerHTML = mixed ? `<strong>${esc(d.phase)}:</strong> ${esc(d.note)}` : `<strong>Waiting to pour (${esc(cup.pour.jar)} inside):</strong> Drag or tap <strong>${esc(cup.pour.name)}</strong> above to start!`;
 
-      cardHost.querySelectorAll('[data-fpred]').forEach(b => b.addEventListener('click', () => { st.fizzPredict = b.dataset.fpred; save(); render(); }));
-      cardHost.querySelectorAll('[data-fcup]').forEach(b => b.addEventListener('click', () => { st.activeCup = b.dataset.fcup; save(); render(); }));
-      cardHost.querySelector('#c5MixCupBtn')?.addEventListener('click', () => {
+      function doPourCup() {
+        if (!st.fizzPredict) return;
+        SC.bistroSfx && SC.bistroSfx.play(cup.id === 'bs_water' ? 'boil' : 'fizz');
         if (!st.testedCups.includes(cup.id)) {
           st.testedCups.push(cup.id);
           journal && journal.addRun({
@@ -406,11 +428,49 @@
             sentence: `${cup.result} (Foam: ${cup.foamCm}, Stove OFF at 22 °C)`,
             chips: ['22 °C Stove OFF', `Foam: ${cup.foamCm}`]
           });
+          save();
+          maybeAwardBadge();
         }
+        engine.triggerReaction();
+        render();
+      }
+
+      cardHost.querySelectorAll('[data-fpred]').forEach(b => b.addEventListener('click', () => { st.fizzPredict = b.dataset.fpred; save(); render(); }));
+      cardHost.querySelectorAll('[data-fcup]').forEach(b => b.addEventListener('click', () => { st.activeCup = b.dataset.fcup; save(); render(); }));
+      cardHost.querySelector('#c5MixCupBtn')?.addEventListener('click', doPourCup);
+      cardHost.querySelector('#c5ReplayPourBtn')?.addEventListener('click', () => {
+        st.testedCups = st.testedCups.filter(id => id !== cup.id);
         save();
-        maybeAwardBadge();
         render();
       });
+
+      const pourBtn = cardHost.querySelector('#c5PourSourceBtn');
+      const dropWrap = cardHost.querySelector('#c5DropWrap');
+      if (pourBtn && st.fizzPredict && !mixed) {
+        let dragY = null;
+        pourBtn.addEventListener('pointerdown', (e) => {
+          if (e.button && e.button !== 0) return;
+          dragY = e.clientY;
+          pourBtn.setPointerCapture && pourBtn.setPointerCapture(e.pointerId);
+          dropWrap && dropWrap.classList.add('is-over');
+        });
+        pourBtn.addEventListener('pointermove', (e) => {
+          if (dragY == null) return;
+          const dy = Math.max(0, Math.min(80, e.clientY - dragY));
+          pourBtn.style.transform = `translateY(${dy}px) rotate(${dy * 0.45}deg)`;
+        });
+        const finishDrag = (e) => {
+          if (dragY == null) return;
+          pourBtn.style.transform = '';
+          dropWrap && dropWrap.classList.remove('is-over');
+          const dRect = dropWrap ? dropWrap.getBoundingClientRect() : null;
+          const moved = Math.abs(e.clientY - dragY);
+          dragY = null;
+          if (moved < 10 || (dRect && e.clientY >= dRect.top - 24)) doPourCup();
+        };
+        pourBtn.addEventListener('pointerup', finishDrag);
+        pourBtn.addEventListener('pointercancel', finishDrag);
+      }
 
       SC.ui.renderKeyWordGap(cardHost.querySelector('#c5K1Host'), {
         id: 'c5_k1',
@@ -436,7 +496,7 @@
               <h3 style="margin:0 0 6px">1. BEFORE Reacting (Starting Reactants)</h3>
               <p style="font-size:.85rem;color:var(--muted);margin:0 0 8px">Tap the 3 cards that go in the cup at the start:</p>
               <div style="display:grid;gap:6px">
-                ${MODEL_TOKENS.map(tk => {
+                ${BEFORE_ORDER.map(id => tokenById(id)).map(tk => {
                   const on = st.beforePicked.includes(tk.id);
                   const cls = st.modelChecked
                     ? (on && tk.slot === 'before' ? 'right' : on && tk.slot !== 'before' ? 'wrong' : !on && tk.slot === 'before' ? 'reveal-right' : '')
@@ -450,7 +510,7 @@
               <h3 style="margin:0 0 6px">2. AFTER Reacting (New Products!)</h3>
               <p style="font-size:.85rem;color:var(--muted);margin:0 0 8px">Tap the 2 brand-new things made after water mixes them:</p>
               <div style="display:grid;gap:6px">
-                ${MODEL_TOKENS.map(tk => {
+                ${AFTER_ORDER.map(id => tokenById(id)).map(tk => {
                   const on = st.afterPicked.includes(tk.id);
                   const cls = st.modelChecked
                     ? (on && tk.slot === 'after' ? 'right' : on && tk.slot !== 'after' ? 'wrong' : !on && tk.slot === 'after' ? 'reveal-right' : '')
@@ -476,7 +536,7 @@
               <canvas id="c5CompareCv" class="sc-canvas" width="440" height="245"></canvas>
               <div class="sc-chalkboard">
                 <h3>🥽 Live X-Ray Comparison</h3>
-                <p style="font-size:.92rem;margin:6px 0">Watch the white baking soda dots and yellow dry sour dots mix in water and snap into rising blue <strong>CO₂ bubbles</strong>!</p>
+                <p style="font-size:.92rem;margin:6px 0">Watch the white baking soda dots and yellow dry sour dots collide in water and rearrange into rising cyan <strong>CO₂ bubbles</strong> + green <strong>dissolved salt</strong>!</p>
                 <p style="font-size:.88rem;margin:6px 0;color:#fef0b3">Notice the temperature stays 22 °C — bubbles without boiling!</p>
               </div>
             </div>` : ''}
@@ -662,12 +722,12 @@
         id: 'c5_k3',
         prompt: 'Tap the sentence that correctly compares Baking Powder and Yeast:',
         sentences: [
-          'Both make carbon dioxide gas bubbles to puff up food, but baking powder fizzes instantly while living yeast works slowly in warm sugar water.',
           'Yeast works fastest in boiling 100 °C water because living yeast helpers love boiling heat.',
           'Baking powder is made of tiny living bugs while yeast is a dry rock powder.',
+          'Both make carbon dioxide gas bubbles to puff up food, but baking powder fizzes instantly while living yeast works slowly in warm sugar water.',
           'Neither baking powder nor yeast makes any gas bubbles when mixed into kitchen recipes.'
         ],
-        answer: 0,
+        answer: 2,
         hint: 'Test 35 °C vs 75 °C above! What happened to the yeast at 75 °C?',
         why: 'Awesome! Both make CO₂ gas — baking powder is a fast powder reaction, while yeast is a living helper that loves warm (not boiling!) water.'
       }, store, () => { maybeAwardBadge(); render(); });
