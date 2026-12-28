@@ -698,9 +698,36 @@
 
     /* Card 3: Interactive Drag-to-Plot Bar Graph */
     function renderCard3BarGraph(cardHost) {
+      const missingTrials = BATTERS.some(b => (st.trialsRun[b.id] || 0) < 3);
       cardHost.innerHTML = `
         <div class="sc-card">
-          ${SC.ui.speechHTML('pat', 'Now turn your numbers into a clean <span class="sc-kw">Bar Graph</span>! Drag the yellow dot on top of each bar up or down (or type the cm height) to match your 3 means: <strong>Plain 1.2 cm · Baking Soda 1.4 cm · Baking Powder 4.6 cm</strong>.')}
+          ${SC.ui.speechHTML('pat', 'Now turn your <span class="sc-kw">data table</span> into a clean <span class="sc-kw">Bar Graph</span>! Drag the yellow dot on top of each bar up or down (or type the cm height) to match each batter’s <strong>Mean (cm)</strong>.')}
+          <div style="margin:10px 0 12px;overflow-x:auto">
+            <table class="sh-data-table" style="display:table;width:100%;min-width:440px" aria-label="3-Trial Pancake Rise Data Table">
+              <thead>
+                <tr>
+                  <th>Batter Type</th>
+                  <th>Trial 1 (cm)</th>
+                  <th>Trial 2 (cm)</th>
+                  <th>Trial 3 (cm)</th>
+                  <th>Mean (cm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${BATTERS.map(b => {
+                  const n = st.trialsRun[b.id] || 0;
+                  return `<tr>
+                    <td style="white-space:nowrap"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${b.color};border:1.5px solid #241c15;margin-right:6px;vertical-align:middle"></span><strong>${esc(b.short)}</strong></td>
+                    <td>${n >= 1 ? b.trials[0].toFixed(1) : '—'}</td>
+                    <td>${n >= 2 ? b.trials[1].toFixed(1) : '—'}</td>
+                    <td>${n >= 3 ? b.trials[2].toFixed(1) : '—'}</td>
+                    <td><strong style="color:${b.color}">${b.mean.toFixed(1)}</strong></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+            ${missingTrials ? `<div style="font-size:.82rem;color:#64748b;margin-top:4px">Tip: Cook all 3 trials on Step 2 to fill in every Trial 1–3 cell!</div>` : ''}
+          </div>
           <div class="sc-bench">
             <div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px">
