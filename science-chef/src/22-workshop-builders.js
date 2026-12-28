@@ -2754,18 +2754,61 @@
       activeSubCtrl = null;
     }
 
+    function openBuildTaskCoach(force) {
+      if (!WAB.coach) return null;
+      return WAB.coach.open({
+        id: 'ws_build_tasks',
+        store,
+        force,
+        kicker: 'QUICK TRY-IT · WORKSHOP BUILD TASKS',
+        title: 'How a Live-Checked Build Task works',
+        subtitle: 'Mix inside the jar to turn all 4 checks green — then save your Build Sheet PDF!',
+        initialStatus: '👆 Try turning the last grey check green: tap <strong>🔥 Turn Stove ON (demo)</strong>!',
+        renderBody: (chHost, api) => {
+          let melted = false;
+          const paint = () => {
+            chHost.innerHTML = `
+              <div class="wab-coach-steps">
+                <div class="wab-cstep done"><span>1</span> Build in the jar</div>
+                <div class="wab-cstep ${melted ? 'done' : 'cur'}"><span>2</span> 4 green live checks</div>
+                <div class="wab-cstep ${melted ? 'cur' : ''}"><span>3</span> Build Sheet PDF</div>
+              </div>
+              <div class="wab-coach-demo-box">
+                <div style="display:grid;gap:6px;margin-bottom:10px;font-size:.95rem">
+                  <div style="padding:6px 10px;border-radius:8px;background:var(--good-soft);color:#14532d;font-weight:700">✓ Same number of particles kept</div>
+                  <div style="padding:6px 10px;border-radius:8px;background:var(--good-soft);color:#14532d;font-weight:700">✓ Used Empty-Space Tap probe</div>
+                  <div style="padding:6px 10px;border-radius:8px;background:${melted ? 'var(--good-soft)' : '#f1f5f9'};color:${melted ? '#14532d' : '#475569'};font-weight:700">${melted ? '✓' : '○'} Heated the ice cube until it melted</div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                  <button type="button" class="btn ${melted ? 'good' : 'primary wab-step-pulse'}" id="wsBtDemoHeat" ${melted ? 'disabled' : ''}>${melted ? '✓ All Checks Green!' : '🔥 Turn Stove ON (demo)'}</button>
+                  <span class="sh-pill ${melted ? 'done' : 'todo'}" style="font-size:.88rem">${melted ? '📄 Build Sheet Ready!' : '🔒 Complete checks first'}</span>
+                </div>
+                ${melted ? '<div class="wab-demo-note good"><strong>That’s it!</strong> In <strong>Particle Box</strong> and <strong>Reaction Station</strong>, pick a Build Task (1–4), watch the checklist turn green as you test, then press <strong>📄 Make my build sheet</strong> to export your PDF for Toddle!</div>' : ''}
+              </div>`;
+            chHost.querySelector('#wsBtDemoHeat')?.addEventListener('click', () => {
+              melted = true;
+              api.setDone(true, '✅ All checks green! You’re ready to build — press <strong>Got it — start!</strong>');
+              paint();
+            });
+          };
+          paint();
+        }
+      });
+    }
+
     function draw() {
       destroy();
       host.innerHTML = `
         <div class="sc-stage-bar">
           <div>
             <h1 style="margin:0;font-size:1.45rem">🧰 The Test Kitchen Workshop</h1>
-            <div style="font-size:.88rem;color:var(--muted)">3 open builders, 4 live-checked Build Tasks, and Open Kitchen Investigations</div>
+            <div style="font-size:.95rem;color:#334155">3 open builders, 4 live-checked Build Tasks, and Open Kitchen Investigations</div>
           </div>
           <div class="sc-stage-tabs">
             <button type="button" class="sc-stage-btn ${activeTab === 'particle_box' ? 'active' : ''}" data-wtab="particle_box">🧪 1. Particle Box</button>
             <button type="button" class="sc-stage-btn ${activeTab === 'reaction_station' ? 'active' : ''}" data-wtab="reaction_station">🍳 2. Reaction Station</button>
             <button type="button" class="sc-stage-btn ${activeTab === 'open_investigation' ? 'active' : ''}" data-wtab="open_investigation">🔬 3. Open Investigation</button>
+            <button type="button" class="btn soft mini lit-help-btn" id="wsHowBtn">? How to do this</button>
           </div>
         </div>
         <div id="wsBodyHost"></div>
@@ -2776,16 +2819,22 @@
         store.set('ws.activeTab', activeTab);
         draw();
       }));
+      host.querySelector('#wsHowBtn')?.addEventListener('click', () => openBuildTaskCoach(true));
 
       const body = host.querySelector('#wsBodyHost');
       if (activeTab === 'particle_box') activeSubCtrl = renderParticleBoxBuilder(body, ctx);
       else if (activeTab === 'reaction_station') activeSubCtrl = renderReactionStation(body, ctx);
       else activeSubCtrl = renderOpenInvestigation(body, ctx);
+
+      if ((activeTab === 'particle_box' || activeTab === 'reaction_station') && host.isConnected) {
+        setTimeout(() => { if (host.isConnected && activeTab !== 'open_investigation') openBuildTaskCoach(false); }, 140);
+      }
     }
 
     draw();
     return {
       destroy,
+      openBuildTaskCoach,
       switchTab: tab => { activeTab = tab; store.set('ws.activeTab', activeTab); draw(); }
     };
   }

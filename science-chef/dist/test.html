@@ -15230,7 +15230,7 @@ function evFigHTML(id,n){
   ];
 
   function renderExplore(host, ctx) {
-    const { journal } = ctx;
+    const { store, journal } = ctx;
     const { esc, clamp } = WAB.core;
     const art = SC.art;
 
@@ -15247,6 +15247,48 @@ function evFigHTML(id,n){
       if (engine) { try { engine.destroy(); } catch (_) {} engine = null; }
     }
 
+    function openExploreCoach(force) {
+      if (!WAB.coach) return null;
+      return WAB.coach.open({
+        id: 'explore_kitchen',
+        store,
+        force,
+        kicker: 'QUICK TRY-IT · EXPLORE KITCHEN',
+        title: 'How to zoom inside food & pour ingredients',
+        subtitle: 'Pick any experiment, drag/tap to pour ingredients together, and toggle the X-Ray lenses!',
+        initialStatus: '👆 Tap either X-Ray lens button below (<strong>🧲 Pull-Lines</strong> or <strong>💨 Speed Trails</strong>) to preview what it reveals!',
+        renderBody: (chHost, api) => {
+          let tried = '';
+          const paint = () => {
+            chHost.innerHTML = `
+              <div class="wab-coach-steps">
+                <div class="wab-cstep done"><span>1</span> Pick a food</div>
+                <div class="wab-cstep done"><span>2</span> Drag / tap to pour</div>
+                <div class="wab-cstep ${tried ? 'done' : 'cur'}"><span>3</span> Try an X-Ray lens</div>
+              </div>
+              <div class="wab-coach-demo-box">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px">
+                  <button type="button" class="btn ${tried === 'pull' ? 'good' : !tried ? 'wab-step-pulse' : ''}" data-exlens="pull">🧲 Pull-Lines</button>
+                  <button type="button" class="btn ${tried === 'speed' ? 'good' : !tried ? 'wab-step-pulse' : ''}" data-exlens="speed">💨 Speed Trails</button>
+                  <button type="button" class="btn ${tried === 'probe' ? 'good' : ''}" data-exlens="probe">👆 Empty-Space Tap</button>
+                </div>
+                ${tried ? `<div class="wab-demo-note good">${
+                  tried === 'pull' ? '<strong>🧲 Pull-Lines:</strong> Shows the invisible pull holding solid &amp; liquid particles together — watch them snap apart as you heat!' :
+                  tried === 'speed' ? '<strong>💨 Speed Trails:</strong> Shows tiny motion tails so you can see particles zip faster when warm and slow down when cold!' :
+                  '<strong>👆 Empty-Space Tap:</strong> Tap any dark gap in the jar to prove there is empty space (nothing!) between particles!'
+                }</div>` : ''}
+              </div>`;
+            chHost.querySelectorAll('[data-exlens]').forEach(b => b.addEventListener('click', () => {
+              tried = b.dataset.exlens;
+              api.setDone(true, '✅ Awesome! Remember to drag or tap the pouring jug above the jar — press <strong>Got it — start!</strong>');
+              paint();
+            }));
+          };
+          paint();
+        }
+      });
+    }
+
     function drawShell() {
       destroy();
       const spec = WAB.particles.SUBSTANCES[activeSub] || WAB.particles.SUBSTANCES.water;
@@ -15259,7 +15301,10 @@ function evFigHTML(id,n){
           ${SC.ui.speechHTML('pipGoggles', 'Welcome to the <strong>Explore Kitchen</strong>! Pick any food, <strong>drag or click to pour</strong> ingredients straight into the X-Ray jar, and watch the particles really collide!')}
           <div class="sc-bench">
             <div>
-              <p style="margin:0 0 6px;font-weight:800">1. Choose a kitchen experiment:</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px">
+                <p style="margin:0;font-weight:800">1. Choose a kitchen experiment:</p>
+                <button type="button" class="btn soft mini lit-help-btn" id="expHowBtn">? How to do this</button>
+              </div>
               <div class="sc-prop-grid" style="margin-bottom:12px">
                 ${KITCHEN_LAB_ITEMS.map(k => `
                   <button type="button" class="sc-prop-btn ${k.id === activeSub ? 'active' : ''}" data-esub="${k.id}">
@@ -15483,10 +15528,12 @@ function evFigHTML(id,n){
         host.querySelector('#scExpProbe').classList.toggle('on', showProbe);
         host.querySelector('#scExpProbe').textContent = `👆 Empty-Space Tap: ${showProbe ? 'ON' : 'OFF'}`;
       });
+      host.querySelector('#expHowBtn')?.addEventListener('click', () => openExploreCoach(true));
     }
 
     drawShell();
-    return { destroy };
+    if (host.isConnected) setTimeout(() => { if (host.isConnected) openExploreCoach(false); }, 140);
+    return { destroy, openExploreCoach };
   }
 
   SC.explore = { render: renderExplore };
@@ -18250,18 +18297,61 @@ function evFigHTML(id,n){
       activeSubCtrl = null;
     }
 
+    function openBuildTaskCoach(force) {
+      if (!WAB.coach) return null;
+      return WAB.coach.open({
+        id: 'ws_build_tasks',
+        store,
+        force,
+        kicker: 'QUICK TRY-IT · WORKSHOP BUILD TASKS',
+        title: 'How a Live-Checked Build Task works',
+        subtitle: 'Mix inside the jar to turn all 4 checks green — then save your Build Sheet PDF!',
+        initialStatus: '👆 Try turning the last grey check green: tap <strong>🔥 Turn Stove ON (demo)</strong>!',
+        renderBody: (chHost, api) => {
+          let melted = false;
+          const paint = () => {
+            chHost.innerHTML = `
+              <div class="wab-coach-steps">
+                <div class="wab-cstep done"><span>1</span> Build in the jar</div>
+                <div class="wab-cstep ${melted ? 'done' : 'cur'}"><span>2</span> 4 green live checks</div>
+                <div class="wab-cstep ${melted ? 'cur' : ''}"><span>3</span> Build Sheet PDF</div>
+              </div>
+              <div class="wab-coach-demo-box">
+                <div style="display:grid;gap:6px;margin-bottom:10px;font-size:.95rem">
+                  <div style="padding:6px 10px;border-radius:8px;background:var(--good-soft);color:#14532d;font-weight:700">✓ Same number of particles kept</div>
+                  <div style="padding:6px 10px;border-radius:8px;background:var(--good-soft);color:#14532d;font-weight:700">✓ Used Empty-Space Tap probe</div>
+                  <div style="padding:6px 10px;border-radius:8px;background:${melted ? 'var(--good-soft)' : '#f1f5f9'};color:${melted ? '#14532d' : '#475569'};font-weight:700">${melted ? '✓' : '○'} Heated the ice cube until it melted</div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                  <button type="button" class="btn ${melted ? 'good' : 'primary wab-step-pulse'}" id="wsBtDemoHeat" ${melted ? 'disabled' : ''}>${melted ? '✓ All Checks Green!' : '🔥 Turn Stove ON (demo)'}</button>
+                  <span class="sh-pill ${melted ? 'done' : 'todo'}" style="font-size:.88rem">${melted ? '📄 Build Sheet Ready!' : '🔒 Complete checks first'}</span>
+                </div>
+                ${melted ? '<div class="wab-demo-note good"><strong>That’s it!</strong> In <strong>Particle Box</strong> and <strong>Reaction Station</strong>, pick a Build Task (1–4), watch the checklist turn green as you test, then press <strong>📄 Make my build sheet</strong> to export your PDF for Toddle!</div>' : ''}
+              </div>`;
+            chHost.querySelector('#wsBtDemoHeat')?.addEventListener('click', () => {
+              melted = true;
+              api.setDone(true, '✅ All checks green! You’re ready to build — press <strong>Got it — start!</strong>');
+              paint();
+            });
+          };
+          paint();
+        }
+      });
+    }
+
     function draw() {
       destroy();
       host.innerHTML = `
         <div class="sc-stage-bar">
           <div>
             <h1 style="margin:0;font-size:1.45rem">🧰 The Test Kitchen Workshop</h1>
-            <div style="font-size:.88rem;color:var(--muted)">3 open builders, 4 live-checked Build Tasks, and Open Kitchen Investigations</div>
+            <div style="font-size:.95rem;color:#334155">3 open builders, 4 live-checked Build Tasks, and Open Kitchen Investigations</div>
           </div>
           <div class="sc-stage-tabs">
             <button type="button" class="sc-stage-btn ${activeTab === 'particle_box' ? 'active' : ''}" data-wtab="particle_box">🧪 1. Particle Box</button>
             <button type="button" class="sc-stage-btn ${activeTab === 'reaction_station' ? 'active' : ''}" data-wtab="reaction_station">🍳 2. Reaction Station</button>
             <button type="button" class="sc-stage-btn ${activeTab === 'open_investigation' ? 'active' : ''}" data-wtab="open_investigation">🔬 3. Open Investigation</button>
+            <button type="button" class="btn soft mini lit-help-btn" id="wsHowBtn">? How to do this</button>
           </div>
         </div>
         <div id="wsBodyHost"></div>
@@ -18272,16 +18362,22 @@ function evFigHTML(id,n){
         store.set('ws.activeTab', activeTab);
         draw();
       }));
+      host.querySelector('#wsHowBtn')?.addEventListener('click', () => openBuildTaskCoach(true));
 
       const body = host.querySelector('#wsBodyHost');
       if (activeTab === 'particle_box') activeSubCtrl = renderParticleBoxBuilder(body, ctx);
       else if (activeTab === 'reaction_station') activeSubCtrl = renderReactionStation(body, ctx);
       else activeSubCtrl = renderOpenInvestigation(body, ctx);
+
+      if ((activeTab === 'particle_box' || activeTab === 'reaction_station') && host.isConnected) {
+        setTimeout(() => { if (host.isConnected && activeTab !== 'open_investigation') openBuildTaskCoach(false); }, 140);
+      }
     }
 
     draw();
     return {
       destroy,
+      openBuildTaskCoach,
       switchTab: tab => { activeTab = tab; store.set('ws.activeTab', activeTab); draw(); }
     };
   }
@@ -20752,6 +20848,7 @@ function evFigHTML(id,n){
             </div>
             <div class="bs-hero-actions">
               <span class="bs-stat-pill">🧺 ${unlocked.unlockedFoods.length}/${B.FOODS.length} Foods</span>
+              <button type="button" class="btn mini" id="bsHowBtn">? How to do this</button>
               <button type="button" class="btn mini" id="bsBookBtn">📖 Discoveries (${discs.length}/${B.DISCOVERIES.length})</button>
               ${lastPlate ? `<button type="button" class="btn mini bs-quick-pitch" id="bsPitchLatestBtn">🎤 ${lastPitchRes ? `Verdict (${lastPitchRes.score}/6)` : 'Pitch Latest Plate'}</button>` : ''}
               <button type="button" class="btn mini ${soundMuted ? '' : 'primary'}" id="bsSfxToggle">${soundMuted ? '🔇 Sound Off' : '🔊 Sound On'}</button>
@@ -20803,8 +20900,62 @@ function evFigHTML(id,n){
         </div>
       `;
 
+      function openBistroCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'bistro_hub',
+          store,
+          force,
+          kicker: 'WELCOME TO CHEF PAT’S SECRET BISTRO',
+          title: 'How the walk-around kitchen works',
+          subtitle: 'Grab real food from the Fridge or Pantry, drag it into an appliance, then pitch your dish!',
+          initialStatus: '👆 Tap the pulsing <strong>3. Cook It</strong> card below to complete the kitchen loop!',
+          renderBody: (chHost, api) => {
+            let tried = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-demo-box">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px;text-align:center">
+                    <div style="border:2px solid #2b2118;border-radius:12px;padding:9px 8px;background:#eef8fc">
+                      <div style="font-size:1.5rem">🧊 🗄️</div>
+                      <strong style="font-size:.9rem">1. Fridge &amp; Pantry</strong>
+                      <div style="font-size:.82rem;color:#334155">Grab ingredients</div>
+                    </div>
+                    <div style="border:2px solid #2b2118;border-radius:12px;padding:9px 8px;background:#fff4d8">
+                      <div style="font-size:1.5rem">🧺</div>
+                      <strong style="font-size:.9rem">2. Prep Tray</strong>
+                      <div style="font-size:.82rem;color:#334155">Shows live recipe</div>
+                    </div>
+                    <button type="button" id="bsCoachPanBtn" style="border:2.5px solid ${tried ? '#1d7f55' : '#c2700c'};border-radius:12px;padding:9px 8px;background:${tried ? '#e3f9ec' : '#fff8e1'};cursor:pointer;font:inherit" class="${tried ? '' : 'wab-step-pulse'}">
+                      <div style="font-size:1.5rem">🍳 🍲 🔥</div>
+                      <strong style="font-size:.9rem">3. Cook It ${tried ? '✓' : '← Tap!'}</strong>
+                      <div style="font-size:.82rem;color:#334155">Drag food inside</div>
+                    </button>
+                    <div style="border:2px solid #2b2118;border-radius:12px;padding:9px 8px;background:#f8effc">
+                      <div style="font-size:1.5rem">🎤 📄</div>
+                      <strong style="font-size:.9rem">4. Pitch &amp; PDF</strong>
+                      <div style="font-size:.82rem;color:#334155">Earn Pat’s stamp</div>
+                    </div>
+                  </div>
+                  ${tried ? '<div class="wab-demo-note good"><strong>You’re the chef!</strong> Click any appliance (Board, Mixer, Pan, cutaway Boiling Pot, or Oven) to drag food in, watch the Doneness / Soak Bar, then press <strong>Serve &amp; Reveal Meal!</strong> and <strong>Pitch to Chef Pat!</strong></div>' : ''}
+                </div>`;
+              chHost.querySelector('#bsCoachPanBtn')?.addEventListener('click', () => {
+                tried = true;
+                api.setDone(true, '✅ Kitchen loop unlocked! Finish more classes to open new crates — press <strong>Got it — start!</strong>');
+                paint();
+              });
+            };
+            paint();
+          }
+        });
+      }
+
       // Bind global controls
+      host.querySelector('#bsHowBtn')?.addEventListener('click', () => openBistroCoach(true));
       host.querySelector('#bsSfxToggle')?.addEventListener('click', () => { sfx && sfx.toggle(); paint(); });
+      if (canEnter && !newCrate && host.isConnected) {
+        setTimeout(() => { if (!destroyed && host.isConnected) openBistroCoach(false); }, 160);
+      }
       host.querySelector('#bsBookBtn')?.addEventListener('click', () => openDiscoveryBook('discoveries'));
       host.querySelector('#bsPitchLatestBtn')?.addEventListener('click', () => { const l = getLastPlate(); if (l) openPitchModal(l, { store, identity, onDone: paint }); });
       host.querySelector('#bsTastingCardBtn')?.addEventListener('click', () => openTastingCard('student', { store, identity }));

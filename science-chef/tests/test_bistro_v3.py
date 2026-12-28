@@ -61,7 +61,11 @@ def main():
         # ---- 1. EXPLORE KITCHEN: Pour-In & NO stray syringe message ----
         print("1. Testing Explore Kitchen pour-in & syringe gating...")
         page.locator("#exploreNavBtn").click()
-        page.wait_for_timeout(250)
+        page.wait_for_timeout(350)
+        if page.locator("#wabCoach-explore_kitchen").is_visible():
+            page.locator("[data-exlens='pull']").click()
+            page.locator("#wabCoachGo").click()
+            page.wait_for_timeout(160)
         if page.locator("#exploreReminderSlot button").count():
             pass
 
@@ -123,7 +127,11 @@ def main():
         page.wait_for_timeout(250)
         if page.locator("#bsOpenAnywayBtn").is_visible():
             page.locator("#bsOpenAnywayBtn").click()
-            page.wait_for_timeout(220)
+            page.wait_for_timeout(340)
+        if page.locator("#wabCoach-bistro_hub").is_visible():
+            page.locator("#bsCoachPanBtn").click()
+            page.locator("#wabCoachGo").click()
+            page.wait_for_timeout(160)
 
         assert page.locator(".bs-hub-scene").is_visible(), "Kitchen Hub must be visible"
         assert page.locator(".bs-hub-spot").count() == 7, "Expected 7 hotspots on Kitchen Hub"

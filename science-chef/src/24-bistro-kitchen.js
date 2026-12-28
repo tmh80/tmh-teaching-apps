@@ -1102,6 +1102,7 @@
             </div>
             <div class="bs-hero-actions">
               <span class="bs-stat-pill">🧺 ${unlocked.unlockedFoods.length}/${B.FOODS.length} Foods</span>
+              <button type="button" class="btn mini" id="bsHowBtn">? How to do this</button>
               <button type="button" class="btn mini" id="bsBookBtn">📖 Discoveries (${discs.length}/${B.DISCOVERIES.length})</button>
               ${lastPlate ? `<button type="button" class="btn mini bs-quick-pitch" id="bsPitchLatestBtn">🎤 ${lastPitchRes ? `Verdict (${lastPitchRes.score}/6)` : 'Pitch Latest Plate'}</button>` : ''}
               <button type="button" class="btn mini ${soundMuted ? '' : 'primary'}" id="bsSfxToggle">${soundMuted ? '🔇 Sound Off' : '🔊 Sound On'}</button>
@@ -1153,8 +1154,62 @@
         </div>
       `;
 
+      function openBistroCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'bistro_hub',
+          store,
+          force,
+          kicker: 'WELCOME TO CHEF PAT’S SECRET BISTRO',
+          title: 'How the walk-around kitchen works',
+          subtitle: 'Grab real food from the Fridge or Pantry, drag it into an appliance, then pitch your dish!',
+          initialStatus: '👆 Tap the pulsing <strong>3. Cook It</strong> card below to complete the kitchen loop!',
+          renderBody: (chHost, api) => {
+            let tried = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-demo-box">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px;text-align:center">
+                    <div style="border:2px solid #2b2118;border-radius:12px;padding:9px 8px;background:#eef8fc">
+                      <div style="font-size:1.5rem">🧊 🗄️</div>
+                      <strong style="font-size:.9rem">1. Fridge &amp; Pantry</strong>
+                      <div style="font-size:.82rem;color:#334155">Grab ingredients</div>
+                    </div>
+                    <div style="border:2px solid #2b2118;border-radius:12px;padding:9px 8px;background:#fff4d8">
+                      <div style="font-size:1.5rem">🧺</div>
+                      <strong style="font-size:.9rem">2. Prep Tray</strong>
+                      <div style="font-size:.82rem;color:#334155">Shows live recipe</div>
+                    </div>
+                    <button type="button" id="bsCoachPanBtn" style="border:2.5px solid ${tried ? '#1d7f55' : '#c2700c'};border-radius:12px;padding:9px 8px;background:${tried ? '#e3f9ec' : '#fff8e1'};cursor:pointer;font:inherit" class="${tried ? '' : 'wab-step-pulse'}">
+                      <div style="font-size:1.5rem">🍳 🍲 🔥</div>
+                      <strong style="font-size:.9rem">3. Cook It ${tried ? '✓' : '← Tap!'}</strong>
+                      <div style="font-size:.82rem;color:#334155">Drag food inside</div>
+                    </button>
+                    <div style="border:2px solid #2b2118;border-radius:12px;padding:9px 8px;background:#f8effc">
+                      <div style="font-size:1.5rem">🎤 📄</div>
+                      <strong style="font-size:.9rem">4. Pitch &amp; PDF</strong>
+                      <div style="font-size:.82rem;color:#334155">Earn Pat’s stamp</div>
+                    </div>
+                  </div>
+                  ${tried ? '<div class="wab-demo-note good"><strong>You’re the chef!</strong> Click any appliance (Board, Mixer, Pan, cutaway Boiling Pot, or Oven) to drag food in, watch the Doneness / Soak Bar, then press <strong>Serve &amp; Reveal Meal!</strong> and <strong>Pitch to Chef Pat!</strong></div>' : ''}
+                </div>`;
+              chHost.querySelector('#bsCoachPanBtn')?.addEventListener('click', () => {
+                tried = true;
+                api.setDone(true, '✅ Kitchen loop unlocked! Finish more classes to open new crates — press <strong>Got it — start!</strong>');
+                paint();
+              });
+            };
+            paint();
+          }
+        });
+      }
+
       // Bind global controls
+      host.querySelector('#bsHowBtn')?.addEventListener('click', () => openBistroCoach(true));
       host.querySelector('#bsSfxToggle')?.addEventListener('click', () => { sfx && sfx.toggle(); paint(); });
+      if (canEnter && !newCrate && host.isConnected) {
+        setTimeout(() => { if (!destroyed && host.isConnected) openBistroCoach(false); }, 160);
+      }
       host.querySelector('#bsBookBtn')?.addEventListener('click', () => openDiscoveryBook('discoveries'));
       host.querySelector('#bsPitchLatestBtn')?.addEventListener('click', () => { const l = getLastPlate(); if (l) openPitchModal(l, { store, identity, onDone: paint }); });
       host.querySelector('#bsTastingCardBtn')?.addEventListener('click', () => openTastingCard('student', { store, identity }));

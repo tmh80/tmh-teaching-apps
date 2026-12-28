@@ -31,7 +31,7 @@
   ];
 
   function renderExplore(host, ctx) {
-    const { journal } = ctx;
+    const { store, journal } = ctx;
     const { esc, clamp } = WAB.core;
     const art = SC.art;
 
@@ -48,6 +48,48 @@
       if (engine) { try { engine.destroy(); } catch (_) {} engine = null; }
     }
 
+    function openExploreCoach(force) {
+      if (!WAB.coach) return null;
+      return WAB.coach.open({
+        id: 'explore_kitchen',
+        store,
+        force,
+        kicker: 'QUICK TRY-IT · EXPLORE KITCHEN',
+        title: 'How to zoom inside food & pour ingredients',
+        subtitle: 'Pick any experiment, drag/tap to pour ingredients together, and toggle the X-Ray lenses!',
+        initialStatus: '👆 Tap either X-Ray lens button below (<strong>🧲 Pull-Lines</strong> or <strong>💨 Speed Trails</strong>) to preview what it reveals!',
+        renderBody: (chHost, api) => {
+          let tried = '';
+          const paint = () => {
+            chHost.innerHTML = `
+              <div class="wab-coach-steps">
+                <div class="wab-cstep done"><span>1</span> Pick a food</div>
+                <div class="wab-cstep done"><span>2</span> Drag / tap to pour</div>
+                <div class="wab-cstep ${tried ? 'done' : 'cur'}"><span>3</span> Try an X-Ray lens</div>
+              </div>
+              <div class="wab-coach-demo-box">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px">
+                  <button type="button" class="btn ${tried === 'pull' ? 'good' : !tried ? 'wab-step-pulse' : ''}" data-exlens="pull">🧲 Pull-Lines</button>
+                  <button type="button" class="btn ${tried === 'speed' ? 'good' : !tried ? 'wab-step-pulse' : ''}" data-exlens="speed">💨 Speed Trails</button>
+                  <button type="button" class="btn ${tried === 'probe' ? 'good' : ''}" data-exlens="probe">👆 Empty-Space Tap</button>
+                </div>
+                ${tried ? `<div class="wab-demo-note good">${
+                  tried === 'pull' ? '<strong>🧲 Pull-Lines:</strong> Shows the invisible pull holding solid &amp; liquid particles together — watch them snap apart as you heat!' :
+                  tried === 'speed' ? '<strong>💨 Speed Trails:</strong> Shows tiny motion tails so you can see particles zip faster when warm and slow down when cold!' :
+                  '<strong>👆 Empty-Space Tap:</strong> Tap any dark gap in the jar to prove there is empty space (nothing!) between particles!'
+                }</div>` : ''}
+              </div>`;
+            chHost.querySelectorAll('[data-exlens]').forEach(b => b.addEventListener('click', () => {
+              tried = b.dataset.exlens;
+              api.setDone(true, '✅ Awesome! Remember to drag or tap the pouring jug above the jar — press <strong>Got it — start!</strong>');
+              paint();
+            }));
+          };
+          paint();
+        }
+      });
+    }
+
     function drawShell() {
       destroy();
       const spec = WAB.particles.SUBSTANCES[activeSub] || WAB.particles.SUBSTANCES.water;
@@ -60,7 +102,10 @@
           ${SC.ui.speechHTML('pipGoggles', 'Welcome to the <strong>Explore Kitchen</strong>! Pick any food, <strong>drag or click to pour</strong> ingredients straight into the X-Ray jar, and watch the particles really collide!')}
           <div class="sc-bench">
             <div>
-              <p style="margin:0 0 6px;font-weight:800">1. Choose a kitchen experiment:</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px">
+                <p style="margin:0;font-weight:800">1. Choose a kitchen experiment:</p>
+                <button type="button" class="btn soft mini lit-help-btn" id="expHowBtn">? How to do this</button>
+              </div>
               <div class="sc-prop-grid" style="margin-bottom:12px">
                 ${KITCHEN_LAB_ITEMS.map(k => `
                   <button type="button" class="sc-prop-btn ${k.id === activeSub ? 'active' : ''}" data-esub="${k.id}">
@@ -284,10 +329,12 @@
         host.querySelector('#scExpProbe').classList.toggle('on', showProbe);
         host.querySelector('#scExpProbe').textContent = `👆 Empty-Space Tap: ${showProbe ? 'ON' : 'OFF'}`;
       });
+      host.querySelector('#expHowBtn')?.addEventListener('click', () => openExploreCoach(true));
     }
 
     drawShell();
-    return { destroy };
+    if (host.isConnected) setTimeout(() => { if (host.isConnected) openExploreCoach(false); }, 140);
+    return { destroy, openExploreCoach };
   }
 
   SC.explore = { render: renderExplore };
