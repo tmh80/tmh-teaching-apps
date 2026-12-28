@@ -259,7 +259,7 @@ function gmHTML(g){
     plot=`<div class="gmhow"><b>How to build it:</b><ol><li><b>Click and hold</b> an orange chip, <b>drag</b> it into a box under the graph and <b>let go</b>. You choose the order.</li><li>Then <b>drag</b> the round dot at the top of each bar up or down to its height.</li></ol></div>
      <div class="gmtray row">${free.length?free.map(r=>`<div class="gmchip cat ${g.slots.some(x=>x!=null)?"":"wiggle"}" data-chip="${r.key}"><span class="grip" aria-hidden="true">⠿</span>${esc(r.label)}, ${esc(gmFmt(r.y))}</div>`).join(""):`<span class="note">All placed.</span>`}</div>`;
   }
-  return `<div class="rqghead"><b>📊 Make a graph</b><span><button type="button" class="primary" data-gdone="1">Done: back to my journal</button></span></div>
+  return `<div class="rqghead"><b>📊 Make a graph</b><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="mini" data-ghow="1">? How to do this</button><button type="button" class="primary" data-gdone="1">Done: back to my journal</button></span></div>
    <div class="gmwrap"><div class="gmleft">
     <div class="gmq"><h3>1 · Choose your data</h3>${RQ.tables.length?tableSel:`<p class="note">You have no tables yet. Make a table in your journal first.</p>`}</div>
     <div class="gmq"><h3>2 · Type of graph</h3>${type}</div>
@@ -269,6 +269,105 @@ function gmHTML(g){
    </div><div class="gmright"><canvas id="gmcv" width="${GMW}" height="${GMH}" style="background:#fff;cursor:crosshair;touch-action:none" aria-label="Your graph"></canvas>
     <p class="note">A green ring means a point or bar is in the right place. A red ring means check the numbers again.</p>
     <div class="gmq"><h3>Checklist</h3><div id="gmChecks"></div></div></div></div>`;
+}
+function openGraphCoach(force){
+  if(!window.WAB||!window.WAB.coach)return null;
+  return window.WAB.coach.open({
+    id:"graph_maker",
+    store:env.store||null,
+    force:!!force,
+    kicker:"QUICK TRY-IT · TABLE & GRAPH MAKER",
+    title:"How to build & plot a science graph",
+    subtitle:"Drag (or tap) the blue point (2, 4) onto where x = 2 and y = 4 meet.",
+    initialStatus:"👆 Drag the blue chip <strong>(2, 4)</strong> onto the dashed orange circle (or tap the chip, then tap the circle)!",
+    renderBody:(host,api)=>{
+      let chipArmed=false,plotted=false,ghost=null;
+      const paint=()=>{
+        host.innerHTML=`
+          <div class="wab-coach-steps">
+            <div class="wab-cstep done"><span>1</span> Table + units</div>
+            <div class="wab-cstep ${plotted?"done":"cur"}"><span>2</span> Plot <strong>(2, 4)</strong></div>
+            <div class="wab-cstep"><span>3</span> Fit line / curve</div>
+          </div>
+          <div class="wab-coach-demo-box wab-gm-demo">
+            <div class="wab-gm-tray">
+              <button type="button" id="gmDemoChip" class="gmchip wab-gm-chip ${plotted?"placed":chipArmed?"is-armed":"wab-step-pulse"}" ${plotted?"disabled":""}>
+                <span class="grip" aria-hidden="true">⠿</span>2, 4${plotted?" ✓":""}
+              </button>
+              <span class="wab-gm-tip">${plotted?"Green ring = right spot! On the real graph, red ring = check your numbers again.":"Hold & drag onto the grid — or tap the chip, then tap the circle."}</span>
+            </div>
+            <div class="wab-gm-grid-wrap" id="gmDemoGrid">
+              <svg viewBox="0 0 300 198" class="wab-gm-svg" role="img" aria-label="Practice coordinate grid">
+                <line x1="48" y1="22" x2="48" y2="158" stroke="#2b2118" stroke-width="2.5"/>
+                <line x1="48" y1="158" x2="276" y2="158" stroke="#2b2118" stroke-width="2.5"/>
+                ${[0,1,2,3,4].map(x=>{const px=48+x*54;return `<line x1="${px}" y1="22" x2="${px}" y2="158" stroke="#e2e8f0" stroke-width="1.5"/><text x="${px}" y="177" text-anchor="middle" font-size="13" font-weight="700" fill="#2b2118">${x}</text>`}).join("")}
+                ${[0,2,4,6].map((y,i)=>{const py=158-i*44;return `<line x1="48" y1="${py}" x2="276" y2="${py}" stroke="#e2e8f0" stroke-width="1.5"/><text x="38" y="${py+5}" text-anchor="end" font-size="13" font-weight="700" fill="#2b2118">${y}</text>`}).join("")}
+                <text x="162" y="194" text-anchor="middle" font-size="12.5" font-weight="800" fill="#475569">x-axis (across)</text>
+                <text x="14" y="92" text-anchor="middle" font-size="12.5" font-weight="800" fill="#475569" transform="rotate(-90 14 92)">y-axis (up)</text>
+                <line x1="156" y1="158" x2="156" y2="70" stroke="#c2700c" stroke-width="1.8" stroke-dasharray="5 4" opacity="${plotted?0.35:0.85}"/>
+                <line x1="48" y1="70" x2="156" y2="70" stroke="#c2700c" stroke-width="1.8" stroke-dasharray="5 4" opacity="${plotted?0.35:0.85}"/>
+                <circle id="gmDemoTarget" cx="156" cy="70" r="${plotted?12:15}" fill="${plotted?"#1d7f55":"rgba(245,158,11,0.18)"}" stroke="${plotted?"#14532d":"#c2700c"}" stroke-width="${plotted?3:2.5}" stroke-dasharray="${plotted?"none":"5 4"}" style="cursor:pointer"/>
+                ${plotted?`<circle cx="156" cy="70" r="19" fill="none" stroke="#1d7f55" stroke-width="3"/><text x="176" y="62" font-size="13" font-weight="800" fill="#14532d">✓ (2, 4)</text>`:`<text x="176" y="64" font-size="12.5" font-weight="800" fill="#9a4f06">Drop here</text>`}
+              </svg>
+            </div>
+          </div>`;
+        const finish=()=>{
+          if(plotted)return;
+          plotted=true;chipArmed=false;
+          api.setDone(true,"✅ Nice plot! Remember: <strong>green ring = right spot</strong>, red ring = check numbers.");
+          paint();
+        };
+        const chip=host.querySelector("#gmDemoChip");
+        const grid=host.querySelector("#gmDemoGrid");
+        const tgt=host.querySelector("#gmDemoTarget");
+        if(chip&&!plotted){
+          chip.addEventListener("pointerdown",ev=>{
+            if(ev.button&&ev.button!==0)return;
+            const sx=ev.clientX,sy=ev.clientY;let moved=false;
+            const onMove=me=>{
+              if(!moved&&Math.hypot(me.clientX-sx,me.clientY-sy)>6){
+                moved=true;ghost=document.createElement("div");
+                ghost.className="gmghost gmchip";ghost.textContent="2, 4";document.body.appendChild(ghost);
+              }
+              if(ghost){ghost.style.left=me.clientX+"px";ghost.style.top=me.clientY+"px";}
+            };
+            const onUp=ue=>{
+              window.removeEventListener("pointermove",onMove);
+              window.removeEventListener("pointerup",onUp);
+              if(ghost){ghost.remove();ghost=null;}
+              if(!moved){
+                chipArmed=true;
+                api.setStatus("👆 Now tap the dashed orange circle at <strong>(2, 4)</strong>!");
+                paint();
+                return;
+              }
+              if(tgt){
+                const tr=tgt.getBoundingClientRect();
+                const cx=tr.left+tr.width/2,cy=tr.top+tr.height/2;
+                if(Math.hypot(ue.clientX-cx,ue.clientY-cy)<58)finish();
+                else if(grid){
+                  const gr=grid.getBoundingClientRect();
+                  if(ue.clientX>=gr.left&&ue.clientX<=gr.right&&ue.clientY>=gr.top&&ue.clientY<=gr.bottom){
+                    api.setStatus("💡 Almost! Aim where <strong>x = 2</strong> goes up and <strong>y = 4</strong> goes across (the dashed orange circle).");
+                  }
+                }
+              }
+            };
+            window.addEventListener("pointermove",onMove);
+            window.addEventListener("pointerup",onUp);
+          });
+        }
+        tgt?.addEventListener("click",()=>{if(chipArmed||!plotted)finish()});
+        grid?.addEventListener("click",ev=>{
+          if(!chipArmed||plotted)return;
+          const tr=tgt.getBoundingClientRect();
+          if(Math.hypot(ev.clientX-(tr.left+tr.width/2),ev.clientY-(tr.top+tr.height/2))<52)finish();
+          else api.setStatus("💡 Follow <strong>2</strong> up from the bottom and <strong>4</strong> across from the side — tap the dashed orange circle!");
+        });
+      };
+      paint();
+    }
+  });
 }
 function gmEnsure(){
   let m=$("rqgraph");
@@ -282,7 +381,8 @@ function gmOpen(id){
   const g=rqGraph(id);if(!g)return;GM.id=id;const m=gmEnsure();
   if(!rqTable(g.tid)&&RQ.tables.length){g.tid=RQ.tables[RQ.tables.length-1].id}
   m.hidden=false;$("nb").inert=true;gmRender();
-  const b=m.querySelector("select");if(b)b.focus();
+  const opened=openGraphCoach(false);
+  if(!opened){const b=m.querySelector("select");if(b)b.focus();}
 }
 function gmRender(){
   const m=$("rqgraph"),g=rqGraph(GM.id);if(!m||!g)return;
@@ -300,6 +400,7 @@ function gmWarn(t){const w=$("gmwarn");if(!w)return;w.hidden=false;w.textContent
 function gmResetPlot(g){g.pts={};g.slots=[];g.bars={};g.fit=null}
 function gmClick(e){
   const b=e.target.closest("button");if(!b)return;const g=rqGraph(GM.id);if(!g)return;const d=b.dataset;
+  if(d.ghow!==undefined){openGraphCoach(true);return}
   if(d.gdone!==undefined){gmClose();return}
   if(d.gtype){if(g.type!==d.gtype){g.type=d.gtype;gmResetPlot(g);saveSoon();gmRender()}return}
   if(d.gsug!==undefined){if(gmSuggest(g)){saveSoon();gmRender()}else gmWarn("Fill in your table first, then I can suggest numbers.");return}

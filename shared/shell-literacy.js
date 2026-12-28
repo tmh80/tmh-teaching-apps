@@ -60,7 +60,7 @@
           <strong>${esc(cfg.markTitle || 'Mark each sentence')}</strong>
           ${locked ? `<span class="sh-pill done">✓ Checked · ${earned} of ${cfg.sentences.length}</span>` : `<span class="sh-pill todo">Pick a colour, then tap sentences</span>`}
         </div>
-        ${cfg.markInstruction ? `<p style="color:var(--muted);font-size:.92rem">${esc(cfg.markInstruction)}</p>` : ''}
+        ${cfg.markInstruction ? `<p style="color:var(--ink);font-size:1rem;margin:4px 0 8px">${esc(cfg.markInstruction)}</p>` : ''}
         <div class="lit-palette">
           ${labels.map(lb => {
             const labelText = locked && lb.revealName ? lb.revealName : lb.name;
@@ -84,12 +84,12 @@
           <div class="q-fb ${earned === cfg.sentences.length ? 'good' : 'info'}">
             ${cfg.keyIdeaAfter ? `<div class="sh-key-idea" style="margin:0 0 10px">${esc(cfg.keyIdeaAfter)}</div>` : ''}
             <strong>Why each sentence belongs there:</strong>
-            <ul style="margin:6px 0 0;padding-left:18px;font-size:.9rem">
+            <ul style="margin:6px 0 0;padding-left:18px;font-size:.96rem">
               ${cfg.sentences.map((s, i) => `<li><strong>Sentence ${i + 1}:</strong> ${esc(s.why || '')}</li>`).join('')}
             </ul>
           </div>` : `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <span style="font-size:.84rem;color:var(--muted)">You get one go — check every sentence carefully before pressing Check.</span>
+            <span style="font-size:.94rem;color:var(--muted)">You get one go — check every sentence carefully before pressing Check.</span>
             <button type="button" class="btn primary mini" id="litCheckMark">Check my marking</button>
           </div>`}
       `;
@@ -114,6 +114,77 @@
       }
     }
     draw();
+  }
+
+  /* ---- Interactive Pop-Up Coach: CER Paragraph Builder ---- */
+  function openCERCoach(store, force) {
+    if (!WAB.coach) return null;
+    return WAB.coach.open({
+      id: 'cer_builder',
+      store,
+      force,
+      kicker: 'QUICK TRY-IT · CER PARAGRAPH BUILDER',
+      title: 'How to tag & build a strong CER paragraph',
+      subtitle: 'Before you read the whole paragraph, try tagging one sample sentence.',
+      initialStatus: '👆 Step 1: Tap the <strong>📊 Evidence</strong> colour brush below!',
+      renderBody: (host, api) => {
+        let pickedBrush = '';
+        let tagged = false;
+
+        function paint() {
+          const step1Cls = !pickedBrush ? 'wab-step-pulse' : 'is-picked';
+          const step2Cls = pickedBrush && !tagged ? 'wab-step-pulse' : tagged ? 'is-tagged' : '';
+          host.innerHTML = `
+            <div class="wab-coach-steps">
+              <div class="wab-cstep ${pickedBrush ? 'done' : 'cur'}"><span>1</span> Pick <strong>Evidence</strong> brush</div>
+              <div class="wab-cstep ${tagged ? 'done' : pickedBrush ? 'cur' : ''}"><span>2</span> Tap the sentence</div>
+            </div>
+            <div class="wab-coach-demo-box">
+              <div class="wab-demo-palette">
+                <button type="button" class="lit-brush" data-cbrush="claim" style="background:var(--hl-claim);border-color:var(--hl-claim-b)">Claim</button>
+                <button type="button" class="lit-brush ${pickedBrush === 'evidence' ? 'on' : ''} ${step1Cls}" data-cbrush="evidence" style="background:var(--hl-ev);border-color:var(--hl-ev-b)">📊 Evidence</button>
+                <button type="button" class="lit-brush" data-cbrush="reasoning" style="background:var(--hl-reas);border-color:var(--hl-reas-b)">Reasoning</button>
+              </div>
+              <p class="wab-demo-sent-wrap">
+                <span class="lit-sent wab-demo-sent ${step2Cls}" id="cerDemoSent" data-tag="${tagged ? 'evidence' : 'none'}">
+                  “The baking soda foam rose 4.4 cm higher than the plain batter.”${tagged ? '<span class="lit-tag-badge">Evidence ✓</span>' : ''}
+                </span>
+              </p>
+              ${tagged ? `
+                <div class="wab-demo-note good">
+                  <strong>Spot on!</strong> Numbers and measurements from a test are <strong>Evidence</strong>.<br>
+                  After marking, you’ll compare a <strong>Weak vs Strong</strong> paragraph, then tap word chips to write your own!
+                </div>` : ''}
+            </div>
+            <div class="wab-coach-mini-map">
+              <span><strong>1. Mark it:</strong> colour each sentence</span>
+              <span><strong>2. Weak vs Strong:</strong> pick the better answer</span>
+              <span><strong>3. Write yours:</strong> tap starters &amp; word chips</span>
+            </div>
+          `;
+
+          host.querySelectorAll('[data-cbrush]').forEach(btn => btn.addEventListener('click', () => {
+            if (btn.dataset.cbrush !== 'evidence') {
+              api.setStatus('💡 That one has a measurement (<strong>4.4 cm</strong>) — tap the green <strong>📊 Evidence</strong> brush!');
+              return;
+            }
+            pickedBrush = 'evidence';
+            api.setStatus('👆 Step 2: Now tap the sample sentence to highlight it green!');
+            paint();
+          }));
+          host.querySelector('#cerDemoSent')?.addEventListener('click', () => {
+            if (!pickedBrush) {
+              api.setStatus('👆 First tap the green <strong>📊 Evidence</strong> brush in Step 1!');
+              return;
+            }
+            tagged = true;
+            api.setDone(true, '✅ Awesome! You tagged Evidence — press <strong>Got it — start!</strong> to begin.');
+            paint();
+          });
+        }
+        paint();
+      }
+    });
   }
 
   /* ========================================================================
@@ -157,10 +228,13 @@
       const visibleStarters = scCfg.frames ? starters : scCfg.starters ? starters.slice(0, 2) : [];
 
       el.innerHTML = `
-        <div class="lit-strip">
-          <span class="lit-step ${step1Done ? 'done' : curStep === 1 ? 'on' : ''}">1. Mark it (Identify CER)</span>
-          ${cfg.critique ? `<span class="lit-step ${step2Done ? 'done' : curStep === 2 ? 'on' : ''}">2. Weak vs Strong</span>` : ''}
-          <span class="lit-step ${step3Done ? 'done' : curStep === 3 ? 'on' : ''}">${cfg.critique ? '3.' : '2.'} Write your CER</span>
+        <div class="lit-strip" style="justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="lit-step ${step1Done ? 'done' : curStep === 1 ? 'on' : ''}">1. Mark it (Identify CER)</span>
+            ${cfg.critique ? `<span class="lit-step ${step2Done ? 'done' : curStep === 2 ? 'on' : ''}">2. Weak vs Strong</span>` : ''}
+            <span class="lit-step ${step3Done ? 'done' : curStep === 3 ? 'on' : ''}">${cfg.critique ? '3.' : '2.'} Write your CER</span>
+          </div>
+          <button type="button" class="btn mini soft lit-help-btn" id="cerHowBtn-${cfg.id}">? How to do this</button>
         </div>
 
         <div class="sh-card ${step1Done ? 'is-done' : ''}" id="cerMarkHost-${cfg.id}"></div>
@@ -196,19 +270,19 @@
           <div class="lit-split">
             <div>
               ${cfg.words && scCfg.wordBank ? `
-                <div style="font-size:.86rem;color:var(--muted);margin-bottom:4px"><strong>Words to use:</strong> (tap to insert)</div>
+                <div style="font-size:.94rem;color:var(--muted);margin-bottom:4px"><strong>Words to use:</strong> (tap to insert)</div>
                 <div class="q-words">${cfg.words.map(w => `<button type="button" class="q-wchip ${lowText.includes(w.toLowerCase()) ? 'used' : ''}" data-cerins="${esc(w)}" ${state.writeLocked ? 'disabled' : ''}>${lowText.includes(w.toLowerCase()) ? '✓ ' : ''}${esc(w)}</button>`).join('')}</div>` : ''}
               ${visibleStarters.length && !state.writeLocked ? `
-                <div style="font-size:.84rem;color:var(--muted);margin-top:6px"><strong>Sentence starters:</strong></div>
+                <div style="font-size:.94rem;color:var(--muted);margin-top:6px"><strong>Sentence starters:</strong></div>
                 <div class="lit-starters">${visibleStarters.map(s => `<button type="button" class="btn mini soft" data-cerins="${esc(s + ' ')}">+ ${esc(s)}</button>`).join('')}</div>` : ''}
               ${scCfg.hints && cfg.reminder ? `
-                <details open style="margin:8px 0;font-size:.88rem;background:var(--chip);padding:8px 10px;border-radius:8px">
+                <details open style="margin:8px 0;font-size:.95rem;background:var(--chip);padding:9px 12px;border-radius:8px">
                   <summary style="cursor:pointer;font-weight:700">💡 CER reminder</summary>
                   <p style="margin:6px 0 0">${esc(cfg.reminder)}</p>
                 </details>` : ''}
               <textarea id="cerTA-${cfg.id}" class="lit-textarea" ${state.writeLocked ? 'disabled' : ''} placeholder="Write your Claim, Evidence (with numbers and units), and Reasoning here...">${esc(state.text)}</textarea>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px">
-                <span style="font-size:.84rem;color:var(--muted)">Word count: <strong id="cerWC-${cfg.id}">${(state.text.trim().match(/\S+/g) || []).length}</strong></span>
+                <span style="font-size:.94rem;color:var(--muted)">Word count: <strong id="cerWC-${cfg.id}">${(state.text.trim().match(/\S+/g) || []).length}</strong></span>
                 ${!state.writeLocked
                   ? `<button type="button" class="btn primary mini" id="cerWriteCheck">Submit & self-check</button>`
                   : `<button type="button" class="btn mini" id="cerWriteEdit">Edit my paragraph</button>`}
@@ -280,9 +354,11 @@
         if (cb.checked) s.add(i); else s.delete(i);
         state.ticks = [...s]; save();
       }));
+      el.querySelector(`#cerHowBtn-${cfg.id}`)?.addEventListener('click', () => openCERCoach(store, true));
     }
 
     draw();
+    if (!state.markLocked && el.isConnected) setTimeout(() => { if (el.isConnected) openCERCoach(store, false); }, 120);
     return { getState: () => state, refresh: draw };
   }
 
@@ -296,6 +372,97 @@
     { id: 'economy',     name: '💰 Economy',               bg: 'var(--hl-eco)', border: 'var(--hl-eco-b)' },
     { id: 'sdg',         name: '🌍 SDG Link',              bg: 'var(--hl-sdg)', border: 'var(--hl-sdg-b)' }
   ];
+
+  /* ---- Interactive Pop-Up Coach: Criterion D Highlighter & Evidence Board ---- */
+  function openArticleCoach(store, force) {
+    if (!WAB.coach) return null;
+    return WAB.coach.open({
+      id: 'article_reader',
+      store,
+      force,
+      kicker: 'QUICK TRY-IT · ARTICLE & EVIDENCE BOARD',
+      title: 'How to tag clues & fill your Evidence Board',
+      subtitle: 'Learn the 3 quick taps on one practice sentence before reading the whole report.',
+      initialStatus: '👆 Step 1: Tap the <strong>🌿 Environment</strong> tag button below!',
+      renderBody: (host, api) => {
+        let stepFactor = '';
+        let stepPol = '';
+        let tagged = false;
+
+        function paint() {
+          const s1Cls = !stepFactor ? 'wab-step-pulse' : '';
+          const s2Cls = stepFactor && !stepPol ? 'wab-step-pulse' : '';
+          const s3Cls = stepFactor && stepPol && !tagged ? 'wab-step-pulse' : '';
+
+          host.innerHTML = `
+            <div class="wab-coach-steps">
+              <div class="wab-cstep ${stepFactor ? 'done' : 'cur'}"><span>1</span> Pick a tag</div>
+              <div class="wab-cstep ${stepPol ? 'done' : stepFactor ? 'cur' : ''}"><span>2</span> Pick <strong>Benefit</strong> / <strong>Drawback</strong></div>
+              <div class="wab-cstep ${tagged ? 'done' : stepPol ? 'cur' : ''}"><span>3</span> Tap the sentence</div>
+            </div>
+
+            <div class="wab-coach-demo-box">
+              <div class="wab-demo-palette">
+                <button type="button" class="lit-brush ${stepFactor === 'environment' ? 'on' : ''} ${s1Cls}" data-af-demo="environment" style="background:var(--hl-env);border-color:var(--hl-env-b)">🌿 Environment</button>
+                <button type="button" class="lit-brush" data-af-demo="society" style="background:var(--hl-soc);border-color:var(--hl-soc-b)">👥 Society</button>
+                <button type="button" class="lit-brush" data-af-demo="economy" style="background:var(--hl-eco);border-color:var(--hl-eco-b)">💰 Economy</button>
+              </div>
+
+              <div class="wab-demo-pol-row ${stepFactor ? '' : 'is-dim'}">
+                <strong>Step 2 — Tag as:</strong>
+                <button type="button" class="btn mini ${stepPol === 'benefit' ? 'good' : ''} ${s2Cls}" data-pol-demo="benefit" ${stepFactor ? '' : 'disabled'}>✅ Benefit</button>
+                <button type="button" class="btn mini" data-pol-demo="drawback" ${stepFactor ? '' : 'disabled'}>⚠️ Drawback / Limitation</button>
+              </div>
+
+              <p class="wab-demo-sent-wrap">
+                <span class="lit-sent wab-demo-sent ${s3Cls}" id="artDemoSent" data-tag="${tagged ? 'environment' : 'none'}">
+                  “Using reusable beeswax wraps cuts plastic waste, so fewer wrappers pollute parks.”${tagged ? '<span class="lit-tag-badge">Environment ✅</span>' : ''}
+                </span>
+              </p>
+
+              <div class="wab-demo-board ${tagged ? 'is-filled' : ''}">
+                <div class="wab-db-head">📌 Mini Preview: What is the Evidence Board?</div>
+                ${tagged ? `
+                  <div class="wab-db-card">
+                    <div>✅ “Using reusable beeswax wraps cuts plastic waste, so fewer wrappers pollute parks.”</div>
+                    <span class="wab-db-fake-btn">+ Use in answer</span>
+                  </div>
+                  <p class="wab-db-why">Every sentence you tag collects here automatically! Later, tap <strong>+ Use in answer</strong> to drop a quote straight into your paragraph.</p>
+                ` : `<p class="wab-db-empty">Watch this box after Step 3 — tagged sentences jump right into your Evidence Board so you can quote them in your answer!</p>`}
+              </div>
+            </div>
+          `;
+
+          host.querySelectorAll('[data-af-demo]').forEach(btn => btn.addEventListener('click', () => {
+            if (btn.dataset.afDemo !== 'environment') {
+              api.setStatus('💡 This sentence is about <strong>plastic waste in parks</strong> — tap <strong>🌿 Environment</strong>!');
+              return;
+            }
+            stepFactor = 'environment';
+            api.setStatus('👆 Step 2: Cuts waste is a good side! Tap <strong>✅ Benefit</strong>.');
+            paint();
+          }));
+          host.querySelectorAll('[data-pol-demo]').forEach(btn => btn.addEventListener('click', () => {
+            if (btn.dataset.polDemo !== 'benefit') {
+              api.setStatus('💡 Fewer wrappers polluting parks is a <strong>good side</strong> — tap <strong>✅ Benefit</strong>!');
+              return;
+            }
+            stepPol = 'benefit';
+            api.setStatus('👆 Step 3: Now tap the sentence to tag it and send it to the Evidence Board!');
+            paint();
+          }));
+          host.querySelector('#artDemoSent')?.addEventListener('click', () => {
+            if (!stepFactor) { api.setStatus('👆 Start with Step 1: tap <strong>🌿 Environment</strong>!'); return; }
+            if (!stepPol) { api.setStatus('👆 Do Step 2 first: tap <strong>✅ Benefit</strong>!'); return; }
+            tagged = true;
+            api.setDone(true, '✅ Boom! It jumped into the Evidence Board — press <strong>Got it — start!</strong>');
+            paint();
+          });
+        }
+        paint();
+      }
+    });
+  }
 
   function renderArticleReader(container, cfg, opts) {
     const { $, esc } = WAB.core;
@@ -346,13 +513,14 @@
           <span class="lit-step ${taggedList.length ? 'done' : 'on'}">1. Read the question & article</span>
           <span class="lit-step ${state.checked ? 'done' : taggedList.length ? 'on' : ''}">2. Tag Science & Impact Factors</span>
           <span class="lit-step ${state.writeLocked ? 'done' : state.checked ? 'on' : ''}">3. Write your Criterion D response</span>
+          <button type="button" class="btn mini soft lit-help-btn" id="artHowBtn-${cfg.id}" style="margin-left:auto">? How to do this</button>
         </div>
 
         <div class="sh-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
             <div>
-              <h2 style="margin:0 0 4px">📰 ${esc(cfg.title)}</h2>
-              <p style="margin:0;color:var(--muted);font-size:.9rem">${esc(cfg.subtitle || 'Read with a purpose: look for how science is applied and how it impacts real-world factors.')}</p>
+              <h2 style="margin:0 0 6px">📰 ${esc(cfg.title)}</h2>
+              <p class="lit-subtitle">${esc(cfg.subtitle || 'Read with a purpose: look for how science is applied and how it impacts real-world factors.')}</p>
             </div>
             <div>${(cfg.sdgs || []).map(sdgBadgeHTML).join('')}</div>
           </div>
@@ -366,7 +534,7 @@
             <button type="button" class="lit-brush ${activeFactor === 'none' ? 'on' : ''}" data-af="none" ${state.checked ? 'disabled' : ''}>⬜ Clear tag</button>
           </div>
           ${activeFactor !== 'none' && activeFactor !== 'science' && !state.checked ? `
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:.88rem">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:.96rem;flex-wrap:wrap">
               <strong>Tag as:</strong>
               <button type="button" class="btn mini ${activePolarity === 'benefit' ? 'good' : ''}" data-pol="benefit">✅ Benefit</button>
               <button type="button" class="btn mini ${activePolarity === 'drawback' ? 'danger' : ''}" data-pol="drawback">⚠️ Drawback / Limitation</button>
@@ -389,9 +557,9 @@
                     return `<span class="lit-sent" data-asi="${i}" data-tag="${esc(fac)}">${esc(s.text)}${badge}${fix}</span> `;
                   }).join('')}
                 </p>`).join('')}
-              ${cfg.source ? `<p style="font-size:.82rem;color:var(--muted);margin:8px 0 0">Source note: ${esc(cfg.source)}</p>` : ''}
+              ${cfg.source ? `<p style="font-size:.9rem;color:var(--muted);margin:8px 0 0">Source note: ${esc(cfg.source)}</p>` : ''}
               <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <span style="font-size:.84rem;color:var(--muted)">Tagged ${taggedList.length} sentence${taggedList.length === 1 ? '' : 's'}.</span>
+                <span style="font-size:.94rem;color:var(--muted)">Tagged ${taggedList.length} sentence${taggedList.length === 1 ? '' : 's'}.</span>
                 ${!state.checked
                   ? `<button type="button" class="btn primary mini" id="artCheckTags">Check my tags</button>`
                   : `<span class="sh-pill done">✓ Tags checked (${state.earned} of ${cfg.sentences.filter(s => s.factor && s.factor !== 'none').length} key sentences matched)</span>`}
@@ -399,20 +567,20 @@
             </div>
 
             <div class="lit-board">
-              <strong>📌 Your Evidence Board</strong>
-              <p style="font-size:.84rem;color:var(--muted);margin:4px 0 10px">Sentences you tag in the article collect here automatically so you can use them in your answer.</p>
+              <strong style="font-size:1.02rem">📌 Your Evidence Board</strong>
+              <p class="lit-board-sub">Sentences you tag in the article collect here automatically so you can use them in your answer.</p>
               ${FACTOR_LENS.map(f => {
                 const items = byFactor[f.id];
                 if (!items.length) return '';
                 return `<div style="margin-bottom:10px">
-                  <div style="font-weight:700;font-size:.88rem;margin-bottom:4px">${esc(f.name)}</div>
+                  <div style="font-weight:700;font-size:.95rem;margin-bottom:4px">${esc(f.name)}</div>
                   ${items.map(it => `
-                    <div style="background:#fff;border:1px solid var(--line);border-left:4px solid ${f.border};border-radius:7px;padding:6px 8px;margin-bottom:5px;font-size:.86rem">
+                    <div class="lit-board-item" style="border-left-color:${f.border}">
                       ${it.factor !== 'science' ? `<span>${it.polarity === 'drawback' ? '⚠️' : '✅'}</span> ` : ''}${esc(it.text)}
-                      ${!state.writeLocked ? `<div><button type="button" class="btn mini" style="margin-top:4px;font-size:.76rem;padding:2px 7px" data-quote="${esc(it.text)}">+ Use in answer</button></div>` : ''}
+                      ${!state.writeLocked ? `<div><button type="button" class="btn mini lit-quote-btn" data-quote="${esc(it.text)}">+ Use in answer</button></div>` : ''}
                     </div>`).join('')}
                 </div>`;
-              }).join('') || '<p style="font-size:.88rem;color:var(--muted)">Tap sentences in the article to start building your evidence board.</p>'}
+              }).join('') || '<p style="font-size:.95rem;color:var(--muted)">Tap sentences in the article to start building your evidence board.</p>'}
             </div>
           </div>
         </div>
@@ -422,15 +590,15 @@
             <strong>Write your real-world impact paragraph</strong>
             <span class="sh-pill ${state.writeLocked ? 'done' : 'todo'}">${state.writeLocked ? '✓ Done' : 'To do'}</span>
           </div>
-          <p style="font-weight:600">${esc(cfg.writePrompt)}</p>
+          <p style="font-weight:600;font-size:1rem">${esc(cfg.writePrompt)}</p>
           ${cfg.words && scCfg.wordBank ? `
-            <div style="font-size:.86rem;color:var(--muted);margin-bottom:4px"><strong>Words to use:</strong></div>
+            <div style="font-size:.94rem;color:var(--muted);margin-bottom:4px"><strong>Words to use:</strong></div>
             <div class="q-words">${cfg.words.map(w => `<button type="button" class="q-wchip ${lowResp.includes(w.toLowerCase()) ? 'used' : ''}" data-artins="${esc(w)}" ${state.writeLocked ? 'disabled' : ''}>${lowResp.includes(w.toLowerCase()) ? '✓ ' : ''}${esc(w)}</button>`).join('')}</div>` : ''}
           ${visibleStarters.length && !state.writeLocked ? `
             <div class="lit-starters">${visibleStarters.map(s => `<button type="button" class="btn mini soft" data-artins="${esc(s + ' ')}">+ ${esc(s)}</button>`).join('')}</div>` : ''}
           <textarea id="artTA-${cfg.id}" class="lit-textarea" ${state.writeLocked ? 'disabled' : ''} placeholder="Explain how the science is applied, weigh at least one benefit and one drawback across factors, and link to an SDG...">${esc(state.response)}</textarea>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px">
-            <span style="font-size:.84rem;color:var(--muted)">Word count: <strong id="artWC-${cfg.id}">${(state.response.trim().match(/\S+/g) || []).length}</strong></span>
+            <span style="font-size:.94rem;color:var(--muted)">Word count: <strong id="artWC-${cfg.id}">${(state.response.trim().match(/\S+/g) || []).length}</strong></span>
             ${!state.writeLocked
               ? `<button type="button" class="btn primary mini" id="artWriteCheck">Submit & self-check</button>`
               : `<button type="button" class="btn mini" id="artWriteEdit">Edit my answer</button>`}
@@ -508,11 +676,13 @@
         if (cb.checked) s.add(i); else s.delete(i);
         state.ticks = [...s]; save();
       }));
+      el.querySelector(`#artHowBtn-${cfg.id}`)?.addEventListener('click', () => openArticleCoach(store, true));
     }
 
     draw();
+    if (!state.checked && el.isConnected) setTimeout(() => { if (el.isConnected) openArticleCoach(store, false); }, 120);
     return { getState: () => state, refresh: draw };
   }
 
-  WAB.literacy = { SDGS, sdgBadgeHTML, FACTOR_LENS, renderCERBuilder, renderArticleReader };
+  WAB.literacy = { SDGS, sdgBadgeHTML, FACTOR_LENS, renderCERBuilder, renderArticleReader, openCERCoach, openArticleCoach };
 })(window);

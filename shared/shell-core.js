@@ -339,5 +339,129 @@
     return api;
   }
 
+  /* ---- Focused Interactive Onboarding Pop-Up Helper (WAB.coach) ---- */
+  function coachKey(id) { return `coach.hide.${id}`; }
+  function coachGetHide(store, id) {
+    if (store && typeof store.get === 'function') return !!store.get(coachKey(id), false);
+    try { return localStorage.getItem(`wab.${coachKey(id)}`) === '1'; } catch (e) { return false; }
+  }
+  function coachSetHide(store, id, val) {
+    if (store && typeof store.set === 'function') { store.set(coachKey(id), !!val); return; }
+    try { if (val) localStorage.setItem(`wab.${coachKey(id)}`, '1'); else localStorage.removeItem(`wab.${coachKey(id)}`); } catch (e) {}
+  }
+
+  let activeCoachEl = null;
+  function openCoach(opts) {
+    if (!opts || !opts.id) return null;
+    const store = opts.store || null;
+    const force = !!opts.force;
+    if (!force && coachGetHide(store, opts.id)) return null;
+    if (activeCoachEl) { activeCoachEl.remove(); activeCoachEl = null; }
+
+    let done = typeof opts.canFinish === 'function' ? !!opts.canFinish() : !!opts.startDone;
+    const wasAlreadyHidden = coachGetHide(store, opts.id);
+    const allowEarlyClose = force && wasAlreadyHidden;
+
+    const bg = document.createElement('div');
+    bg.className = 'wab-coach-bg';
+    bg.id = `wabCoach-${opts.id}`;
+    bg.setAttribute('role', 'dialog');
+    bg.setAttribute('aria-modal', 'true');
+    bg.setAttribute('aria-labelledby', `wabCoachTitle-${opts.id}`);
+    bg.innerHTML = `
+      <div class="wab-coach-card">
+        <div class="wab-coach-head">
+          <div>
+            ${opts.kicker ? `<div class="wab-coach-kicker">${esc(opts.kicker)}</div>` : ''}
+            <h2 id="wabCoachTitle-${opts.id}">${esc(opts.title || 'Quick try-it first!')}</h2>
+            ${opts.subtitle ? `<p class="wab-coach-sub">${esc(opts.subtitle)}</p>` : ''}
+          </div>
+          ${allowEarlyClose ? `<button type="button" class="wab-coach-x" id="wabCoachX" aria-label="Close guide">✕</button>` : ''}
+        </div>
+        <div class="wab-coach-body" id="wabCoachBody"></div>
+        <div class="wab-coach-status" id="wabCoachStatus"></div>
+        <div class="wab-coach-foot">
+          <label class="wab-coach-check">
+            <input type="checkbox" id="wabCoachHide" ${done || wasAlreadyHidden ? 'checked' : ''}>
+            <span>Don’t show this again</span>
+          </label>
+          <button type="button" class="btn primary wab-coach-go" id="wabCoachGo" ${done ? '' : 'disabled'}>${esc(opts.doneLabel || 'Got it — start!')}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(bg);
+    activeCoachEl = bg;
+
+    const bodyEl = $('#wabCoachBody', bg);
+    const statusEl = $('#wabCoachStatus', bg);
+    const goBtn = $('#wabCoachGo', bg);
+    const hideCb = $('#wabCoachHide', bg);
+    const cardEl = $('.wab-coach-card', bg);
+
+    function syncStatus(msg) {
+      if (goBtn) goBtn.disabled = !done;
+      if (statusEl) {
+        statusEl.className = `wab-coach-status ${done ? 'is-done' : 'is-todo'}`;
+        statusEl.innerHTML = msg || (done ? '✅ Nice! You’ve got the hang of it — press <strong>Got it — start!</strong>' : '👆 Complete the quick practice step above to unlock <strong>Got it — start!</strong>');
+      }
+    }
+
+    function nudge() {
+      cardEl.classList.remove('wab-coach-nudge');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('wab-coach-nudge');
+    }
+
+    function close() {
+      if (activeCoachEl === bg) activeCoachEl = null;
+      document.removeEventListener('keydown', onEsc, true);
+      bg.remove();
+      if (typeof opts.onClose === 'function') opts.onClose(done);
+    }
+
+    function onEsc(e) {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      if (done || allowEarlyClose) close();
+      else nudge();
+    }
+    document.addEventListener('keydown', onEsc, true);
+
+    bg.addEventListener('click', e => {
+      if (e.target === bg) {
+        if (done || allowEarlyClose) close();
+        else nudge();
+      }
+    });
+    $('#wabCoachX', bg)?.addEventListener('click', close);
+    goBtn?.addEventListener('click', () => {
+      if (!done) { nudge(); return; }
+      coachSetHide(store, opts.id, !!hideCb?.checked);
+      close();
+    });
+
+    const api = {
+      setDone: (val, msg) => {
+        const next = !!val;
+        if (next && !done && hideCb && !hideCb.dataset.touched) hideCb.checked = true;
+        done = next;
+        syncStatus(msg);
+      },
+      setStatus: (msg) => syncStatus(msg),
+      close
+    };
+    hideCb?.addEventListener('change', () => { hideCb.dataset.touched = '1'; });
+
+    syncStatus(opts.initialStatus);
+    if (typeof opts.renderBody === 'function') opts.renderBody(bodyEl, api);
+    return api;
+  }
+
+  WAB.coach = {
+    open: openCoach,
+    shouldAutoOpen: (store, id) => !coachGetHide(store, id),
+    reset: (store, id) => coachSetHide(store, id, false)
+  };
+
   WAB.core = { $, $$, esc, plain, clamp, fmt, parseNum, near, slugFile, RMOTION, rng, shuffled, hashStr, shuffleSeed, shuffledFor, renderOptionsHTML, toast, createStore, makeDraggable, dragPlace, initIdentityGate };
 })(window);
+
