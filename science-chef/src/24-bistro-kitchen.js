@@ -199,7 +199,7 @@
       if (p < 0.18) return { txt: 'Cold Water', cls: 'zone-raw' };
       if (p < idealStart) return { txt: 'Heating Water…', cls: 'zone-warm' };
       if (p <= idealEnd) return { txt: '♨️ Simmering (100 °C max)', cls: 'zone-good' };
-      return { txt: '💧 Soggy / Over-Boiled (No Char!)', cls: 'zone-over' };
+      return { txt: '💧 Soggy / Over-Boiled', cls: 'zone-over' };
     }
     if (p < idealStart * 0.45) return { txt: 'Raw / Cold', cls: 'zone-raw' };
     if (p < idealStart) return { txt: 'Warming Up…', cls: 'zone-warm' };
@@ -440,7 +440,7 @@
         <div class="bs-station-stage">
           <div class="bs-st-head">
             <div>
-              <div class="bs-kicker" style="color:#c75a1a">${isPot ? 'CROSS-CUT WET HEAT · 100 °C MAX (NO CHARRING!)' : isMixer ? 'CUTAWAY GLASS MIXER · STOVE OFF' : `INTERACTIVE STATION · ${esc(slotLabel.toUpperCase())}`}</div>
+              <div class="bs-kicker" style="color:#c75a1a">${isPot ? 'CROSS-CUT WET HEAT · 100 °C MAX' : isMixer ? 'CUTAWAY GLASS MIXER · STOVE OFF' : `INTERACTIVE STATION · ${esc(slotLabel.toUpperCase())}`}</div>
               <h2>${st.emoji} ${esc(st.label)}: ${esc(food.name)}${mixFoods.length ? ` + ${mixFoods.map(f => esc(f.name)).join(' + ')}` : ''}</h2>
             </div>
             <div class="bs-st-head-right">

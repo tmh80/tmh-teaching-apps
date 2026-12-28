@@ -685,8 +685,8 @@
       adj = verySoggy ? 'Waterlogged Soggy' : 'Damp Soaked';
       method = verySoggy ? 'Boiled-Apart' : 'Soaked';
       undoMsg = 'No new substance formed! Water just soaked into the empty spaces and broke the bread apart into wet crumbs (messy to put back together, though!).';
-      pAfter = 'Water particles pushed between the soft bread particles, breaking the slice into drifting soggy crumbs — NO charring!';
-      pRule = 'Physical change! Boiling water caps at 100 °C, so bread gets soggy and falls apart instead of burning black.';
+      pAfter = 'Water particles pushed between the soft bread particles, breaking the slice into drifting soggy crumbs!';
+      pRule = 'Physical change! Boiling water caps at 100 °C, so bread gets soggy and falls apart.';
       pMode = 'physical'; massDelta = 28;
     } else {
       /* Standard cooked-protein / starch mains & veg: egg, bread (dry), potato, tofu, burger, chicken, veggies */
@@ -699,12 +699,12 @@
         adj = isVeg ? 'Waterlogged Mushy' : 'Over-Boiled Rubbery';
         method = 'Over-Boiled';
         undoMsg = isVeg
-          ? `Over-boiled ${food.name.toLowerCase()} broke soft into mush — still NOT burnt black because water caps at 100 °C!`
-          : `Boiling water caps at 100 °C, so ${food.name.toLowerCase()} gets tough and rubbery instead of turning into charcoal!`;
+          ? `Over-boiled ${food.name.toLowerCase()} broke soft into mush because boiling water caps at 100 °C!`
+          : `Boiling water caps at 100 °C, so ${food.name.toLowerCase()} turns tough and rubbery!`;
         pAfter = isVeg
-          ? 'Hot water softened the pieces right into mushy mash — never charred!'
-          : 'Long boiling tightened protein particles into rubbery strands — never charred!';
-        pRule = 'Boiling water never gets hotter than 100 °C, so food gets mushy or rubbery instead of burning black!';
+          ? 'Hot water softened the pieces right into mushy mash!'
+          : 'Long boiling tightened protein particles into rubbery strands!';
+        pRule = 'Boiling water caps at 100 °C, so food turns mushy or rubbery.';
         pMode = 'chemical'; massDelta = isVeg ? 12 : -5;
       } else if (usedHeat && heatScore >= okMax * 1.1) {
         stage = 'burnt'; outcome = 'burnt'; changeType = 'chemical'; reversible = false; dubious = true;
