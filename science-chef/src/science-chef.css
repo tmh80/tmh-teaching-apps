@@ -1466,10 +1466,310 @@ body {
 @keyframes bs-food-bob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
 @keyframes bs-glow-pulse { from { opacity: .45; } to { opacity: .95; } }
 
+/* ---- Explore Kitchen v3: Interactive Pour-In Source & Drop Zone ---- */
+.sc-pour-strip {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin-bottom: 8px; padding: 8px 12px; border-radius: 14px;
+  background: linear-gradient(135deg, #fff5dc 0%, #ffe8b8 100%);
+  border: 2.5px dashed #c78b1a; transition: background .2s, border-color .2s;
+}
+.sc-pour-strip.is-poured {
+  background: #e6f9ef; border-style: solid; border-color: #2d8f61;
+}
+.sc-pour-source {
+  display: inline-flex; align-items: center; gap: 10px; text-align: left;
+  padding: 7px 14px; border-radius: 12px; border: 2.5px solid #2b2118;
+  background: #fff; color: #2b2118; font: inherit; cursor: grab; touch-action: none;
+  box-shadow: 0 3px 0 #2b2118; transition: transform .15s, background .15s;
+}
+.sc-pour-source:hover:not(:disabled) { transform: translateY(-2px); background: #fff9e6; }
+.sc-pour-source:active:not(:disabled) { cursor: grabbing; }
+.sc-pour-source.tipped {
+  background: #d8f6e4; cursor: default; box-shadow: none; transform: rotate(-10deg) scale(.96);
+}
+.sc-pour-source strong { display: block; font-size: .88rem; line-height: 1.2; }
+.sc-pour-source small { display: block; font-size: .74rem; color: #5f4e3c; font-weight: 700; }
+.sc-ps-emoji { font-size: 1.7rem; line-height: 1; }
+.sc-pour-arrow { font-size: 1.5rem; font-weight: 900; color: #c75a1a; animation: bs-food-bob .65s ease-in-out infinite alternate; }
+.sc-pour-badge {
+  font-size: .78rem; font-weight: 900; padding: 4px 10px; border-radius: 999px;
+  background: #2d8f61; color: #fff; border: 2px solid #2b2118;
+}
+.sc-canvas-drop {
+  border-radius: 14px; border: 3px solid transparent; padding: 2px;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.sc-canvas-drop.drag-over {
+  border-color: #2d8f61; box-shadow: 0 0 0 4px rgba(45,143,97,.28); transform: scale(1.01);
+}
+
+/* ---- Bistro v3: Compact Banner, Scene Nav, Kitchen Hub, Fridge/Pantry, Cross-Cut Vessels & Prep Tray ---- */
+.bs-compact-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: linear-gradient(135deg, #2b2118 0%, #4a3525 100%);
+  border: 3px solid #2b2118; border-radius: 18px; padding: 10px 14px;
+  box-shadow: 0 4px 0 #2b2118; margin-bottom: 10px;
+}
+.bs-compact-banner .bs-stat-pill {
+  background: rgba(255,250,240,.94); color: #2b2118; border: 2px solid #2b2118;
+  border-radius: 999px; padding: 4px 10px; font-size: .76rem; font-weight: 800;
+}
+
+.bs-scene-nav {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+}
+.bs-snav {
+  font: inherit; font-size: .82rem; font-weight: 800; padding: 6px 12px;
+  border-radius: 999px; border: 2.5px solid #2b2118; background: #fffdf8; color: #2b2118;
+  cursor: pointer; box-shadow: 0 2px 0 #2b2118; transition: transform .1s, background .12s;
+  white-space: nowrap;
+}
+.bs-snav:hover:not(:disabled) { transform: translateY(-1px); background: #fff2cf; }
+.bs-snav.cur { background: #ef7c2d; color: #fff; box-shadow: 0 3px 0 #2b2118; }
+.bs-snav.locked { opacity: .55; background: #ece6de; color: #6a5a4a; cursor: not-allowed; box-shadow: none; }
+
+.bs-scene-frame { margin-bottom: 12px; }
+
+/* Kitchen Hub */
+.bs-hub-wrap {
+  background: #fffaf0; border: 3px solid #2b2118; border-radius: 20px;
+  overflow: hidden; box-shadow: 0 5px 0 #2b2118;
+}
+.bs-hub-top-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 14px; background: #fff2cf; border-bottom: 2.5px solid #2b2118;
+  font-size: .85rem; color: #2b2118;
+}
+.bs-aim-pill-mini {
+  background: #fff; border: 2px solid #2b2118; border-radius: 999px;
+  padding: 3px 10px; font-size: .78rem; font-weight: 700;
+}
+.bs-hub-scene {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  background-color: #f3e6cf; overflow: hidden;
+}
+.bs-hub-spot {
+  position: absolute; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 12px; border-radius: 999px; border: 2.5px solid #2b2118;
+  background: rgba(255,250,240,.95); color: #2b2118; font: inherit;
+  font-size: .82rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 4px 0 #2b2118; transition: transform .15s, background .15s;
+  white-space: nowrap; z-index: 2;
+}
+.bs-hub-spot:hover:not(:disabled) {
+  transform: translate(-50%, -58%) scale(1.06); background: #ffd45e; z-index: 4;
+}
+.bs-hub-spot.locked {
+  background: rgba(235,229,220,.88); color: #6c5e50; opacity: .82;
+  cursor: not-allowed; box-shadow: 0 2px 0 rgba(43,33,24,.45);
+}
+.bs-hs-emoji { font-size: 1.05rem; line-height: 1; }
+.bs-hs-label { line-height: 1; }
+
+/* Fridge & Pantry Shelf Views */
+.bs-shelf-scene {
+  position: relative; border: 3px solid #2b2118; border-radius: 20px;
+  overflow: hidden; background-size: cover; background-position: center;
+  box-shadow: 0 5px 0 #2b2118; min-height: 360px;
+}
+.bs-shelf-scene.is-fridge { background-color: #dceef7; }
+.bs-shelf-scene.is-pantry { background-color: #e6d1b3; }
+.bs-shelf-overlay {
+  padding: 16px 18px; min-height: 360px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.bs-shelf-scene.is-fridge .bs-shelf-overlay {
+  background: linear-gradient(180deg, rgba(226,244,252,.78) 0%, rgba(214,238,250,.66) 100%);
+}
+.bs-shelf-scene.is-pantry .bs-shelf-overlay {
+  background: linear-gradient(180deg, rgba(248,232,208,.76) 0%, rgba(238,218,188,.66) 100%);
+}
+.bs-shelf-head {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px;
+}
+.bs-shelf-head h2 { margin: 2px 0 0; font-size: 1.22rem; color: #2b2118; }
+.bs-shelf-kicker {
+  font-size: .72rem; font-weight: 900; letter-spacing: .05em; color: #1d5a7a;
+}
+.bs-shelf-scene.is-pantry .bs-shelf-kicker { color: #8c4d14; }
+.bs-pick-target-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  background: rgba(255,252,244,.92); border: 2px solid #2b2118; border-radius: 13px;
+  padding: 7px 10px; font-size: .82rem; color: #2b2118;
+}
+.bs-shelf-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 10px;
+}
+.bs-shelf-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 8px; border-radius: 14px; border: 2.5px solid #2b2118;
+  background: rgba(255,253,248,.94); color: #2b2118; font: inherit;
+  cursor: pointer; box-shadow: 0 3px 0 #2b2118; transition: transform .12s, background .12s;
+  text-align: center;
+}
+.bs-shelf-item:hover:not(:disabled) { transform: translateY(-2px); background: #fff4d1; }
+.bs-shelf-item.in-tray { background: #dff8e8; border-color: #1e7348; }
+.bs-shelf-item.locked { opacity: .62; background: rgba(235,230,224,.88); cursor: not-allowed; box-shadow: none; }
+.bs-shelf-item img { width: 64px; height: 54px; object-fit: contain; pointer-events: none; }
+.bs-si-name { font-size: .82rem; font-weight: 800; line-height: 1.15; }
+.bs-shelf-item small { font-size: .7rem; font-weight: 700; color: #5f4e3c; }
+.bs-shelf-sub {
+  font-size: .8rem; font-weight: 800; color: #2b2118;
+  background: rgba(255,250,240,.85); display: inline-block; align-self: flex-start;
+  padding: 3px 10px; border-radius: 999px; border: 1.5px solid #2b2118;
+}
+.bs-helper-shelf { gap: 6px; }
+.bs-h-pill { background: rgba(255,253,248,.95); }
+.bs-h-pill.locked { opacity: .55; cursor: not-allowed; }
+
+/* Inline Station Stage + Cross-Cut Boiling Pot & Cutaway Glass Mixer */
+.bs-station-stage {
+  background: #fffaf0; border: 3px solid #2b2118; border-radius: 20px;
+  padding: 16px 18px; box-shadow: 0 5px 0 #2b2118; color: #2b2118;
+}
+.bs-st-head {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px;
+}
+.bs-st-head h2 { margin: 2px 0 0; font-size: 1.2rem; color: #2b2118; }
+.bs-st-head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.bs-drop-zone.is-pot-cut {
+  background: radial-gradient(circle at 50% 68%, #eff8fc 0%, #d9ecf5 100%);
+  height: 276px;
+}
+.bs-drop-zone.is-mixer-cut {
+  background: radial-gradient(circle at 50% 65%, #fff9ee 0%, #ece4d5 100%);
+  height: 276px;
+}
+.bs-pot-cut-img {
+  width: 340px; height: 224px; object-fit: contain; z-index: 1; margin-top: 22px;
+}
+.bs-inside-items.in-pot-cut {
+  z-index: 2; left: 50%; right: auto; width: 204px; transform: translateX(-50%);
+  padding-top: 96px; padding-bottom: 42px; align-items: center; justify-content: center;
+  gap: 0; flex-wrap: nowrap;
+}
+.bs-inside-items.in-pot-cut .bs-inside-food {
+  width: 68px; height: 58px; margin: 0 -4px;
+}
+.bs-inside-items.in-mixer-cut {
+  z-index: 2; padding-top: 72px; padding-right: 78px; align-items: center; gap: 2px;
+}
+.bs-inside-items.in-mixer-cut .bs-inside-food {
+  width: 60px; height: 52px;
+}
+.bs-pot-water-glass {
+  position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%);
+  width: 204px; height: 92px; border-radius: 0 0 34px 34px;
+  background: linear-gradient(180deg, rgba(102,194,238,.12) 0%, rgba(44,132,190,.22) 100%);
+  z-index: 3; pointer-events: none;
+}
+.bs-pot-bubbles {
+  position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%);
+  width: 186px; height: 86px; z-index: 4; pointer-events: none; opacity: 0;
+  transition: opacity .25s;
+}
+.bs-pot-bubbles.on { opacity: 1; }
+.bs-pot-bubbles span {
+  position: absolute; bottom: 0; border-radius: 50%;
+  background: rgba(255,255,255,.78); border: 1.5px solid rgba(40,120,170,.45);
+  animation: bs-bubble-rise 1.3s ease-in infinite;
+}
+.bs-pot-bubbles span:nth-child(1) { left: 16%; width: 10px; height: 10px; animation-delay: 0s; }
+.bs-pot-bubbles span:nth-child(2) { left: 32%; width: 14px; height: 14px; animation-delay: .28s; }
+.bs-pot-bubbles span:nth-child(3) { left: 49%; width: 9px; height: 9px; animation-delay: .52s; }
+.bs-pot-bubbles span:nth-child(4) { left: 63%; width: 13px; height: 13px; animation-delay: .15s; }
+.bs-pot-bubbles span:nth-child(5) { left: 78%; width: 11px; height: 11px; animation-delay: .72s; }
+.bs-pot-bubbles span:nth-child(6) { left: 40%; width: 8px; height: 8px; animation-delay: .94s; }
+
+.bs-crumb-layer {
+  position: absolute; left: 50%; bottom: 54px; transform: translateX(-50%);
+  width: 192px; height: 82px; z-index: 4; pointer-events: none; opacity: 0;
+  transition: opacity .35s;
+}
+.bs-crumb-layer.show { opacity: 1; }
+.bs-crumb-layer i {
+  position: absolute; border-radius: 40% 60% 50% 45%;
+  background: #cfa774; border: 1px solid #8a6439;
+  animation: bs-crumb-drift 2.1s ease-in-out infinite alternate;
+}
+.bs-crumb-layer i:nth-child(1) { left: 12%; bottom: 18%; width: 11px; height: 8px; animation-delay: 0s; }
+.bs-crumb-layer i:nth-child(2) { left: 28%; bottom: 44%; width: 9px; height: 7px; animation-delay: .35s; }
+.bs-crumb-layer i:nth-child(3) { left: 52%; bottom: 26%; width: 12px; height: 8px; animation-delay: .65s; }
+.bs-crumb-layer i:nth-child(4) { left: 70%; bottom: 54%; width: 8px; height: 6px; animation-delay: .2s; }
+.bs-crumb-layer i:nth-child(5) { left: 82%; bottom: 20%; width: 10px; height: 7px; animation-delay: .5s; }
+.bs-crumb-layer i:nth-child(6) { left: 40%; bottom: 68%; width: 7px; height: 6px; animation-delay: .8s; }
+
+.bs-inside-food.is-soaking {
+  filter: drop-shadow(0 3px 2px rgba(43,33,24,.28)) saturate(.82) brightness(1.03);
+  transform-origin: center;
+  animation: bs-soak-wobble .9s ease-in-out infinite alternate;
+}
+.bs-inside-food.is-melting {
+  transform: scaleX(1.1) scaleY(.88);
+  filter: drop-shadow(0 4px 3px rgba(180,120,20,.32));
+  transition: transform .4s ease;
+}
+
+.bs-done-track.is-pot {
+  background: linear-gradient(90deg, #b8e3fa 0%, #68c5e8 30%, #7ce09f 55%, #f5b95b 82%, #d89b4f 100%);
+}
+
+/* Persistent Prep Tray */
+.bs-prep-tray {
+  background: #fff4d8; border: 3px solid #2b2118; border-radius: 18px;
+  padding: 12px 14px; box-shadow: 0 4px 0 #2b2118;
+  display: flex; flex-direction: column; gap: 10px; color: #2b2118;
+}
+.bs-pt-top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.bs-pt-recipe { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bs-pt-recipe img { width: 72px; height: 54px; object-fit: contain; flex: 0 0 72px; }
+.bs-pt-kicker { font-size: .68rem; font-weight: 900; letter-spacing: .04em; color: #c75a1a; }
+.bs-pt-title { font-size: 1.05rem; font-weight: 900; line-height: 1.2; color: #2b2118; }
+.bs-aim-sel {
+  font: inherit; font-size: .82rem; font-weight: 800; padding: 6px 10px;
+  border-radius: 10px; border: 2.5px solid #2b2118; background: #fff; color: #2b2118;
+  max-width: 100%;
+}
+.bs-pt-items { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bs-pt-chip {
+  font: inherit; font-size: .8rem; font-weight: 700; padding: 4px 10px;
+  border-radius: 999px; border: 2px solid #2b2118; background: #fff; color: #2b2118;
+}
+button.bs-pt-chip { cursor: pointer; background: #dff8e8; }
+button.bs-pt-chip.is-off { background: #f2ece2; border-style: dashed; color: #5f4e3c; }
+.bs-pt-x {
+  font: inherit; font-size: .76rem; font-weight: 800; padding: 3px 9px;
+  border-radius: 999px; border: 2px solid #2b2118; background: #ffe4cf; color: #2b2118;
+  cursor: pointer;
+}
+.bs-pt-x.bs-pt-h { background: #e8e0ff; }
+.bs-pt-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+
+@keyframes bs-bubble-rise {
+  0% { transform: translateY(0) scale(.7); opacity: 0; }
+  20% { opacity: .95; }
+  100% { transform: translateY(-94px) scale(1.1); opacity: 0; }
+}
+@keyframes bs-crumb-drift {
+  0% { transform: translate(-4px, 0) rotate(-12deg); }
+  100% { transform: translate(5px, -8px) rotate(14deg); }
+}
+@keyframes bs-soak-wobble {
+  0% { transform: rotate(-2.5deg) translateY(0); }
+  100% { transform: rotate(2.5deg) translateY(3px); }
+}
+
 @media (max-width: 960px) {
   .bs-aim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bs-two-col, .bs-diner-layout { grid-template-columns: 1fr; }
   .bs-disc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bs-shelf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .bs-mobile-slot-tabs { display: flex; }
@@ -1481,6 +1781,21 @@ body {
   .bs-diner-layout[data-active-slot="drink"] .bs-diner-main-col,
   .bs-diner-layout[data-active-slot="drink"] .bs-side-card { display: none; }
   .bs-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bs-shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bs-hub-spot { padding: 0; width: 32px; height: 32px; justify-content: center; border-radius: 50%; border-width: 2px; box-shadow: 0 2px 0 #2b2118; }
+  .bs-hs-label { display: none; }
+  .bs-hs-emoji { font-size: .95rem; }
+  .bs-scene-nav { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .bs-snav { font-size: .76rem; padding: 5px 10px; }
+  .bs-pt-top, .bs-pt-actions { justify-content: flex-start; }
+  .bs-pt-actions { width: 100%; }
+  .bs-pt-actions .bs-cook-btn { width: 100%; }
+  .bs-pot-cut-img { width: 290px; height: 192px; }
+  .bs-inside-items.in-pot-cut { width: 174px; padding-top: 86px; }
+  .bs-inside-items.in-pot-cut .bs-inside-food { width: 58px; height: 48px; }
+  .bs-pot-water-glass { width: 174px; height: 78px; bottom: 56px; }
+  .bs-pot-bubbles { width: 160px; height: 72px; bottom: 58px; }
+  .bs-crumb-layer { width: 164px; height: 68px; bottom: 60px; }
   .bs-bench-grid { grid-template-columns: 1fr; }
   .bs-tray-list { flex-direction: row; flex-wrap: wrap; }
   .bs-tray-item { flex: 1 1 88px; }

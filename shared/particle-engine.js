@@ -368,6 +368,7 @@
     let spreadPct = 0;
     let burned = false;
     let reacted = false;
+    let separatedStart = !!opts.separatedStart;
     let freshDrops = 0;
     let saltRecovered = 0;
     let showAttractions = !!opts.showAttractions;
@@ -447,14 +448,16 @@
             vx: (Math.random() - 0.5) * 58, vy: (Math.random() - 0.5) * 58
           });
         }
-        for (let i = 0; i < 12; i++) {
-          const hx = box.x + box.w * 0.34 + (i % 4) * 22;
-          const hy = yBottom - Math.floor(i / 4) * 16;
-          particles.push({
-            kind: 'sugar_cube', r: 6.8,
-            x: hx, y: hy, hx, hy,
-            vx: (Math.random() - 0.5) * 46, vy: (Math.random() - 0.5) * 46
-          });
+        if (!separatedStart) {
+          for (let i = 0; i < 12; i++) {
+            const hx = box.x + box.w * 0.34 + (i % 4) * 22;
+            const hy = yBottom - Math.floor(i / 4) * 16;
+            particles.push({
+              kind: 'sugar_cube', r: 6.8,
+              x: hx, y: hy, hx, hy,
+              vx: (Math.random() - 0.5) * 46, vy: (Math.random() - 0.5) * 46
+            });
+          }
         }
       } else if (subId === 'baking_soda_water') {
         for (let i = 0; i < 26; i++) {
@@ -465,10 +468,12 @@
             vx: (Math.random() - 0.5) * 55, vy: (Math.random() - 0.5) * 55
           });
         }
-        for (let i = 0; i < 12; i++) {
-          const hx = box.x + 56 + (i % 6) * ((box.w - 112) / 5);
-          const hy = yBottom - Math.floor(i / 6) * 16;
-          particles.push({ kind: 'soda', r: 7.2, x: hx, y: hy, hx, hy, vx: (Math.random() - 0.5) * 44, vy: (Math.random() - 0.5) * 44 });
+        if (!separatedStart) {
+          for (let i = 0; i < 12; i++) {
+            const hx = box.x + 56 + (i % 6) * ((box.w - 112) / 5);
+            const hy = yBottom - Math.floor(i / 6) * 16;
+            particles.push({ kind: 'soda', r: 7.2, x: hx, y: hy, hx, hy, vx: (Math.random() - 0.5) * 44, vy: (Math.random() - 0.5) * 44 });
+          }
         }
       } else if (subId === 'baking_soda_acid' || subId === 'baking_soda_sour') {
         for (let i = 0; i < 16; i++) {
@@ -481,13 +486,15 @@
             vx: 0, vy: 0
           });
         }
-        for (let i = 0; i < 16; i++) {
-          particles.push({
-            kind: subId === 'baking_soda_sour' ? 'sour' : 'acid', r: 6.5,
-            x: box.x + 32 + Math.random() * (box.w - 64),
-            y: box.y + box.h * 0.38 + Math.random() * (box.h * 0.35),
-            vx: (Math.random() - 0.5) * 55, vy: (Math.random() - 0.5) * 55
-          });
+        if (!separatedStart) {
+          for (let i = 0; i < 16; i++) {
+            particles.push({
+              kind: subId === 'baking_soda_sour' ? 'sour' : 'acid', r: 6.5,
+              x: box.x + 32 + Math.random() * (box.w - 64),
+              y: box.y + box.h * 0.38 + Math.random() * (box.h * 0.35),
+              vx: (Math.random() - 0.5) * 55, vy: (Math.random() - 0.5) * 55
+            });
+          }
         }
       } else if (subId === 'baking_powder_water') {
         for (let i = 0; i < 16; i++) {
@@ -508,13 +515,15 @@
             vx: (Math.random() - 0.5) * 32, vy: (Math.random() - 0.5) * 32
           });
         }
-        for (let i = 0; i < 16; i++) {
-          particles.push({
-            kind: 'sugar_cube', r: 6,
-            x: box.x + 28 + Math.random() * (box.w - 56),
-            y: box.y + box.h * 0.40 + Math.random() * (box.h * 0.50),
-            vx: (Math.random() - 0.5) * 48, vy: (Math.random() - 0.5) * 48
-          });
+        if (!separatedStart) {
+          for (let i = 0; i < 16; i++) {
+            particles.push({
+              kind: 'sugar_cube', r: 6,
+              x: box.x + 28 + Math.random() * (box.w - 56),
+              y: box.y + box.h * 0.40 + Math.random() * (box.h * 0.50),
+              vx: (Math.random() - 0.5) * 48, vy: (Math.random() - 0.5) * 48
+            });
+          }
         }
       } else if (subId === 'apple_air') {
         for (let r = 0; r < 3; r++) {
@@ -1866,7 +1875,30 @@
       setPlunger(v) { plunger = Math.max(0, Math.min(1, Number(v) || 0)); step(0.04); draw(); onChange(getState()); },
       triggerProbeAt(cx, cy) { return probeAt(cx != null ? cx : box.x + box.w * 0.5, cy != null ? cy : box.y + 34); },
       setSettleMin(m) { settleMin = Math.max(0, Math.min(30, Number(m) || 0)); step(0.05); draw(); onChange(getState()); },
-      triggerReaction() { reacted = true; onChange(getState()); },
+      triggerReaction() {
+        if (separatedStart && !reacted) {
+          const spoutX = box.x + box.w * 0.5;
+          const pour = (kind, r, n) => {
+            for (let i = 0; i < n; i++) {
+              particles.push({
+                kind, r,
+                x: spoutX + (Math.random() - 0.5) * 58,
+                y: box.y + 12 + Math.random() * 24,
+                vx: (Math.random() - 0.5) * 76,
+                vy: 95 + Math.random() * 65
+              });
+            }
+          };
+          if (subId === 'sugar_water') pour('sugar_cube', 6.8, 12);
+          else if (subId === 'baking_soda_water') pour('soda', 7.2, 12);
+          else if (subId === 'baking_soda_sour') pour('sour', 6.5, 16);
+          else if (subId === 'baking_soda_acid') pour('acid', 6.5, 16);
+          else if (subId === 'baking_powder_water') pour('water', 6.8, 22);
+          else if (subId === 'yeast_dough') pour('sugar_cube', 6, 16);
+        }
+        reacted = true;
+        onChange(getState());
+      },
       step(dt) { step(dt || 0.05); draw(); onChange(getState()); },
       reset() { initParticles(); draw(); onChange(getState()); },
       getState,

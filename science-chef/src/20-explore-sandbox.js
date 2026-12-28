@@ -1,35 +1,37 @@
 /* ==========================================================================
-   Science Chef Academy — Explore Kitchen (Free X-Ray Particle Sandbox)
-   Unlocks after Class 1 is completed (with "Open it anyway" before then).
-   Offers all kitchen substances + Attraction Pull-Lines + Speed Trails +
-   Empty-Space Tap Probe + Squish Plunger + "Try This!" fair-test prompts.
+   Science Chef Academy — Explore Kitchen (Interactive X-Ray Particle Lab)
+   - Separated Pour-In Bench: mixing/reaction experiments start with
+     Ingredient B waiting in a bottle/scoop above the jar — drag it down
+     (or click Pour & Mix!) to visibly stream particles into the jar!
+   - Sealed Syringe slider only appears on state/gas squish experiments
+     (zero stray "Won't squish!" banners on chemical reactions!).
    ========================================================================== */
 (function (global) {
   'use strict';
   const SC = global.SC = global.SC || {};
 
   const KITCHEN_LAB_ITEMS = [
-    { id: 'water', label: 'Ice / Water / Steam', img: 'prop-ice-glass', trigger: null },
-    { id: 'butter', label: 'Kitchen Butter', img: 'prop-butter-solid', trigger: null },
-    { id: 'air_gas', label: 'Air in a Bag (Gas)', img: 'prop-air-bag', trigger: null },
-    { id: 'sugar_water', label: 'Sugar + Water', img: 'prop-sugar-bowl', trigger: 'Stir Sugar' },
-    { id: 'cooking_egg', label: 'Raw Egg in Pan', img: 'prop-egg-raw', trigger: null },
-    { id: 'bread_toast', label: 'Bread in Toaster', img: 'prop-toast', trigger: null },
-    { id: 'apple_air', label: 'Cut Apple in Air', img: 'prop-apple-halves', trigger: 'Toggle Wrap' },
-    { id: 'baking_soda_water', label: 'Baking Soda + Water', img: 'prop-baking-powders', trigger: 'Mix (Stove OFF)' },
-    { id: 'baking_soda_sour', label: 'Baking Soda + Lemon', img: 'prop-lemon-vinegar', trigger: 'Mix (Stove OFF)' },
-    { id: 'baking_powder_water', label: 'Baking Powder + Water', img: 'prop-baking-powders', trigger: 'Add Water' },
-    { id: 'yeast_dough', label: 'Yeast + Warm Sugar', img: 'prop-yeast-dough', trigger: 'Wake Yeast' }
+    { id: 'water',               label: 'Ice / Water / Steam',  img: 'prop-ice-glass',       trigger: null,              syringe: true },
+    { id: 'butter',              label: 'Kitchen Butter',       img: 'prop-butter-solid',    trigger: null,              syringe: true },
+    { id: 'air_gas',             label: 'Air in a Bag (Gas)',   img: 'prop-air-bag',         trigger: null,              syringe: true },
+    { id: 'sugar_water',         label: 'Sugar + Water',        img: 'prop-sugar-bowl',      trigger: 'Pour & Stir Sugar',pour: { emoji: '🥄', name: 'Sugar Spoon',        jar: 'Plain Water' } },
+    { id: 'cooking_egg',         label: 'Raw Egg in Pan',       img: 'prop-egg-raw',         trigger: null },
+    { id: 'bread_toast',         label: 'Bread in Toaster',     img: 'prop-toast',           trigger: null },
+    { id: 'apple_air',           label: 'Cut Apple in Air',     img: 'prop-apple-halves',    trigger: 'Toggle Wrap' },
+    { id: 'baking_soda_water',   label: 'Baking Soda + Water',  img: 'prop-baking-powders',  trigger: 'Pour Baking Soda', pour: { emoji: '🥄', name: 'Baking Soda Scoop', jar: 'Plain Water' } },
+    { id: 'baking_soda_sour',    label: 'Baking Soda + Lemon',  img: 'prop-lemon-vinegar',   trigger: 'Pour Lemon Juice', pour: { emoji: '🍋', name: 'Lemon Juice Jug',   jar: 'Baking Soda Pile' } },
+    { id: 'baking_powder_water', label: 'Baking Powder + Water',img: 'prop-baking-powders',  trigger: 'Pour Water In',    pour: { emoji: '💧', name: 'Water Beaker',      jar: 'Dry Baking Powder' } },
+    { id: 'yeast_dough',         label: 'Yeast + Warm Sugar',   img: 'prop-yeast-dough',     trigger: 'Pour Sugar In',    pour: { emoji: '🍬', name: 'Warm Sugar Cup',    jar: 'Resting Yeast' } }
   ];
 
   const TRY_THIS = [
     { title: '1. Physical vs. Chemical Heat Trap', text: 'Warm Kitchen Butter to 60 °C, then cool it back to 15 °C. Now do the same to Raw Egg at 80 °C, then cool it back. Which one stays changed forever?' },
-    { title: '2. Baking Soda vs. Baking Powder', text: 'Leave the stove OFF (22 °C). Test Baking Soda + Water, then Baking Powder + Water. Why does only one fizz in plain water?' },
-    { title: '3. Empty Space Test', text: 'Turn on the Empty-Space Tap Probe and push the Sealed Syringe on Air vs. Water. Where do the air particles go when you squish them?' }
+    { title: '2. Baking Soda vs. Baking Powder', text: 'Leave the stove OFF (22 °C). Pour Baking Soda into Water, then pour Water onto Baking Powder. Why does only one fizz right away?' },
+    { title: '3. Empty Space Test', text: 'Switch to Air in a Bag, turn on Empty-Space Tap, and push the Sealed Syringe. Where do the air particles go when you squish them?' }
   ];
 
   function renderExplore(host, ctx) {
-    const { store, journal } = ctx;
+    const { journal } = ctx;
     const { esc, clamp } = WAB.core;
     const art = SC.art;
 
@@ -39,6 +41,7 @@
     let showProbe = true;
     let plunger = 0;
     let protectedApple = false;
+    let poured = false;
     let engine = null;
 
     function destroy() {
@@ -49,10 +52,12 @@
       destroy();
       const spec = WAB.particles.SUBSTANCES[activeSub] || WAB.particles.SUBSTANCES.water;
       const item = KITCHEN_LAB_ITEMS.find(k => k.id === activeSub) || KITCHEN_LAB_ITEMS[0];
+      const hasPour = !!item.pour;
+      const hasSyringe = !!item.syringe;
 
       host.innerHTML = `
         <div class="sc-card">
-          ${SC.ui.speechHTML('pipGoggles', 'Welcome to the <strong>Explore Kitchen</strong>! Pick any food, turn the stove up or down, or mix ingredients with the stove OFF — and watch what the particles really do!')}
+          ${SC.ui.speechHTML('pipGoggles', 'Welcome to the <strong>Explore Kitchen</strong>! Pick any food, <strong>drag or click to pour</strong> ingredients straight into the X-Ray jar, and watch the particles really collide!')}
           <div class="sc-bench">
             <div>
               <p style="margin:0 0 6px;font-weight:800">1. Choose a kitchen experiment:</p>
@@ -72,7 +77,22 @@
             </div>
 
             <div>
-              <canvas id="scExploreCanvas" class="sc-canvas" width="480" height="310"></canvas>
+              ${hasPour ? `
+                <div class="sc-pour-strip ${poured ? 'is-poured' : ''}">
+                  <button type="button" class="sc-pour-source ${poured ? 'tipped' : ''}" id="scPourSourceBtn" ${poured ? 'disabled' : ''}>
+                    <span class="sc-ps-emoji">${item.pour.emoji}</span>
+                    <span>
+                      <strong>${poured ? '✓ Poured In!' : esc(item.pour.name)}</strong>
+                      <small>${poured ? 'Watch the particles collide below!' : 'Drag down or tap to pour into ' + esc(item.pour.jar) + ' ↓'}</small>
+                    </span>
+                  </button>
+                  ${poured ? `<span class="sc-pour-badge">✓ Mixed!</span>` : `<span class="sc-pour-arrow">⤵</span>`}
+                </div>
+              ` : ''}
+
+              <div class="sc-canvas-drop" id="scExpDropWrap">
+                <canvas id="scExploreCanvas" class="sc-canvas" width="480" height="310"></canvas>
+              </div>
               <div id="scExploreNote" class="q-fb info" style="margin-top:8px"></div>
 
               <div style="margin-top:10px">
@@ -84,17 +104,19 @@
                 </div>
               </div>
 
-              <div style="margin-top:8px">
-                <label style="font-weight:800">💉 Push Sealed Syringe (0% to 100%):</label>
-                <div class="sc-slider-row">
-                  <input type="range" id="scExpPlungeR" min="0" max="100" value="${Math.round(plunger * 100)}">
-                  <input type="number" class="sc-num-input" id="scExpPlungeN" min="0" max="100" value="${Math.round(plunger * 100)}">
-                  <span style="font-weight:800">%</span>
+              ${hasSyringe ? `
+                <div style="margin-top:8px">
+                  <label style="font-weight:800">💉 Push Sealed Syringe (0% to 100%):</label>
+                  <div class="sc-slider-row">
+                    <input type="range" id="scExpPlungeR" min="0" max="100" value="${Math.round(plunger * 100)}">
+                    <input type="number" class="sc-num-input" id="scExpPlungeN" min="0" max="100" value="${Math.round(plunger * 100)}">
+                    <span style="font-weight:800">%</span>
+                  </div>
                 </div>
-              </div>
+              ` : ''}
 
               <div class="sc-toggle-row" style="margin-top:10px">
-                ${item.trigger ? `<button type="button" class="btn primary" id="scExpActionBtn">⚡ ${esc(item.trigger)}</button>` : ''}
+                ${item.trigger ? `<button type="button" class="btn primary" id="scExpActionBtn" ${hasPour && poured ? 'disabled' : ''}>${hasPour ? '🫗' : '⚡'} ${poured && hasPour ? 'Already Poured!' : esc(item.trigger)}</button>` : ''}
                 <button type="button" class="btn" id="scExpResetBtn">↺ Reset dish</button>
                 <button type="button" class="sc-toggle ${showPull ? 'on' : ''}" id="scExpPull">🧲 Pull-Lines: ${showPull ? 'ON' : 'OFF'}</button>
                 <button type="button" class="sc-toggle ${showSpeed ? 'on' : ''}" id="scExpSpeed">💨 Speed Trails: ${showSpeed ? 'ON' : 'OFF'}</button>
@@ -109,6 +131,10 @@
       function updateNote(st) {
         if (!noteEl) return;
         const d = st.description || {};
+        if (hasPour && !poured) {
+          noteEl.innerHTML = `<strong>Waiting to pour (${esc(item.pour.jar)} inside)</strong> — Drag or tap <strong>${esc(item.pour.name)}</strong> above to pour it in and watch the particles mix!`;
+          return;
+        }
         noteEl.innerHTML = `<strong>${esc(d.phase || '')}</strong> (${esc(d.change || '')}) — ${esc(d.note || '')}`;
       }
 
@@ -119,17 +145,86 @@
         showSpeedTrails: showSpeed,
         emptySpaceProbe: showProbe,
         syringeMode: activeSub === 'air_gas',
-        plunger,
+        separatedStart: hasPour && !poured,
+        plunger: hasSyringe ? plunger : 0,
         dry: protectedApple,
         onChange: updateNote
       });
       updateNote(engine.getState());
       SC._exploreEngine = engine;
 
+      function doPour() {
+        if (poured) return;
+        poured = true;
+        SC.bistroSfx && SC.bistroSfx.play(activeSub.includes('soda_sour') || activeSub.includes('powder') ? 'fizz' : 'boil');
+        engine.triggerReaction();
+        const strip = host.querySelector('.sc-pour-strip');
+        const btn = host.querySelector('#scPourSourceBtn');
+        const act = host.querySelector('#scExpActionBtn');
+        if (strip) strip.classList.add('is-poured');
+        if (btn) {
+          btn.classList.add('tipped');
+          btn.disabled = true;
+          btn.querySelector('strong').textContent = '✓ Poured In!';
+          btn.querySelector('small').textContent = 'Watch the particles collide below!';
+        }
+        if (act) { act.disabled = true; act.textContent = '✓ Already Poured!'; }
+        const st = engine.getState();
+        journal && journal.addRun({
+          title: `Explore: ${spec.name}`,
+          sentence: st.description.note,
+          chips: [`${st.temp} °C`, st.description.phase]
+        });
+      }
+
+      // Pointer drag-or-tap on the Pour bottle/scoop above the canvas!
+      const pourBtn = host.querySelector('#scPourSourceBtn');
+      const dropWrap = host.querySelector('#scExpDropWrap');
+      if (pourBtn && !poured) {
+        pourBtn.addEventListener('pointerdown', (e) => {
+          if (e.button && e.button !== 0) return;
+          const sx = e.clientX, sy = e.clientY;
+          let moved = false;
+          let ghost = null;
+          const onMove = (me) => {
+            if (!moved && Math.hypot(me.clientX - sx, me.clientY - sy) > 6) {
+              moved = true;
+              ghost = document.createElement('div');
+              ghost.className = 'bs-drag-ghost';
+              ghost.innerHTML = `<span style="font-size:2rem">${item.pour.emoji}</span><strong style="font-size:.78rem">${esc(item.pour.name)}</strong>`;
+              document.body.appendChild(ghost);
+            }
+            if (ghost) {
+              ghost.style.left = `${me.clientX - 48}px`;
+              ghost.style.top = `${me.clientY - 36}px`;
+              if (dropWrap) {
+                const r = dropWrap.getBoundingClientRect();
+                dropWrap.classList.toggle('drag-over', me.clientX >= r.left && me.clientX <= r.right && me.clientY >= r.top && me.clientY <= r.bottom);
+              }
+            }
+          };
+          const onUp = (ue) => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            if (dropWrap) dropWrap.classList.remove('drag-over');
+            if (ghost) { ghost.remove(); ghost = null; }
+            if (!moved) {
+              doPour();
+            } else if (dropWrap) {
+              const r = dropWrap.getBoundingClientRect();
+              if (ue.clientX >= r.left && ue.clientX <= r.right && ue.clientY >= r.top && ue.clientY <= r.bottom) doPour();
+            }
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        });
+      }
+
       host.querySelectorAll('[data-esub]').forEach(b => b.addEventListener('click', () => {
         activeSub = b.dataset.esub;
         plunger = 0;
         protectedApple = false;
+        poured = false;
         drawShell();
       }));
 
@@ -158,20 +253,17 @@
         if (activeSub === 'apple_air') {
           protectedApple = !protectedApple;
           engine.setDry(protectedApple);
+          const st = engine.getState();
+          journal && journal.addRun({ title: `Explore: ${spec.name}`, sentence: st.description.note, chips: [`${st.temp} °C`, st.description.phase] });
         } else {
-          engine.triggerReaction();
+          doPour();
         }
-        const st = engine.getState();
-        journal && journal.addRun({
-          title: `Explore: ${spec.name}`,
-          sentence: st.description.note,
-          chips: [`${st.temp} °C`, st.description.phase]
-        });
       });
 
       host.querySelector('#scExpResetBtn')?.addEventListener('click', () => {
         plunger = 0;
         protectedApple = false;
+        poured = false;
         drawShell();
       });
       host.querySelector('#scExpPull')?.addEventListener('click', () => {

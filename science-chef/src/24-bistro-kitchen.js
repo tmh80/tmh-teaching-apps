@@ -1,13 +1,14 @@
 /* ==========================================================================
-   Science Chef Academy — Chef Pat's Secret Bistro UI (v2: Real Diner Upgrade)
-   - Main Dish (Base + up to 2 Mix-Ins -> real recipes like Spanish Omelette,
-     Meat & Potato Pie, Cheesy Toastie, Cheeseburger, Veggie Pizza, etc.)
-   - Real Side Dish (Crispy Chips, Veggie Medley, Apple Slices, Side Toast)
-   - Optional Drink / Treat (Fizzy Lemonade, Berry Ice Slush, Hot Chocolate)
-   - Interactive Drag-and-Drop Cooking Bench (Pan, Open/Close Oven, Pot,
-     Stand Mixer Bowl, Chopping Board) with live Doneness Bar & animations
-   - Animated BoTW Reveal with bespoke hero dish + side + drink sprites
-   - 4-Round Chef Pat Comic Pitch + Verdict Stamp + 2-Page Tasting Card PDF
+   Science Chef Academy — Chef Pat's Secret Bistro UI (v3: Interactive Kitchen)
+   - Walk-around Cartoon Kitchen Hub with clickable Fridge, Pantry, Board,
+     Stand Mixer (cutaway glass bowl), Frying Pan, Boiling Pot (cross-cut!),
+     and Oven (open/close door) — inline scenes, NOT cramped popups!
+   - Persistent Prep Tray below every view holding Main (Base + up to 2
+     Mix-Ins), Science Helper, Real Side, and optional Drink/Treat.
+   - Real wet-heat visuals: Boiling Pot cross-cut shows bread soaking &
+     breaking apart into crumbs (NEVER charcoal!) and cheese melting gooey!
+   - Keeps BoTW Reveal, Undo Test, X-Ray Goggles, 4-Round Comic Pitch +
+     Verdict Stamp, 2-page Tasting Card PDF, & Teacher Page (code CHEF).
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -50,12 +51,10 @@
   function art(key) {
     return (global.SC_ART && global.SC_ART[key]) || (SC.art ? SC.art(key) : '');
   }
-
   function renderStars(n) {
     const filled = Math.max(0, Math.min(3, n || 0));
     return '★'.repeat(filled) + '☆'.repeat(3 - filled);
   }
-
   function defaultMain() {
     return { foodId: 'egg', role: 'main', mixIns: ['potato'], stationId: 'pan', prepId: 'whole', helperId: 'none', heatId: 'medium', timeId: '300' };
   }
@@ -65,20 +64,25 @@
   function defaultDrink() {
     return { foodId: 'berryice', role: 'side', stationId: 'air', prepId: 'whole', helperId: 'none', heatId: 'off', timeId: '60' };
   }
-
   function buildFullPlate(record) {
     const B = SC.bistroData;
     if (!record || !record.mainCfg || !record.sideCfg) return null;
     return B.simulatePlate(record.mainCfg, record.sideCfg, record.aimId || 'contrast', record.drinkCfg || null);
   }
-
-  function wordCount(str) {
-    return String(str || '').trim().split(/\s+/).filter(Boolean).length;
-  }
-
+  function wordCount(str) { return String(str || '').trim().split(/\s+/).filter(Boolean).length; }
   function matchedWordsFor(plate, text) {
     const low = String(text || '').toLowerCase();
     return plate.wordsToUse.filter(w => low.includes(w.toLowerCase().split(' ')[0]));
+  }
+  function capChange(t) {
+    if (t === 'both') return 'Physical + Chemical';
+    return t ? t[0].toUpperCase() + t.slice(1) : '—';
+  }
+  function getStampTone(score, dubious) {
+    if (score >= 5) return 'stamp-gold';
+    if (score >= 3) return 'stamp-green';
+    if (dubious) return 'stamp-purple';
+    return 'stamp-amber';
   }
 
   function detectRound2Traps(plate, ans) {
@@ -86,34 +90,15 @@
     const chosenClues = Array.isArray(ans.r2Clues) ? ans.r2Clues : [];
     const allTraps = (plate.allParts || [plate.main, plate.side]).flatMap(p => p.traps || []);
     if ((plate.side.traps.includes('boiling_not_chem') || (plate.drink && plate.drink.traps.includes('boiling_not_chem'))) && ans.r2SideType === 'chemical' && chosenClues.includes('boiling_bubbles')) {
-      traps.push({
-        who: 'Chef Pat',
-        mood: 'bistro-pat-skeptic',
-        msg: 'Wait a second! Boiling water bubbles are just STEAM (liquid water turning to gas) — that is a physical change!'
-      });
-    } else if (
-      (plate.main.traps.includes('heat_not_always_chem') && ans.r2MainType === 'chemical') ||
-      (plate.side.traps.includes('heat_not_always_chem') && ans.r2SideType === 'chemical')
-    ) {
-      traps.push({
-        who: 'Chef Pat',
-        mood: 'bistro-pat-skeptic',
-        msg: 'Heat trap! Just because the stove was ON does not prove it was chemical — try picturing the Cool Back Down test!'
-      });
+      traps.push({ who: 'Chef Pat', mood: 'bistro-pat-skeptic', msg: 'Wait a second! Boiling water bubbles are just STEAM (liquid water turning to gas) — that is a physical change!' });
+    } else if ((plate.main.traps.includes('heat_not_always_chem') && ans.r2MainType === 'chemical') || (plate.side.traps.includes('heat_not_always_chem') && ans.r2SideType === 'chemical')) {
+      traps.push({ who: 'Chef Pat', mood: 'bistro-pat-skeptic', msg: 'Heat trap! Just because the stove was ON does not prove it was chemical — try picturing the Cool Back Down test!' });
     }
     if (allTraps.includes('butter_time_flip') && plate.side.outcome === 'burnt' && ans.r2SideType === 'physical') {
-      traps.push({
-        who: 'Chef Pat',
-        mood: 'bistro-pat-skeptic',
-        msg: 'Butter flipped! Gentle heat melts it (physical), but high heat turned it brown and nutty (chemical).'
-      });
+      traps.push({ who: 'Chef Pat', mood: 'bistro-pat-skeptic', msg: 'Butter flipped! Gentle heat melts it (physical), but high dry heat turned it brown and nutty (chemical).' });
     }
     if (allTraps.includes('sugar_dissolve_vs_caramel') && plate.side.outcome === 'dissolved' && ans.r2SideType === 'chemical') {
-      traps.push({
-        who: 'Sous-Chef Pip',
-        mood: 'bistro-pip-judge',
-        msg: 'Psst! Dissolving sugar just spreads it into empty spaces between water particles — it is still sugar!'
-      });
+      traps.push({ who: 'Sous-Chef Pip', mood: 'bistro-pip-judge', msg: 'Psst! Dissolving sugar just spreads it into empty spaces between water particles — it is still sugar!' });
     }
     return traps;
   }
@@ -133,28 +118,12 @@
     const nextHist = hist.map(item => {
       if (item && item.at === record.at) {
         touched = true;
-        return Object.assign({}, item, {
-          pitch,
-          undoTested: !!(item.undoTested || record.undoTested),
-          xrayUsed: !!(item.xrayUsed || record.xrayUsed)
-        });
+        return Object.assign({}, item, { pitch, undoTested: !!(item.undoTested || record.undoTested), xrayUsed: !!(item.xrayUsed || record.xrayUsed) });
       }
       return item;
     });
     if (touched) store.set('bistro.history', nextHist);
     return pitch;
-  }
-
-  function getStampTone(score, dubious) {
-    if (score >= 5) return 'stamp-gold';
-    if (score >= 3) return 'stamp-green';
-    if (dubious) return 'stamp-purple';
-    return 'stamp-amber';
-  }
-
-  function capChange(t) {
-    if (t === 'both') return 'Physical + Chemical';
-    return t ? t[0].toUpperCase() + t.slice(1) : '—';
   }
 
   function getTeacherTask() {
@@ -167,52 +136,19 @@
       minutes: 25,
       obj: ['Ai', 'Aii', 'Aiii', 'Diii'],
       vocab: ['particles', 'heat', 'physical change', 'chemical change', 'reversible', 'cannot undo', 'new substance', 'dissolve', 'state change', 'gas bubbles'],
-      goal: 'Combine a Main base with Mix-Ins, add a Side and optional Drink/Treat, cook them on the interactive stations (pan, oven, pot, mixer, board), explain the particle science to Chef Pat in a 4-round pitch, and save a Bistro Tasting Card PDF.',
-      brief: '1. Open Chef Pat’s Secret Bistro and pick an Aim ticket.\n2. Combine a Main Base + up to 2 Mix-Ins (like Bread + Cheese or Egg + Potato), pick a real Side, and optionally add a Drink/Treat.\n3. Cook on the interactive bench (drag ingredients in, open/close oven, press Start/Stop on the doneness bar).\n4. Run Undo Test + X-Ray Goggles, finish the 4-round Pitch, and save your Tasting Card PDF.',
-      modelBuild: `Sample meal: "${samplePlate.dishName}" (Aim: ${samplePlate.aim.title}). Bread toasts in the pan (chemical — cannot undo) while Cheese melts inside (physical — cools back solid). Side: Crispy Chips (oven). Drink: Fizzy Lemonade (cold fizz).`,
+      goal: 'Explore the interactive Bistro Kitchen (open Fridge & Pantry, drag ingredients into Pan/Oven/Cross-Cut Boiling Pot/Mixer/Board), explain the particle science to Chef Pat in a 4-round pitch, and save a 2-page Bistro Tasting Card PDF.',
+      brief: '1. Open Chef Pat’s Secret Bistro and pick an Aim ticket.\n2. Open the Fridge and Pantry to grab a Main Base, up to 2 Mix-Ins, a real Side, and an optional Drink.\n3. Cut to any appliance (Pan, Oven, Boiling Pot, Mixer Bowl, or Board) to drag ingredients in and watch the live Doneness/Soak Bar.\n4. Run Undo Test + X-Ray Goggles, finish the 4-round Pitch, and save your Tasting Card PDF.',
+      modelBuild: `Sample meal: "${samplePlate.dishName}" (Aim: ${samplePlate.aim.title}). Bread toasts in the pan (chemical) while Cheese melts inside (physical). Side: Crispy Chips (oven). Drink: Fizzy Lemonade (cold fizz).`,
       resultsColumns: ['Part', 'Station', 'Heat / Time', 'Change Type', 'Mass'],
       exampleResults: [
         [`${samplePlate.main.food.name} (+ Cheese)`, samplePlate.main.station.label, `${samplePlate.main.heat.label} · ${samplePlate.main.time.label}`, samplePlate.main.changeType, `${samplePlate.main.massBeforeG} g → ${samplePlate.main.massAfterG} g`],
         [samplePlate.side.food.name, samplePlate.side.station.label, `${samplePlate.side.heat.label} · ${samplePlate.side.time.label}`, samplePlate.side.changeType, `${samplePlate.side.massBeforeG} g → ${samplePlate.side.massAfterG} g`]
       ],
       questions: [
-        {
-          id: 'bt_r1',
-          type: 'explain',
-          obj: ['Ai', 'Aiii'],
-          prompt: 'Round 1 · Aim Check: Did you hit your aim, and what did you actually see on the plate?',
-          checklist: ['Honest Yes/Partly/No match to the Aim check', '4+ word observation describing visible changes on the meal'],
-          model: KEY_SAMPLE_RECORD.pitch.answers.r1Note
-        },
-        {
-          id: 'bt_r2',
-          type: 'sort',
-          obj: ['Ai', 'Aii'],
-          prompt: 'Round 2 · Change Detective: Classify both Main base and Side correctly as Physical, Chemical, or No real change.',
-          groups: ['Physical', 'Chemical', 'No change'],
-          items: [
-            { text: 'Main piece (1 pt)', group: 1 },
-            { text: 'Side piece (1 pt)', group: 1 }
-          ],
-          model: '1 mark for Main piece matching the sim outcome + 1 mark for Side piece matching the sim outcome. Watch for heat/boiling-bubble/sugar-dissolving traps.'
-        },
-        {
-          id: 'bt_r3',
-          type: 'explain',
-          obj: ['Aii', 'Diii'],
-          prompt: 'Round 3 · Particle "Why?": Explain why an ingredient changed using particle ideas and dynamic Words to use chips.',
-          words: ['particles', 'heat', 'physical change', 'chemical change'],
-          checklist: ['Writes 8+ clear words explaining how particles behaved', 'Uses at least 2 science words from the dynamic Words to use chips'],
-          model: KEY_SAMPLE_RECORD.pitch.answers.r3Why
-        },
-        {
-          id: 'bt_r4',
-          type: 'explain',
-          obj: ['Aii', 'Aiii'],
-          prompt: 'Round 4 · What-If Twist: Predict what would change under a different condition and explain why.',
-          checklist: ['Predicts a plausible outcome AND explains why in 6+ words'],
-          model: KEY_SAMPLE_RECORD.pitch.answers.r4WhatIf
-        }
+        { id: 'bt_r1', type: 'explain', obj: ['Ai', 'Aiii'], prompt: 'Round 1 · Aim Check: Did you hit your aim, and what did you actually see on the plate?', checklist: ['Honest Yes/Partly/No match to the Aim check', '4+ word observation describing visible changes on the meal'], model: KEY_SAMPLE_RECORD.pitch.answers.r1Note },
+        { id: 'bt_r2', type: 'sort', obj: ['Ai', 'Aii'], prompt: 'Round 2 · Change Detective: Classify both Main base and Side correctly as Physical, Chemical, or No real change.', groups: ['Physical', 'Chemical', 'No change'], items: [{ text: 'Main piece (1 pt)', group: 1 }, { text: 'Side piece (1 pt)', group: 1 }], model: '1 mark for Main piece matching the sim outcome + 1 mark for Side piece matching the sim outcome. Watch for boiling-steam, wet-heat-no-char, and dissolving sugar traps.' },
+        { id: 'bt_r3', type: 'explain', obj: ['Aii', 'Diii'], prompt: 'Round 3 · Particle "Why?": Explain why an ingredient changed using particle ideas and dynamic Words to use chips.', words: ['particles', 'heat', 'physical change', 'chemical change'], checklist: ['Writes 8+ clear words explaining how particles behaved', 'Uses at least 2 science words from the dynamic Words to use chips'], model: KEY_SAMPLE_RECORD.pitch.answers.r3Why },
+        { id: 'bt_r4', type: 'explain', obj: ['Aii', 'Aiii'], prompt: 'Round 4 · What-If Twist: Predict what would change under a different condition and explain why.', checklist: ['Predicts a plausible outcome AND explains why in 6+ words'], model: KEY_SAMPLE_RECORD.pitch.answers.r4WhatIf }
       ],
       rubric: [
         ['Round 1 · Aim Check & honest visible observation (4+ words)', 1, ['Ai', 'Aiii']],
@@ -223,65 +159,98 @@
     };
   }
 
-  /* ---- Interactive Drag-and-Drop Cooking Bench Modal ---- */
-  function openCookBench(opts) {
+  /* ---- Realistic Stage Sprite Helper (shows soggy bread & melted cheese LIVE!) ---- */
+  function liveFoodSprite(foodId, stationId, p, idealStart, idealEnd) {
+    const B = SC.bistroData;
+    const food = B.getFood(foodId);
+    if (stationId === 'pot') {
+      if (foodId === 'bread' && p >= 0.2) return 'bistro-bread-soggy';
+      if (foodId === 'cheese' && p >= 0.22) return 'bistro-cheese-melted';
+      if (p >= idealStart) return food.sprites.cooked;
+      return food.sprites.raw;
+    }
+    if (stationId === 'pan' || stationId === 'oven') {
+      if (foodId === 'cheese' && p >= idealStart * 0.6 && p <= idealEnd + 0.14) return 'bistro-cheese-melted';
+      if (p < idealStart * 0.55) return food.sprites.raw;
+      if (p <= idealEnd + 0.12) return food.sprites.cooked;
+      return food.sprites.burnt;
+    }
+    if (stationId === 'board') return p >= 0.5 ? food.sprites.prepped : food.sprites.raw;
+    if (stationId === 'bowl') return p >= 0.45 ? food.sprites.prepped : food.sprites.raw;
+    return food.sprites.raw;
+  }
+
+  function zoneInfoFor(stationId, usesHeat, p, idealStart, idealEnd, choppedCount, running) {
+    if (stationId === 'board') return choppedCount >= 3 ? { txt: 'Chopped & Ready!', cls: 'zone-good' } : { txt: `Tap to chop (${choppedCount}/3)`, cls: 'zone-warm' };
+    if (stationId === 'bowl') return p >= 0.95 ? { txt: 'Mixed Smoothly!', cls: 'zone-good' } : running ? { txt: 'Mixing…', cls: 'zone-warm' } : { txt: 'Ready to Mix', cls: 'zone-raw' };
+    if (!usesHeat) return p >= 0.5 ? { txt: 'Rested!', cls: 'zone-good' } : { txt: 'Room Temp', cls: 'zone-raw' };
+    if (stationId === 'pot') {
+      if (p < 0.18) return { txt: 'Cold Water', cls: 'zone-raw' };
+      if (p < idealStart) return { txt: 'Heating Water…', cls: 'zone-warm' };
+      if (p <= idealEnd) return { txt: '♨️ Simmering (100 °C max)', cls: 'zone-good' };
+      return { txt: '💧 Soggy / Over-Boiled (No Char!)', cls: 'zone-over' };
+    }
+    if (p < idealStart * 0.45) return { txt: 'Raw / Cold', cls: 'zone-raw' };
+    if (p < idealStart) return { txt: 'Warming Up…', cls: 'zone-warm' };
+    if (p <= idealEnd) return { txt: '✨ Golden / Just Right!', cls: 'zone-good' };
+    if (p <= Math.min(0.95, idealEnd + 0.14)) return { txt: '⚠️ Getting Overdone!', cls: 'zone-over' };
+    return { txt: '💨 Burnt / Charcoal!', cls: 'zone-burnt' };
+  }
+
+  /* ---- Reusable Interactive Station Engine (mounts INLINE or in a Modal!) ---- */
+  function mountStationBench(container, opts) {
     const B = SC.bistroData;
     const sfx = SC.bistroSfx;
     const cfg = opts.cfg;
     const slotLabel = opts.slotLabel || 'Main Dish';
-    const onFinish = opts.onFinish || (() => {});
-    const onCancel = opts.onCancel || (() => {});
-
-    const food = B.getFood(cfg.foodId);
-    const mixFoods = (Array.isArray(cfg.mixIns) ? cfg.mixIns : []).filter(id => id && id !== cfg.foodId).map(id => B.getFood(id));
-    const helper = B.getHelper(cfg.helperId);
-    const st = B.getStation(cfg.stationId);
+    const stationId = opts.stationId || cfg.stationId || 'pan';
+    const st = B.getStation(stationId);
     const isOven = st.id === 'oven';
     const isPan = st.id === 'pan';
     const isPot = st.id === 'pot';
     const isMixer = st.id === 'bowl';
     const isBoard = st.id === 'board';
     const usesHeat = st.usesHeat;
+    const onFinish = opts.onFinish || (() => {});
+    const onSlotChange = opts.onSlotChange || null;
+    const onBack = opts.onBack || null;
+    const currentSlot = opts.currentSlot || 'main';
 
-    // Tray items that student drags (or clicks!) into the appliance
+    const food = B.getFood(cfg.foodId);
+    const mixFoods = (currentSlot === 'main' && Array.isArray(cfg.mixIns) ? cfg.mixIns : []).filter(id => id && id !== cfg.foodId).map(id => B.getFood(id));
+    const helper = B.getHelper(cfg.helperId);
+
     const trayItems = [
-      { id: food.id, label: food.name, sprite: food.sprites.raw, kind: 'base' },
-      ...mixFoods.map(f => ({ id: f.id, label: f.name, sprite: f.sprites.raw, kind: 'mixin' })),
-      ...(helper.id !== 'none' ? [{ id: `h_${helper.id}`, label: helper.label, emoji: helper.emoji, kind: 'helper' }] : [])
+      { id: food.id, foodId: food.id, label: food.name, sprite: food.sprites.raw, kind: 'base' },
+      ...mixFoods.map(f => ({ id: f.id, foodId: f.id, label: f.name, sprite: f.sprites.raw, kind: 'mixin' })),
+      ...(helper.id !== 'none' ? [{ id: `h_${helper.id}`, foodId: null, label: helper.label, emoji: helper.emoji, kind: 'helper' }] : [])
     ];
 
-    let loadedIds = new Set();
-    let ovenOpen = isOven; // start open so kids can slide ingredients straight in!
+    let loadedIds = new Set(opts.autoLoad ? trayItems.map(t => t.id) : []);
+    let ovenOpen = isOven;
     let running = false;
     let choppedCount = 0;
     let speedMult = 1;
     let heatId = usesHeat ? (cfg.heatId === 'off' ? 'medium' : cfg.heatId) : 'off';
-    let progress = 0; // 0..1 along the Doneness Bar
+    let progress = 0;
     let rafId = null;
     let lastTs = 0;
-    let draggedId = null;
     let ghostEl = null;
-    let finishSoundTick = 0;
+    let soundTick = 0;
+    let alive = true;
 
-    // Compute target sweet-spot range for the base food on the Doneness Bar
-    const doneness0 = B.computeDoneness(Object.assign({}, cfg, { heatId, timeId: '300' }));
+    const doneness0 = B.computeDoneness(Object.assign({}, cfg, { stationId, heatId, timeId: '300' }));
     const idealStart = doneness0.idealStart;
     const idealEnd = doneness0.idealEnd;
     const maxScale = (food.cookRange ? food.cookRange[1] : 1.9) * 1.45;
-
-    const modal = document.createElement('div');
-    modal.className = 'bs-modal-bg bs-bench-bg';
-    document.body.appendChild(modal);
 
     function progressToTimeId(p) {
       if (!usesHeat) return cfg.timeId || '60';
       const heatMult = B.getHeat(heatId).mult || 1;
       const prepMult = B.getPrep(cfg.prepId).speedMult || 1;
-      const stMult = st.id === 'pot' ? 0.9 : st.id === 'oven' ? 0.95 : 1.05;
-      const rawScore = p * maxScale;
-      const targetMinMult = rawScore / Math.max(0.1, heatMult * prepMult * stMult);
-      let best = B.TIMES[0];
-      let bestDiff = Infinity;
+      const stMult = isPot ? 0.9 : isOven ? 0.95 : 1.05;
+      const targetMinMult = (p * maxScale) / Math.max(0.1, heatMult * prepMult * stMult);
+      let best = B.TIMES[0], bestDiff = Infinity;
       for (const t of B.TIMES) {
         const d = Math.abs(t.minMult - targetMinMult);
         if (d < bestDiff) { bestDiff = d; best = t; }
@@ -289,143 +258,113 @@
       return best.id;
     }
 
-    function zoneLabelFor(p) {
-      if (isBoard) return choppedCount >= 3 ? { txt: 'Chopped & Ready!', cls: 'zone-good' } : { txt: `Tap to chop (${choppedCount}/3)`, cls: 'zone-warm' };
-      if (isMixer) return progress >= 0.95 ? { txt: 'Mixed Smoothly!', cls: 'zone-good' } : running ? { txt: 'Mixing…', cls: 'zone-warm' } : { txt: 'Ready to Mix', cls: 'zone-raw' };
-      if (!usesHeat) return progress >= 0.5 ? { txt: 'Rested!', cls: 'zone-good' } : { txt: 'Room Temp', cls: 'zone-raw' };
-      if (p < idealStart * 0.45) return { txt: 'Raw / Cold', cls: 'zone-raw' };
-      if (p < idealStart) return { txt: 'Warming Up…', cls: 'zone-warm' };
-      if (p <= idealEnd) return { txt: '✨ Golden / Just Right!', cls: 'zone-good' };
-      if (p <= Math.min(0.95, idealEnd + 0.14)) return { txt: '⚠️ Getting Overdone!', cls: 'zone-over' };
-      return { txt: '💨 Burnt / Dubious!', cls: 'zone-burnt' };
-    }
-
-    function currentStageKey() {
-      if (isBoard) return choppedCount >= 2 ? 'prepped' : 'raw';
-      if (isMixer) return progress >= 0.45 ? 'prepped' : 'raw';
-      if (!usesHeat) return 'raw';
-      if (progress < idealStart * 0.55) return 'raw';
-      if (progress <= idealEnd + 0.12) return 'cooked';
-      return 'burnt';
-    }
-
-    function cleanupLoop() {
+    function destroy() {
+      alive = false;
       running = false;
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
       if (ghostEl) { ghostEl.remove(); ghostEl = null; }
     }
 
-    function closeAndCancel() {
-      cleanupLoop();
-      modal.remove();
-      onCancel();
-    }
-
-    function finishAndServe() {
-      cleanupLoop();
-      const nextCfg = Object.assign({}, cfg, {
-        heatId: usesHeat ? heatId : 'off',
-        timeId: usesHeat ? progressToTimeId(Math.max(0.08, progress)) : (cfg.timeId || '60'),
-        prepId: isBoard && choppedCount >= 2 ? 'chopped' : (isMixer && progress >= 0.45 && food.prepOptions.includes('mixed') ? 'mixed' : cfg.prepId)
-      });
-      modal.remove();
-      onFinish(nextCfg);
-    }
-
     function loadItem(id) {
       if (!loadedIds.has(id)) {
-        if (isOven && !ovenOpen) {
-          ovenOpen = true;
-          toast('Oven door opened — sliding your food in!', 'info');
-        }
+        if (isOven && !ovenOpen) { ovenOpen = true; toast('Oven door opened — sliding food onto the rack!', 'info'); }
         loadedIds.add(id);
         sfx && sfx.play(isBoard ? 'chop' : 'tick');
-        paintBench();
+        paint();
       }
     }
 
-    function loadAll() {
-      if (isOven && !ovenOpen) ovenOpen = true;
-      trayItems.forEach(it => loadedIds.add(it.id));
-      sfx && sfx.play('tick');
-      paintBench();
+    function finishAndServe() {
+      destroy();
+      const nextCfg = Object.assign({}, cfg, {
+        stationId,
+        heatId: usesHeat ? heatId : 'off',
+        timeId: usesHeat ? progressToTimeId(Math.max(0.1, progress)) : (cfg.timeId || '60'),
+        prepId: isBoard && choppedCount >= 2 ? 'chopped' : (isMixer && progress >= 0.45 && food.prepOptions.includes('mixed') ? 'mixed' : cfg.prepId)
+      });
+      onFinish(nextCfg);
+    }
+
+    function updateLiveVisuals() {
+      const fill = container.querySelector('#bsDoneFill');
+      const marker = container.querySelector('#bsDoneMarker');
+      const zBadge = container.querySelector('#bsDoneLabel');
+      if (fill) fill.style.width = `${Math.round(progress * 100)}%`;
+      if (marker) marker.style.left = `${Math.round(progress * 100)}%`;
+      if (zBadge) {
+        const zl = zoneInfoFor(stationId, usesHeat, progress, idealStart, idealEnd, choppedCount, running);
+        zBadge.textContent = zl.txt;
+        zBadge.className = `bs-done-badge ${zl.cls}`;
+      }
+      // Update EVERY food sprite inside the station live (so Cheese melts AND Bread gets soggy in real time!)
+      container.querySelectorAll('[data-live-food]').forEach(img => {
+        const fid = img.dataset.liveFood;
+        const spr = liveFoodSprite(fid, stationId, isBoard ? choppedCount / 3 : progress, idealStart, idealEnd);
+        if (img.dataset.curSpr !== spr) {
+          img.dataset.curSpr = spr;
+          img.src = art(spr);
+        }
+        img.classList.toggle('is-soaking', isPot && fid === 'bread' && progress >= 0.25);
+        img.classList.toggle('is-melting', (isPot || isPan || isOven) && fid === 'cheese' && progress >= 0.22);
+      });
+      const crumbLayer = container.querySelector('#bsCrumbLayer');
+      if (crumbLayer) {
+        crumbLayer.classList.toggle('show', isPot && progress >= 0.3 && trayItems.some(t => t.foodId === 'bread'));
+      }
     }
 
     function tick(ts) {
-      if (!running || !modal.isConnected) return;
+      if (!alive || !running) return;
       if (!lastTs) lastTs = ts;
       const dt = Math.min(0.1, (ts - lastTs) / 1000);
       lastTs = ts;
       const hMult = usesHeat ? (B.getHeat(heatId).mult || 0.6) : 1.0;
-      const rate = (isMixer ? 0.28 : 0.105 * hMult) * speedMult;
+      const rate = (isMixer ? 0.28 : isPot ? 0.125 * hMult : 0.105 * hMult) * speedMult;
       progress = Math.min(1, progress + dt * rate);
 
-      // Periodic subtle sound pulse while cooking
-      finishSoundTick += dt;
-      if (finishSoundTick > 1.4) {
-        finishSoundTick = 0;
+      soundTick += dt;
+      if (soundTick > 1.45) {
+        soundTick = 0;
         sfx && sfx.play(isPot ? 'boil' : isPan ? 'sizzle' : isMixer ? 'fizz' : 'tick');
       }
-
-      // Live DOM update without wiping drag listeners
-      const fill = modal.querySelector('#bsDoneFill');
-      const marker = modal.querySelector('#bsDoneMarker');
-      const zBadge = modal.querySelector('#bsDoneLabel');
-      const stImg = modal.querySelector('#bsStageBaseFood');
-      if (fill) fill.style.width = `${Math.round(progress * 100)}%`;
-      if (marker) marker.style.left = `${Math.round(progress * 100)}%`;
-      if (zBadge) {
-        const zl = zoneLabelFor(progress);
-        zBadge.textContent = zl.txt;
-        zBadge.className = `bs-done-badge ${zl.cls}`;
-      }
-      if (stImg) stImg.src = art(food.sprites[currentStageKey()] || food.sprites.raw);
+      updateLiveVisuals();
 
       if (progress >= 1) {
         running = false;
-        sfx && sfx.play(usesHeat ? 'dubious' : 'oven');
-        paintBench();
+        sfx && sfx.play(isPot || isMixer ? 'oven' : 'dubious');
+        paint();
         return;
       }
       rafId = requestAnimationFrame(tick);
     }
 
     function toggleRun() {
-      if (loadedIds.size === 0) {
-        toast(`Drop ${food.name} into the ${st.label} first!`, 'info');
-        return;
-      }
-      if (isOven && ovenOpen) {
-        ovenOpen = false; // close oven door automatically when starting bake!
-      }
+      if (loadedIds.size === 0) { toast(`Drop ${food.name} into the ${st.label} first!`, 'info'); return; }
+      if (isOven && ovenOpen) ovenOpen = false;
       if (running) {
         running = false;
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         sfx && sfx.play(isOven ? 'oven' : 'tick');
-        paintBench();
+        paint();
       } else {
-        running = true;
-        lastTs = 0;
-        finishSoundTick = 0;
+        running = true; lastTs = 0; soundTick = 0;
         sfx && sfx.play(st.sfx || 'sizzle');
-        paintBench();
+        paint();
         rafId = requestAnimationFrame(tick);
       }
     }
 
     function attachPointerDrag() {
-      modal.querySelectorAll('[data-drag-item]').forEach(el => {
+      container.querySelectorAll('[data-drag-item]').forEach(el => {
         el.addEventListener('pointerdown', (e) => {
           if (e.button && e.button !== 0) return;
           const id = el.dataset.dragItem;
           if (loadedIds.has(id)) return;
-          draggedId = id;
-          const startX = e.clientX, startY = e.clientY;
+          const sx = e.clientX, sy = e.clientY;
           let moved = false;
           const rect = el.getBoundingClientRect();
-
           const onMove = (me) => {
-            if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) > 6) {
+            if (!moved && Math.hypot(me.clientX - sx, me.clientY - sy) > 6) {
               moved = true;
               ghostEl = el.cloneNode(true);
               ghostEl.className = 'bs-drag-ghost';
@@ -435,60 +374,62 @@
             if (ghostEl) {
               ghostEl.style.left = `${me.clientX - rect.width / 2}px`;
               ghostEl.style.top = `${me.clientY - rect.height / 2}px`;
-              const drop = modal.querySelector('#bsDropZone');
+              const drop = container.querySelector('#bsDropZone');
               if (drop) {
                 const dr = drop.getBoundingClientRect();
-                const inside = me.clientX >= dr.left && me.clientX <= dr.right && me.clientY >= dr.top && me.clientY <= dr.bottom;
-                drop.classList.toggle('drag-over', inside);
+                drop.classList.toggle('drag-over', me.clientX >= dr.left && me.clientX <= dr.right && me.clientY >= dr.top && me.clientY <= dr.bottom);
               }
             }
           };
-
           const onUp = (ue) => {
             window.removeEventListener('pointermove', onMove);
             window.removeEventListener('pointerup', onUp);
-            const drop = modal.querySelector('#bsDropZone');
+            const drop = container.querySelector('#bsDropZone');
             if (drop) drop.classList.remove('drag-over');
             if (ghostEl) { ghostEl.remove(); ghostEl = null; }
-            if (!moved) {
-              // Tap fallback adds straight into the station!
-              loadItem(id);
-            } else if (drop) {
+            if (!moved) loadItem(id);
+            else if (drop) {
               const dr = drop.getBoundingClientRect();
-              if (ue.clientX >= dr.left && ue.clientX <= dr.right && ue.clientY >= dr.top && ue.clientY <= dr.bottom) {
-                loadItem(id);
-              }
+              if (ue.clientX >= dr.left && ue.clientX <= dr.right && ue.clientY >= dr.top && ue.clientY <= dr.bottom) loadItem(id);
             }
-            draggedId = null;
           };
-
           window.addEventListener('pointermove', onMove);
           window.addEventListener('pointerup', onUp);
         });
       });
     }
 
-    function paintBench() {
+    function paint() {
+      if (!alive) return;
       const allLoaded = trayItems.every(it => loadedIds.has(it.id));
-      const appSprite = isOven
-        ? (ovenOpen ? 'bistro-app-oven-open' : 'bistro-st-oven')
-        : (st.liveSprite || 'bistro-plate');
-      const zl = zoneLabelFor(progress);
+      const appSprite = isOven ? (ovenOpen ? 'bistro-app-oven-open' : 'bistro-st-oven') : (isPot ? 'bistro-pot-cutaway' : isMixer ? 'bistro-mixer-cutaway' : (st.liveSprite || 'bistro-plate'));
+      const zl = zoneInfoFor(stationId, usesHeat, progress, idealStart, idealEnd, choppedCount, running);
       const showFizz = (isMixer || st.id === 'air') && (helper.id === 'soda' || helper.id === 'powder' || food.id === 'fizzcup') && loadedIds.size > 0;
       const inItems = trayItems.filter(it => loadedIds.has(it.id));
+      const hasBreadInPot = isPot && inItems.some(it => it.foodId === 'bread') && progress >= 0.3;
 
-      modal.innerHTML = `
-        <div class="bs-bench-card">
-          <button type="button" class="bs-x-close" id="bsBenchClose" aria-label="Close cooking bench">✕</button>
-          <div class="bs-bench-head">
-            <div class="bs-kicker" style="color:#c75a1a">Interactive Station · ${esc(slotLabel)}</div>
-            <h2 style="margin:2px 0 0">${st.emoji} ${esc(st.label)}: ${esc(food.name)}${mixFoods.length ? ` + ${mixFoods.map(f => esc(f.name)).join(' + ')}` : ''}</h2>
-            <p class="bs-muted" style="margin:2px 0 0">Drag (or tap!) each ingredient into the ${esc(st.label)}, then ${isBoard ? 'tap to chop' : 'press Start & watch the doneness bar'}!</p>
+      container.innerHTML = `
+        <div class="bs-station-stage">
+          <div class="bs-st-head">
+            <div>
+              <div class="bs-kicker" style="color:#c75a1a">${isPot ? 'CROSS-CUT WET HEAT · 100 °C MAX (NO CHARRING!)' : isMixer ? 'CUTAWAY GLASS MIXER · STOVE OFF' : `INTERACTIVE STATION · ${esc(slotLabel.toUpperCase())}`}</div>
+              <h2>${st.emoji} ${esc(st.label)}: ${esc(food.name)}${mixFoods.length ? ` + ${mixFoods.map(f => esc(f.name)).join(' + ')}` : ''}</h2>
+            </div>
+            <div class="bs-st-head-right">
+              ${onSlotChange ? `
+                <div class="bs-chip-row">
+                  <button type="button" class="bs-chip ${currentSlot === 'main' ? 'sel' : ''}" data-st-slot="main">🍽️ Main</button>
+                  <button type="button" class="bs-chip ${currentSlot === 'side' ? 'sel' : ''}" data-st-slot="side">🥗 Side</button>
+                  <button type="button" class="bs-chip ${currentSlot === 'drink' ? 'sel' : ''}" data-st-slot="drink">🥤 Drink</button>
+                </div>
+              ` : ''}
+              ${onBack ? `<button type="button" class="btn mini" id="bsStBackBtn">← Kitchen Hub</button>` : ''}
+            </div>
           </div>
 
           <div class="bs-bench-grid">
             <div class="bs-tray-panel">
-              <div class="bs-sublabel">1. Drag or Tap Ingredients</div>
+              <div class="bs-sublabel">1. Drag or Tap Into ${esc(st.label)}</div>
               <div class="bs-tray-list">
                 ${trayItems.map(it => {
                   const done = loadedIds.has(it.id);
@@ -503,15 +444,19 @@
             </div>
 
             <div class="bs-stage-panel">
-              <div class="bs-drop-zone ${running ? 'is-running' : ''} ${isOven && !ovenOpen ? 'oven-closed' : ''} ${loadedIds.size > 0 ? 'has-food' : ''}" id="bsDropZone">
-                <img class="bs-app-img ${isMixer && running ? 'is-mixing' : ''} ${isPan && running ? 'is-sizzling' : ''}" src="${art(appSprite)}" alt="${esc(st.label)}" draggable="false">
-                <div class="bs-inside-items ${isOven && !ovenOpen ? 'behind-glass' : ''} ${isBoard ? 'on-board' : ''} ${isMixer ? 'in-mixer' : isPan ? 'in-pan' : isPot ? 'in-pot' : isOven ? 'in-oven' : ''} ${inItems.length === 0 ? 'is-empty' : ''}">
-                  ${inItems.length === 0 ? `<div class="bs-drop-hint">Drop food here!</div>` : inItems.map((it, idx) =>
-                    it.sprite
-                      ? `<img ${idx === 0 ? 'id="bsStageBaseFood"' : ''} class="bs-inside-food ${running ? 'bob' : ''}" src="${art(idx === 0 ? food.sprites[currentStageKey()] : it.sprite)}" alt="" draggable="false">`
-                      : `<span class="bs-inside-emoji ${running ? 'bob' : ''}">${it.emoji}</span>`
-                  ).join('')}
+              <div class="bs-drop-zone ${isPot ? 'is-pot-cut' : ''} ${isMixer ? 'is-mixer-cut' : ''} ${running ? 'is-running' : ''} ${isOven && !ovenOpen ? 'oven-closed' : ''} ${loadedIds.size > 0 ? 'has-food' : ''}" id="bsDropZone">
+                <img class="bs-app-img ${isMixer && running ? 'is-mixing' : ''} ${isPan && running ? 'is-sizzling' : ''} ${isPot ? 'bs-pot-cut-img' : ''}" src="${art(appSprite)}" alt="${esc(st.label)}" draggable="false">
+                ${isPot ? `<div class="bs-pot-bubbles ${running ? 'on' : ''}"><span></span><span></span><span></span><span></span><span></span><span></span></div>` : ''}
+                <div class="bs-inside-items ${isOven && !ovenOpen ? 'behind-glass' : ''} ${isBoard ? 'on-board' : ''} ${isMixer ? 'in-mixer-cut' : isPan ? 'in-pan' : isPot ? 'in-pot-cut' : isOven ? 'in-oven' : ''} ${inItems.length === 0 ? 'is-empty' : ''}">
+                  ${inItems.length === 0 ? `<div class="bs-drop-hint">Drop food here!</div>` : inItems.map(it => {
+                    const spr = it.foodId ? liveFoodSprite(it.foodId, stationId, isBoard ? choppedCount / 3 : progress, idealStart, idealEnd) : '';
+                    return it.sprite
+                      ? `<img data-live-food="${esc(it.foodId)}" data-cur-spr="${esc(spr)}" class="bs-inside-food ${running ? 'bob' : ''} ${isPot && it.foodId === 'bread' && progress >= 0.25 ? 'is-soaking' : ''} ${(isPot || isPan || isOven) && it.foodId === 'cheese' && progress >= 0.22 ? 'is-melting' : ''}" src="${art(spr)}" alt="${esc(it.label)}" draggable="false">`
+                      : `<span class="bs-inside-emoji ${running ? 'bob' : ''}">${it.emoji}</span>`;
+                  }).join('')}
                 </div>
+                ${isPot ? `<div id="bsCrumbLayer" class="bs-crumb-layer ${hasBreadInPot ? 'show' : ''}"><i></i><i></i><i></i><i></i><i></i><i></i></div>` : ''}
+                ${isPot ? `<div class="bs-pot-water-glass"></div>` : ''}
                 ${running && (isPan || isPot) ? `<img class="bs-stage-fx bs-fx-steam" src="${art('bistro-fx-steam')}" alt="">` : ''}
                 ${showFizz && (running || progress > 0.1) ? `<img class="bs-stage-fx bs-fx-fizz" src="${art('bistro-fx-fizz')}" alt="">` : ''}
                 ${isOven && !ovenOpen && running ? `<div class="bs-oven-glow"></div>` : ''}
@@ -521,15 +466,15 @@
               ${usesHeat || isMixer ? `
                 <div class="bs-doneness-wrap">
                   <div class="bs-done-head">
-                    <span>${isMixer ? 'Mix Progress' : 'Doneness Bar'}</span>
+                    <span>${isMixer ? 'Mix Progress' : isPot ? 'Soak / Boil Bar (100 °C max)' : 'Doneness Bar (Dry Heat)'}</span>
                     <span id="bsDoneLabel" class="bs-done-badge ${zl.cls}">${zl.txt}</span>
                   </div>
-                  <div class="bs-done-track ${isMixer ? 'is-mix' : ''}">
+                  <div class="bs-done-track ${isMixer ? 'is-mix' : isPot ? 'is-pot' : ''}">
                     ${!isMixer ? `<div class="bs-done-sweet" style="left:${Math.round(idealStart*100)}%;width:${Math.round((idealEnd-idealStart)*100)}%"></div>` : ''}
                     <div class="bs-done-fill" id="bsDoneFill" style="width:${Math.round(progress*100)}%"></div>
                     <div class="bs-done-marker" id="bsDoneMarker" style="left:${Math.round(progress*100)}%"></div>
                   </div>
-                  ${!isMixer ? `<div class="bs-done-ticks"><span>Raw</span><span>Warming</span><span>Golden!</span><span>Burnt</span></div>` : ''}
+                  ${!isMixer ? `<div class="bs-done-ticks">${isPot ? '<span>Cold</span><span>Simmer</span><span>Soft / Melted</span><span>Soggy / Mushy</span>' : '<span>Raw</span><span>Warming</span><span>Golden!</span><span>Burnt</span>'}</div>` : ''}
                 </div>
               ` : ''}
 
@@ -544,14 +489,11 @@
               </div>
 
               <div class="bs-bench-actions">
-                ${isBoard ? `
-                  <button type="button" class="btn primary" id="bsBoardDoneBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>✓ Put on Plate!</button>
-                ` : (usesHeat || isMixer) ? `
-                  <button type="button" class="btn ${running ? 'bs-stop-btn' : 'primary'}" id="bsStartStopBtn">${running ? '⏹ Stop!' : (isMixer ? '▶ Start Mixer' : isOven ? '▶ Start Baking' : '▶ Start Cooking')}</button>
-                  <button type="button" class="btn primary" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>🍽️ Take Off &amp; Serve!</button>
-                ` : `
-                  <button type="button" class="btn primary" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>🍽️ Serve on Plate!</button>
-                `}
+                ${isBoard ? `<button type="button" class="btn primary" id="bsBoardDoneBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>✓ Put on Plate!</button>`
+                : (usesHeat || isMixer) ? `
+                  <button type="button" class="btn ${running ? 'bs-stop-btn' : 'primary'}" id="bsStartStopBtn">${running ? '⏹ Stop!' : (isMixer ? '▶ Start Mixer' : isOven ? '▶ Start Baking' : isPot ? '▶ Start Boiling' : '▶ Start Cooking')}</button>
+                  <button type="button" class="btn primary" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>🍽️ Take Off &amp; Serve!</button>`
+                : `<button type="button" class="btn primary" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>🍽️ Serve on Plate!</button>`}
                 <button type="button" class="btn mini" id="bsResetBenchBtn">↺ Reset</button>
               </div>
             </div>
@@ -559,44 +501,47 @@
         </div>
       `;
 
-      modal.querySelector('#bsBenchClose').addEventListener('click', closeAndCancel);
-      modal.querySelector('#bsLoadAllBtn')?.addEventListener('click', loadAll);
-      modal.querySelector('#bsOvenDoorBtn')?.addEventListener('click', () => {
-        ovenOpen = !ovenOpen;
+      container.querySelector('#bsStBackBtn')?.addEventListener('click', () => { destroy(); onBack(); });
+      container.querySelectorAll('[data-st-slot]').forEach(btn => btn.addEventListener('click', () => { destroy(); onSlotChange(btn.dataset.stSlot); }));
+      container.querySelector('#bsLoadAllBtn')?.addEventListener('click', () => {
+        if (isOven && !ovenOpen) ovenOpen = true;
+        trayItems.forEach(it => loadedIds.add(it.id));
         sfx && sfx.play('tick');
-        paintBench();
+        paint();
       });
-      modal.querySelector('#bsChopBtn')?.addEventListener('click', () => {
-        choppedCount = Math.min(3, choppedCount + 1);
-        sfx && sfx.play('chop');
-        paintBench();
+      container.querySelector('#bsOvenDoorBtn')?.addEventListener('click', () => { ovenOpen = !ovenOpen; sfx && sfx.play('tick'); paint(); });
+      container.querySelector('#bsChopBtn')?.addEventListener('click', () => { choppedCount = Math.min(3, choppedCount + 1); sfx && sfx.play('chop'); paint(); });
+      container.querySelector('#bsSpeedBtn')?.addEventListener('click', () => { speedMult = speedMult === 1 ? 2 : 1; paint(); });
+      container.querySelectorAll('[data-bheat]').forEach(btn => btn.addEventListener('click', () => { heatId = btn.dataset.bheat; sfx && sfx.play('tick'); paint(); }));
+      container.querySelector('#bsStartStopBtn')?.addEventListener('click', toggleRun);
+      container.querySelector('#bsServeBtn')?.addEventListener('click', finishAndServe);
+      container.querySelector('#bsBoardDoneBtn')?.addEventListener('click', finishAndServe);
+      container.querySelector('#bsResetBenchBtn')?.addEventListener('click', () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        running = false; loadedIds = new Set(); progress = 0; choppedCount = 0; ovenOpen = isOven; paint();
       });
-      modal.querySelector('#bsSpeedBtn')?.addEventListener('click', () => {
-        speedMult = speedMult === 1 ? 2 : 1;
-        paintBench();
-      });
-      modal.querySelectorAll('[data-bheat]').forEach(btn => btn.addEventListener('click', () => {
-        heatId = btn.dataset.bheat;
-        sfx && sfx.play('tick');
-        paintBench();
-      }));
-      modal.querySelector('#bsStartStopBtn')?.addEventListener('click', toggleRun);
-      modal.querySelector('#bsServeBtn')?.addEventListener('click', finishAndServe);
-      modal.querySelector('#bsBoardDoneBtn')?.addEventListener('click', finishAndServe);
-      modal.querySelector('#bsResetBenchBtn')?.addEventListener('click', () => {
-        cleanupLoop();
-        loadedIds = new Set();
-        progress = 0;
-        choppedCount = 0;
-        ovenOpen = isOven;
-        paintBench();
-      });
-
       attachPointerDrag();
     }
 
-    paintBench();
-    modal.addEventListener('click', e => { if (e.target === modal) closeAndCancel(); });
+    paint();
+    return { destroy };
+  }
+
+  /* Popup wrapper preserved for backward compatibility */
+  function openCookBench(opts) {
+    const modal = document.createElement('div');
+    modal.className = 'bs-modal-bg bs-bench-bg';
+    const card = document.createElement('div');
+    card.className = 'bs-bench-card';
+    card.innerHTML = `<button type="button" class="bs-x-close" id="bsModalBenchX" aria-label="Close">✕</button><div id="bsModalBenchHost"></div>`;
+    modal.appendChild(card);
+    document.body.appendChild(modal);
+    const ctrl = mountStationBench(card.querySelector('#bsModalBenchHost'), Object.assign({}, opts, {
+      onFinish: (cfg) => { modal.remove(); opts.onFinish && opts.onFinish(cfg); }
+    }));
+    const close = () => { ctrl.destroy(); modal.remove(); opts.onCancel && opts.onCancel(); };
+    card.querySelector('#bsModalBenchX').addEventListener('click', close);
+    modal.addEventListener('click', e => { if (e.target === modal) close(); });
     return modal;
   }
 
@@ -613,12 +558,7 @@
       return;
     }
 
-    const record = mode === 'key'
-      ? KEY_SAMPLE_RECORD
-      : mode === 'blank'
-      ? null
-      : (recordOverride || store.get('bistro.lastPlate', null));
-
+    const record = mode === 'key' ? KEY_SAMPLE_RECORD : mode === 'blank' ? null : (recordOverride || store.get('bistro.lastPlate', null));
     if (mode === 'student' && !record) {
       toast('Cook a dish in the Secret Bistro first to make your Tasting Card PDF!', 'info');
       return;
@@ -632,16 +572,10 @@
     const dishLabel = mode === 'blank' ? 'Blank template' : mode === 'key' ? 'Answer key' : (user.name || 'Student');
     const shortDish = plate ? plate.dishName.slice(0, 42) : "Chef Pat's Secret Bistro";
     const fileTitle = slugFile(`Bistro Tasting Card - ${shortDish} - ${dishLabel}`);
-
     const stuBlue = (txt) => `<span class="ws-blue">${esc(txt)}</span>`;
 
     function pieceRowHTML(label, p, mixList) {
-      if (mode === 'blank') {
-        return `<tr>
-          <td><strong>${label}</strong></td>
-          <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
-        </tr>`;
-      }
+      if (mode === 'blank') return `<tr><td><strong>${label}</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>`;
       if (!p) return '';
       const cls = mode === 'student' ? 'ws-blue' : '';
       const heatTxt = p.station.usesHeat ? p.heat.label : 'OFF';
@@ -661,10 +595,7 @@
 
     const heroSection = mode === 'blank' ? `
       <div class="bt-hero-row bt-blank-hero">
-        <div class="bt-blank-plate-box">
-          <span>Draw or paste your plated meal here</span>
-          <img src="${art('bistro-plate')}" alt="" style="width:110px;opacity:.35;margin-top:4px">
-        </div>
+        <div class="bt-blank-plate-box"><span>Draw or paste your plated meal here</span><img src="${art('bistro-plate')}" alt="" style="width:110px;opacity:.35;margin-top:4px"></div>
         <div class="bt-hero-meta">
           <div class="bt-field"><strong>Dish Name:</strong> <div class="bt-line"></div></div>
           <div class="bt-field"><strong>Aim Ticket:</strong> <div class="bt-line"></div></div>
@@ -712,10 +643,7 @@
           <span class="${mode === 'student' && record.xrayUsed ? 'ws-blue' : ''}">${record.xrayUsed ? '☑' : '☐'}</span>
           <strong>X-Ray Goggles Peek</strong>
           <span class="bt-tag-pill ${record.xrayUsed ? 'ok' : ''}">${record.xrayUsed ? 'Used' : 'Not opened yet'}</span>
-          <div class="bt-tag-detail">
-            <strong>Main:</strong> ${esc(plate.main.particles.rule)}
-            <br><strong>Side:</strong> ${esc(plate.side.particles.rule)}
-          </div>
+          <div class="bt-tag-detail"><strong>Main:</strong> ${esc(plate.main.particles.rule)}<br><strong>Side:</strong> ${esc(plate.side.particles.rule)}</div>
         </div>
       </div>
     `;
@@ -728,210 +656,50 @@
     const r4Prompt = plate ? plate.interview.round4Prompt : 'What if you changed heat, time, or station next time — what would happen and why?';
     const fmtChange = (id) => id === 'physical' ? 'Physical change' : id === 'chemical' ? 'Chemical change' : id === 'none' ? 'No real change' : '(Not chosen)';
 
-    const r1Block = `
-      <div class="bt-round">
-        <div class="bt-r-head"><span>Round 1 · Aim Check</span><span class="bt-pts">1 mark</span></div>
-        <div class="bt-r-prompt">${esc(r1Prompt)}</div>
-        ${mode === 'blank' ? `
-          <div class="bt-r-choices">Hit my aim? &nbsp; ☐ Yes &nbsp; ☐ Partly &nbsp; ☐ Not quite</div>
-          <div class="ws-blank-lines"></div>
-        ` : mode === 'key' ? `
-          <div class="bt-key-text"><strong>Model (Yes/Partly/No matches sim):</strong> ${esc(ans.r1Note)}</div>
-          <div class="bt-look-for">Look for: honest match to aim result + 4+ word visible observation.</div>
-        ` : `
-          <div class="bt-r-choices">Hit my aim? &nbsp; ${ans.r1Hit ? stuBlue(ans.r1Hit === 'yes' ? '☑ Yes' : ans.r1Hit === 'partly' ? '☑ Partly' : '☑ Not quite') : '<span style="color:#777">(Not pitched yet)</span>'}</div>
-          <div class="bt-ans-box ws-blue">${esc(ans.r1Note || '(No Round 1 note saved yet — click Pitch to Chef Pat!)')}</div>
-        `}
-      </div>
-    `;
+    const r1Block = `<div class="bt-round"><div class="bt-r-head"><span>Round 1 · Aim Check</span><span class="bt-pts">1 mark</span></div><div class="bt-r-prompt">${esc(r1Prompt)}</div>${mode === 'blank' ? `<div class="bt-r-choices">Hit my aim? &nbsp; ☐ Yes &nbsp; ☐ Partly &nbsp; ☐ Not quite</div><div class="ws-blank-lines"></div>` : mode === 'key' ? `<div class="bt-key-text"><strong>Model:</strong> ${esc(ans.r1Note)}</div><div class="bt-look-for">Look for: honest match to aim result + 4+ word visible observation.</div>` : `<div class="bt-r-choices">Hit my aim? &nbsp; ${ans.r1Hit ? stuBlue(ans.r1Hit === 'yes' ? '☑ Yes' : ans.r1Hit === 'partly' ? '☑ Partly' : '☑ Not quite') : '<span style="color:#777">(Not pitched yet)</span>'}</div><div class="bt-ans-box ws-blue">${esc(ans.r1Note || '(No Round 1 note saved yet — click Pitch to Chef Pat!)')}</div>`}</div>`;
 
-    const r2Block = `
-      <div class="bt-round">
-        <div class="bt-r-head"><span>Round 2 · Change Detective (Main, Side &amp; Clues)</span><span class="bt-pts">2 marks</span></div>
-        ${mode === 'blank' ? `
-          <div class="bt-r2-grid">
-            <div class="bt-r2-cell"><strong>Main:</strong> ☐ Physical &nbsp; ☐ Chemical &nbsp; ☐ No change</div>
-            <div class="bt-r2-cell"><strong>Side:</strong> ☐ Physical &nbsp; ☐ Chemical &nbsp; ☐ No change</div>
-          </div>
-          <div class="bt-clue-grid">${B.CLUE_CHIPS.map(c => `<span>☐ ${esc(c.label)}</span>`).join('')}</div>
-        ` : mode === 'key' ? `
-          <div class="bt-r2-grid">
-            <div class="bt-r2-cell"><strong>Main (${esc(plate.main.food.name)}):</strong> <span class="bt-key-text">${fmtChange(plate.interview.round2MainExpected)}</span></div>
-            <div class="bt-r2-cell"><strong>Side (${esc(plate.side.food.name)}):</strong> <span class="bt-key-text">${fmtChange(plate.interview.round2SideExpected)}</span></div>
-          </div>
-          <div class="bt-look-for">Look for: 1 mark Main + 1 mark Side. Watch for boiling-water steam, heat-always-chemical, melted-vs-burnt butter, and dissolving sugar traps.</div>
-        ` : `
-          <div class="bt-r2-grid">
-            <div class="bt-r2-cell"><strong>Main (${esc(plate.main.food.name)}):</strong> ${ans.r2MainType ? stuBlue(fmtChange(ans.r2MainType)) : '<span style="color:#777">(Not chosen)</span>'}</div>
-            <div class="bt-r2-cell"><strong>Side (${esc(plate.side.food.name)}):</strong> ${ans.r2SideType ? stuBlue(fmtChange(ans.r2SideType)) : '<span style="color:#777">(Not chosen)</span>'}</div>
-          </div>
-          <div class="bt-clue-grid">
-            ${B.CLUE_CHIPS.map(c => {
-              const on = cluesSet.has(c.id);
-              return `<span class="${on ? 'picked' : ''}">${on ? '<span class="ws-blue">☑</span>' : '☐'} <span class="${on ? 'ws-blue' : ''}">${esc(c.label)}</span></span>`;
-            }).join('')}
-          </div>
-        `}
-      </div>
-    `;
+    const r2Block = `<div class="bt-round"><div class="bt-r-head"><span>Round 2 · Change Detective (Main, Side &amp; Clues)</span><span class="bt-pts">2 marks</span></div>${mode === 'blank' ? `<div class="bt-r2-grid"><div class="bt-r2-cell"><strong>Main:</strong> ☐ Physical &nbsp; ☐ Chemical &nbsp; ☐ No change</div><div class="bt-r2-cell"><strong>Side:</strong> ☐ Physical &nbsp; ☐ Chemical &nbsp; ☐ No change</div></div><div class="bt-clue-grid">${B.CLUE_CHIPS.map(c => `<span>☐ ${esc(c.label)}</span>`).join('')}</div>` : mode === 'key' ? `<div class="bt-r2-grid"><div class="bt-r2-cell"><strong>Main (${esc(plate.main.food.name)}):</strong> <span class="bt-key-text">${fmtChange(plate.interview.round2MainExpected)}</span></div><div class="bt-r2-cell"><strong>Side (${esc(plate.side.food.name)}):</strong> <span class="bt-key-text">${fmtChange(plate.interview.round2SideExpected)}</span></div></div><div class="bt-look-for">Look for: 1 mark Main + 1 mark Side. Watch for boiling-steam, wet-heat-no-char, and dissolving sugar traps.</div>` : `<div class="bt-r2-grid"><div class="bt-r2-cell"><strong>Main (${esc(plate.main.food.name)}):</strong> ${ans.r2MainType ? stuBlue(fmtChange(ans.r2MainType)) : '<span style="color:#777">(Not chosen)</span>'}</div><div class="bt-r2-cell"><strong>Side (${esc(plate.side.food.name)}):</strong> ${ans.r2SideType ? stuBlue(fmtChange(ans.r2SideType)) : '<span style="color:#777">(Not chosen)</span>'}</div></div><div class="bt-clue-grid">${B.CLUE_CHIPS.map(c => { const on = cluesSet.has(c.id); return `<span class="${on ? 'picked' : ''}">${on ? '<span class="ws-blue">☑</span>' : '☐'} <span class="${on ? 'ws-blue' : ''}">${esc(c.label)}</span></span>`; }).join('')}</div>`}</div>`;
 
-    const r3Block = `
-      <div class="bt-round">
-        <div class="bt-r-head"><span>Round 3 · Particle “Why?”</span><span class="bt-pts">2 marks</span></div>
-        <div class="bt-r-prompt">${esc(r3Prompt)}</div>
-        <div class="bt-word-bank">
-          <strong>Words to use:</strong>
-          ${wordsToShow.map(w => {
-            const used = mode === 'student' && matchedKw.includes(w);
-            return `<span class="bt-wb-chip ${used ? 'used' : ''}">${used ? '✓ ' : ''}${esc(w)}</span>`;
-          }).join('')}
-        </div>
-        ${mode === 'blank' ? `
-          <div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>
-        ` : mode === 'key' ? `
-          <div class="bt-key-text"><strong>Model:</strong> ${esc(ans.r3Why)}</div>
-          <div class="bt-look-for">Look for: 8+ clear words explaining particle behaviour + at least 2 words from the dynamic Words to use list.</div>
-        ` : `
-          <div class="bt-ans-box ws-blue">${esc(ans.r3Why || '(No Round 3 explanation saved yet)')}</div>
-        `}
-      </div>
-    `;
+    const r3Block = `<div class="bt-round"><div class="bt-r-head"><span>Round 3 · Particle “Why?”</span><span class="bt-pts">2 marks</span></div><div class="bt-r-prompt">${esc(r3Prompt)}</div><div class="bt-word-bank"><strong>Words to use:</strong> ${wordsToShow.map(w => { const used = mode === 'student' && matchedKw.includes(w); return `<span class="bt-wb-chip ${used ? 'used' : ''}">${used ? '✓ ' : ''}${esc(w)}</span>`; }).join('')}</div>${mode === 'blank' ? `<div class="ws-blank-lines"></div><div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>` : mode === 'key' ? `<div class="bt-key-text"><strong>Model:</strong> ${esc(ans.r3Why)}</div><div class="bt-look-for">Look for: 8+ clear words explaining particle behaviour + at least 2 words from the dynamic Words to use list.</div>` : `<div class="bt-ans-box ws-blue">${esc(ans.r3Why || '(No Round 3 explanation saved yet)')}</div>`}</div>`;
 
-    const r4Block = `
-      <div class="bt-round">
-        <div class="bt-r-head"><span>Round 4 · What-If Twist</span><span class="bt-pts">1 mark</span></div>
-        <div class="bt-r-prompt">${esc(r4Prompt)}</div>
-        ${mode === 'blank' ? `
-          <div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>
-        ` : mode === 'key' ? `
-          <div class="bt-key-text"><strong>Model:</strong> ${esc(ans.r4WhatIf)}</div>
-          <div class="bt-look-for">Look for: clear prediction of what changes AND scientific reason why (6+ words).</div>
-        ` : `
-          <div class="bt-ans-box ws-blue">${esc(ans.r4WhatIf || '(No Round 4 answer saved yet)')}</div>
-        `}
-      </div>
-    `;
+    const r4Block = `<div class="bt-round"><div class="bt-r-head"><span>Round 4 · What-If Twist</span><span class="bt-pts">1 mark</span></div><div class="bt-r-prompt">${esc(r4Prompt)}</div>${mode === 'blank' ? `<div class="ws-blank-lines"></div><div class="ws-blank-lines"></div>` : mode === 'key' ? `<div class="bt-key-text"><strong>Model:</strong> ${esc(ans.r4WhatIf)}</div><div class="bt-look-for">Look for: clear prediction of what changes AND scientific reason why (6+ words).</div>` : `<div class="bt-ans-box ws-blue">${esc(ans.r4WhatIf || '(No Round 4 answer saved yet)')}</div>`}</div>`;
 
-    const verdictSection = mode === 'blank' ? `
-      <div class="bt-verdict-box bt-verdict-blank">
-        <img src="${art('bistro-pat-kiss')}" alt="Chef Pat">
-        <div>
-          <div class="bt-v-kicker">CHEF PAT’S VERDICT STAMP</div>
-          <div style="font-size:.82rem;color:#555;margin-top:2px">Pitch score: ____ / 6 &nbsp;·&nbsp; Stamp: _______________________</div>
-        </div>
-        <div class="bt-stamp-outline">VERDICT<br>____ / 6</div>
-      </div>
-    ` : `
-      <div class="bt-verdict-box">
-        <img src="${art(evalRes ? evalRes.patMood : 'bistro-pat-skeptic')}" alt="Chef Pat">
-        <div class="bt-v-info">
-          <div class="bt-v-kicker">${mode === 'key' ? 'SAMPLE VERDICT (6-MARK RUBRIC)' : 'CHEF PAT’S VERDICT &amp; ROUND CHECK'}</div>
-          ${evalRes ? `
-            <ul class="bt-fb-list">
-              ${evalRes.feedback.map(f => `<li><strong>R${f.round}:</strong> ${f.ok ? '✓' : '→'} ${esc(f.msg)}</li>`).join('')}
-            </ul>
-            ${evalRes.trapsCaught && evalRes.trapsCaught.length ? `<div class="bt-trap-print">⚠ <strong>Trap note:</strong> ${esc(evalRes.trapsCaught.join(' '))}</div>` : ''}
-          ` : `<div style="font-size:.8rem;color:#666">Open <strong>Pitch to Chef Pat</strong> in the Secret Bistro to earn your Verdict Stamp and score out of 6!</div>`}
-        </div>
-        <div class="bt-stamp-print ${evalRes ? getStampTone(evalRes.score, plate.dubious) : 'stamp-pending'}">
-          <div class="bt-sp-emoji">${evalRes ? evalRes.stampEmoji : '📝'}</div>
-          <div class="bt-sp-title">${evalRes ? esc(evalRes.stamp) : 'Unpitched'}</div>
-          <div class="bt-sp-score">${evalRes ? `${evalRes.score} / ${evalRes.maxScore}` : '— / 6'}</div>
-        </div>
-      </div>
-    `;
+    const verdictSection = mode === 'blank' ? `<div class="bt-verdict-box bt-verdict-blank"><img src="${art('bistro-pat-kiss')}" alt="Chef Pat"><div><div class="bt-v-kicker">CHEF PAT’S VERDICT STAMP</div><div style="font-size:.82rem;color:#555;margin-top:2px">Pitch score: ____ / 6 &nbsp;·&nbsp; Stamp: _______________________</div></div><div class="bt-stamp-outline">VERDICT<br>____ / 6</div></div>` : `<div class="bt-verdict-box"><img src="${art(evalRes ? evalRes.patMood : 'bistro-pat-skeptic')}" alt="Chef Pat"><div class="bt-v-info"><div class="bt-v-kicker">${mode === 'key' ? 'SAMPLE VERDICT (6-MARK RUBRIC)' : 'CHEF PAT’S VERDICT &amp; ROUND CHECK'}</div>${evalRes ? `<ul class="bt-fb-list">${evalRes.feedback.map(f => `<li><strong>R${f.round}:</strong> ${f.ok ? '✓' : '→'} ${esc(f.msg)}</li>`).join('')}</ul>${evalRes.trapsCaught && evalRes.trapsCaught.length ? `<div class="bt-trap-print">⚠ <strong>Trap note:</strong> ${esc(evalRes.trapsCaught.join(' '))}</div>` : ''}` : `<div style="font-size:.8rem;color:#666">Open <strong>Pitch to Chef Pat</strong> in the Secret Bistro to earn your Verdict Stamp and score out of 6!</div>`}</div><div class="bt-stamp-print ${evalRes ? getStampTone(evalRes.score, plate.dubious) : 'stamp-pending'}"><div class="bt-sp-emoji">${evalRes ? evalRes.stampEmoji : '📝'}</div><div class="bt-sp-title">${evalRes ? esc(evalRes.stamp) : 'Unpitched'}</div><div class="bt-sp-score">${evalRes ? `${evalRes.score} / ${evalRes.maxScore}` : '— / 6'}</div></div></div>`;
 
-    const rubricKey = mode === 'key' ? `
-      <div class="bt-key-rubric">
-        <strong>Marking Rubric (6 marks · MYP Year 1: Ai, Aii, Aiii, Diii)</strong> —
-        R1 Aim Check &amp; observation (1m) · R2 Main &amp; Side classification (2m) · R3 Particle “Why?” (2m) · R4 What-If twist (1m).
-        <em>Accept any correct scientific wording; no marks off for spelling unless meaning is unclear. Feedback in Toddle uses STATED bullet points.</em>
-      </div>
-    ` : '';
+    const rubricKey = mode === 'key' ? `<div class="bt-key-rubric"><strong>Marking Rubric (6 marks · MYP Year 1: Ai, Aii, Aiii, Diii)</strong> — R1 Aim Check &amp; observation (1m) · R2 Main &amp; Side classification (2m) · R3 Particle “Why?” (2m) · R4 What-If twist (1m). <em>Accept any correct scientific wording; feedback in Toddle uses STATED bullet points.</em></div>` : '';
 
     const overlay = document.createElement('div');
     overlay.className = 'ws-overlay';
     overlay.innerHTML = `
-      <div class="ws-bar no-print">
-        <div><strong>${esc(fileTitle)}</strong></div>
-        <div style="display:flex;gap:8px">
-          <button type="button" class="btn primary mini" id="wsPrintBtn">🖨️ Print or Save as PDF</button>
-          <button type="button" class="btn mini" id="wsCloseBtn" style="background:#fff;color:#111">Close ✕</button>
-        </div>
-      </div>
+      <div class="ws-bar no-print"><div><strong>${esc(fileTitle)}</strong></div><div style="display:flex;gap:8px"><button type="button" class="btn primary mini" id="wsPrintBtn">🖨️ Print or Save as PDF</button><button type="button" class="btn mini" id="wsCloseBtn" style="background:#fff;color:#111">Close ✕</button></div></div>
       <div class="ws-sheet bt-sheet" id="wsSheetInner">
         <div class="bt-page-1">
-          <div class="bt-header">
-            <div>
-              <div class="bt-brand">Science Chef Academy · Chef Pat’s Secret Bistro</div>
-              <h1>Bistro Tasting Card ${mode === 'blank' ? '(Blank Template)' : mode === 'key' ? '(Answer Key — Teacher Only)' : ''}</h1>
-            </div>
-            <div class="bt-id-box">
-              <div>Name: ${mode === 'student' ? stuBlue(user.name) : '_________________'}</div>
-              <div>Class: ${mode === 'student' ? stuBlue(user.cls) : '_______'} · Date: ${new Date().toLocaleDateString('en-GB')}</div>
-            </div>
-          </div>
+          <div class="bt-header"><div><div class="bt-brand">Science Chef Academy · Chef Pat’s Secret Bistro</div><h1>Bistro Tasting Card ${mode === 'blank' ? '(Blank Template)' : mode === 'key' ? '(Answer Key — Teacher Only)' : ''}</h1></div><div class="bt-id-box"><div>Name: ${mode === 'student' ? stuBlue(user.name) : '_________________'}</div><div>Class: ${mode === 'student' ? stuBlue(user.cls) : '_______'} · Date: ${new Date().toLocaleDateString('en-GB')}</div></div></div>
           ${mode === 'student' ? `<p class="bt-blue-note"><em>Everything printed in <span class="ws-blue">blue</span> was added by the student in the sim.</em></p>` : ''}
-
           ${heroSection}
-
           <div class="bt-section-title">Cooking Steps Log</div>
-          <table class="bt-table">
-            <thead>
-              <tr>
-                <th>Slot</th><th>Food / Mix-Ins</th><th>Prep</th><th>Station</th><th>Helper</th><th>Heat</th><th>Time</th><th>Change</th><th>Mass</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${pieceRowHTML('Main', plate ? plate.main : null, plate ? plate.mixIns : [])}
-              ${pieceRowHTML('Side', plate ? plate.side : null)}
-              ${plate && plate.drink ? pieceRowHTML('Drink', plate.drink) : ''}
-              ${mode === 'blank' ? pieceRowHTML('Drink', null) : ''}
-            </tbody>
-          </table>
-
+          <table class="bt-table"><thead><tr><th>Slot</th><th>Food / Mix-Ins</th><th>Prep</th><th>Station</th><th>Helper</th><th>Heat</th><th>Time</th><th>Change</th><th>Mass</th></tr></thead><tbody>${pieceRowHTML('Main', plate ? plate.main : null, plate ? plate.mixIns : [])}${pieceRowHTML('Side', plate ? plate.side : null)}${plate && plate.drink ? pieceRowHTML('Drink', plate.drink) : ''}${mode === 'blank' ? pieceRowHTML('Drink', null) : ''}</tbody></table>
           ${undoXraySection}
           ${r1Block}
         </div>
-
         <div class="bt-page-2 ws-page-break">
-          <div class="bt-mini-banner">
-            <strong>Chef Pat’s 4-Round Pitch</strong>
-            <span>${mode === 'student' && plate ? esc(plate.dishName) : mode === 'key' && plate ? `Sample: ${esc(plate.dishName)}` : 'Tasting Card · Page 2'}</span>
-          </div>
-          ${r2Block}
-          ${r3Block}
-          ${r4Block}
-          ${verdictSection}
-          ${rubricKey}
+          <div class="bt-mini-banner"><strong>Chef Pat’s 4-Round Pitch</strong><span>${mode === 'student' && plate ? esc(plate.dishName) : mode === 'key' && plate ? `Sample: ${esc(plate.dishName)}` : 'Tasting Card · Page 2'}</span></div>
+          ${r2Block}${r3Block}${r4Block}${verdictSection}${rubricKey}
         </div>
-      </div>
-    `;
-
+      </div>`;
     document.body.dataset.ws = '1';
     document.body.appendChild(overlay);
-
     const sheet = overlay.querySelector('#wsSheetInner');
     if (sheet) {
-      const targetH = 2 * 1020;
       let z = 1;
-      while (sheet.scrollHeight * z > targetH && z > 0.72) {
-        z = Math.round((z - 0.03) * 100) / 100;
-      }
+      while (sheet.scrollHeight * z > 2040 && z > 0.72) z = Math.round((z - 0.03) * 100) / 100;
       sheet.style.setProperty('--ws-zoom', String(z));
     }
-
-    overlay.querySelector('#wsCloseBtn').addEventListener('click', () => {
-      delete document.body.dataset.ws;
-      overlay.remove();
-    });
+    overlay.querySelector('#wsCloseBtn').addEventListener('click', () => { delete document.body.dataset.ws; overlay.remove(); });
     overlay.querySelector('#wsPrintBtn').addEventListener('click', () => {
-      const oldTitle = document.title;
-      document.title = fileTitle;
-      const restore = () => { document.title = oldTitle; window.removeEventListener('afterprint', restore); };
-      window.addEventListener('afterprint', restore);
-      window.print();
-      setTimeout(restore, 1500);
+      const old = document.title; document.title = fileTitle;
+      const restore = () => { document.title = old; window.removeEventListener('afterprint', restore); };
+      window.addEventListener('afterprint', restore); window.print(); setTimeout(restore, 1500);
     });
   }
 
@@ -942,291 +710,68 @@
     const identity = opts.identity;
     const sfx = SC.bistroSfx;
     const onDone = opts.onDone || (() => {});
-
     const plate = buildFullPlate(record);
-    if (!plate) {
-      toast('Cook a dish first before pitching to Chef Pat!', 'info');
-      return null;
-    }
+    if (!plate) { toast('Cook a dish first before pitching to Chef Pat!', 'info'); return null; }
 
     const existing = (record.pitch && record.pitch.answers) ? record.pitch.answers : {};
     const draft = {
-      r1Hit: existing.r1Hit || '',
-      r1Note: existing.r1Note || '',
-      r2MainType: existing.r2MainType || '',
-      r2SideType: existing.r2SideType || '',
+      r1Hit: existing.r1Hit || '', r1Note: existing.r1Note || '',
+      r2MainType: existing.r2MainType || '', r2SideType: existing.r2SideType || '',
       r2Clues: Array.isArray(existing.r2Clues) ? [...existing.r2Clues] : [],
-      r3Why: existing.r3Why || '',
-      r4WhatIf: existing.r4WhatIf || ''
+      r3Why: existing.r3Why || '', r4WhatIf: existing.r4WhatIf || ''
     };
-
     let step = (record.pitch && record.pitch.result && opts.startAtVerdict) ? 5 : 1;
     let verdict = (record.pitch && record.pitch.result) ? record.pitch.result : null;
     let trapNotice = [];
-
     const modal = document.createElement('div');
     modal.className = 'bs-modal-bg bs-pitch-bg';
     document.body.appendChild(modal);
 
-    function closeModal() {
-      modal.remove();
-      onDone();
-    }
+    const closeModal = () => { modal.remove(); onDone(); };
+    const updateDraft = () => {
+      const n1 = modal.querySelector('#bsR1Note'); if (n1) draft.r1Note = n1.value;
+      const n3 = modal.querySelector('#bsR3Why'); if (n3) draft.r3Why = n3.value;
+      const n4 = modal.querySelector('#bsR4WhatIf'); if (n4) draft.r4WhatIf = n4.value;
+    };
+    const refreshR3 = () => {
+      const m = new Set(matchedWordsFor(plate, draft.r3Why));
+      modal.querySelectorAll('[data-wchip]').forEach(el => el.classList.toggle('used', m.has(el.dataset.wchip)));
+      const ce = modal.querySelector('#bsR3Meta');
+      if (ce) ce.textContent = `${wordCount(draft.r3Why)} words · ${m.size} of ${plate.wordsToUse.length} science words used (aim for 8+ words & 2+ words from the chips)`;
+    };
 
-    function updateDraftFromDom() {
-      const n1 = modal.querySelector('#bsR1Note');
-      if (n1) draft.r1Note = n1.value;
-      const n3 = modal.querySelector('#bsR3Why');
-      if (n3) draft.r3Why = n3.value;
-      const n4 = modal.querySelector('#bsR4WhatIf');
-      if (n4) draft.r4WhatIf = n4.value;
-    }
-
-    function refreshRound3Chips() {
-      const matched = new Set(matchedWordsFor(plate, draft.r3Why));
-      modal.querySelectorAll('[data-wchip]').forEach(el => {
-        el.classList.toggle('used', matched.has(el.dataset.wchip));
-      });
-      const countEl = modal.querySelector('#bsR3Meta');
-      if (countEl) {
-        countEl.textContent = `${wordCount(draft.r3Why)} words · ${matched.size} of ${plate.wordsToUse.length} science words used (aim for 8+ words & 2+ words from the chips)`;
-      }
-    }
-
-    function renderRoundBody() {
-      if (step === 1) {
-        return `
-          <div class="bs-comic-bubble">
-            <img src="${art('bistro-pat-skeptic')}" alt="Chef Pat">
-            <div class="bs-bubble-text">
-              <div class="bs-bubble-who">CHEF PAT · ROUND 1</div>
-              <p>${esc(plate.interview.round1Prompt)}</p>
-            </div>
-          </div>
-          <div class="bs-sublabel">Did your meal hit the aim “${esc(plate.aim.title)}”?</div>
-          <div class="bs-chip-row bs-pitch-choices">
-            <button type="button" class="bs-chip bs-pchoice ${draft.r1Hit === 'yes' ? 'sel' : ''}" data-r1hit="yes">✅ Yes, nailed it!</button>
-            <button type="button" class="bs-chip bs-pchoice ${draft.r1Hit === 'partly' ? 'sel' : ''}" data-r1hit="partly">🤏 Partly</button>
-            <button type="button" class="bs-chip bs-pchoice ${draft.r1Hit === 'no' ? 'sel' : ''}" data-r1hit="no">❌ Not quite</button>
-          </div>
-          <label class="bs-sublabel" for="bsR1Note" style="display:block;margin-top:10px">What happened to the food that you could actually see?</label>
-          <textarea id="bsR1Note" class="bs-pitch-ta" rows="3" placeholder="e.g. The egg set firm around the golden potatoes and the toast turned brown...">${esc(draft.r1Note)}</textarea>
-          <div class="bs-pitch-meta" id="bsR1Meta">${wordCount(draft.r1Note)} words (aim for 4+ words)</div>
-        `;
-      }
-
+    function bodyHTML() {
+      if (step === 1) return `<div class="bs-comic-bubble"><img src="${art('bistro-pat-skeptic')}" alt="Chef Pat"><div class="bs-bubble-text"><div class="bs-bubble-who">CHEF PAT · ROUND 1</div><p>${esc(plate.interview.round1Prompt)}</p></div></div><div class="bs-sublabel">Did your meal hit the aim “${esc(plate.aim.title)}”?</div><div class="bs-chip-row bs-pitch-choices"><button type="button" class="bs-chip bs-pchoice ${draft.r1Hit === 'yes' ? 'sel' : ''}" data-r1hit="yes">✅ Yes, nailed it!</button><button type="button" class="bs-chip bs-pchoice ${draft.r1Hit === 'partly' ? 'sel' : ''}" data-r1hit="partly">🤏 Partly</button><button type="button" class="bs-chip bs-pchoice ${draft.r1Hit === 'no' ? 'sel' : ''}" data-r1hit="no">❌ Not quite</button></div><label class="bs-sublabel" for="bsR1Note" style="display:block;margin-top:10px">What happened to the food that you could actually see?</label><textarea id="bsR1Note" class="bs-pitch-ta" rows="3" placeholder="e.g. The bread soaked soggy in water while the cheese melted gooey...">${esc(draft.r1Note)}</textarea><div class="bs-pitch-meta" id="bsR1Meta">${wordCount(draft.r1Note)} words (aim for 4+ words)</div>`;
       if (step === 2) {
         const clueSet = new Set(draft.r2Clues);
         const liveTraps = trapNotice.length ? trapNotice : detectRound2Traps(plate, draft);
-        return `
-          <div class="bs-comic-bubble">
-            <img src="${art('bistro-pat-skeptic')}" alt="Chef Pat">
-            <div class="bs-bubble-text">
-              <div class="bs-bubble-who">CHEF PAT · ROUND 2</div>
-              <p>Be the Change Detective! What happened to your <strong>${esc(plate.main.food.name)}</strong> and <strong>${esc(plate.side.food.name)}</strong> — and which clues prove it?</p>
-            </div>
-          </div>
-          <div class="bs-r2-pick-grid">
-            <div class="bs-r2-box">
-              <div class="bs-r2-item">
-                <img src="${art(plate.main.spriteKey)}" alt="${esc(plate.main.food.name)}">
-                <div><strong>Main:</strong> ${esc(plate.main.food.name)}</div>
-              </div>
-              <div class="bs-r2-opts">
-                ${CHANGE_OPTIONS.map(o => `<button type="button" class="bs-r2-btn ${draft.r2MainType === o.id ? 'sel' : ''}" data-r2main="${o.id}"><span>${o.emoji} ${esc(o.label)}</span><small>${esc(o.sub)}</small></button>`).join('')}
-              </div>
-            </div>
-            <div class="bs-r2-box">
-              <div class="bs-r2-item">
-                <img src="${art(plate.sideHeroSprite || plate.side.spriteKey)}" alt="${esc(plate.side.food.name)}">
-                <div><strong>Side:</strong> ${esc(plate.side.food.name)}</div>
-              </div>
-              <div class="bs-r2-opts">
-                ${CHANGE_OPTIONS.map(o => `<button type="button" class="bs-r2-btn ${draft.r2SideType === o.id ? 'sel' : ''}" data-r2side="${o.id}"><span>${o.emoji} ${esc(o.label)}</span><small>${esc(o.sub)}</small></button>`).join('')}
-              </div>
-            </div>
-          </div>
-          <div class="bs-sublabel" style="margin-top:9px">Tap any clues you observed on your meal:</div>
-          <div class="bs-chip-row bs-clue-picker">
-            ${B.CLUE_CHIPS.map(c => `<button type="button" class="bs-chip bs-clue-chip ${clueSet.has(c.id) ? 'sel' : ''}" data-clue="${c.id}">${clueSet.has(c.id) ? '✓ ' : ''}${esc(c.label)}</button>`).join('')}
-          </div>
-          ${liveTraps.map(t => `
-            <div class="bs-trap-callout">
-              <img src="${art(t.mood)}" alt="${esc(t.who)}">
-              <div><strong>${esc(t.who)} trap check!</strong> ${esc(t.msg)}</div>
-            </div>
-          `).join('')}
-        `;
+        return `<div class="bs-comic-bubble"><img src="${art('bistro-pat-skeptic')}" alt="Chef Pat"><div class="bs-bubble-text"><div class="bs-bubble-who">CHEF PAT · ROUND 2</div><p>Be the Change Detective! What happened to your <strong>${esc(plate.main.food.name)}</strong> and <strong>${esc(plate.side.food.name)}</strong> — and which clues prove it?</p></div></div><div class="bs-r2-pick-grid"><div class="bs-r2-box"><div class="bs-r2-item"><img src="${art(plate.main.spriteKey)}" alt=""><div><strong>Main:</strong> ${esc(plate.main.food.name)}</div></div><div class="bs-r2-opts">${CHANGE_OPTIONS.map(o => `<button type="button" class="bs-r2-btn ${draft.r2MainType === o.id ? 'sel' : ''}" data-r2main="${o.id}"><span>${o.emoji} ${esc(o.label)}</span><small>${esc(o.sub)}</small></button>`).join('')}</div></div><div class="bs-r2-box"><div class="bs-r2-item"><img src="${art(plate.sideHeroSprite || plate.side.spriteKey)}" alt=""><div><strong>Side:</strong> ${esc(plate.side.food.name)}</div></div><div class="bs-r2-opts">${CHANGE_OPTIONS.map(o => `<button type="button" class="bs-r2-btn ${draft.r2SideType === o.id ? 'sel' : ''}" data-r2side="${o.id}"><span>${o.emoji} ${esc(o.label)}</span><small>${esc(o.sub)}</small></button>`).join('')}</div></div></div><div class="bs-sublabel" style="margin-top:9px">Tap any clues you observed on your meal:</div><div class="bs-chip-row bs-clue-picker">${B.CLUE_CHIPS.map(c => `<button type="button" class="bs-chip bs-clue-chip ${clueSet.has(c.id) ? 'sel' : ''}" data-clue="${c.id}">${clueSet.has(c.id) ? '✓ ' : ''}${esc(c.label)}</button>`).join('')}</div>${liveTraps.map(t => `<div class="bs-trap-callout"><img src="${art(t.mood)}" alt=""><div><strong>${esc(t.who)} trap check!</strong> ${esc(t.msg)}</div></div>`).join('')}`;
       }
-
       if (step === 3) {
-        const matched = new Set(matchedWordsFor(plate, draft.r3Why));
-        return `
-          <div class="bs-comic-bubble bs-bubble-pip">
-            <img src="${art('bistro-pip-judge')}" alt="Sous-Chef Pip">
-            <div class="bs-bubble-text">
-              <div class="bs-bubble-who">SOUS-CHEF PIP · ROUND 3</div>
-              <p>${esc(plate.interview.round3Prompt)}</p>
-            </div>
-          </div>
-          <div class="bs-sublabel">Words to use <span class="bs-hint">(tap a chip to drop it into your answer!)</span></div>
-          <div class="bs-word-chips">
-            ${plate.wordsToUse.map(w => `<button type="button" class="bs-wchip ${matched.has(w) ? 'used' : ''}" data-wchip="${esc(w)}">+ ${esc(w)}</button>`).join('')}
-          </div>
-          <textarea id="bsR3Why" class="bs-pitch-ta" rows="4" placeholder="Talk about particles, heat, empty space, or new substances...">${esc(draft.r3Why)}</textarea>
-          <div class="bs-pitch-meta" id="bsR3Meta">${wordCount(draft.r3Why)} words · ${matched.size} of ${plate.wordsToUse.length} science words used (aim for 8+ words &amp; 2+ words from the chips)</div>
-        `;
+        const m = new Set(matchedWordsFor(plate, draft.r3Why));
+        return `<div class="bs-comic-bubble bs-bubble-pip"><img src="${art('bistro-pip-judge')}" alt="Sous-Chef Pip"><div class="bs-bubble-text"><div class="bs-bubble-who">SOUS-CHEF PIP · ROUND 3</div><p>${esc(plate.interview.round3Prompt)}</p></div></div><div class="bs-sublabel">Words to use <span class="bs-hint">(tap a chip to drop it into your answer!)</span></div><div class="bs-word-chips">${plate.wordsToUse.map(w => `<button type="button" class="bs-wchip ${m.has(w) ? 'used' : ''}" data-wchip="${esc(w)}">+ ${esc(w)}</button>`).join('')}</div><textarea id="bsR3Why" class="bs-pitch-ta" rows="4" placeholder="Talk about particles, heat, empty space, or new substances...">${esc(draft.r3Why)}</textarea><div class="bs-pitch-meta" id="bsR3Meta">${wordCount(draft.r3Why)} words · ${m.size} of ${plate.wordsToUse.length} science words used (aim for 8+ words &amp; 2+ words from the chips)</div>`;
       }
-
-      if (step === 4) {
-        return `
-          <div class="bs-comic-bubble">
-            <img src="${art('bistro-pat-laugh')}" alt="Chef Pat">
-            <div class="bs-bubble-text">
-              <div class="bs-bubble-who">CHEF PAT · ROUND 4 (FINAL TWIST!)</div>
-              <p>${esc(plate.interview.round4Prompt)}</p>
-            </div>
-          </div>
-          <label class="bs-sublabel" for="bsR4WhatIf" style="display:block;margin-top:6px">Tell Chef Pat what would happen AND why:</label>
-          <textarea id="bsR4WhatIf" class="bs-pitch-ta" rows="4" placeholder="If I changed that, then... because...">${esc(draft.r4WhatIf)}</textarea>
-          <div class="bs-pitch-meta" id="bsR4Meta">${wordCount(draft.r4WhatIf)} words (aim for 6+ words)</div>
-        `;
-      }
-
+      if (step === 4) return `<div class="bs-comic-bubble"><img src="${art('bistro-pat-laugh')}" alt="Chef Pat"><div class="bs-bubble-text"><div class="bs-bubble-who">CHEF PAT · ROUND 4 (FINAL TWIST!)</div><p>${esc(plate.interview.round4Prompt)}</p></div></div><label class="bs-sublabel" for="bsR4WhatIf" style="display:block;margin-top:6px">Tell Chef Pat what would happen AND why:</label><textarea id="bsR4WhatIf" class="bs-pitch-ta" rows="4" placeholder="If I changed that, then... because...">${esc(draft.r4WhatIf)}</textarea><div class="bs-pitch-meta" id="bsR4Meta">${wordCount(draft.r4WhatIf)} words (aim for 6+ words)</div>`;
       const res = verdict || B.evaluateInterview(plate, draft);
-      const tone = getStampTone(res.score, plate.dubious);
-      return `
-        <div class="bs-verdict-hero">
-          <img class="bs-verdict-pat" src="${art(res.patMood)}" alt="Chef Pat">
-          <div class="bs-verdict-center">
-            <div class="bs-v-sub">Chef Pat’s Verdict on</div>
-            <h3>${esc(plate.dishName)}</h3>
-            <div class="bs-v-stars">Aim ${renderStars(plate.stars.aim)} · Science ${renderStars(plate.stars.science)} · Creativity ${renderStars(plate.stars.creativity)}</div>
-          </div>
-          <div class="bs-verdict-stamp ${tone}" id="bsVerdictStamp">
-            <div class="bs-vs-emoji">${res.stampEmoji}</div>
-            <div class="bs-vs-title">${esc(res.stamp)}</div>
-            <div class="bs-vs-score">${res.score} / ${res.maxScore}</div>
-          </div>
-        </div>
-
-        ${res.trapsCaught && res.trapsCaught.length ? `
-          <div class="bs-verdict-traps">
-            ${res.trapsCaught.map((msg, i) => `
-              <div class="bs-trap-callout">
-                <img src="${art(msg.startsWith('Pip') ? 'bistro-pip-judge' : 'bistro-pat-skeptic')}" alt="">
-                <div><strong>${i === 0 ? 'Chef’s Trap Callout!' : 'Another Catch!'}</strong> ${esc(msg)}</div>
-              </div>
-            `).join('')}
-          </div>
-        ` : ''}
-
-        <div class="bs-verdict-fb">
-          ${res.feedback.map(f => `
-            <div class="bs-vfb-row ${f.ok ? 'ok' : 'tip'}">
-              <span class="bs-vfb-badge">R${f.round}</span>
-              <span>${f.ok ? '✅' : '💡'} ${esc(f.msg)}</span>
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="bs-verdict-actions">
-          <button type="button" class="btn primary" id="bsVerdictPdfBtn">📄 Make Tasting Card PDF</button>
-          <button type="button" class="btn" id="bsRevisePitchBtn">✏️ Revise Pitch</button>
-          <button type="button" class="btn" id="bsVerdictBookBtn">📖 Discovery Book</button>
-          <button type="button" class="btn" id="bsVerdictDoneBtn">🔄 Back to Kitchen</button>
-        </div>
-      `;
+      return `<div class="bs-verdict-hero"><img class="bs-verdict-pat" src="${art(res.patMood)}" alt="Chef Pat"><div class="bs-verdict-center"><div class="bs-v-sub">Chef Pat’s Verdict on</div><h3>${esc(plate.dishName)}</h3><div class="bs-v-stars">Aim ${renderStars(plate.stars.aim)} · Science ${renderStars(plate.stars.science)} · Creativity ${renderStars(plate.stars.creativity)}</div></div><div class="bs-verdict-stamp ${getStampTone(res.score, plate.dubious)}" id="bsVerdictStamp"><div class="bs-vs-emoji">${res.stampEmoji}</div><div class="bs-vs-title">${esc(res.stamp)}</div><div class="bs-vs-score">${res.score} / ${res.maxScore}</div></div></div>${res.trapsCaught && res.trapsCaught.length ? `<div class="bs-verdict-traps">${res.trapsCaught.map((msg, i) => `<div class="bs-trap-callout"><img src="${art(msg.startsWith('Pip') ? 'bistro-pip-judge' : 'bistro-pat-skeptic')}" alt=""><div><strong>${i === 0 ? 'Chef’s Trap Callout!' : 'Another Catch!'}</strong> ${esc(msg)}</div></div>`).join('')}</div>` : ''}<div class="bs-verdict-fb">${res.feedback.map(f => `<div class="bs-vfb-row ${f.ok ? 'ok' : 'tip'}"><span class="bs-vfb-badge">R${f.round}</span><span>${f.ok ? '✅' : '💡'} ${esc(f.msg)}</span></div>`).join('')}</div><div class="bs-verdict-actions"><button type="button" class="btn primary" id="bsVerdictPdfBtn">📄 Make Tasting Card PDF</button><button type="button" class="btn" id="bsRevisePitchBtn">✏️ Revise Pitch</button><button type="button" class="btn" id="bsVerdictBookBtn">📖 Discovery Book</button><button type="button" class="btn" id="bsVerdictDoneBtn">🔄 Back to Kitchen</button></div>`;
     }
 
     function paintModal() {
-      const steps = [
-        { n: 1, lbl: 'R1 · Aim' },
-        { n: 2, lbl: 'R2 · Clues' },
-        { n: 3, lbl: 'R3 · Why?' },
-        { n: 4, lbl: 'R4 · What If' },
-        { n: 5, lbl: 'Stamp!' }
-      ];
-      modal.innerHTML = `
-        <div class="bs-pitch-card">
-          <button type="button" class="bs-x-close" id="bsPitchClose" aria-label="Close pitch">✕</button>
-          <div class="bs-pitch-head">
-            <img class="bs-pitch-hero-thumb" src="${art(plate.heroSprite || plate.main.spriteKey)}" alt="">
-            <div>
-              <div class="bs-pitch-kicker">🎤 Chef Pat’s 4-Round Comic Pitch</div>
-              <h2 class="bs-pitch-title">${esc(plate.dishName)}</h2>
-            </div>
-          </div>
-
-          <div class="bs-pitch-steps">
-            ${steps.map(s => `<button type="button" class="bs-pstep ${step === s.n ? 'cur' : ''} ${(s.n < step || (s.n === 5 && verdict)) ? 'done' : ''}" data-pstep="${s.n}" ${s.n === 5 && !verdict ? 'disabled' : ''}>${s.lbl}</button>`).join('')}
-          </div>
-
-          <div class="bs-pitch-body">${renderRoundBody()}</div>
-
-          ${step < 5 ? `
-            <div class="bs-pitch-nav">
-              <button type="button" class="btn" id="bsPitchBack" ${step === 1 ? 'style="visibility:hidden"' : ''}>← Back</button>
-              <span class="bs-muted">Round ${step} of 4</span>
-              ${step < 4
-                ? `<button type="button" class="btn primary" id="bsPitchNext">Next Round →</button>`
-                : `<button type="button" class="btn primary" id="bsPitchSubmit">🥁 Get Chef Pat’s Verdict!</button>`
-              }
-            </div>
-          ` : ''}
-        </div>
-      `;
-
+      const steps = [{ n: 1, lbl: 'R1 · Aim' }, { n: 2, lbl: 'R2 · Clues' }, { n: 3, lbl: 'R3 · Why?' }, { n: 4, lbl: 'R4 · What If' }, { n: 5, lbl: 'Stamp!' }];
+      modal.innerHTML = `<div class="bs-pitch-card"><button type="button" class="bs-x-close" id="bsPitchClose" aria-label="Close pitch">✕</button><div class="bs-pitch-head"><img class="bs-pitch-hero-thumb" src="${art(plate.heroSprite || plate.main.spriteKey)}" alt=""><div><div class="bs-pitch-kicker">🎤 Chef Pat’s 4-Round Comic Pitch</div><h2 class="bs-pitch-title">${esc(plate.dishName)}</h2></div></div><div class="bs-pitch-steps">${steps.map(s => `<button type="button" class="bs-pstep ${step === s.n ? 'cur' : ''} ${(s.n < step || (s.n === 5 && verdict)) ? 'done' : ''}" data-pstep="${s.n}" ${s.n === 5 && !verdict ? 'disabled' : ''}>${s.lbl}</button>`).join('')}</div><div class="bs-pitch-body">${bodyHTML()}</div>${step < 5 ? `<div class="bs-pitch-nav"><button type="button" class="btn" id="bsPitchBack" ${step === 1 ? 'style="visibility:hidden"' : ''}>← Back</button><span class="bs-muted">Round ${step} of 4</span>${step < 4 ? `<button type="button" class="btn primary" id="bsPitchNext">Next Round →</button>` : `<button type="button" class="btn primary" id="bsPitchSubmit">🥁 Get Chef Pat’s Verdict!</button>`}</div>` : ''}</div>`;
       modal.querySelector('#bsPitchClose').addEventListener('click', closeModal);
-      modal.querySelectorAll('[data-pstep]').forEach(btn => btn.addEventListener('click', () => {
-        updateDraftFromDom(); step = Number(btn.dataset.pstep); trapNotice = []; paintModal();
-      }));
-      modal.querySelectorAll('[data-r1hit]').forEach(btn => btn.addEventListener('click', () => {
-        updateDraftFromDom(); draft.r1Hit = btn.dataset.r1hit; sfx && sfx.play('tick'); paintModal();
-      }));
-      modal.querySelector('#bsR1Note')?.addEventListener('input', e => {
-        draft.r1Note = e.target.value;
-        const m = modal.querySelector('#bsR1Meta');
-        if (m) m.textContent = `${wordCount(draft.r1Note)} words (aim for 4+ words)`;
-      });
-      modal.querySelectorAll('[data-r2main]').forEach(btn => btn.addEventListener('click', () => {
-        draft.r2MainType = btn.dataset.r2main; trapNotice = detectRound2Traps(plate, draft); sfx && sfx.play('tick'); paintModal();
-      }));
-      modal.querySelectorAll('[data-r2side]').forEach(btn => btn.addEventListener('click', () => {
-        draft.r2SideType = btn.dataset.r2side; trapNotice = detectRound2Traps(plate, draft); sfx && sfx.play('tick'); paintModal();
-      }));
-      modal.querySelectorAll('[data-clue]').forEach(btn => btn.addEventListener('click', () => {
-        const cid = btn.dataset.clue;
-        draft.r2Clues = draft.r2Clues.includes(cid) ? draft.r2Clues.filter(x => x !== cid) : [...draft.r2Clues, cid];
-        trapNotice = detectRound2Traps(plate, draft); sfx && sfx.play('tick'); paintModal();
-      }));
-      modal.querySelectorAll('[data-wchip]').forEach(btn => btn.addEventListener('click', () => {
-        const ta = modal.querySelector('#bsR3Why');
-        const word = btn.dataset.wchip;
-        if (ta) {
-          const sep = ta.value && !/\s$/.test(ta.value) ? ' ' : '';
-          ta.value = ta.value + sep + word + ' ';
-          draft.r3Why = ta.value;
-          ta.focus();
-        }
-        sfx && sfx.play('tick'); refreshRound3Chips();
-      }));
-      modal.querySelector('#bsR3Why')?.addEventListener('input', e => { draft.r3Why = e.target.value; refreshRound3Chips(); });
-      modal.querySelector('#bsR4WhatIf')?.addEventListener('input', e => {
-        draft.r4WhatIf = e.target.value;
-        const m = modal.querySelector('#bsR4Meta');
-        if (m) m.textContent = `${wordCount(draft.r4WhatIf)} words (aim for 6+ words)`;
-      });
-      modal.querySelector('#bsPitchBack')?.addEventListener('click', () => { updateDraftFromDom(); step = Math.max(1, step - 1); trapNotice = []; paintModal(); });
-      modal.querySelector('#bsPitchNext')?.addEventListener('click', () => { updateDraftFromDom(); step = Math.min(4, step + 1); trapNotice = []; sfx && sfx.play('tick'); paintModal(); });
-      modal.querySelector('#bsPitchSubmit')?.addEventListener('click', () => {
-        updateDraftFromDom();
-        verdict = B.evaluateInterview(plate, draft);
-        savePitchToStore(store, record, draft, verdict);
-        step = 5;
-        sfx && sfx.play('stamp');
-        paintModal();
-      });
+      modal.querySelectorAll('[data-pstep]').forEach(btn => btn.addEventListener('click', () => { updateDraft(); step = Number(btn.dataset.pstep); trapNotice = []; paintModal(); }));
+      modal.querySelectorAll('[data-r1hit]').forEach(btn => btn.addEventListener('click', () => { updateDraft(); draft.r1Hit = btn.dataset.r1hit; sfx && sfx.play('tick'); paintModal(); }));
+      modal.querySelector('#bsR1Note')?.addEventListener('input', e => { draft.r1Note = e.target.value; const m = modal.querySelector('#bsR1Meta'); if (m) m.textContent = `${wordCount(draft.r1Note)} words (aim for 4+ words)`; });
+      modal.querySelectorAll('[data-r2main]').forEach(btn => btn.addEventListener('click', () => { draft.r2MainType = btn.dataset.r2main; trapNotice = detectRound2Traps(plate, draft); sfx && sfx.play('tick'); paintModal(); }));
+      modal.querySelectorAll('[data-r2side]').forEach(btn => btn.addEventListener('click', () => { draft.r2SideType = btn.dataset.r2side; trapNotice = detectRound2Traps(plate, draft); sfx && sfx.play('tick'); paintModal(); }));
+      modal.querySelectorAll('[data-clue]').forEach(btn => btn.addEventListener('click', () => { const cid = btn.dataset.clue; draft.r2Clues = draft.r2Clues.includes(cid) ? draft.r2Clues.filter(x => x !== cid) : [...draft.r2Clues, cid]; trapNotice = detectRound2Traps(plate, draft); sfx && sfx.play('tick'); paintModal(); }));
+      modal.querySelectorAll('[data-wchip]').forEach(btn => btn.addEventListener('click', () => { const ta = modal.querySelector('#bsR3Why'); const w = btn.dataset.wchip; if (ta) { ta.value += (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + w + ' '; draft.r3Why = ta.value; ta.focus(); } sfx && sfx.play('tick'); refreshR3(); }));
+      modal.querySelector('#bsR3Why')?.addEventListener('input', e => { draft.r3Why = e.target.value; refreshR3(); });
+      modal.querySelector('#bsR4WhatIf')?.addEventListener('input', e => { draft.r4WhatIf = e.target.value; const m = modal.querySelector('#bsR4Meta'); if (m) m.textContent = `${wordCount(draft.r4WhatIf)} words (aim for 6+ words)`; });
+      modal.querySelector('#bsPitchBack')?.addEventListener('click', () => { updateDraft(); step = Math.max(1, step - 1); trapNotice = []; paintModal(); });
+      modal.querySelector('#bsPitchNext')?.addEventListener('click', () => { updateDraft(); step = Math.min(4, step + 1); trapNotice = []; sfx && sfx.play('tick'); paintModal(); });
+      modal.querySelector('#bsPitchSubmit')?.addEventListener('click', () => { updateDraft(); verdict = B.evaluateInterview(plate, draft); savePitchToStore(store, record, draft, verdict); step = 5; sfx && sfx.play('stamp'); paintModal(); });
       modal.querySelector('#bsRevisePitchBtn')?.addEventListener('click', () => { step = 1; trapNotice = []; paintModal(); });
       modal.querySelector('#bsVerdictPdfBtn')?.addEventListener('click', () => { closeModal(); openTastingCard('student', { store, identity }, record); });
       modal.querySelector('#bsVerdictBookBtn')?.addEventListener('click', () => { if (global.__bistro?.openDiscoveryBook) global.__bistro.openDiscoveryBook('log'); });
@@ -1238,7 +783,7 @@
     return modal;
   }
 
-  /* ---- Main Bistro Kitchen Controller ---- */
+  /* ---- Main Bistro Kitchen Controller (v3: Walk-Around Interactive Kitchen!) ---- */
   function render(host, opts) {
     const B = SC.bistroData;
     const sfx = SC.bistroSfx;
@@ -1248,26 +793,27 @@
 
     let destroyed = false;
     let activeRevealTimer = null;
+    let activeStationCtrl = null;
+    let scene = 'hub'; // 'hub' | 'fridge' | 'pantry' | 'station'
+    let stationId = 'pan';
+    let stationSlot = 'main'; // 'main' | 'side' | 'drink'
+    let pickTarget = 'main';  // where Fridge/Pantry picks go: 'main' | 'mixin' | 'side' | 'drink' | 'helper'
+
+    function destroyStation() {
+      if (activeStationCtrl) { try { activeStationCtrl.destroy(); } catch (_) {} activeStationCtrl = null; }
+    }
 
     function loadState() {
       const saved = store.get('bistro.state_v2', null);
       if (saved && saved.main && saved.side) return saved;
-      return {
-        aimId: 'contrast',
-        main: defaultMain(),
-        side: defaultSide(),
-        drink: defaultDrink(),
-        hasDrink: true,
-        activeSlot: 'main', // mobile tab switcher
-        openedAnyway: false
-      };
+      return { aimId: 'contrast', main: defaultMain(), side: defaultSide(), drink: defaultDrink(), hasDrink: true, activeSlot: 'main', openedAnyway: false };
     }
 
     let state = loadState();
-    function saveState() { store.set('bistro.state_v2', state); }
-    function getDiscoveries() { return store.get('bistro.discoveries', []); }
-    function getHistory() { return store.get('bistro.history', []); }
-    function getLastPlate() { return store.get('bistro.lastPlate', null); }
+    const saveState = () => store.set('bistro.state_v2', state);
+    const getDiscoveries = () => store.get('bistro.discoveries', []);
+    const getHistory = () => store.get('bistro.history', []);
+    const getLastPlate = () => store.get('bistro.lastPlate', null);
 
     function getProgress() {
       const user = (identity && identity.getUser) ? identity.getUser() : {};
@@ -1282,7 +828,7 @@
       const hIds = new Set(unlocked.unlockedHelpers.map(h => h.id));
       if (!foodIds.has(state.main.foodId)) state.main.foodId = 'egg';
       state.main.mixIns = (Array.isArray(state.main.mixIns) ? state.main.mixIns : []).filter(id => foodIds.has(id) && id !== state.main.foodId).slice(0, 2);
-      if (!foodIds.has(state.side.foodId)) state.side.foodId = 'potato';
+      if (!foodIds.has(state.side.foodId)) state.side.foodId = 'apple';
       if (state.drink && !foodIds.has(state.drink.foodId)) state.drink.foodId = 'berryice';
       ['main', 'side', 'drink'].forEach(k => {
         const cfg = state[k];
@@ -1312,256 +858,50 @@
       sfx && sfx.play('unlock');
       const modal = document.createElement('div');
       modal.className = 'bs-modal-bg';
-      modal.innerHTML = `
-        <div class="bs-crate-card">
-          <div class="bs-crate-badge">📦 NEW PANTRY CRATE!</div>
-          <h2>Unlocked from Class ${crate.classNum}!</h2>
-          <p class="bs-muted">Chef Pat just stocked your Secret Bistro with fresh tools and ingredients:</p>
-          <div class="bs-crate-grid">
-            ${crate.foods.map(f => `<div class="bs-crate-item"><img src="${art(f.sprites.cooked)}" alt="${esc(f.name)}"><span>${esc(f.name)}</span></div>`).join('')}
-            ${crate.stations.map(s => `<div class="bs-crate-item">${s.icon ? `<img src="${art(s.icon)}" alt="">` : `<div class="bs-big-emoji">${s.emoji}</div>`}<span>${esc(s.label)}</span></div>`).join('')}
-            ${crate.helpers.map(h => `<div class="bs-crate-item"><div class="bs-big-emoji">${h.emoji}</div><span>${esc(h.label)}</span></div>`).join('')}
-          </div>
-          <button type="button" class="btn primary" id="bsCrateOk">Awesome, let’s cook! →</button>
-        </div>
-      `;
+      modal.innerHTML = `<div class="bs-crate-card"><div class="bs-crate-badge">📦 NEW PANTRY CRATE!</div><h2>Unlocked from Class ${crate.classNum}!</h2><p class="bs-muted">Chef Pat just stocked your Fridge, Pantry &amp; Stove:</p><div class="bs-crate-grid">${crate.foods.map(f => `<div class="bs-crate-item"><img src="${art(f.sprites.cooked)}" alt=""><span>${esc(f.name)}</span></div>`).join('')}${crate.stations.map(s => `<div class="bs-crate-item">${s.icon ? `<img src="${art(s.icon)}" alt="">` : `<div class="bs-big-emoji">${s.emoji}</div>`}<span>${esc(s.label)}</span></div>`).join('')}${crate.helpers.map(h => `<div class="bs-crate-item"><div class="bs-big-emoji">${h.emoji}</div><span>${esc(h.label)}</span></div>`).join('')}</div><button type="button" class="btn primary" id="bsCrateOk">Awesome, let’s cook! →</button></div>`;
       document.body.appendChild(modal);
       modal.querySelector('#bsCrateOk').addEventListener('click', () => modal.remove());
     }
 
-    function renderMainCard(unlocked) {
-      const cfg = state.main;
-      const openFoodIds = new Set(unlocked.unlockedFoods.map(f => f.id));
-      const openStIds = new Set(unlocked.unlockedStations.map(s => s.id));
-      const openHIds = new Set(unlocked.unlockedHelpers.map(h => h.id));
-      const curFood = B.getFood(cfg.foodId);
-      const curSt = B.getStation(cfg.stationId);
-      const curPrep = B.getPrep(cfg.prepId);
-      const curTime = B.getTime(cfg.timeId);
-      const timeIdx = Math.max(0, B.TIMES.findIndex(t => t.id === cfg.timeId));
-      const curHelper = B.getHelper(cfg.helperId);
-      const previewSim = B.simulatePiece(cfg);
-      const mixSims = (cfg.mixIns || []).filter(id => id !== cfg.foodId).map(id => B.simulatePiece(Object.assign({}, cfg, { foodId: id })));
-      const recipe = B.resolveMainRecipe(previewSim, mixSims);
-      const bar = B.computeDoneness(cfg);
-
-      return `
-        <div class="bs-piece-card bs-main-card">
-          <div class="bs-piece-head">
-            <h3>🍽️ Main Dish <span class="bs-role-sub">Base + up to 2 Mix-Ins</span></h3>
-            <span class="bs-diet-pill ${DIET_META[curFood.diet].cls}">${DIET_META[curFood.diet].emoji} ${DIET_META[curFood.diet].label}</span>
-          </div>
-
-          <div class="bs-preview-stage ${recipe.isWeird ? 'is-weird' : recipe.isCombo ? 'is-combo' : ''}">
-            <img class="bs-preview-hero-img" src="${art(recipe.heroSprite || curFood.sprites.raw)}" alt="${esc(recipe.title)}">
-            <div class="bs-preview-info">
-              <div class="bs-recipe-kicker">${recipe.isWeird ? '🤪 SECRET WEIRD COMBO!' : recipe.isCombo ? '✨ REAL RECIPE MATCH!' : 'PLAIN BASE — TRY ADDING A MIX-IN!'}</div>
-              <div class="bs-food-title">${esc(recipe.title)}</div>
-              <div class="bs-live-chips">
-                <span>${curSt.emoji} ${esc(curSt.label)}</span>
-                <span>${curPrep.emoji} ${esc(curPrep.label)}</span>
-                <span>⏱ ${esc(curTime.label)}</span>
-                ${curSt.usesHeat ? `<span>${previewSim.heat.emoji} ${esc(previewSim.heat.label)}</span>` : `<span>❄️ Stove OFF</span>`}
-              </div>
-              ${curSt.usesHeat ? `
-                <div class="bs-mini-bar"><div class="bs-mb-sweet" style="left:${Math.round(bar.idealStart*100)}%;width:${Math.round((bar.idealEnd-bar.idealStart)*100)}%"></div><div class="bs-mb-dot" style="left:${Math.round(bar.progress*100)}%"></div></div>
-              ` : ''}
-            </div>
-          </div>
-
-          <div class="bs-sublabel">1. Pick a Base</div>
-          <div class="bs-food-grid bs-grid-4">
-            ${B.MAIN_BASE_IDS.map(id => {
-              const f = B.getFood(id);
-              const open = openFoodIds.has(f.id);
-              const sel = f.id === cfg.foodId;
-              return `<button type="button" class="bs-food-btn ${sel ? 'sel' : ''} ${open ? '' : 'locked'}" data-slot="main" data-food="${f.id}" ${open ? '' : 'disabled'} title="${open ? esc(f.tagline) : `Complete Class ${f.unlockClass} to unlock!`}">
-                <img src="${art(f.sprites.raw)}" alt="">
-                <span class="bs-fb-name">${esc(f.name)}</span>
-                <span class="bs-fb-meta">${open ? DIET_META[f.diet].emoji : `🔒 Cl.${f.unlockClass}`}</span>
-              </button>`;
-            }).join('')}
-          </div>
-
-          <div class="bs-sublabel">2. Add Mix-Ins / Toppings <span class="bs-hint">(pick up to 2 — e.g. Egg + Potato, Bread + Cheese!)</span></div>
-          <div class="bs-chip-row bs-mixin-row">
-            ${B.MIXIN_IDS.filter(id => id !== cfg.foodId).map(id => {
-              const f = B.getFood(id);
-              const open = openFoodIds.has(f.id);
-              const on = (cfg.mixIns || []).includes(f.id);
-              return `<button type="button" class="bs-chip bs-mixin-chip ${on ? 'sel' : ''} ${open ? '' : 'locked'}" data-mixin="${f.id}" ${open ? '' : 'disabled'}>
-                ${open ? f.emoji : '🔒'} ${esc(f.name)}${open ? (on ? ' ✓' : '') : ` (Cl.${f.unlockClass})`}
-              </button>`;
-            }).join('')}
-          </div>
-
-          <div class="bs-controls-row">
-            <div class="bs-ctrl-group">
-              <div class="bs-sublabel">3. Station</div>
-              <div class="bs-chip-row">
-                ${B.STATIONS.map(st => {
-                  const open = openStIds.has(st.id);
-                  return `<button type="button" class="bs-chip ${cfg.stationId === st.id ? 'sel' : ''} ${open ? '' : 'locked'}" data-slot="main" data-station="${st.id}" ${open ? '' : 'disabled'}>${open ? st.emoji : '🔒'} ${esc(st.label)}${open ? '' : ` (Cl.${st.unlockClass})`}</button>`;
-                }).join('')}
-              </div>
-            </div>
-            <div class="bs-ctrl-group">
-              <div class="bs-sublabel">4. Prep &amp; Heat</div>
-              <div class="bs-chip-row" style="margin-bottom:4px">
-                ${B.PREPS.filter(p => curFood.prepOptions.includes(p.id)).map(p =>
-                  `<button type="button" class="bs-chip ${cfg.prepId === p.id ? 'sel' : ''}" data-slot="main" data-prep="${p.id}">${p.emoji} ${esc(p.label)}</button>`
-                ).join('')}
-              </div>
-              ${curSt.usesHeat ? `
-                <div class="bs-chip-row">
-                  ${B.HEATS.map(h => `<button type="button" class="bs-chip bs-heat-${h.id} ${cfg.heatId === h.id ? 'sel' : ''}" data-slot="main" data-heat="${h.id}">${h.emoji} ${esc(h.label)}</button>`).join('')}
-                </div>
-              ` : `<div class="bs-cold-note">❄️ Cold station — stove stays OFF!</div>`}
-            </div>
-          </div>
-
-          <div class="bs-controls-row">
-            <div class="bs-ctrl-group">
-              <div class="bs-sublabel">5. Science Helper</div>
-              <div class="bs-chip-row">
-                ${B.HELPERS.map(h => {
-                  const open = openHIds.has(h.id);
-                  return `<button type="button" class="bs-chip ${cfg.helperId === h.id ? 'sel' : ''} ${open ? '' : 'locked'}" data-slot="main" data-helper="${h.id}" ${open ? '' : 'disabled'}>${open ? h.emoji : '🔒'} ${esc(h.label)}</button>`;
-                }).join('')}
-              </div>
-            </div>
-            <div class="bs-ctrl-group">
-              <div class="bs-sublabel">6. Time: <strong>${esc(curTime.label)}</strong></div>
-              <input type="range" class="bs-time-slider" min="0" max="${B.TIMES.length - 1}" step="1" value="${timeIdx}" data-slot="main" data-time-slider>
-              <div class="bs-time-ticks">
-                ${B.TIMES.map(t => `<button type="button" class="bs-tick ${cfg.timeId === t.id ? 'sel' : ''}" data-slot="main" data-time="${t.id}">${esc(t.label)}</button>`).join('')}
-              </div>
-            </div>
-          </div>
-
-          <div class="bs-card-bench-bar">
-            <button type="button" class="btn bs-bench-launch" data-bench-slot="main">🎮 ${curSt.id === 'oven' ? 'Open Oven & Bake!' : curSt.id === 'bowl' ? 'Use Mixer Bowl!' : curSt.id === 'board' ? 'Chop on Board!' : curSt.id === 'pot' ? 'Simmer in Pot!' : curSt.id === 'pan' ? 'Cook in Frying Pan!' : 'Prep on Counter!'}</button>
-            ${curHelper.id !== 'none' ? `<span class="bs-helper-mini">${curHelper.emoji} ${esc(curHelper.label)}</span>` : ''}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderSideCard(unlocked) {
-      const cfg = state.side;
-      const openFoodIds = new Set(unlocked.unlockedFoods.map(f => f.id));
-      const openStIds = new Set(unlocked.unlockedStations.map(s => s.id));
-      const openHIds = new Set(unlocked.unlockedHelpers.map(h => h.id));
-      const curFood = B.getFood(cfg.foodId);
-      const curSt = B.getStation(cfg.stationId);
-      const curTime = B.getTime(cfg.timeId);
-      const sim = B.simulatePiece(cfg);
-      const sideSprite = (cfg.foodId === 'potato' && sim.stage === 'cooked') ? 'bistro-side-chips' : (cfg.foodId === 'bread' && sim.stage === 'cooked') ? 'bistro-dish-toast-butter' : curFood.sprites[sim.stage];
-
-      return `
-        <div class="bs-piece-card bs-side-card">
-          <div class="bs-piece-head">
-            <h3>🥗 Side Dish</h3>
-            <span class="bs-diet-pill ${DIET_META[curFood.diet].cls}">${DIET_META[curFood.diet].emoji} ${DIET_META[curFood.diet].label}</span>
-          </div>
-          <div class="bs-compact-preview">
-            <img src="${art(sideSprite)}" alt="${esc(curFood.name)}">
-            <div>
-              <div class="bs-food-title">${esc(B.DISH_LABELS[cfg.foodId] || curFood.name)}</div>
-              <p class="bs-food-tag">${esc(curFood.tagline)}</p>
-            </div>
-          </div>
-          <div class="bs-food-grid bs-grid-4">
-            ${B.SIDE_IDS.map(id => {
-              const f = B.getFood(id);
-              const open = openFoodIds.has(f.id);
-              const sel = f.id === cfg.foodId;
-              const imgKey = f.id === 'potato' ? 'bistro-side-chips' : f.id === 'bread' ? 'bistro-dish-toast-butter' : f.sprites.raw;
-              return `<button type="button" class="bs-food-btn ${sel ? 'sel' : ''} ${open ? '' : 'locked'}" data-slot="side" data-food="${f.id}" ${open ? '' : 'disabled'}>
-                <img src="${art(imgKey)}" alt="">
-                <span class="bs-fb-name">${esc(f.id === 'potato' ? 'Chips / Potato' : f.id === 'bread' ? 'Side Toast' : f.name)}</span>
-                <span class="bs-fb-meta">${open ? DIET_META[f.diet].emoji : `🔒 Cl.${f.unlockClass}`}</span>
-              </button>`;
-            }).join('')}
-          </div>
-          <div class="bs-chip-row">
-            ${B.STATIONS.filter(s => ['board','air','pan','pot','oven'].includes(s.id)).map(st => {
-              const open = openStIds.has(st.id);
-              return `<button type="button" class="bs-chip ${cfg.stationId === st.id ? 'sel' : ''} ${open ? '' : 'locked'}" data-slot="side" data-station="${st.id}" ${open ? '' : 'disabled'}>${open ? st.emoji : '🔒'} ${esc(st.label)}</button>`;
-            }).join('')}
-          </div>
-          <div class="bs-chip-row">
-            ${B.PREPS.filter(p => curFood.prepOptions.includes(p.id)).map(p =>
-              `<button type="button" class="bs-chip ${cfg.prepId === p.id ? 'sel' : ''}" data-slot="side" data-prep="${p.id}">${p.emoji} ${esc(p.label)}</button>`
-            ).join('')}
-            ${curSt.usesHeat ? B.HEATS.slice(1).map(h =>
-              `<button type="button" class="bs-chip bs-heat-${h.id} ${cfg.heatId === h.id ? 'sel' : ''}" data-slot="side" data-heat="${h.id}">${h.emoji} ${esc(h.label)}</button>`
-            ).join('') : `<span class="bs-cold-pill">❄️ Cold</span>`}
-          </div>
-          <div class="bs-chip-row">
-            ${B.HELPERS.filter(h => ['none','oil','salt','lemon'].includes(h.id)).map(h => {
-              const open = openHIds.has(h.id);
-              return `<button type="button" class="bs-chip ${cfg.helperId === h.id ? 'sel' : ''} ${open ? '' : 'locked'}" data-slot="side" data-helper="${h.id}" ${open ? '' : 'disabled'}>${open ? h.emoji : '🔒'} ${esc(h.label)}</button>`;
-            }).join('')}
-            <select class="bs-inline-sel" data-slot="side" data-time-sel aria-label="Side cooking time">
-              ${B.TIMES.map(t => `<option value="${t.id}" ${cfg.timeId === t.id ? 'selected' : ''}>⏱ ${esc(t.label)}</option>`).join('')}
-            </select>
-          </div>
-          <button type="button" class="btn mini bs-bench-launch" data-bench-slot="side">🎮 Interactive Side Station (${esc(curSt.label)})</button>
-        </div>
-      `;
-    }
-
-    function renderDrinkCard(unlocked) {
-      const cfg = state.drink || defaultDrink();
-      const openFoodIds = new Set(unlocked.unlockedFoods.map(f => f.id));
-      const openStIds = new Set(unlocked.unlockedStations.map(s => s.id));
-      const openHIds = new Set(unlocked.unlockedHelpers.map(h => h.id));
-      const curFood = B.getFood(cfg.foodId);
-      const curSt = B.getStation(cfg.stationId);
-      const drinkImg = cfg.foodId === 'fizzcup' ? 'bistro-drink-lemonade' : cfg.foodId === 'berryice' ? 'bistro-drink-berryslush' : 'bistro-drink-hotchoc';
-
-      return `
-        <div class="bs-piece-card bs-drink-card ${state.hasDrink ? '' : 'is-skipped'}">
-          <div class="bs-piece-head">
-            <h3>🥤 Drink / Frozen Treat <span class="bs-role-sub">Optional</span></h3>
-            <button type="button" class="bs-chip ${state.hasDrink ? 'sel' : ''}" id="bsToggleDrink">${state.hasDrink ? '✓ Included' : '+ Add Drink'}</button>
-          </div>
-          ${state.hasDrink ? `
-            <div class="bs-compact-preview">
-              <img src="${art(drinkImg)}" alt="${esc(curFood.name)}">
-              <div>
-                <div class="bs-food-title">${esc(B.DISH_LABELS[cfg.foodId] || curFood.name)}</div>
-                <p class="bs-food-tag">${esc(curFood.tagline)}</p>
-              </div>
-            </div>
-            <div class="bs-food-grid bs-grid-3">
-              ${B.DRINK_IDS.map(id => {
-                const f = B.getFood(id);
-                const open = openFoodIds.has(f.id);
-                const sel = f.id === cfg.foodId;
-                const dImg = f.id === 'fizzcup' ? 'bistro-drink-lemonade' : f.id === 'berryice' ? 'bistro-drink-berryslush' : 'bistro-drink-hotchoc';
-                return `<button type="button" class="bs-food-btn ${sel ? 'sel' : ''} ${open ? '' : 'locked'}" data-slot="drink" data-food="${f.id}" ${open ? '' : 'disabled'}>
-                  <img src="${art(dImg)}" alt="">
-                  <span class="bs-fb-name">${esc(B.DISH_LABELS[f.id] || f.name)}</span>
-                  <span class="bs-fb-meta">${open ? '🌱 Vegan' : `🔒 Cl.${f.unlockClass}`}</span>
-                </button>`;
-              }).join('')}
-            </div>
-            <div class="bs-chip-row">
-              ${B.STATIONS.filter(s => ['air','bowl','pot'].includes(s.id)).map(st => {
-                const open = openStIds.has(st.id);
-                return `<button type="button" class="bs-chip ${cfg.stationId === st.id ? 'sel' : ''} ${open ? '' : 'locked'}" data-slot="drink" data-station="${st.id}" ${open ? '' : 'disabled'}>${open ? st.emoji : '🔒'} ${esc(st.label)}</button>`;
-              }).join('')}
-              ${B.HELPERS.filter(h => ['none','water','lemon','soda','powder'].includes(h.id)).map(h => {
-                const open = openHIds.has(h.id);
-                return `<button type="button" class="bs-chip ${cfg.helperId === h.id ? 'sel' : ''} ${open ? '' : 'locked'}" data-slot="drink" data-helper="${h.id}" ${open ? '' : 'disabled'}>${open ? h.emoji : '🔒'} ${esc(h.label)}</button>`;
-              }).join('')}
-            </div>
-            <button type="button" class="btn mini bs-bench-launch" data-bench-slot="drink">🎮 Interactive Drink Station (${esc(curSt.label)})</button>
-          ` : `<p class="bs-muted" style="margin:6px 0 0">Tap <strong>+ Add Drink</strong> to pair Fizzy Lemonade, Berry Ice Slush, or Hot Chocolate with your meal!</p>`}
-        </div>
-      `;
+    function addIngredientToTray(kind, id) {
+      if (kind === 'helper') {
+        const target = pickTarget === 'drink' ? 'drink' : (pickTarget === 'side' ? 'side' : 'main');
+        state[target].helperId = id;
+        sfx && sfx.play('tick');
+        toast(`Added ${B.getHelper(id).label} to your ${target}!`, 'good');
+      } else {
+        const f = B.getFood(id);
+        if (pickTarget === 'main' && B.MAIN_BASE_IDS.includes(id)) {
+          state.main.foodId = id;
+          state.main.mixIns = (state.main.mixIns || []).filter(x => x !== id);
+          if (!f.prepOptions.includes(state.main.prepId)) state.main.prepId = f.prepOptions[0];
+          toast(`${f.name} set as Main Base!`, 'good');
+        } else if (pickTarget === 'side' && B.SIDE_IDS.includes(id)) {
+          state.side.foodId = id;
+          if (!f.prepOptions.includes(state.side.prepId)) state.side.prepId = f.prepOptions[0];
+          toast(`${B.DISH_LABELS[id] || f.name} set as Side!`, 'good');
+        } else if (pickTarget === 'drink' && B.DRINK_IDS.includes(id)) {
+          state.hasDrink = true;
+          state.drink.foodId = id;
+          toast(`${B.DISH_LABELS[id] || f.name} added as Drink!`, 'good');
+        } else if (B.MIXIN_IDS.includes(id) && id !== state.main.foodId) {
+          const cur = Array.isArray(state.main.mixIns) ? [...state.main.mixIns] : [];
+          if (!cur.includes(id)) { if (cur.length >= 2) cur.shift(); cur.push(id); state.main.mixIns = cur; }
+          toast(`Tossed ${f.name} into Main Mix-Ins!`, 'good');
+        } else if (B.DRINK_IDS.includes(id)) {
+          state.hasDrink = true; state.drink.foodId = id;
+          toast(`${B.DISH_LABELS[id] || f.name} added as Drink!`, 'good');
+        } else if (B.MAIN_BASE_IDS.includes(id)) {
+          state.main.foodId = id;
+          toast(`${f.name} set as Main Base!`, 'good');
+        } else if (B.SIDE_IDS.includes(id)) {
+          state.side.foodId = id;
+          toast(`${B.DISH_LABELS[id] || f.name} set as Side!`, 'good');
+        }
+        sfx && sfx.play('tick');
+      }
+      saveState();
+      paint();
     }
 
     function openDiscoveryBook(initialTab) {
@@ -1570,70 +910,12 @@
       let tab = initialTab || 'discoveries';
       const modal = document.createElement('div');
       modal.className = 'bs-modal-bg';
-
       function paintBook() {
-        modal.innerHTML = `
-          <div class="bs-book-card">
-            <div class="bs-book-head">
-              <div>
-                <h2 style="margin:0">📖 Bistro Recipe &amp; Discovery Book</h2>
-                <p class="bs-muted" style="margin:2px 0 0">${earned.size} of ${B.DISCOVERIES.length} kitchen discoveries found · ${history.length} meals saved</p>
-              </div>
-              <button type="button" class="btn mini" id="bsBookClose">✕ Close</button>
-            </div>
-            <div class="bs-book-tabs">
-              <button type="button" class="bs-chip ${tab === 'discoveries' ? 'sel' : ''}" data-btab="discoveries">🏅 Discoveries (${earned.size}/${B.DISCOVERIES.length})</button>
-              <button type="button" class="bs-chip ${tab === 'log' ? 'sel' : ''}" data-btab="log">🍽️ Plate Log (${history.length})</button>
-            </div>
-            ${tab === 'discoveries' ? `
-              <div class="bs-disc-grid">
-                ${B.DISCOVERIES.map(d => {
-                  const ok = earned.has(d.id);
-                  return `<div class="bs-disc-card ${ok ? 'earned' : 'hidden-disc'}">
-                    <div class="bs-disc-emoji">${ok ? d.emoji : '❓'}</div>
-                    <div class="bs-disc-title">${ok ? esc(d.title) : 'Mystery Discovery'}</div>
-                    <div class="bs-disc-desc">${esc(d.desc)}</div>
-                  </div>`;
-                }).join('')}
-              </div>
-            ` : `
-              ${history.length === 0 ? `<div class="bs-empty-log">No meals cooked yet — hit <strong>Cook &amp; Reveal My Meal!</strong> to start your log.</div>` : `
-                <div class="bs-log-list">
-                  ${history.map((item, idx) => `
-                    <div class="bs-log-row">
-                      <img src="${art(item.heroSprite || item.mainSprite)}" alt="" class="bs-log-hero-img">
-                      <div class="bs-log-info">
-                        <div class="bs-log-name">${esc(item.dishName)}</div>
-                        <div class="bs-log-meta">
-                          ${esc(item.aimTitle)} · ${esc(item.mainChange)} + ${esc(item.sideChange)} · Aim ${renderStars(item.stars.aim)}
-                          ${item.pitch && item.pitch.result ? ` · <span class="bs-log-stamp">${item.pitch.result.stampEmoji} ${esc(item.pitch.result.stamp)} (${item.pitch.result.score}/${item.pitch.result.maxScore})</span>` : ''}
-                        </div>
-                      </div>
-                      <div class="bs-log-actions">
-                        <button type="button" class="btn mini" data-log-pitch="${idx}">${item.pitch ? '✏️ Pitch' : '🎤 Pitch'}</button>
-                        <button type="button" class="btn mini" data-log-pdf="${idx}">📄 PDF</button>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              `}
-            `}
-          </div>
-        `;
+        modal.innerHTML = `<div class="bs-book-card"><div class="bs-book-head"><div><h2 style="margin:0">📖 Bistro Recipe &amp; Discovery Book</h2><p class="bs-muted" style="margin:2px 0 0">${earned.size} of ${B.DISCOVERIES.length} discoveries · ${history.length} meals saved</p></div><button type="button" class="btn mini" id="bsBookClose">✕ Close</button></div><div class="bs-book-tabs"><button type="button" class="bs-chip ${tab === 'discoveries' ? 'sel' : ''}" data-btab="discoveries">🏅 Discoveries (${earned.size}/${B.DISCOVERIES.length})</button><button type="button" class="bs-chip ${tab === 'log' ? 'sel' : ''}" data-btab="log">🍽️ Plate Log (${history.length})</button></div>${tab === 'discoveries' ? `<div class="bs-disc-grid">${B.DISCOVERIES.map(d => { const ok = earned.has(d.id); return `<div class="bs-disc-card ${ok ? 'earned' : 'hidden-disc'}"><div class="bs-disc-emoji">${ok ? d.emoji : '❓'}</div><div class="bs-disc-title">${ok ? esc(d.title) : 'Mystery Discovery'}</div><div class="bs-disc-desc">${esc(d.desc)}</div></div>`; }).join('')}</div>` : (history.length === 0 ? `<div class="bs-empty-log">No meals cooked yet!</div>` : `<div class="bs-log-list">${history.map((item, idx) => `<div class="bs-log-row"><img src="${art(item.heroSprite || item.mainSprite)}" alt="" class="bs-log-hero-img"><div class="bs-log-info"><div class="bs-log-name">${esc(item.dishName)}</div><div class="bs-log-meta">${esc(item.aimTitle)} · ${esc(item.mainChange)} + ${esc(item.sideChange)} · Aim ${renderStars(item.stars.aim)}${item.pitch && item.pitch.result ? ` · <span class="bs-log-stamp">${item.pitch.result.stampEmoji} ${esc(item.pitch.result.stamp)} (${item.pitch.result.score}/${item.pitch.result.maxScore})</span>` : ''}</div></div><div class="bs-log-actions"><button type="button" class="btn mini" data-log-pitch="${idx}">${item.pitch ? '✏️ Pitch' : '🎤 Pitch'}</button><button type="button" class="btn mini" data-log-pdf="${idx}">📄 PDF</button></div></div>`).join('')}</div>`)}</div>`;
         modal.querySelector('#bsBookClose').addEventListener('click', () => modal.remove());
         modal.querySelectorAll('[data-btab]').forEach(btn => btn.addEventListener('click', () => { tab = btn.dataset.btab; paintBook(); }));
-        modal.querySelectorAll('[data-log-pitch]').forEach(btn => btn.addEventListener('click', () => {
-          const item = history[Number(btn.dataset.logPitch)];
-          if (!item) return;
-          modal.remove();
-          openPitchModal(item, { store, identity, onDone: paint });
-        }));
-        modal.querySelectorAll('[data-log-pdf]').forEach(btn => btn.addEventListener('click', () => {
-          const item = history[Number(btn.dataset.logPdf)];
-          if (!item) return;
-          modal.remove();
-          openTastingCard('student', { store, identity }, item);
-        }));
+        modal.querySelectorAll('[data-log-pitch]').forEach(btn => btn.addEventListener('click', () => { const it = history[Number(btn.dataset.logPitch)]; if (!it) return; modal.remove(); openPitchModal(it, { store, identity, onDone: paint }); }));
+        modal.querySelectorAll('[data-log-pdf]').forEach(btn => btn.addEventListener('click', () => { const it = history[Number(btn.dataset.logPdf)]; if (!it) return; modal.remove(); openTastingCard('student', { store, identity }, it); }));
       }
       paintBook();
       modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
@@ -1646,153 +928,40 @@
       if (newDiscIds.length) store.set('bistro.discoveries', [...prevDisc, ...newDiscIds]);
 
       const histEntry = {
-        at: Date.now(),
-        dishName: plate.dishName,
-        aimId: plate.aim.id,
-        aimTitle: plate.aim.title,
-        dubious: plate.dubious,
-        stars: plate.stars,
-        heroSprite: plate.heroSprite,
-        mainSprite: plate.main.spriteKey,
-        sideSprite: plate.sideHeroSprite || plate.side.spriteKey,
-        mainChange: plate.main.changeType,
-        sideChange: plate.side.changeType,
+        at: Date.now(), dishName: plate.dishName, aimId: plate.aim.id, aimTitle: plate.aim.title,
+        dubious: plate.dubious, stars: plate.stars, heroSprite: plate.heroSprite,
+        mainSprite: plate.main.spriteKey, sideSprite: plate.sideHeroSprite || plate.side.spriteKey,
+        mainChange: plate.main.changeType, sideChange: plate.side.changeType,
         mainCfg: Object.assign({}, state.main, { mixIns: [...(state.main.mixIns || [])] }),
         sideCfg: Object.assign({}, state.side),
         drinkCfg: state.hasDrink ? Object.assign({}, state.drink) : null,
-        undoTested: false,
-        xrayUsed: false,
-        pitch: null
+        undoTested: false, xrayUsed: false, pitch: null
       };
       store.set('bistro.lastPlate', histEntry);
       store.set('bistro.history', [histEntry, ...getHistory()].slice(0, 20));
-
-      function syncEntryFlags() {
+      const syncFlags = () => {
         store.set('bistro.lastPlate', histEntry);
-        const curHist = getHistory().map(h => h && h.at === histEntry.at ? Object.assign({}, h, { undoTested: histEntry.undoTested, xrayUsed: histEntry.xrayUsed }) : h);
-        store.set('bistro.history', curHist);
-      }
+        store.set('bistro.history', getHistory().map(h => h && h.at === histEntry.at ? Object.assign({}, h, { undoTested: histEntry.undoTested, xrayUsed: histEntry.xrayUsed }) : h));
+      };
 
       const mainSt = B.getStation(state.main.stationId);
       sfx && sfx.play(mainSt.sfx || 'sizzle');
-
-      let showUndo = false;
-      let showXray = false;
+      let showUndo = false, showXray = false;
       const modal = document.createElement('div');
       modal.className = 'bs-modal-bg bs-reveal-bg';
       document.body.appendChild(modal);
-
-      modal.innerHTML = `
-        <div class="bs-suspense-card">
-          <div class="bs-suspense-icon">
-            <img src="${art(mainSt.liveSprite || 'bistro-app-pan-top')}" alt="">
-          </div>
-          <div class="bs-suspense-text">Plating your meal…</div>
-          <div class="bs-suspense-sub">${esc(plate.recipe.title)}</div>
-        </div>
-      `;
+      modal.innerHTML = `<div class="bs-suspense-card"><div class="bs-suspense-icon"><img src="${art(mainSt.liveSprite || 'bistro-app-pan-top')}" alt=""></div><div class="bs-suspense-text">Plating your meal…</div><div class="bs-suspense-sub">${esc(plate.recipe.title)}</div></div>`;
 
       function paintReveal() {
         const fxList = [...new Set(plate.allParts.flatMap(p => p.fxKeys))].slice(0, 3);
         const newDiscObjs = newDiscIds.map(id => B.DISCOVERIES.find(d => d.id === id)).filter(Boolean);
-        modal.innerHTML = `
-          <div class="bs-reveal-card ${plate.dubious ? 'is-dubious' : 'is-tasty'}">
-            <button type="button" class="bs-x-close" id="bsRevClose" aria-label="Close reveal">✕</button>
-
-            <div class="bs-reveal-banner">
-              <div class="bs-reveal-kicker">${plate.dubious ? '💨 OH NO… A DUBIOUS / MYSTERY DISH!' : plate.recipe.isCombo ? '✨ SIGNATURE BISTRO MEAL!' : '✨ MEAL COMPLETE!'}</div>
-              <h2 class="bs-dish-name">${esc(plate.dishName)}</h2>
-            </div>
-
-            <div class="bs-reveal-stage">
-              <div class="bs-sunburst-wrap ${plate.dubious ? 'dubious-spin' : ''}">
-                <img class="bs-sunburst" src="${art(plate.dubious ? 'bistro-fx-dubious' : 'bistro-sunburst')}" alt="">
-              </div>
-              <div class="bs-hero-meal-comp">
-                <img class="bs-hm-main" src="${art(plate.heroSprite || plate.main.spriteKey)}" alt="${esc(plate.recipe.title)}">
-                ${plate.side ? `<img class="bs-hm-side" src="${art(plate.sideHeroSprite || plate.side.spriteKey)}" alt="${esc(plate.side.food.name)}">` : ''}
-                ${plate.drink ? `<img class="bs-hm-drink" src="${art(plate.drinkHeroSprite || plate.drink.spriteKey)}" alt="${esc(plate.drink.food.name)}">` : ''}
-                ${fxList.map((k, i) => `<img class="bs-hp-fx bs-hp-fx-${i}" src="${art(k)}" alt="">`).join('')}
-              </div>
-              <img class="bs-chef-react" src="${art(plate.chefMood)}" alt="Chef Pat reaction">
-            </div>
-
-            <div class="bs-pip-strip">
-              <img src="${art('bistro-pip-judge')}" alt="Sous-Chef Pip">
-              <div><strong>Pip says:</strong> ${esc(plate.pipLine)}</div>
-            </div>
-
-            <div class="bs-stats-row">
-              <div class="bs-stat-box"><span>Aim Match</span><strong>${renderStars(plate.stars.aim)}</strong></div>
-              <div class="bs-stat-box"><span>Science Mix</span><strong>${renderStars(plate.stars.science)}</strong></div>
-              <div class="bs-stat-box"><span>Creativity</span><strong>${renderStars(plate.stars.creativity)}</strong></div>
-            </div>
-
-            <div class="bs-aim-result ${plate.aimRes.ok ? 'good' : 'warn'}">
-              ${plate.aimRes.ok ? '✅' : '🎯'} <strong>${esc(plate.aim.title)}:</strong> ${esc(plate.aimRes.note)}
-            </div>
-
-            ${newDiscObjs.length ? `
-              <div class="bs-new-disc-bar">
-                🎉 <strong>New Discovery!</strong>
-                ${newDiscObjs.map(d => `<span class="bs-new-disc-chip">${d.emoji} ${esc(d.title)}</span>`).join('')}
-              </div>
-            ` : ''}
-
-            <div class="bs-tool-btns">
-              <button type="button" class="btn ${showUndo ? 'primary' : ''}" id="bsUndoBtn">❄️ Cool It Back Down (Undo Test)</button>
-              <button type="button" class="btn ${showXray ? 'primary' : ''}" id="bsXrayBtn">🥽 ${showXray ? 'Hide' : 'Peek with'} X-Ray Goggles</button>
-            </div>
-
-            ${showUndo ? `
-              <div class="bs-science-cards">
-                ${plate.allParts.slice(0, 4).map(part => `
-                  <div class="bs-sci-card ${part.reversible ? 'rev-yes' : 'rev-no'}">
-                    <div class="bs-sci-head">${part.reversible ? '↩️ Can Undo!' : '🔒 Cannot Undo'} · ${esc(part.food.name)}</div>
-                    <p>${esc(part.undoMsg)}</p>
-                    <div class="bs-mass-note">⚖️ Mass: ${part.massBeforeG} g → ${part.massAfterG} g</div>
-                  </div>
-                `).join('')}
-              </div>
-            ` : ''}
-
-            ${showXray ? `
-              <div class="bs-science-cards">
-                ${plate.allParts.slice(0, 4).map(part => `
-                  <div class="bs-sci-card bs-xray-card">
-                    <div class="bs-sci-head">🥽 Particle View · ${esc(part.food.name)} (${esc(part.changeType)})</div>
-                    <p><strong>Before:</strong> ${esc(part.particles.before)}<br><strong>After:</strong> ${esc(part.particles.after)}</p>
-                    <div class="bs-rule-note">💡 ${esc(part.particles.rule)}</div>
-                  </div>
-                `).join('')}
-              </div>
-            ` : ''}
-
-            <div class="bs-reveal-actions">
-              <button type="button" class="btn primary" id="bsPitchBtn">🎤 Pitch to Chef Pat!</button>
-              <button type="button" class="btn" id="bsRevBookBtn">📖 Discovery Book</button>
-              <button type="button" class="btn" id="bsCookAgainBtn">🔄 Cook Another Meal</button>
-            </div>
-          </div>
-        `;
-
+        modal.innerHTML = `<div class="bs-reveal-card ${plate.dubious ? 'is-dubious' : 'is-tasty'}"><button type="button" class="bs-x-close" id="bsRevClose" aria-label="Close reveal">✕</button><div class="bs-reveal-banner"><div class="bs-reveal-kicker">${plate.dubious ? '💨 OH NO… A DUBIOUS / SOGGY / MYSTERY DISH!' : plate.recipe.isCombo ? '✨ SIGNATURE BISTRO MEAL!' : '✨ MEAL COMPLETE!'}</div><h2 class="bs-dish-name">${esc(plate.dishName)}</h2></div><div class="bs-reveal-stage"><div class="bs-sunburst-wrap ${plate.dubious ? 'dubious-spin' : ''}"><img class="bs-sunburst" src="${art(plate.dubious ? 'bistro-fx-dubious' : 'bistro-sunburst')}" alt=""></div><div class="bs-hero-meal-comp"><img class="bs-hm-main" src="${art(plate.heroSprite || plate.main.spriteKey)}" alt="">${plate.side ? `<img class="bs-hm-side" src="${art(plate.sideHeroSprite || plate.side.spriteKey)}" alt="">` : ''}${plate.drink ? `<img class="bs-hm-drink" src="${art(plate.drinkHeroSprite || plate.drink.spriteKey)}" alt="">` : ''}${fxList.map((k, i) => `<img class="bs-hp-fx bs-hp-fx-${i}" src="${art(k)}" alt="">`).join('')}</div><img class="bs-chef-react" src="${art(plate.chefMood)}" alt=""></div><div class="bs-pip-strip"><img src="${art('bistro-pip-judge')}" alt=""><div><strong>Pip says:</strong> ${esc(plate.pipLine)}</div></div><div class="bs-stats-row"><div class="bs-stat-box"><span>Aim Match</span><strong>${renderStars(plate.stars.aim)}</strong></div><div class="bs-stat-box"><span>Science Mix</span><strong>${renderStars(plate.stars.science)}</strong></div><div class="bs-stat-box"><span>Creativity</span><strong>${renderStars(plate.stars.creativity)}</strong></div></div><div class="bs-aim-result ${plate.aimRes.ok ? 'good' : 'warn'}">${plate.aimRes.ok ? '✅' : '🎯'} <strong>${esc(plate.aim.title)}:</strong> ${esc(plate.aimRes.note)}</div>${newDiscObjs.length ? `<div class="bs-new-disc-bar">🎉 <strong>New Discovery!</strong>${newDiscObjs.map(d => `<span class="bs-new-disc-chip">${d.emoji} ${esc(d.title)}</span>`).join('')}</div>` : ''}<div class="bs-tool-btns"><button type="button" class="btn ${showUndo ? 'primary' : ''}" id="bsUndoBtn">❄️ Cool It Back Down (Undo Test)</button><button type="button" class="btn ${showXray ? 'primary' : ''}" id="bsXrayBtn">🥽 ${showXray ? 'Hide' : 'Peek with'} X-Ray Goggles</button></div>${showUndo ? `<div class="bs-science-cards">${plate.allParts.slice(0, 4).map(part => `<div class="bs-sci-card ${part.reversible ? 'rev-yes' : 'rev-no'}"><div class="bs-sci-head">${part.reversible ? '↩️ Can Undo!' : '🔒 Cannot Undo'} · ${esc(part.food.name)}</div><p>${esc(part.undoMsg)}</p><div class="bs-mass-note">⚖️ Mass: ${part.massBeforeG} g → ${part.massAfterG} g</div></div>`).join('')}</div>` : ''}${showXray ? `<div class="bs-science-cards">${plate.allParts.slice(0, 4).map(part => `<div class="bs-sci-card bs-xray-card"><div class="bs-sci-head">🥽 Particle View · ${esc(part.food.name)} (${esc(part.changeType)})</div><p><strong>Before:</strong> ${esc(part.particles.before)}<br><strong>After:</strong> ${esc(part.particles.after)}</p><div class="bs-rule-note">💡 ${esc(part.particles.rule)}</div></div>`).join('')}</div>` : ''}<div class="bs-reveal-actions"><button type="button" class="btn primary" id="bsPitchBtn">🎤 Pitch to Chef Pat!</button><button type="button" class="btn" id="bsRevBookBtn">📖 Discovery Book</button><button type="button" class="btn" id="bsCookAgainBtn">🔄 Back to Kitchen</button></div></div>`;
         modal.querySelector('#bsRevClose').addEventListener('click', () => modal.remove());
         modal.querySelector('#bsCookAgainBtn').addEventListener('click', () => modal.remove());
         modal.querySelector('#bsRevBookBtn').addEventListener('click', () => openDiscoveryBook('discoveries'));
-        modal.querySelector('#bsUndoBtn').addEventListener('click', () => {
-          showUndo = !showUndo;
-          if (showUndo) { histEntry.undoTested = true; syncEntryFlags(); sfx && sfx.play('tick'); }
-          paintReveal();
-        });
-        modal.querySelector('#bsXrayBtn').addEventListener('click', () => {
-          showXray = !showXray;
-          if (showXray) { histEntry.xrayUsed = true; syncEntryFlags(); sfx && sfx.play('tick'); }
-          paintReveal();
-        });
-        modal.querySelector('#bsPitchBtn').addEventListener('click', () => {
-          modal.remove();
-          openPitchModal(histEntry, { store, identity, onDone: paint });
-        });
+        modal.querySelector('#bsUndoBtn').addEventListener('click', () => { showUndo = !showUndo; if (showUndo) { histEntry.undoTested = true; syncFlags(); sfx && sfx.play('tick'); } paintReveal(); });
+        modal.querySelector('#bsXrayBtn').addEventListener('click', () => { showXray = !showXray; if (showXray) { histEntry.xrayUsed = true; syncFlags(); sfx && sfx.play('tick'); } paintReveal(); });
+        modal.querySelector('#bsPitchBtn').addEventListener('click', () => { modal.remove(); openPitchModal(histEntry, { store, identity, onDone: paint }); });
       }
 
       activeRevealTimer = setTimeout(() => {
@@ -1803,273 +972,266 @@
       }, 600);
     }
 
-    function bindEvents(unlocked) {
-      host.querySelector('#bsSfxToggle')?.addEventListener('click', () => { if (sfx) { sfx.toggle(); paint(); } });
-      host.querySelector('#bsBookBtn')?.addEventListener('click', () => openDiscoveryBook('discoveries'));
-      host.querySelector('#bsPitchLatestBtn')?.addEventListener('click', () => {
-        const last = getLastPlate();
-        if (last) openPitchModal(last, { store, identity, onDone: paint });
-      });
-      host.querySelector('#bsTastingCardBtn')?.addEventListener('click', () => openTastingCard('student', { store, identity }));
-      host.querySelector('#bsOpenAnywayBtn')?.addEventListener('click', () => { state.openedAnyway = true; saveState(); paint(); });
-      host.querySelector('#bsGoClass1Btn')?.addEventListener('click', () => onOpenClass('class1_pantry'));
-      host.querySelector('#bsTeacherUnlockBtn')?.addEventListener('click', () => {
-        const next = !store.get('bistro.unlockAll', false);
-        store.set('bistro.unlockAll', next);
-        toast(next ? 'All 16 Bistro foods, stations, and helpers unlocked!' : 'Reset to normal Class 1–6 progression.', 'info');
-        paint();
-      });
+    function renderShelfHTML(kind, unlocked) {
+      const openFoodIds = new Set(unlocked.unlockedFoods.map(f => f.id));
+      const openHIds = new Set(unlocked.unlockedHelpers.map(h => h.id));
+      const isFridge = kind === 'fridge';
+      const fIds = isFridge ? B.FRIDGE_FOOD_IDS : B.PANTRY_FOOD_IDS;
+      const hIds = isFridge ? B.FRIDGE_HELPER_IDS : B.PANTRY_HELPER_IDS;
+      const bgKey = isFridge ? 'bistro-bg-fridge' : 'bistro-bg-pantry';
 
-      host.querySelector('#bsToggleDrink')?.addEventListener('click', () => {
-        state.hasDrink = !state.hasDrink;
-        sfx && sfx.play('tick');
-        saveState(); paint();
-      });
+      const inTray = new Set([state.main.foodId, ...(state.main.mixIns || []), state.side.foodId, state.hasDrink ? state.drink.foodId : null]);
 
-      host.querySelectorAll('[data-aim]').forEach(btn => btn.addEventListener('click', () => {
-        state.aimId = btn.dataset.aim; sfx && sfx.play('tick'); saveState(); paint();
-      }));
-      host.querySelectorAll('[data-slot-tab]').forEach(btn => btn.addEventListener('click', () => {
-        state.activeSlot = btn.dataset.slotTab; saveState(); paint();
-      }));
+      return `
+        <div class="bs-shelf-scene ${isFridge ? 'is-fridge' : 'is-pantry'}" style="background-image:url('${art(bgKey)}')">
+          <div class="bs-shelf-overlay">
+            <div class="bs-shelf-head">
+              <div>
+                <div class="bs-shelf-kicker">${isFridge ? 'CHILLED FRIDGE' : 'DRY PANTRY SHELVES'}</div>
+                <h2>${isFridge ? '🧊 Open Fridge — Grab Chilled Foods' : '🗄️ Pantry Shelves — Grab Dry Goods & Helpers'}</h2>
+              </div>
+              <button type="button" class="btn mini" data-scene="hub">← Back to Kitchen</button>
+            </div>
 
-      host.querySelectorAll('[data-food]').forEach(btn => btn.addEventListener('click', () => {
-        const slot = btn.dataset.slot;
-        const food = B.getFood(btn.dataset.food);
-        state[slot].foodId = food.id;
-        if (slot === 'main') state.main.mixIns = (state.main.mixIns || []).filter(id => id !== food.id);
-        if (!food.prepOptions.includes(state[slot].prepId)) state[slot].prepId = food.prepOptions[0];
-        sfx && sfx.play('tick'); saveState(); paint();
-      }));
+            <div class="bs-pick-target-bar">
+              <span><strong>Put picked item in:</strong></span>
+              <button type="button" class="bs-chip ${pickTarget === 'main' ? 'sel' : ''}" data-ptarget="main">🍽️ Main Base</button>
+              <button type="button" class="bs-chip ${pickTarget === 'mixin' ? 'sel' : ''}" data-ptarget="mixin">➕ Mix-In (max 2)</button>
+              <button type="button" class="bs-chip ${pickTarget === 'side' ? 'sel' : ''}" data-ptarget="side">🥗 Side</button>
+              <button type="button" class="bs-chip ${pickTarget === 'drink' ? 'sel' : ''}" data-ptarget="drink">🥤 Drink</button>
+              <button type="button" class="bs-chip ${pickTarget === 'helper' ? 'sel' : ''}" data-ptarget="helper">🧪 Helper</button>
+            </div>
 
-      host.querySelectorAll('[data-mixin]').forEach(btn => btn.addEventListener('click', () => {
-        const id = btn.dataset.mixin;
-        const cur = Array.isArray(state.main.mixIns) ? [...state.main.mixIns] : [];
-        if (cur.includes(id)) {
-          state.main.mixIns = cur.filter(x => x !== id);
-        } else {
-          if (cur.length >= 2) cur.shift();
-          cur.push(id);
-          state.main.mixIns = cur;
-        }
-        sfx && sfx.play('tick'); saveState(); paint();
-      }));
+            <div class="bs-shelf-grid">
+              ${fIds.map(id => {
+                const f = B.getFood(id);
+                const open = openFoodIds.has(id);
+                const picked = inTray.has(id);
+                const imgKey = f.id === 'fizzcup' ? 'bistro-drink-lemonade' : f.id === 'berryice' ? 'bistro-drink-berryslush' : f.sprites.raw;
+                return `<button type="button" class="bs-shelf-item ${open ? '' : 'locked'} ${picked ? 'in-tray' : ''}" data-pick-food="${id}" ${open ? '' : 'disabled'} title="${esc(open ? f.tagline : `Complete Class ${f.unlockClass} to unlock!`)}">
+                  <img src="${art(imgKey)}" alt="${esc(f.name)}">
+                  <span class="bs-si-name">${esc(B.DISH_LABELS[id] && ['fizzcup','berryice'].includes(id) ? B.DISH_LABELS[id] : f.name)}</span>
+                  <small>${open ? (picked ? '✓ On tray' : `${DIET_META[f.diet].emoji} Grab`) : `🔒 Cl.${f.unlockClass}`}</small>
+                </button>`;
+              }).join('')}
+            </div>
 
-      host.querySelectorAll('[data-prep]').forEach(btn => btn.addEventListener('click', () => {
-        state[btn.dataset.slot].prepId = btn.dataset.prep;
-        sfx && sfx.play(btn.dataset.prep === 'chopped' ? 'chop' : 'tick');
-        saveState(); paint();
-      }));
+            <div class="bs-shelf-sub">Helpers &amp; Mix-Ins in the ${isFridge ? 'Door' : 'Spice Rack'}:</div>
+            <div class="bs-chip-row bs-helper-shelf">
+              ${hIds.map(id => {
+                const h = B.getHelper(id);
+                const open = openHIds.has(id);
+                const active = state.main.helperId === id || state.side.helperId === id || state.drink.helperId === id;
+                return `<button type="button" class="bs-chip bs-h-pill ${active ? 'sel' : ''} ${open ? '' : 'locked'}" data-pick-helper="${id}" ${open ? '' : 'disabled'} title="${esc(h.desc)}">${open ? h.emoji : '🔒'} ${esc(h.label)}${open ? '' : ` (Cl.${h.unlockClass})`}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
-      host.querySelectorAll('[data-station]').forEach(btn => btn.addEventListener('click', () => {
-        const slot = btn.dataset.slot;
-        const st = B.getStation(btn.dataset.station);
-        state[slot].stationId = st.id;
-        if (!st.usesHeat) state[slot].heatId = 'off';
-        else if (state[slot].heatId === 'off') state[slot].heatId = 'medium';
-        sfx && sfx.play('tick'); saveState(); paint();
-      }));
+    function renderHubHTML(unlocked) {
+      const openStIds = new Set(unlocked.unlockedStations.map(s => s.id));
+      const curAim = B.getAim(state.aimId);
+      const hotspots = [
+        { id: 'fridge', label: 'Fridge',  emoji: '🧊', x: 10, y: 55, open: true, scene: 'fridge' },
+        { id: 'pantry', label: 'Pantry',  emoji: '🗄️', x: 28, y: 42, open: true, scene: 'pantry' },
+        { id: 'bowl',   label: 'Mixer',   emoji: '🥣', x: 43, y: 44, open: openStIds.has('bowl'), st: 'bowl', cl: 3 },
+        { id: 'board',  label: 'Board',   emoji: '🔪', x: 55, y: 53, open: openStIds.has('board'), st: 'board', cl: 1 },
+        { id: 'pan',    label: 'Pan',     emoji: '🍳', x: 66, y: 46, open: openStIds.has('pan'), st: 'pan', cl: 1 },
+        { id: 'pot',    label: 'Pot',     emoji: '🍲', x: 75, y: 41, open: openStIds.has('pot'), st: 'pot', cl: 2 },
+        { id: 'oven',   label: 'Oven',    emoji: '🔥', x: 88, y: 60, open: openStIds.has('oven'), st: 'oven', cl: 4 }
+      ];
 
-      host.querySelectorAll('[data-helper]').forEach(btn => btn.addEventListener('click', () => {
-        state[btn.dataset.slot].helperId = btn.dataset.helper;
-        sfx && sfx.play('tick'); saveState(); paint();
-      }));
-
-      host.querySelectorAll('[data-heat]').forEach(btn => btn.addEventListener('click', () => {
-        state[btn.dataset.slot].heatId = btn.dataset.heat;
-        sfx && sfx.play('tick'); saveState(); paint();
-      }));
-
-      host.querySelectorAll('[data-time]').forEach(btn => btn.addEventListener('click', () => {
-        state[btn.dataset.slot].timeId = btn.dataset.time;
-        sfx && sfx.play('tick'); saveState(); paint();
-      }));
-
-      host.querySelectorAll('[data-time-sel]').forEach(sel => sel.addEventListener('change', () => {
-        state[sel.dataset.slot].timeId = sel.value;
-        saveState(); paint();
-      }));
-
-      host.querySelectorAll('[data-time-slider]').forEach(slider => slider.addEventListener('input', () => {
-        const t = B.TIMES[Number(slider.value)] || B.TIMES[2];
-        state[slider.dataset.slot].timeId = t.id;
-        saveState(); paint();
-      }));
-
-      host.querySelectorAll('[data-bench-slot]').forEach(btn => btn.addEventListener('click', () => {
-        const slot = btn.dataset.benchSlot;
-        const label = slot === 'main' ? 'Main Dish' : slot === 'side' ? 'Side Dish' : 'Drink / Treat';
-        openCookBench({
-          cfg: state[slot],
-          slotLabel: label,
-          onFinish: (updatedCfg) => {
-            state[slot] = Object.assign({}, state[slot], updatedCfg);
-            saveState();
-            paint();
-            if (slot === 'main') {
-              const plate = B.simulatePlate(state.main, state.side, state.aimId, state.hasDrink ? state.drink : null);
-              openRevealModal(plate);
-            } else {
-              toast(`${label} ready on the pass! Cook your Main or tap Cook & Reveal!`, 'good');
-            }
-          }
-        });
-      }));
-
-      host.querySelector('#bsCookBtn')?.addEventListener('click', () => {
-        const plate = B.simulatePlate(state.main, state.side, state.aimId, state.hasDrink ? state.drink : null);
-        openRevealModal(plate);
-      });
-
-      host.querySelector('#bsSurpriseBtn')?.addEventListener('click', () => {
-        const openFoodIds = new Set(unlocked.unlockedFoods.map(f => f.id));
-        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-        const bases = B.MAIN_BASE_IDS.filter(id => openFoodIds.has(id));
-        const baseId = pick(bases);
-        const mixPool = B.MIXIN_IDS.filter(id => openFoodIds.has(id) && id !== baseId);
-        const chosenMix = mixPool.length ? [pick(mixPool)] : [];
-        const sts = unlocked.unlockedStations;
-        const mSt = pick(sts);
-        const sides = B.SIDE_IDS.filter(id => openFoodIds.has(id));
-        const sSt = pick(sts.filter(s => s.id !== 'bowl'));
-        state.main = {
-          foodId: baseId, role: 'main', mixIns: chosenMix, stationId: mSt.id,
-          prepId: pick(B.getFood(baseId).prepOptions), helperId: pick(unlocked.unlockedHelpers).id,
-          heatId: mSt.usesHeat ? pick(B.HEATS.slice(1)).id : 'off', timeId: pick(B.TIMES.slice(1, 4)).id
-        };
-        const sId = pick(sides);
-        state.side = {
-          foodId: sId, role: 'side', stationId: sSt.id,
-          prepId: pick(B.getFood(sId).prepOptions), helperId: 'none',
-          heatId: sSt.usesHeat ? pick(B.HEATS.slice(1)).id : 'off', timeId: pick(B.TIMES.slice(1, 4)).id
-        };
-        const drinks = B.DRINK_IDS.filter(id => openFoodIds.has(id));
-        state.hasDrink = true;
-        state.drink = { foodId: pick(drinks), role: 'side', stationId: 'air', prepId: 'whole', helperId: 'none', heatId: 'off', timeId: '60' };
-        sfx && sfx.play('unlock'); saveState(); paint();
-        toast('Chef Pat rolled a surprise diner combo!', 'info');
-      });
+      return `
+        <div class="bs-hub-wrap">
+          <div class="bs-hub-top-note">
+            <span><strong>Step 1 · Click the Fridge or Pantry</strong> to grab ingredients → <strong>click any Appliance</strong> to drag them in &amp; cook!</span>
+            <span class="bs-aim-pill-mini">${curAim.emoji} Aim: <strong>${esc(curAim.title)}</strong></span>
+          </div>
+          <div class="bs-hub-scene" style="background-image:url('${art('bistro-hub-kitchen')}')">
+            ${hotspots.map(h => `
+              <button type="button" class="bs-hub-spot ${h.open ? '' : 'locked'}" style="left:${h.x}%;top:${h.y}%" aria-label="${esc(h.label)}" ${h.scene ? `data-scene="${h.scene}"` : `data-go-station="${h.st}"`} ${h.open ? '' : 'disabled'} title="${h.open ? `Open ${h.label}` : `Complete Class ${h.cl} to unlock!`}">
+                <span class="bs-hs-emoji">${h.open ? h.emoji : '🔒'}</span>
+                <span class="bs-hs-label">${esc(h.label)}${h.open ? '' : ` Cl.${h.cl}`}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
     }
 
     function paint() {
       if (destroyed) return;
+      destroyStation();
       const { user, unlocked } = getProgress();
       ensureUnlockedSelection(unlocked);
       const discs = getDiscoveries();
       const lastPlate = getLastPlate();
       const canEnter = unlocked.bistroOpen || state.openedAnyway;
-      const curAim = B.getAim(state.aimId);
       const newCrate = canEnter ? checkNewCrate(unlocked) : null;
 
       if (!canEnter) {
-        host.innerHTML = `
-          <div class="bs-hero-banner" style="background-image:url('${art('bistro-backdrop')}')">
-            <div class="bs-hero-scrim">
-              <div class="bs-lock-card">
-                <img src="${art('bistro-pat-skeptic')}" alt="Chef Pat">
-                <div>
-                  <h2>🔒 Chef Pat’s Secret Bistro</h2>
-                  <p>Finish <strong>Class 1: The Pantry</strong> to unlock the Bistro — and unlock more bases, mix-ins, stations, and helpers after every class!</p>
-                  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
-                    <button type="button" class="btn primary" id="bsGoClass1Btn">🚀 Start Class 1: The Pantry</button>
-                    <button type="button" class="btn" id="bsOpenAnywayBtn">Open Bistro anyway</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-        bindEvents(unlocked);
+        host.innerHTML = `<div class="bs-hero-banner" style="background-image:url('${art('bistro-hub-kitchen')}')"><div class="bs-hero-scrim"><div class="bs-lock-card"><img src="${art('bistro-pat-skeptic')}" alt="Chef Pat"><div><h2>🔒 Chef Pat’s Secret Bistro</h2><p>Finish <strong>Class 1: The Pantry</strong> to unlock the Bistro — then unlock more ingredients and stations after every class!</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="btn primary" id="bsGoClass1Btn">🚀 Start Class 1: The Pantry</button><button type="button" class="btn" id="bsOpenAnywayBtn">Open Bistro anyway</button></div></div></div></div></div>`;
+        host.querySelector('#bsGoClass1Btn')?.addEventListener('click', () => onOpenClass('class1_pantry'));
+        host.querySelector('#bsOpenAnywayBtn')?.addEventListener('click', () => { state.openedAnyway = true; saveState(); paint(); });
         return;
       }
 
       const mainPreview = B.simulatePiece(state.main);
       const mixPreview = (state.main.mixIns || []).filter(id => id !== state.main.foodId).map(id => B.simulatePiece(Object.assign({}, state.main, { foodId: id })));
       const recipePreview = B.resolveMainRecipe(mainPreview, mixPreview);
+      const openStIds = new Set(unlocked.unlockedStations.map(s => s.id));
       const soundMuted = sfx ? sfx.isMuted() : true;
       const lastPitchRes = lastPlate && lastPlate.pitch ? lastPlate.pitch.result : null;
 
+      const sceneHTML = scene === 'fridge' ? renderShelfHTML('fridge', unlocked)
+        : scene === 'pantry' ? renderShelfHTML('pantry', unlocked)
+        : scene === 'station' ? `<div id="bsInlineStationHost"></div>`
+        : renderHubHTML(unlocked);
+
       host.innerHTML = `
         <div class="bs-shell">
-          <div class="bs-hero-banner" style="background-image:url('${art('bistro-backdrop')}')">
-            <div class="bs-hero-scrim">
-              <div class="bs-hero-top">
-                <div class="bs-hero-title-wrap">
-                  <img class="bs-hero-pat" src="${art('bistro-pat-kiss')}" alt="Chef Pat">
-                  <div>
-                    <div class="bs-kicker">Open-Ended Diner Kitchen · Build, Cook &amp; Explain!</div>
-                    <h1>Chef Pat’s Secret Bistro</h1>
-                  </div>
-                </div>
-                <div class="bs-hero-actions">
-                  <span class="bs-stat-pill">🧺 ${unlocked.unlockedFoods.length}/${B.FOODS.length} Foods</span>
-                  <button type="button" class="btn mini" id="bsBookBtn">📖 Discoveries (${discs.length}/${B.DISCOVERIES.length})</button>
-                  ${lastPlate ? `<button type="button" class="btn mini bs-quick-pitch" id="bsPitchLatestBtn">🎤 ${lastPitchRes ? `Verdict (${lastPitchRes.score}/6)` : 'Pitch Latest Plate'}</button>` : ''}
-                  <button type="button" class="btn mini ${soundMuted ? '' : 'primary'}" id="bsSfxToggle">${soundMuted ? '🔇 Sound Off' : '🔊 Sound On'}</button>
-                  ${user.teacher ? `<button type="button" class="btn mini" id="bsTeacherUnlockBtn">${unlocked.unlockAll ? '🔒 Test Normal Unlocks' : '🔓 Unlock All (Teacher)'}</button>` : ''}
-                </div>
+          <div class="bs-compact-banner">
+            <div class="bs-hero-title-wrap">
+              <img class="bs-hero-pat" src="${art('bistro-pat-kiss')}" alt="Chef Pat" style="width:46px;height:46px">
+              <div>
+                <div class="bs-kicker" style="color:#ffd45e">Chef Pat’s Interactive Bistro</div>
+                <h1 style="margin:0;font-size:1.25rem;color:#fffaf0">Explore, Grab, Drag &amp; Cook!</h1>
               </div>
-              ${unlocked.nextRewards ? `
-                <div class="bs-next-crate">
-                  📦 <strong>Next Pantry Crate (Class ${unlocked.nextRewards.classNum}):</strong>
-                  ${[...unlocked.nextRewards.foods.map(f => f.name), ...unlocked.nextRewards.stations.map(s => s.label), ...unlocked.nextRewards.helpers.map(h => h.label)].join(' · ')}
-                </div>
-              ` : `<div class="bs-next-crate bs-all-unlocked">🏆 All 16 Bistro foods, stations, and helpers unlocked!</div>`}
+            </div>
+            <div class="bs-hero-actions">
+              <span class="bs-stat-pill">🧺 ${unlocked.unlockedFoods.length}/${B.FOODS.length} Foods</span>
+              <button type="button" class="btn mini" id="bsBookBtn">📖 Discoveries (${discs.length}/${B.DISCOVERIES.length})</button>
+              ${lastPlate ? `<button type="button" class="btn mini bs-quick-pitch" id="bsPitchLatestBtn">🎤 ${lastPitchRes ? `Verdict (${lastPitchRes.score}/6)` : 'Pitch Latest Plate'}</button>` : ''}
+              <button type="button" class="btn mini ${soundMuted ? '' : 'primary'}" id="bsSfxToggle">${soundMuted ? '🔇 Sound Off' : '🔊 Sound On'}</button>
+              ${user.teacher ? `<button type="button" class="btn mini" id="bsTeacherUnlockBtn">${unlocked.unlockAll ? '🔒 Normal Unlocks' : '🔓 Unlock All'}</button>` : ''}
             </div>
           </div>
 
-          <section class="bs-aim-section">
-            <div class="bs-sec-head">
-              <h2>Step 1 · Pick Your Aim</h2>
-              <span class="bs-muted">Current ticket: <strong>${curAim.emoji} ${esc(curAim.title)}</strong></span>
-            </div>
-            <div class="bs-aim-grid">
-              ${B.AIMS.map(a => `
-                <button type="button" class="bs-aim-card ${state.aimId === a.id ? 'sel' : ''}" data-aim="${a.id}">
-                  <span class="bs-aim-emoji">${a.emoji}</span>
-                  <strong>${esc(a.title)}</strong>
-                  <span>${esc(a.desc)}</span>
-                </button>
-              `).join('')}
-            </div>
-          </section>
+          <div class="bs-scene-nav">
+            <button type="button" class="bs-snav ${scene === 'hub' ? 'cur' : ''}" data-scene="hub">🏠 Kitchen</button>
+            <button type="button" class="bs-snav ${scene === 'fridge' ? 'cur' : ''}" data-scene="fridge">🧊 Fridge</button>
+            <button type="button" class="bs-snav ${scene === 'pantry' ? 'cur' : ''}" data-scene="pantry">🗄️ Pantry</button>
+            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'board' ? 'cur' : ''}" data-go-station="board">🔪 Board</button>
+            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'bowl' ? 'cur' : ''} ${openStIds.has('bowl') ? '' : 'locked'}" data-go-station="bowl" ${openStIds.has('bowl') ? '' : 'disabled'}>${openStIds.has('bowl') ? '🥣' : '🔒'} Mixer</button>
+            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'pan' ? 'cur' : ''}" data-go-station="pan">🍳 Pan</button>
+            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'pot' ? 'cur' : ''} ${openStIds.has('pot') ? '' : 'locked'}" data-go-station="pot" ${openStIds.has('pot') ? '' : 'disabled'}>${openStIds.has('pot') ? '🍲' : '🔒'} Pot</button>
+            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'oven' ? 'cur' : ''} ${openStIds.has('oven') ? '' : 'locked'}" data-go-station="oven" ${openStIds.has('oven') ? '' : 'disabled'}>${openStIds.has('oven') ? '🔥' : '🔒'} Oven</button>
+          </div>
 
-          <section class="bs-kitchen-section">
-            <div class="bs-sec-head">
-              <h2>Step 2 · Build Your Meal (Base + Mix-Ins + Side + Drink)</h2>
-              <button type="button" class="btn mini" id="bsSurpriseBtn">🎲 Surprise Meal</button>
-            </div>
-            <div class="bs-mobile-slot-tabs">
-              <button type="button" class="bs-chip ${state.activeSlot === 'main' ? 'sel' : ''}" data-slot-tab="main">🍽️ Main</button>
-              <button type="button" class="bs-chip ${state.activeSlot === 'side' ? 'sel' : ''}" data-slot-tab="side">🥗 Side</button>
-              <button type="button" class="bs-chip ${state.activeSlot === 'drink' ? 'sel' : ''}" data-slot-tab="drink">🥤 Drink</button>
-            </div>
-            <div class="bs-diner-layout" data-active-slot="${state.activeSlot}">
-              <div class="bs-diner-main-col">${renderMainCard(unlocked)}</div>
-              <div class="bs-diner-side-col">
-                ${renderSideCard(unlocked)}
-                ${renderDrinkCard(unlocked)}
-              </div>
-            </div>
-          </section>
+          <div class="bs-scene-frame">${sceneHTML}</div>
 
-          <div class="bs-cook-bar">
-            <div class="bs-cook-summary">
-              <img class="bs-bar-hero-img" src="${art(recipePreview.heroSprite || mainPreview.spriteKey)}" alt="">
-              <div>
-                <div class="bs-cs-title">${esc(recipePreview.title)}</div>
-                <div class="bs-cs-sub">${curAim.emoji} ${esc(curAim.title)} · ${esc(B.DISH_LABELS[state.side.foodId] || B.getFood(state.side.foodId).name)}${state.hasDrink ? ` + ${esc(B.DISH_LABELS[state.drink.foodId] || B.getFood(state.drink.foodId).name)}` : ''}</div>
+          <div class="bs-prep-tray">
+            <div class="bs-pt-top">
+              <div class="bs-pt-recipe">
+                <img src="${art(recipePreview.heroSprite || mainPreview.spriteKey)}" alt="">
+                <div>
+                  <div class="bs-pt-kicker">${mainPreview.dubious ? '💨 DUBIOUS / OVER-COOKED' : recipePreview.isWeird ? '🤪 WEIRD COMBO' : recipePreview.isCombo ? '✨ REAL RECIPE' : 'LIVE PREP TRAY'}</div>
+                  <div class="bs-pt-title">${esc(recipePreview.title)}</div>
+                </div>
               </div>
+              <select class="bs-aim-sel" id="bsAimSel" aria-label="Choose Bistro Aim">
+                ${B.AIMS.map(a => `<option value="${a.id}" ${state.aimId === a.id ? 'selected' : ''}>${a.emoji} Aim: ${esc(a.title)}</option>`).join('')}
+              </select>
             </div>
-            <div class="bs-cook-btns">
-              ${lastPlate ? `<button type="button" class="btn bs-card-btn" id="bsTastingCardBtn">📄 Tasting Card</button>` : ''}
-              <button type="button" class="btn primary bs-cook-btn" id="bsCookBtn">🍽️ Cook &amp; Reveal My Meal!</button>
+
+            <div class="bs-pt-items">
+              <span class="bs-pt-chip"><strong>Main:</strong> ${esc(B.getFood(state.main.foodId).name)}${(state.main.mixIns || []).length ? ` + ${(state.main.mixIns || []).map(id => esc(B.getFood(id).name)).join(' + ')}` : ''}</span>
+              ${(state.main.mixIns || []).map(id => `<button type="button" class="bs-pt-x" data-rm-mixin="${id}" title="Remove ${esc(B.getFood(id).name)}">${esc(B.getFood(id).name)} ✕</button>`).join('')}
+              ${state.main.helperId !== 'none' ? `<button type="button" class="bs-pt-x bs-pt-h" data-rm-helper="main">${B.getHelper(state.main.helperId).emoji} ${esc(B.getHelper(state.main.helperId).label)} ✕</button>` : ''}
+              <span class="bs-pt-chip"><strong>Side:</strong> ${esc(B.DISH_LABELS[state.side.foodId] || B.getFood(state.side.foodId).name)}</span>
+              <button type="button" class="bs-pt-chip ${state.hasDrink ? '' : 'is-off'}" id="bsToggleDrink">${state.hasDrink ? `🥤 ${esc(B.DISH_LABELS[state.drink.foodId] || B.getFood(state.drink.foodId).name)} ✓` : '+ Add Drink'}</button>
+            </div>
+
+            <div class="bs-pt-actions">
+              <button type="button" class="btn mini" id="bsSurpriseBtn">🎲 Surprise</button>
+              ${lastPlate ? `<button type="button" class="btn mini bs-card-btn" id="bsTastingCardBtn">📄 Tasting Card</button>` : ''}
+              <button type="button" class="btn primary bs-cook-btn" id="bsCookBtn">🍽️ Serve &amp; Reveal Meal!</button>
             </div>
           </div>
         </div>
       `;
 
-      bindEvents(unlocked);
+      // Bind global controls
+      host.querySelector('#bsSfxToggle')?.addEventListener('click', () => { sfx && sfx.toggle(); paint(); });
+      host.querySelector('#bsBookBtn')?.addEventListener('click', () => openDiscoveryBook('discoveries'));
+      host.querySelector('#bsPitchLatestBtn')?.addEventListener('click', () => { const l = getLastPlate(); if (l) openPitchModal(l, { store, identity, onDone: paint }); });
+      host.querySelector('#bsTastingCardBtn')?.addEventListener('click', () => openTastingCard('student', { store, identity }));
+      host.querySelector('#bsTeacherUnlockBtn')?.addEventListener('click', () => {
+        const next = !store.get('bistro.unlockAll', false);
+        store.set('bistro.unlockAll', next);
+        toast(next ? 'All 16 foods & all stations unlocked!' : 'Reset to normal Class 1–6 unlocks.', 'info');
+        paint();
+      });
+      host.querySelector('#bsAimSel')?.addEventListener('change', e => { state.aimId = e.target.value; saveState(); paint(); });
+      host.querySelector('#bsToggleDrink')?.addEventListener('click', () => { state.hasDrink = !state.hasDrink; sfx && sfx.play('tick'); saveState(); paint(); });
+      host.querySelectorAll('[data-rm-mixin]').forEach(b => b.addEventListener('click', () => {
+        state.main.mixIns = (state.main.mixIns || []).filter(x => x !== b.dataset.rmMixin);
+        saveState(); paint();
+      }));
+      host.querySelectorAll('[data-rm-helper]').forEach(b => b.addEventListener('click', () => {
+        state[b.dataset.rmHelper].helperId = 'none';
+        saveState(); paint();
+      }));
+
+      host.querySelectorAll('[data-scene]').forEach(b => b.addEventListener('click', () => {
+        scene = b.dataset.scene; sfx && sfx.play('tick'); paint();
+      }));
+      host.querySelectorAll('[data-go-station]').forEach(b => b.addEventListener('click', () => {
+        stationId = b.dataset.goStation; scene = 'station'; sfx && sfx.play('tick'); paint();
+      }));
+      host.querySelectorAll('[data-ptarget]').forEach(b => b.addEventListener('click', () => {
+        pickTarget = b.dataset.ptarget; paint();
+      }));
+      host.querySelectorAll('[data-pick-food]').forEach(b => b.addEventListener('click', () => addIngredientToTray('food', b.dataset.pickFood)));
+      host.querySelectorAll('[data-pick-helper]').forEach(b => b.addEventListener('click', () => addIngredientToTray('helper', b.dataset.pickHelper)));
+
+      host.querySelector('#bsCookBtn')?.addEventListener('click', () => {
+        openRevealModal(B.simulatePlate(state.main, state.side, state.aimId, state.hasDrink ? state.drink : null));
+      });
+      host.querySelector('#bsSurpriseBtn')?.addEventListener('click', () => {
+        const openIds = new Set(unlocked.unlockedFoods.map(f => f.id));
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+        const baseId = pick(B.MAIN_BASE_IDS.filter(id => openIds.has(id)));
+        const mPool = B.MIXIN_IDS.filter(id => openIds.has(id) && id !== baseId);
+        const mSt = pick(unlocked.unlockedStations);
+        state.main = { foodId: baseId, role: 'main', mixIns: mPool.length ? [pick(mPool)] : [], stationId: mSt.id, prepId: pick(B.getFood(baseId).prepOptions), helperId: pick(unlocked.unlockedHelpers).id, heatId: mSt.usesHeat ? 'medium' : 'off', timeId: '300' };
+        const sId = pick(B.SIDE_IDS.filter(id => openIds.has(id)));
+        state.side = { foodId: sId, role: 'side', stationId: 'pan', prepId: 'chopped', helperId: 'none', heatId: 'medium', timeId: '300' };
+        state.hasDrink = true;
+        state.drink = { foodId: pick(B.DRINK_IDS.filter(id => openIds.has(id))), role: 'side', stationId: 'air', prepId: 'whole', helperId: 'none', heatId: 'off', timeId: '60' };
+        sfx && sfx.play('unlock'); saveState(); paint();
+        toast('Chef Pat loaded a surprise meal onto your Prep Tray!', 'info');
+      });
+
+      // Mount inline interactive appliance scene!
+      if (scene === 'station') {
+        const stHost = host.querySelector('#bsInlineStationHost');
+        if (stHost) {
+          const slotLabel = stationSlot === 'main' ? 'Main Dish' : stationSlot === 'side' ? 'Side Dish' : 'Drink / Treat';
+          activeStationCtrl = mountStationBench(stHost, {
+            cfg: state[stationSlot],
+            stationId,
+            currentSlot: stationSlot,
+            slotLabel,
+            onSlotChange: (nextSlot) => { stationSlot = nextSlot; paint(); },
+            onBack: () => { scene = 'hub'; paint(); },
+            onFinish: (updated) => {
+              state[stationSlot] = Object.assign({}, state[stationSlot], updated);
+              saveState();
+              if (stationSlot === 'main') {
+                const plate = B.simulatePlate(state.main, state.side, state.aimId, state.hasDrink ? state.drink : null);
+                openRevealModal(plate);
+              } else {
+                toast(`${slotLabel} cooked in ${B.getStation(stationId).label}!`, 'good');
+                scene = 'hub'; paint();
+              }
+            }
+          });
+        }
+      }
+
       if (newCrate) setTimeout(() => { if (!destroyed) showCrateModal(newCrate); }, 180);
     }
 
@@ -2078,27 +1240,17 @@
     const api = {
       refresh: paint,
       getState: () => state,
+      setScene: (sc, st) => { scene = sc; if (st) stationId = st; paint(); },
       openDiscoveryBook,
-      openCookBench: (slot) => {
-        const s = slot || 'main';
-        return openCookBench({
-          cfg: state[s],
-          slotLabel: s === 'main' ? 'Main Dish' : s === 'side' ? 'Side Dish' : 'Drink / Treat',
-          onFinish: (u) => { state[s] = Object.assign({}, state[s], u); saveState(); paint(); }
-        });
-      },
-      openPitchLatest: () => {
-        const last = getLastPlate();
-        if (last) return openPitchModal(last, { store, identity, onDone: paint });
-        return null;
-      },
+      openCookBench: (slot) => openCookBench({ cfg: state[slot || 'main'], stationId: state[slot || 'main'].stationId, onFinish: u => { state[slot || 'main'] = Object.assign({}, state[slot || 'main'], u); saveState(); paint(); } }),
+      openPitchLatest: () => { const l = getLastPlate(); return l ? openPitchModal(l, { store, identity, onDone: paint }) : null; },
       openTastingCard: (mode, rec) => openTastingCard(mode || 'student', { store, identity }, rec),
       cookNow: () => openRevealModal(B.simulatePlate(state.main, state.side, state.aimId, state.hasDrink ? state.drink : null)),
-      destroy: () => { destroyed = true; if (activeRevealTimer) clearTimeout(activeRevealTimer); }
+      destroy: () => { destroyed = true; destroyStation(); if (activeRevealTimer) clearTimeout(activeRevealTimer); }
     };
     global.__bistro = api;
     return api;
   }
 
-  SC.bistro = { render, openCookBench, openPitchModal, openTastingCard, getTeacherTask };
+  SC.bistro = { render, openCookBench, mountStationBench, openPitchModal, openTastingCard, getTeacherTask };
 })(window);

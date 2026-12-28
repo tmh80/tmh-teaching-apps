@@ -10,12 +10,12 @@
 
   /* ---- Stations (unlock across Classes 1–4) ---- */
   const STATIONS = [
-    { id: 'board', label: 'Chopping Board', emoji: '🔪', icon: 'bistro-st-board',     liveSprite: 'bistro-st-board',     unlockClass: 1, usesHeat: false, sfx: 'chop',   desc: 'Chop, slice, or mash food. No heat!' },
-    { id: 'air',   label: 'Countertop',     emoji: '🌬️', icon: null,                  liveSprite: 'bistro-plate',        unlockClass: 1, usesHeat: false, sfx: 'tick',   desc: 'Let food sit out in the open air.' },
-    { id: 'pan',   label: 'Frying Pan',     emoji: '🍳', icon: 'bistro-app-pan-top',  liveSprite: 'bistro-app-pan-top',  unlockClass: 1, usesHeat: true,  sfx: 'sizzle', desc: 'Fast, hot cooking straight on the pan.' },
-    { id: 'pot',   label: 'Boiling Pot',    emoji: '🍲', icon: 'bistro-app-pot-top',  liveSprite: 'bistro-app-pot-top',  unlockClass: 2, usesHeat: true,  sfx: 'boil',   desc: 'Hot simmering or boiling water.' },
-    { id: 'bowl',  label: 'Mixer Bowl',     emoji: '🥣', icon: 'bistro-app-mixer',    liveSprite: 'bistro-app-mixer',    unlockClass: 3, usesHeat: false, sfx: 'fizz',   desc: 'Drop ingredients in & press Start to mix with stove OFF.' },
-    { id: 'oven',  label: 'Oven (Bake)',    emoji: '🔥', icon: 'bistro-st-oven',      liveSprite: 'bistro-app-oven-open',unlockClass: 4, usesHeat: true,  sfx: 'oven',   desc: 'Open door, slide dish inside, close & bake!' }
+    { id: 'board', label: 'Chopping Board', emoji: '🔪', icon: 'bistro-st-board',        liveSprite: 'bistro-st-board',      unlockClass: 1, usesHeat: false, sfx: 'chop',   desc: 'Chop, slice, or mash food. No heat!' },
+    { id: 'air',   label: 'Countertop',     emoji: '🌬️', icon: null,                     liveSprite: 'bistro-plate',         unlockClass: 1, usesHeat: false, sfx: 'tick',   desc: 'Let food sit out in the open air.' },
+    { id: 'pan',   label: 'Frying Pan',     emoji: '🍳', icon: 'bistro-app-pan-top',     liveSprite: 'bistro-app-pan-top',   unlockClass: 1, usesHeat: true,  sfx: 'sizzle', desc: 'Fast, hot dry-heat cooking straight on the pan.' },
+    { id: 'pot',   label: 'Boiling Pot',    emoji: '🍲', icon: 'bistro-pot-cutaway',     liveSprite: 'bistro-pot-cutaway',   unlockClass: 2, usesHeat: true,  sfx: 'boil',   desc: 'Hot water capped at 100 °C — boils, melts & soaks, never chars!' },
+    { id: 'bowl',  label: 'Mixer Bowl',     emoji: '🥣', icon: 'bistro-mixer-cutaway',   liveSprite: 'bistro-mixer-cutaway', unlockClass: 3, usesHeat: false, sfx: 'fizz',   desc: 'Drop ingredients in & press Start to mix with stove OFF.' },
+    { id: 'oven',  label: 'Oven (Bake)',    emoji: '🔥', icon: 'bistro-st-oven',         liveSprite: 'bistro-app-oven-open', unlockClass: 4, usesHeat: true,  sfx: 'oven',   desc: 'Open door, slide dish inside, close & bake!' }
   ];
 
   const PREPS = [
@@ -291,7 +291,7 @@
 
   /* ---- Collectible Discoveries (Encourages replay!) ---- */
   const DISCOVERIES = [
-    { id: 'dubious',        title: 'Charcoal Legend',    emoji: '💨', desc: 'Overcook something into a hilarious Dubious Dish.' },
+    { id: 'dubious',        title: 'Kitchen Disaster',   emoji: '💨', desc: 'Overcook or waterlog something into a hilarious Dubious Dish.' },
     { id: 'heat_trap',      title: 'Heat Trap Detective', emoji: '🕵️', desc: 'Heat both pieces: 1 physical + 1 chemical.' },
     { id: 'butter_flip',    title: 'Butter Flip',        emoji: '🧈', desc: 'Turn Butter brown & nutty (chemical, not just melted!).' },
     { id: 'sugar_dissolve', title: 'Vanishing Trick?',   emoji: '💧', desc: 'Dissolve Sugar in water (still there — same mass!).' },
@@ -407,13 +407,21 @@
 
     /* ---- Special Food-by-Food Chemistry Branches ---- */
     if (food.id === 'apple') {
-      if (usedHeat && heatScore >= okMax * 1.15) {
+      if (station.id === 'pot' && usedHeat && heatScore >= okMax * 1.15) {
+        stage = 'prepped'; outcome = 'mushy'; changeType = 'chemical'; reversible = false; dubious = false;
+        triggers.push('heat'); clues.push('perm_colour', 'new_smell', 'undo_no'); fxKeys.push('bistro-fx-steam');
+        adj = 'Soft Mushy'; method = 'Stewed';
+        undoMsg = 'Stewed apple turns soft and musky — cooling will not make it crisp raw slices again!';
+        pAfter = 'Hot water softened apple pieces into mushy applesauce (no black char because water caps at 100 °C!)';
+        pRule = 'Wet heat softens without charring: boiling water never gets hot enough to burn black.';
+        pMode = 'chemical'; massDelta = -4;
+      } else if (usedHeat && heatScore >= okMax * 1.15) {
         stage = 'burnt'; outcome = 'burnt'; changeType = 'chemical'; reversible = false; dubious = true;
         triggers.push('heat'); clues.push('perm_colour', 'new_smell', 'undo_no'); fxKeys.push('bistro-fx-dubious');
         adj = 'Scorched'; method = station.id === 'oven' ? 'Over-Baked' : 'Pan-Charred';
         undoMsg = 'Cooling will NOT turn blackened burnt apple back to crisp white!';
         pAfter = 'Particles broke apart and snapped into dark burnt-char particles';
-        pRule = 'Chemical change: too much heat created new dark substances.';
+        pRule = 'Chemical change: too much dry heat created new dark substances.';
         pMode = 'chemical'; massDelta = -22;
       } else if (usedHeat && heatScore >= okMin) {
         stage = 'cooked'; outcome = 'perfect'; changeType = 'chemical'; reversible = false;
@@ -467,22 +475,22 @@
         pMode = 'physical';
       }
     } else if (food.id === 'butter') {
-      if (usedHeat && heatScore >= okMax * 1.05) {
+      if (station.id !== 'pot' && usedHeat && heatScore >= okMax * 1.05) {
         stage = 'burnt'; outcome = 'burnt'; changeType = 'chemical'; reversible = false; dubious = heatScore >= okMax * 1.55;
         triggers.push('heat'); clues.push('perm_colour', 'new_smell', 'undo_no'); traps.push('butter_time_flip');
         fxKeys.push(dubious ? 'bistro-fx-dubious' : 'bistro-fx-steam');
         adj = dubious ? 'Smoking Burnt' : 'Nutty Browned'; method = station.id === 'oven' ? 'Oven-Scorched' : 'Pan-Browned';
         undoMsg = 'Unlike plain melted butter, cooling brown butter leaves it nutty and dark — a NEW substance formed!';
         pAfter = 'High heat broke butter-milk particles into new dark nutty-smelling particles';
-        pRule = 'Time & heat flip! Gentle heat melts butter (physical). High heat browns it (chemical)!';
+        pRule = 'Time & heat flip! Gentle heat melts butter (physical). High dry heat browns it (chemical)!';
         pMode = 'chemical'; massDelta = -5;
       } else if (usedHeat && heatScore >= okMin) {
         stage = 'cooked'; outcome = 'melted'; changeType = 'physical'; reversible = true;
         triggers.push('heat'); clues.push('state_change', 'undo_yes'); traps.push('heat_not_always_chem', 'butter_time_flip');
         fxKeys.push('bistro-fx-steam');
-        adj = 'Silky'; method = 'Melted';
+        adj = 'Silky'; method = station.id === 'pot' ? 'Hot-Water Melted' : 'Melted';
         undoMsg = 'Put it in the fridge — it hardens right back into solid yellow butter!';
-        pAfter = 'Same butter particles sliding loosely around as a liquid puddle';
+        pAfter = 'Same butter particles sliding loosely around as a liquid puddle (in boiling water it floats on top and never chars!)';
         pRule = 'Physical change: heat sped the particles up so they broke free from rigid rows.';
         pMode = 'physical';
       } else if (station.id === 'air' && time.sec >= 900) {
@@ -492,40 +500,40 @@
         undoMsg = 'Still just soft butter — chills right back hard.';
       }
     } else if (food.id === 'chocolate') {
-      if (usedHeat && heatScore >= okMax * 1.05) {
+      if (station.id !== 'pot' && usedHeat && heatScore >= okMax * 1.05) {
         stage = 'burnt'; outcome = 'burnt'; changeType = 'chemical'; reversible = false; dubious = true;
         triggers.push('heat'); clues.push('perm_colour', 'new_smell', 'undo_no'); fxKeys.push('bistro-fx-dubious');
         adj = 'Scorched Lumpy'; method = 'Burnt';
         undoMsg = 'Burnt chocolate stays chalky and bitter — cooling cannot make it glossy bars again!';
-        pAfter = 'High heat snapped chocolate particles into dry charred clumps';
+        pAfter = 'High dry heat snapped chocolate particles into dry charred clumps';
         pRule = 'Chemical change: burnt chocolate cannot turn back.';
         pMode = 'chemical'; massDelta = -6;
       } else if (usedHeat && heatScore >= okMin) {
         stage = 'cooked'; outcome = 'melted'; changeType = 'physical'; reversible = true;
         triggers.push('heat'); clues.push('state_change', 'undo_yes'); traps.push('heat_not_always_chem', 'colour_melt_trap');
         fxKeys.push('bistro-fx-sparkle');
-        adj = 'Glossy'; method = 'Melted';
+        adj = 'Glossy'; method = station.id === 'pot' ? 'Warm-Water Melted' : 'Melted';
         undoMsg = 'Chill it in a mould — it sets right back into crisp dark chocolate!';
         pAfter = 'Same chocolate particles now sliding smoothly instead of locked solid';
         pRule = 'Physical change: melting changes speed and pull, NOT the chocolate particles!';
         pMode = 'physical';
       }
     } else if (food.id === 'cheese') {
-      if (usedHeat && heatScore >= okMax * 1.05) {
+      if (station.id !== 'pot' && usedHeat && heatScore >= okMax * 1.05) {
         stage = 'burnt'; outcome = 'burnt'; changeType = 'chemical'; reversible = false; dubious = heatScore >= okMax * 1.5;
         triggers.push('heat'); clues.push('perm_colour', 'new_smell', 'undo_no'); fxKeys.push(dubious ? 'bistro-fx-dubious' : 'bistro-fx-steam');
         adj = dubious ? 'Charred Black' : 'Blistered Crispy'; method = station.id === 'oven' ? 'Over-Baked' : 'Pan-Scorched';
         undoMsg = 'Once cheese burns dark and crunchy, cooling will NOT make it stretchy again!';
         pAfter = 'Particles formed new crispy brown crust substances';
-        pRule = 'Chemical change: high heat created permanent brown colour and crispy texture.';
+        pRule = 'Chemical change: high dry heat created permanent brown colour and crispy texture.';
         pMode = 'chemical'; massDelta = -10;
-      } else if (usedHeat && heatScore >= okMin) {
+      } else if (usedHeat && heatScore >= okMin * (station.id === 'pot' ? 0.55 : 1)) {
         stage = 'cooked'; outcome = 'melted'; changeType = 'physical'; reversible = true;
         triggers.push('heat'); clues.push('state_change', 'undo_yes'); traps.push('heat_not_always_chem');
         fxKeys.push('bistro-fx-steam');
-        adj = 'Gooey Stretchy'; method = 'Melted';
+        adj = 'Gooey Stretchy'; method = station.id === 'pot' ? 'Pot-Melted' : 'Melted';
         undoMsg = 'Let it cool down and it firms right back into solid cheese!';
-        pAfter = 'Same cheese particles sliding close together into a soft stretchy pool';
+        pAfter = 'Same cheese particles sliding close together into a soft stretchy pool — boiling water melts it without charring!';
         pRule = 'Physical change: gentle melting keeps the same cheese particles.';
         pMode = 'physical';
       }
@@ -589,12 +597,20 @@
       }
     } else if (food.id === 'pancake') {
       const hasFizzHelper = helperIsPowder || (helperIsSoda && helperIsSour);
-      if (usedHeat && heatScore >= okMax * 1.1) {
+      if (station.id === 'pot' && usedHeat) {
+        stage = 'prepped'; outcome = 'soggy'; changeType = 'physical'; reversible = false; dubious = true;
+        triggers.push('heat'); clues.push('shape_only'); fxKeys.push('bistro-fx-steam');
+        adj = 'Watery Soggy'; method = 'Poached-Batter';
+        undoMsg = 'Dropping pancake batter straight into boiling water washes it apart into wet lumps — never chars black!';
+        pAfter = 'Water pushed between the batter particles before a dry crust could brown';
+        pRule = 'Wet-heat physical mess: you need a hot dry pan or oven for golden pancakes!';
+        pMode = 'physical'; massDelta = 20;
+      } else if (usedHeat && heatScore >= okMax * 1.1) {
         stage = 'burnt'; outcome = 'burnt'; changeType = 'chemical'; reversible = false; dubious = true;
         triggers.push('heat'); clues.push('perm_colour', 'new_smell', 'undo_no'); fxKeys.push('bistro-fx-dubious');
         adj = 'Charcoal Flat'; method = 'Burnt';
         undoMsg = 'Blackened pancake cannot be un-burnt back into runny batter!';
-        pAfter = 'Particles snapped into hard black burnt char'; pRule = 'Chemical change: too much heat burnt the batter.'; pMode = 'chemical'; massDelta = -18;
+        pAfter = 'Particles snapped into hard black burnt char'; pRule = 'Chemical change: too much dry heat burnt the batter.'; pMode = 'chemical'; massDelta = -18;
       } else if (usedHeat && heatScore >= okMin) {
         if (hasFizzHelper) {
           stage = 'cooked'; outcome = 'puffed'; changeType = 'chemical'; reversible = false;
@@ -625,18 +641,22 @@
         pMode = 'chemical';
       }
     } else if (food.id === 'pizza') {
-      if (usedHeat && heatScore >= okMax * 1.1) {
+      if (station.id === 'pot' && usedHeat) {
+        stage = 'prepped'; outcome = helperIsYeast ? 'yeast_killed' : 'soggy'; changeType = 'physical'; reversible = false; dubious = true;
+        if (helperIsYeast) traps.push('yeast_alive');
+        clues.push('boiling_bubbles', 'shape_only'); fxKeys.push('bistro-fx-steam');
+        adj = 'Soggy Flat'; method = helperIsYeast ? 'Too-Hot-Yeast' : 'Waterlogged';
+        undoMsg = helperIsYeast
+          ? 'Boiling water stopped the tiny living yeast helpers — they never woke up to puff the dough!'
+          : 'Boiling water makes dough soggy and gummy — it never turns crispy or charred black!';
+        pAfter = helperIsYeast ? 'Yeast got too hot and stopped making bubbles' : 'Water soaked into the dough instead of baking a crispy crust';
+        pRule = helperIsYeast ? 'Yeast is alive! It loves warm water + sugar, NOT boiling heat.' : 'Boiling water caps at 100 °C — dry oven heat is needed for crispy crust!';
+        pMode = 'physical'; massDelta = 25;
+      } else if (usedHeat && heatScore >= okMax * 1.1) {
         stage = 'burnt'; outcome = 'burnt'; changeType = 'chemical'; reversible = false; dubious = true;
         triggers.push('heat'); clues.push('perm_colour', 'new_smell', 'undo_no'); fxKeys.push('bistro-fx-dubious');
         adj = 'Black-Crust'; method = 'Incinerated';
         undoMsg = 'Charred crust stays hard and black forever.'; pAfter = 'Particles turned into dark black char.'; pRule = 'Chemical change: over-baked.'; pMode = 'chemical'; massDelta = -22;
-      } else if (helperIsYeast && station.id === 'pot' && usedHeat) {
-        stage = 'prepped'; outcome = 'yeast_killed'; changeType = 'physical'; reversible = false; dubious = true;
-        traps.push('yeast_alive'); clues.push('boiling_bubbles');
-        adj = 'Soggy Flat'; method = 'Too-Hot-Yeast';
-        undoMsg = 'Boiling water stopped the tiny living yeast helpers — they never woke up to puff the dough!';
-        pAfter = 'Yeast got too hot and stopped making bubbles';
-        pRule = 'Yeast is alive! It loves warm water + sugar, NOT boiling heat.'; pMode = 'chemical';
       } else if (usedHeat && heatScore >= okMin) {
         const puffed = helperIsYeast && heat.id !== 'high';
         stage = 'cooked'; outcome = puffed ? 'puffed' : 'perfect'; changeType = 'chemical'; reversible = false;
@@ -655,14 +675,43 @@
         pAfter = 'Living yeast ate sugar and slowly blew tiny gas bubbles in the dough';
         pRule = 'Slow chemical change! Yeast makes carbon dioxide gas without a stove.'; pMode = 'chemical';
       }
+    } else if (food.id === 'bread' && station.id === 'pot' && (usedHeat || time.sec >= 60)) {
+      /* Wet-heat realism: Bread SOAKS and breaks apart into soggy crumbs in water — NEVER charcoal! */
+      const verySoggy = usedHeat && heatScore >= okMin * 0.7;
+      stage = 'prepped'; outcome = 'soggy'; changeType = 'physical'; reversible = true; dubious = verySoggy;
+      if (usedHeat) { triggers.push('heat'); traps.push('heat_not_always_chem'); }
+      clues.push('shape_only'); if (usedHeat) clues.push('boiling_bubbles');
+      fxKeys.push('bistro-fx-steam');
+      adj = verySoggy ? 'Waterlogged Soggy' : 'Damp Soaked';
+      method = verySoggy ? 'Boiled-Apart' : 'Soaked';
+      undoMsg = 'No new substance formed! Water just soaked into the empty spaces and broke the bread apart into wet crumbs (messy to put back together, though!).';
+      pAfter = 'Water particles pushed between the soft bread particles, breaking the slice into drifting soggy crumbs — NO charring!';
+      pRule = 'Physical change! Boiling water caps at 100 °C, so bread gets soggy and falls apart instead of burning black.';
+      pMode = 'physical'; massDelta = 28;
     } else {
-      /* Standard cooked-protein / starch mains & veg: egg, bread, potato, tofu, burger, chicken, veggies */
-      if (usedHeat && heatScore >= okMax * 1.1) {
+      /* Standard cooked-protein / starch mains & veg: egg, bread (dry), potato, tofu, burger, chicken, veggies */
+      if (station.id === 'pot' && usedHeat && heatScore >= okMax * 1.1) {
+        const isVeg = food.id === 'potato' || food.id === 'veggies';
+        stage = isVeg ? 'prepped' : 'cooked';
+        outcome = isVeg ? 'mushy' : 'rubbery';
+        changeType = 'chemical'; reversible = false; dubious = true;
+        triggers.push('heat'); clues.push('new_smell', 'undo_no', 'boiling_bubbles'); fxKeys.push('bistro-fx-steam');
+        adj = isVeg ? 'Waterlogged Mushy' : 'Over-Boiled Rubbery';
+        method = 'Over-Boiled';
+        undoMsg = isVeg
+          ? `Over-boiled ${food.name.toLowerCase()} broke soft into mush — still NOT burnt black because water caps at 100 °C!`
+          : `Boiling water caps at 100 °C, so ${food.name.toLowerCase()} gets tough and rubbery instead of turning into charcoal!`;
+        pAfter = isVeg
+          ? 'Hot water softened the pieces right into mushy mash — never charred!'
+          : 'Long boiling tightened protein particles into rubbery strands — never charred!';
+        pRule = 'Boiling water never gets hotter than 100 °C, so food gets mushy or rubbery instead of burning black!';
+        pMode = 'chemical'; massDelta = isVeg ? 12 : -5;
+      } else if (usedHeat && heatScore >= okMax * 1.1) {
         stage = 'burnt'; outcome = 'burnt'; changeType = 'chemical'; reversible = false; dubious = true;
         triggers.push('heat'); clues.push('perm_colour', 'new_smell', 'undo_no'); fxKeys.push('bistro-fx-dubious');
         adj = 'Charcoal Hockey-Puck'; method = station.id === 'oven' ? 'Over-Baked' : station.id === 'pan' ? 'Pan-Charred' : 'Ruined';
         undoMsg = `Cooling will NEVER turn burnt black ${food.name.toLowerCase()} back to fresh raw food!`;
-        pAfter = 'Overheating broke starting particles into dark burnt char particles';
+        pAfter = 'Overheating in dry heat broke starting particles into dark burnt char particles';
         pRule = 'Chemical change: permanent black colour, smoky smell, and cannot undo!';
         pMode = 'chemical'; massDelta = -Math.round(food.baseMassG * 0.2);
       } else if (usedHeat && heatScore >= okMin) {
@@ -670,7 +719,7 @@
         triggers.push('heat'); clues.push('perm_colour', 'new_smell', 'undo_no'); fxKeys.push('bistro-fx-steam', 'bistro-fx-sparkle');
         if (station.id === 'pan') { adj = helper.id === 'oil' ? 'Extra-Crispy Golden' : 'Golden'; method = 'Skillet-Fried'; }
         else if (station.id === 'oven') { adj = 'Crisp Roasted'; method = 'Oven-Baked'; }
-        else if (station.id === 'pot') { adj = 'Tender'; method = 'Boiled'; }
+        else if (station.id === 'pot') { adj = food.id === 'egg' ? 'Soft-Poached' : 'Tender'; method = food.id === 'egg' ? 'Poached' : 'Boiled'; }
         else { adj = 'Warm'; method = 'Cooked'; }
         undoMsg = `Cool it all day long — cooked ${food.name.toLowerCase()} will NEVER turn raw again!`;
         pAfter = `Heat caused ${food.name.toLowerCase()} particles to break apart and snap into new firm, golden particles`;
@@ -695,9 +744,14 @@
       traps.push('soda_needs_sour');
     }
 
+    // Pick realistic visual sprite for special wet-heat & melted states!
+    let spriteKey = food.sprites[stage];
+    if (food.id === 'bread' && outcome === 'soggy') spriteKey = 'bistro-bread-soggy';
+    else if (food.id === 'cheese' && outcome === 'melted') spriteKey = 'bistro-cheese-melted';
+
     return {
       food, station, prep, helper, heat, time, usedHeat, heatScore: +heatScore.toFixed(2),
-      stage, spriteKey: food.sprites[stage], fxKeys,
+      stage, spriteKey, fxKeys,
       outcome, changeType, triggers, reversible, undoMsg,
       clues: [...new Set(clues)], traps: [...new Set(traps)],
       particles: { before: pBefore, after: pAfter, rule: pRule, mode: pMode },
@@ -1142,9 +1196,15 @@
     return { score, maxScore, stamp, stampEmoji, patMood, matchedKeywords, trapsCaught, feedback };
   }
 
+  const FRIDGE_FOOD_IDS = ['egg', 'butter', 'cheese', 'tofu', 'burger', 'chicken', 'veggies', 'apple', 'berryice'];
+  const PANTRY_FOOD_IDS = ['bread', 'potato', 'pancake', 'pizza', 'chocolate', 'sugar', 'fizzcup'];
+  const FRIDGE_HELPER_IDS = ['lemon'];
+  const PANTRY_HELPER_IDS = ['oil', 'salt', 'water', 'vinegar', 'soda', 'powder', 'yeast'];
+
   SC.bistroData = {
     STATIONS, PREPS, HELPERS, HEATS, TIMES, FOODS, CLUE_CHIPS, AIMS, DISCOVERIES,
     MAIN_BASE_IDS, MIXIN_IDS, SIDE_IDS, DRINK_IDS, DISH_LABELS,
+    FRIDGE_FOOD_IDS, PANTRY_FOOD_IDS, FRIDGE_HELPER_IDS, PANTRY_HELPER_IDS,
     getFood, getStation, getPrep, getHelper, getHeat, getTime, getAim,
     getUnlocked, getMenuLists, computeDoneness, resolveMainRecipe,
     simulatePiece, simulatePlate, evaluateInterview
