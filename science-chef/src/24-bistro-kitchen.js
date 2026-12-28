@@ -1167,7 +1167,7 @@
 
           <div class="bs-sublabel" style="margin:12px 0 6px">Detailed Shift Scorecard — Pick any dish to Pitch to Chef Pat!</div>
           <div class="bs-sc-list">
-            ${shift.served.length === 0 ? `<div class="bs-empty-log">No dishes served this shift — try a Quick Shift (2:00) and serve your first customer!</div>` : shift.served.map((rec, i) => `
+            ${shift.served.length === 0 ? `<div class="bs-empty-log">No dishes served this shift — try a Quick Shift (3:00) and serve your first customer!</div>` : shift.served.map((rec, i) => `
               <div class="bs-sc-row">
                 <img class="bs-sc-cust" src="${art(rec.ticket.customer.img)}" alt="${esc(rec.ticket.customer.name)}">
                 <img class="bs-sc-dish" src="${art(rec.plate.heroSprite || rec.plate.main.spriteKey)}" alt="">

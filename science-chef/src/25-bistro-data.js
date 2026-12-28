@@ -1261,9 +1261,9 @@
 
   /* ---- Open the Bistro! Timed Service Shift Customers & Tickets ---- */
   const SHIFT_MODES = [
-    { id: 'quick',  label: 'Quick Shift',     minutes: 2, durationSec: 120, closeAtSec: 60, spawnEverySec: 26, desc: '2:00 total · Last orders at 1:00 left' },
-    { id: 'lunch',  label: 'Lunch Service',   minutes: 3, durationSec: 180, closeAtSec: 60, spawnEverySec: 32, desc: '3:00 total · Last orders at 1:00 left' },
-    { id: 'allday', label: 'All-Day Service', minutes: 5, durationSec: 300, closeAtSec: 60, spawnEverySec: 38, desc: '5:00 total · Last orders at 1:00 left' }
+    { id: 'quick',  label: 'Quick Shift',     minutes: 3, durationSec: 180, closeAtSec: 60, spawnEverySec: 32, desc: '3:00 total · Last orders at 1:00 left' },
+    { id: 'lunch',  label: 'Lunch Service',   minutes: 5, durationSec: 300, closeAtSec: 60, spawnEverySec: 38, desc: '5:00 total · Last orders at 1:00 left' },
+    { id: 'allday', label: 'All-Day Service', minutes: 8, durationSec: 480, closeAtSec: 60, spawnEverySec: 44, desc: '8:00 total · Last orders at 1:00 left' }
   ];
 
   const CUSTOMERS = [

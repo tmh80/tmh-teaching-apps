@@ -1,6 +1,6 @@
 """Playwright QA for Open the Bistro! Service Mode & Overcooked-style parallel live appliances:
 1. Unlock-safe customer order tickets (Class 1 only vs Class 6 / Unlock All).
-2. Setup modal: Quick Shift (2:00), Lunch Service (3:00), All-Day Service (5:00), Relaxed vs Rush.
+2. Setup modal: Quick Shift (3:00), Lunch Service (5:00), All-Day Service (8:00), Relaxed vs Rush.
 3. Active Service Pass Bar + countdown clock + pinned Customer Order Ticket in right-hand rail.
 4. Parallel live background appliances (Rush mode): load Oven & start -> navigate to Pan/Hub ->
    verify Oven live badge ticks & progresses in background -> return to Oven and verify state kept.
@@ -118,7 +118,7 @@ def main():
         page.locator("#bsOpenShiftBtn").click()
         page.wait_for_timeout(200)
         setup_txt = page.locator(".bs-shift-modal").inner_text()
-        assert "2:00" in setup_txt and "3:00" in setup_txt and "5:00" in setup_txt, "All 3 shift lengths must appear!"
+        assert "3:00" in setup_txt and "5:00" in setup_txt and "8:00" in setup_txt, "All 3 shift lengths must appear!"
         assert "Relaxed" in setup_txt and "Rush" in setup_txt, "Relaxed and Rush pace options must appear!"
         page.locator("[data-smode='quick']").click()
         page.locator("[data-space='rush']").click()
