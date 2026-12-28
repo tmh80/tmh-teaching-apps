@@ -144,7 +144,7 @@
       type: 'num',
       dir: 'data-to-text',
       obj: ['Ci', 'Cii'],
-      prompt: 'Look at the 3 pancake height trials for <strong>Baking Powder + Plain Water</strong> in the table below. Calculate the <strong>mean (average)</strong> pancake height.',
+      prompt: 'Look at the 3 pancake height trials for <strong>Baking Powder + Plain Water</strong> in the table below. Calculate the <strong>mean (average)</strong> pancake height — and <strong>pick the correct unit</strong>!',
       dataTable: {
         title: 'Baking Powder Pancake Rise — 3 Fair-Test Trials',
         cols: ['Trial 1 (cm)', 'Trial 2 (cm)', 'Trial 3 (cm)'],

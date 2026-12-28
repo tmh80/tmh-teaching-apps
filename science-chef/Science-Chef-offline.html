@@ -4031,11 +4031,21 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
             <input type="text" id="qFixTxt-${q.id}" value="${esc(v.fix || '')}" ${st.locked ? 'disabled' : ''} placeholder="Type the corrected sentence or calculation..." style="width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin-top:4px">
           </label>`;
       } else if (q.type === 'num') {
-        const v = st.val || { n: '', u: unitOrder ? unitOrder[0] : (q.unit || '') };
+        const v = st.val || { n: '', u: unitOrder ? '' : (q.unit || '') };
+        const nOk = st.locked && near(parseNum(v.n), q.answer, q.tol);
+        const uOk = st.locked && (!q.units || v.u === q.answerUnit);
+        const numBorder = st.locked ? (nOk ? 'var(--good)' : 'var(--bad)') : 'var(--line)';
+        const unitBorder = st.locked ? (uOk ? 'var(--good)' : 'var(--bad)') : 'var(--line)';
         inner = `
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0">
-            <input type="text" id="qNum-${q.id}" value="${esc(v.n || '')}" ${st.locked ? 'disabled' : ''} placeholder="Type number..." style="width:140px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-family:var(--f-num)">
-            ${unitOrder ? `<select id="qUnit-${q.id}" ${st.locked ? 'disabled' : ''} style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px">${unitOrder.map(u => `<option value="${esc(u)}" ${v.u === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : `<span style="font-weight:700">${esc(q.unit || '')}</span>`}
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0">
+            <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:.92rem">
+              <span>Number:</span>
+              <input type="text" id="qNum-${q.id}" value="${esc(v.n || '')}" ${st.locked ? 'disabled' : ''} placeholder="Type number..." style="width:130px;padding:8px 10px;border:2px solid ${numBorder};border-radius:8px;font-family:var(--f-num)">
+            </label>
+            ${unitOrder ? `<label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:.92rem">
+              <span>Unit:</span>
+              <select id="qUnit-${q.id}" ${st.locked ? 'disabled' : ''} style="padding:8px 10px;border:2px solid ${unitBorder};border-radius:8px;font-weight:700;background:#fff"><option value="" ${!v.u ? 'selected' : ''}>-- pick unit --</option>${unitOrder.map(u => `<option value="${esc(u)}" ${v.u === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>
+            </label>` : `<span style="font-weight:700">${esc(q.unit || '')}</span>`}
           </div>
           ${q.clue && scCfg.hints ? `<details style="margin:6px 0;font-size:.9rem"><summary style="cursor:pointer;color:var(--accent);font-weight:700">💡 Need a clue?</summary><p style="margin:6px 0 0;color:var(--muted)">${esc(q.clue)}</p></details>` : ''}`;
       } else if (q.type === 'explain') {
@@ -4068,9 +4078,17 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
           ${['Guessing', 'Fairly sure', 'Certain'].map(lvl => `<button type="button" class="${st.sure === lvl ? 'on' : ''}" data-sure="${lvl}" ${st.locked ? 'disabled' : ''}>${lvl}</button>`).join('')}
         </div>` : '';
 
+      let fbLead = st.earned === maxPts ? 'Correct!' : 'Not quite — check why:';
+      let fbCls = st.earned === maxPts ? 'good' : 'bad';
+      if (st.locked && q.type === 'num' && q.units && st.earned < maxPts) {
+        const nOk = near(parseNum(st.val?.n), q.answer, q.tol);
+        const uOk = st.val?.u === q.answerUnit;
+        if (nOk && !uOk) { fbLead = `Almost! Your number is right — check the unit (correct: ${q.answerUnit}):`; fbCls = 'info'; }
+        else if (!nOk && uOk) { fbLead = `Good unit (${q.answerUnit})! Check your calculation:`; fbCls = 'info'; }
+      }
       const fbHtml = st.locked && q.type !== 'explain' ? `
-        <div class="q-fb ${st.earned === maxPts ? 'good' : 'bad'}">
-          <strong>${st.earned === maxPts ? 'Correct!' : 'Not quite — check why:'}</strong> ${esc(q.feedback || q.model || '')}
+        <div class="q-fb ${fbCls}">
+          <strong>${esc(fbLead)}</strong> ${esc(q.feedback || q.model || '')}
         </div>` : '';
 
       card.className = 'q-card' + (st.locked ? ' done' : '');
@@ -4128,7 +4146,7 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
       card.querySelectorAll('[data-rr]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), r: Number(b.dataset.rr) } })));
       card.querySelectorAll('[data-fl]').forEach(b => b.addEventListener('click', () => saveState({ val: { ...(st.val || {}), line: Number(b.dataset.fl) } })));
       card.querySelector(`#qFixTxt-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || {}), fix: e.target.value }; store.set(key, st); });
-      card.querySelector(`#qNum-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || { u: unitOrder ? unitOrder[0] : (q.unit || '') }), n: e.target.value }; store.set(key, st); });
+      card.querySelector(`#qNum-${q.id}`)?.addEventListener('input', e => { st.val = { ...(st.val || { u: unitOrder ? '' : (q.unit || '') }), n: e.target.value }; store.set(key, st); });
       card.querySelector(`#qUnit-${q.id}`)?.addEventListener('change', e => { st.val = { ...(st.val || { n: '' }), u: e.target.value }; store.set(key, st); });
       card.querySelector(`#qExp-${q.id}`)?.addEventListener('input', e => { st.val = e.target.value; store.set(key, st); });
       card.querySelectorAll('[data-ins]').forEach(b => b.addEventListener('click', () => {
@@ -4193,8 +4211,10 @@ window.SC_ART = {"badge-fizz":"data:image/webp;base64,UklGRmIsAABXRUJQVlA4WAoAAA
         } else if (q.type === 'num') {
           const n = parseNum(st.val?.n);
           if (isNaN(n)) { WAB.core.toast('Type a number first.'); return; }
-          const unitOk = !q.units || st.val.u === q.answerUnit;
-          earned = near(n, q.answer, q.tol) && unitOk ? qMarks(q) : 0;
+          if (q.units && !st.val?.u) { WAB.core.toast('Pick a unit from the dropdown too!'); return; }
+          const nOk = near(n, q.answer, q.tol);
+          const uOk = !q.units || st.val.u === q.answerUnit;
+          earned = q.units && qMarks(q) === 2 ? (nOk ? 1 : 0) + (uOk ? 1 : 0) : (nOk && uOk ? qMarks(q) : 0);
         } else if (q.type === 'explain') {
           const wc = String(st.val || '').trim().split(/\s+/).filter(Boolean).length;
           if (wc < (q.minWords || 6)) { WAB.core.toast(`Write at least ${q.minWords || 6} words before checking.`); return; }
@@ -13551,7 +13571,7 @@ function evFigHTML(id,n){
       type: 'num',
       dir: 'evidence-to-claim',
       obj: ['Aii', 'Aiii'],
-      prompt: 'Look at the Fizz Lab results table below. How many <strong>cm higher</strong> did the foam rise in <strong>Cup 2 (Baking Soda + Lemon Juice)</strong> than in <strong>Cup 3 (Baking Powder + Water)</strong>?',
+      prompt: 'Look at the Fizz Lab results table below. How many <strong>cm higher</strong> did the foam rise in <strong>Cup 2 (Baking Soda + Lemon Juice)</strong> than in <strong>Cup 3 (Baking Powder + Water)</strong>? Type the number and <strong>pick the correct unit</strong>!',
       dataTable: {
         title: 'Cold-Bowl Fizz Height Results (Stove OFF, 22 °C)',
         cols: ['Cup', 'Ingredients Mixed', 'Foam Height (cm)'],
@@ -14469,7 +14489,7 @@ function evFigHTML(id,n){
       type: 'num',
       dir: 'data-to-text',
       obj: ['Ci', 'Cii'],
-      prompt: 'Look at the 3 pancake height trials for <strong>Baking Powder + Plain Water</strong> in the table below. Calculate the <strong>mean (average)</strong> pancake height.',
+      prompt: 'Look at the 3 pancake height trials for <strong>Baking Powder + Plain Water</strong> in the table below. Calculate the <strong>mean (average)</strong> pancake height — and <strong>pick the correct unit</strong>!',
       dataTable: {
         title: 'Baking Powder Pancake Rise — 3 Fair-Test Trials',
         cols: ['Trial 1 (cm)', 'Trial 2 (cm)', 'Trial 3 (cm)'],

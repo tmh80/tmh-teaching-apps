@@ -147,7 +147,7 @@
       type: 'num',
       dir: 'evidence-to-claim',
       obj: ['Aii', 'Aiii'],
-      prompt: 'Look at the Fizz Lab results table below. How many <strong>cm higher</strong> did the foam rise in <strong>Cup 2 (Baking Soda + Lemon Juice)</strong> than in <strong>Cup 3 (Baking Powder + Water)</strong>?',
+      prompt: 'Look at the Fizz Lab results table below. How many <strong>cm higher</strong> did the foam rise in <strong>Cup 2 (Baking Soda + Lemon Juice)</strong> than in <strong>Cup 3 (Baking Powder + Water)</strong>? Type the number and <strong>pick the correct unit</strong>!',
       dataTable: {
         title: 'Cold-Bowl Fizz Height Results (Stove OFF, 22 °C)',
         cols: ['Cup', 'Ingredients Mixed', 'Foam Height (cm)'],
