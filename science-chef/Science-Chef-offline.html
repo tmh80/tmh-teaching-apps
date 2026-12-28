@@ -2320,44 +2320,88 @@ button.bs-pt-chip.is-off { background: #f2ece2; border-style: dashed; color: #5f
 }
 .bs-pt-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 
-/* Fridge & Pantry two-column layout with always-visible right-hand chosen ingredients rail */
-.bs-shelf-layout {
-  display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 14px; align-items: start;
+/* Persistent 2-column Bistro workspace (scene left + always-visible Your Meal rail right) */
+.bs-workspace {
+  display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 14px; align-items: start;
 }
-.bs-shelf-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.bs-picked-rail {
-  background: rgba(255,252,244,.95); border: 2.5px solid #2b2118; border-radius: 16px;
-  padding: 10px; box-shadow: 0 4px 0 #2b2118; display: flex; flex-direction: column; gap: 8px;
-  position: sticky; top: 10px;
+.bs-scene-frame { min-width: 0; }
+.bs-picked-rail, .bs-meal-rail {
+  background: #fff8e8; border: 3px solid #2b2118; border-radius: 18px;
+  padding: 10px; box-shadow: 0 5px 0 #2b2118; display: flex; flex-direction: column; gap: 7px;
+  position: sticky; top: 8px; color: #2b2118;
 }
-.bs-rail-head {
-  display: flex; flex-direction: column; gap: 1px; border-bottom: 2px dashed rgba(43,33,24,.22); padding-bottom: 6px;
+.bs-meal-hero {
+  display: flex; align-items: center; gap: 8px;
+  background: #fffdf8; border: 2px solid #2b2118; border-radius: 12px; padding: 6px 8px;
 }
-.bs-rail-head strong { font-size: .92rem; color: #2b2118; }
-.bs-rail-head small { font-size: .74rem; font-weight: 700; color: #6a5744; }
-.bs-rail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.bs-meal-hero img { width: 54px; height: 44px; object-fit: contain; flex: 0 0 54px; }
+.bs-mh-text { min-width: 0; flex: 1; }
+.bs-mh-text .bs-pt-title { font-size: .92rem; line-height: 1.15; word-break: break-word; }
+.bs-mh-prog { font-size: .72rem; font-weight: 800; color: #1e6b45; margin-top: 1px; }
+.bs-rail-aim { width: 100%; font-size: .76rem; padding: 4px 7px; }
+
+.bs-course-box {
+  background: #fffdf8; border: 2px solid #2b2118; border-radius: 12px; padding: 6px 8px;
+  display: flex; flex-direction: column; gap: 5px; transition: border-color .15s, background .15s;
+}
+.bs-course-box.is-active { border-color: #c75a1a; box-shadow: 0 0 0 2px rgba(199,90,26,.22); }
+.bs-course-box.is-done { background: #effbf3; border-color: #1e7348; }
+.bs-course-head-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.bs-course-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+  border: 0; background: transparent; padding: 0; font: inherit; font-size: .82rem;
+  color: #2b2118; cursor: pointer; text-align: left;
+}
+.bs-course-head.is-inline { width: auto; }
+.bs-course-head:disabled { cursor: default; opacity: .75; }
+.bs-course-status {
+  font-size: .66rem; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+  border: 1.5px solid #2b2118; white-space: nowrap;
+}
+.bs-course-status.todo { background: #fff0c2; color: #5f3400; border-color: #9a5a08; }
+.bs-course-status.done { background: #d5f7e1; color: #13532f; border-color: #1e7348; }
+
+.bs-rail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.bs-rail-single { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.bs-rail-single .bs-rail-item { flex: 0 0 88px; }
+.bs-drink-side-btns { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 86px; }
+.bs-rail-empty { font-size: .74rem; color: #6a5744; font-style: italic; }
+
 .bs-rail-item {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 8px 5px 6px; border-radius: 12px; border: 2px solid #2b2118;
-  background: #fffdf8; color: #2b2118; font: inherit; cursor: pointer; text-align: center;
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 5px 4px 4px; border-radius: 10px; border: 2px solid #2b2118;
+  background: #fff; color: #2b2118; font: inherit; cursor: pointer; text-align: center;
   box-shadow: 0 2px 0 #2b2118; transition: transform .12s, border-color .12s, background .12s;
 }
-.bs-rail-item:hover { transform: translateY(-2px); border-color: #b42318; background: #fff1f0; }
-.bs-rail-item img { width: 52px; height: 44px; object-fit: contain; pointer-events: none; }
-.bs-rail-name { font-size: .74rem; font-weight: 800; line-height: 1.15; word-break: break-word; }
-.bs-rail-item small { font-size: .65rem; font-weight: 700; color: #6a5744; }
+.bs-rail-item:hover { transform: translateY(-1px); border-color: #b42318; background: #fff1f0; }
+.bs-rail-item img { width: 42px; height: 34px; object-fit: contain; pointer-events: none; }
+.bs-rail-name { font-size: .72rem; font-weight: 800; line-height: 1.15; word-break: break-word; }
+.bs-rail-item small { font-size: .64rem; font-weight: 700; color: #6a5744; }
 .bs-rail-x {
-  position: absolute; top: 3px; right: 4px; width: 17px; height: 17px; border-radius: 50%;
+  position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%;
   background: #ffe1dc; border: 1.5px solid #9f1c1c; color: #9f1c1c;
-  font-size: .62rem; font-weight: 900; line-height: 14px; text-align: center;
+  font-size: .6rem; font-weight: 900; line-height: 13px; text-align: center;
 }
-.bs-rail-flavors { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 4px; border-top: 2px dashed rgba(43,33,24,.18); }
+.bs-rail-flavors { display: flex; flex-wrap: wrap; gap: 4px; }
 .bs-flavor-chip {
-  font: inherit; font-size: .74rem; font-weight: 800; padding: 3px 8px;
+  font: inherit; font-size: .72rem; font-weight: 800; padding: 3px 8px;
   border-radius: 999px; border: 2px solid #5d3fa3; background: #efe9ff; color: #2f1d63;
   cursor: pointer; transition: background .12s, border-color .12s;
 }
 .bs-flavor-chip:hover { background: #ffe4e1; border-color: #b42318; color: #8c1818; }
+
+.bs-rail-actions { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; border-top: 2px dashed rgba(43,33,24,.2); }
+.bs-rail-actions .bs-cook-btn { width: 100%; justify-content: center; }
+.bs-rail-sub-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.bs-reset-dish-btn { background: #fff0ed; border-color: #b42318; color: #8c1818; font-weight: 800; }
+.bs-reset-dish-btn:hover { background: #ffdcd6; }
+.bs-ready-pulse { background: #1d7f55 !important; border-color: #0e4a30 !important; animation: bs-pulse-ready 1.4s ease-in-out infinite; }
+.bs-hub-top-note.is-ready { background: #dcfce7; border-color: #1e7348; color: #14532d; }
+.bs-slot-pill {
+  background: #fff3c4; border: 2px solid #2b2118; border-radius: 999px;
+  padding: 2px 9px; font-size: .76rem; white-space: nowrap;
+}
+.bs-chip.is-cooked:not(.sel) { background: #dcfce7; border-color: #1e7348; color: #14532d; }
 
 /* Culinary flavor text pill inside appliances (replaces floating emoji) */
 .bs-flavor-pill {
@@ -2382,6 +2426,10 @@ button.bs-pt-chip.is-off { background: #f2ece2; border-style: dashed; color: #5f
 .bs-chain-btn:hover:not(:disabled) { background: #ffe182; transform: translateY(-1px); }
 .bs-chain-btn:disabled { opacity: .5; box-shadow: none; cursor: not-allowed; }
 
+@keyframes bs-pulse-ready {
+  0%, 100% { box-shadow: 0 3px 0 #0e4a30, 0 0 0 0 rgba(29,127,85,.35); }
+  50% { box-shadow: 0 3px 0 #0e4a30, 0 0 0 6px rgba(29,127,85,0); }
+}
 @keyframes bs-bubble-rise {
   0% { transform: translateY(0) scale(.7); opacity: 0; }
   20% { opacity: .95; }
@@ -2400,8 +2448,8 @@ button.bs-pt-chip.is-off { background: #f2ece2; border-style: dashed; color: #5f
   .bs-aim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bs-two-col, .bs-diner-layout { grid-template-columns: 1fr; }
   .bs-disc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bs-shelf-layout { grid-template-columns: 1fr; }
-  .bs-picked-rail { position: static; }
+  .bs-workspace { grid-template-columns: 1fr; }
+  .bs-picked-rail, .bs-meal-rail { position: static; }
   .bs-rail-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
   .bs-shelf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -20275,6 +20323,8 @@ function evFigHTML(id,n){
     const onSlotChange = opts.onSlotChange || null;
     const onBack = opts.onBack || null;
     const currentSlot = opts.currentSlot || 'main';
+    const slotCooked = opts.slotCooked || {};
+    const isLastCourse = opts.isLastCourse !== false;
     const openStationIds = opts.openStationIds || new Set(['board', 'pan', 'pot', 'bowl', 'oven']);
 
     const food = B.getFood(cfg.foodId);
@@ -20494,9 +20544,9 @@ function evFigHTML(id,n){
             <div class="bs-st-head-right">
               ${onSlotChange ? `
                 <div class="bs-chip-row">
-                  <button type="button" class="bs-chip ${currentSlot === 'main' ? 'sel' : ''}" data-st-slot="main">🍽️ Main</button>
-                  <button type="button" class="bs-chip ${currentSlot === 'side' ? 'sel' : ''}" data-st-slot="side">🥗 Side</button>
-                  <button type="button" class="bs-chip ${currentSlot === 'drink' ? 'sel' : ''}" data-st-slot="drink">🥤 Drink</button>
+                  <button type="button" class="bs-chip ${currentSlot === 'main' ? 'sel' : ''} ${slotCooked.main ? 'is-cooked' : ''}" data-st-slot="main">${slotCooked.main ? '✓ ' : '🍽️ '}Main</button>
+                  <button type="button" class="bs-chip ${currentSlot === 'side' ? 'sel' : ''} ${slotCooked.side ? 'is-cooked' : ''}" data-st-slot="side">${slotCooked.side ? '✓ ' : '🥗 '}Side</button>
+                  <button type="button" class="bs-chip ${currentSlot === 'drink' ? 'sel' : ''} ${slotCooked.drink ? 'is-cooked' : ''}" data-st-slot="drink">${slotCooked.drink ? '✓ ' : '🥤 '}Drink</button>
                 </div>
               ` : ''}
               ${onBack ? `<button type="button" class="btn mini" id="bsStBackBtn">← Kitchen Hub</button>` : ''}
@@ -20563,18 +20613,18 @@ function evFigHTML(id,n){
               </div>
 
               <div class="bs-bench-actions">
-                ${isBoard ? `<button type="button" class="btn primary" id="bsBoardDoneBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>✓ Put on Plate!</button>`
+                ${isBoard ? `<button type="button" class="btn primary" id="bsBoardDoneBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>${isLastCourse ? '🍽️ Finish &amp; Reveal Meal!' : `✓ Done with ${esc(slotLabel)} → Next`}</button>`
                 : isMixer ? `
                   <button type="button" class="btn ${running ? 'bs-stop-btn' : 'primary'}" id="bsStartStopBtn">${running ? '⏹ Stop!' : '▶ Start Mixer'}</button>
                   ${onChainStation ? `
                     <button type="button" class="btn bs-chain-btn" data-chain="pan" ${loadedIds.size === 0 ? 'disabled' : ''}>🍳 Next: Fry in Pan →</button>
                     <button type="button" class="btn bs-chain-btn" data-chain="oven" ${loadedIds.size === 0 || !openStationIds.has('oven') ? 'disabled' : ''}>${openStationIds.has('oven') ? '🔥 Next: Bake in Oven →' : '🔒 Oven (Cl.4)'}</button>` : ''}
-                  <button type="button" class="btn" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>🍽️ Serve Raw Mix</button>`
+                  <button type="button" class="btn" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>${isLastCourse ? '🍽️ Finish &amp; Reveal!' : `✓ Done (${esc(slotLabel)})`}</button>`
                 : usesHeat ? `
                   <button type="button" class="btn ${running ? 'bs-stop-btn' : 'primary'}" id="bsStartStopBtn">${running ? '⏹ Stop!' : (isOven ? '▶ Start Baking' : isPot ? '▶ Start Boiling' : '▶ Start Cooking')}</button>
-                  <button type="button" class="btn primary" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>🍽️ Take Off &amp; Serve!</button>`
-                : `<button type="button" class="btn primary" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>🍽️ Serve on Plate!</button>`}
-                <button type="button" class="btn mini" id="bsResetBenchBtn">↺ Reset</button>
+                  <button type="button" class="btn primary" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>${isLastCourse ? '🍽️ Take Off &amp; Reveal Meal!' : `✓ Finish ${esc(slotLabel)} → Next`}</button>`
+                : `<button type="button" class="btn primary" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>${isLastCourse ? '🍽️ Serve &amp; Reveal Meal!' : `✓ Finish ${esc(slotLabel)} → Next`}</button>`}
+                <button type="button" class="btn mini" id="bsResetBenchBtn">↺ Reset Timer</button>
               </div>
             </div>
           </div>
@@ -20896,10 +20946,14 @@ function evFigHTML(id,n){
       if (activeStationCtrl) { try { activeStationCtrl.destroy(); } catch (_) {} activeStationCtrl = null; }
     }
 
+    function freshSlotCooked() { return { main: false, side: false, drink: false }; }
     function loadState() {
       const saved = store.get('bistro.state_v2', null);
-      if (saved && saved.main && saved.side) return saved;
-      return { aimId: 'contrast', main: defaultMain(), side: defaultSide(), drink: defaultDrink(), hasDrink: true, activeSlot: 'main', openedAnyway: false };
+      if (saved && saved.main && saved.side) {
+        if (!saved.slotCooked) saved.slotCooked = freshSlotCooked();
+        return saved;
+      }
+      return { aimId: 'contrast', main: defaultMain(), side: defaultSide(), drink: defaultDrink(), hasDrink: true, activeSlot: 'main', openedAnyway: false, slotCooked: freshSlotCooked() };
     }
 
     let state = loadState();
@@ -20907,6 +20961,38 @@ function evFigHTML(id,n){
     const getDiscoveries = () => store.get('bistro.discoveries', []);
     const getHistory = () => store.get('bistro.history', []);
     const getLastPlate = () => store.get('bistro.lastPlate', null);
+
+    function activeSlots() { return state.hasDrink ? ['main', 'side', 'drink'] : ['main', 'side']; }
+    function cookedCount() { return activeSlots().filter(k => !!state.slotCooked[k]).length; }
+    function allCoursesReady() { return activeSlots().every(k => !!state.slotCooked[k]); }
+    function nextUncookedSlot(afterSlot) {
+      const list = activeSlots();
+      if (!afterSlot) return list.find(s => !state.slotCooked[s]) || null;
+      const start = Math.max(0, list.indexOf(afterSlot));
+      for (let i = 1; i <= list.length; i++) {
+        const s = list[(start + i) % list.length];
+        if (!state.slotCooked[s]) return s;
+      }
+      return null;
+    }
+    function resetDish() {
+      state.main = defaultMain();
+      state.main.mixIns = [];
+      state.main.helperId = 'none';
+      state.side = defaultSide();
+      state.side.helperId = 'none';
+      state.drink = defaultDrink();
+      state.drink.helperId = 'none';
+      state.hasDrink = false;
+      state.slotCooked = freshSlotCooked();
+      scene = 'hub';
+      stationSlot = 'main';
+      pickTarget = 'main';
+      sfx && sfx.play('tick');
+      saveState();
+      paint();
+      toast('Dish cleared! Pick ingredients from the Fridge or Pantry to start fresh.', 'info');
+    }
 
     function getProgress() {
       const user = (identity && identity.getUser) ? identity.getUser() : {};
@@ -20961,11 +21047,13 @@ function evFigHTML(id,n){
       if ((state.main.mixIns || []).includes(id)) {
         state.main.mixIns = state.main.mixIns.filter(x => x !== id);
         if (!state.main.mixIns.length) delete state.main.chainedFrom;
+        state.slotCooked.main = false;
         toast(`Removed ${f.name} from Mix-Ins!`, 'info');
         return true;
       }
       if (state.hasDrink && state.drink.foodId === id) {
         state.hasDrink = false;
+        state.slotCooked.drink = false;
         toast(`Removed ${B.DISH_LABELS[id] || f.name} from Drink!`, 'info');
         return true;
       }
@@ -20975,6 +21063,7 @@ function evFigHTML(id,n){
           state.main.foodId = nextBase;
           if (!state.main.mixIns.length) delete state.main.chainedFrom;
           if (!B.getFood(nextBase).prepOptions.includes(state.main.prepId)) state.main.prepId = B.getFood(nextBase).prepOptions[0];
+          state.slotCooked.main = false;
           toast(`Removed ${f.name}! ${B.getFood(nextBase).name} is now your Main Base.`, 'info');
           return true;
         }
@@ -20984,6 +21073,7 @@ function evFigHTML(id,n){
       if (state.side.foodId === id) {
         const fallback = id === 'apple' ? 'potato' : 'apple';
         state.side.foodId = fallback;
+        state.slotCooked.side = false;
         toast(`Swapped Side off ${B.DISH_LABELS[id] || f.name} → ${B.DISH_LABELS[fallback] || B.getFood(fallback).name}.`, 'info');
         return true;
       }
@@ -21001,6 +21091,7 @@ function evFigHTML(id,n){
           const tag = B.helperFlavorBadge(id, state[target].stationId);
           toast(`${B.getHelper(id).label} added (${tag})!`, 'good');
         }
+        state.slotCooked[target] = false;
         sfx && sfx.play('tick');
       } else {
         const f = B.getFood(id);
@@ -21017,15 +21108,18 @@ function evFigHTML(id,n){
           state.main.foodId = id;
           state.main.mixIns = (state.main.mixIns || []).filter(x => x !== id);
           delete state.main.chainedFrom;
+          state.slotCooked.main = false;
           if (!f.prepOptions.includes(state.main.prepId)) state.main.prepId = f.prepOptions[0];
           toast(`${f.name} set as Main Base!`, 'good');
         } else if (pickTarget === 'side' && B.SIDE_IDS.includes(id)) {
           state.side.foodId = id;
+          state.slotCooked.side = false;
           if (!f.prepOptions.includes(state.side.prepId)) state.side.prepId = f.prepOptions[0];
           toast(`${B.DISH_LABELS[id] || f.name} set as Side!`, 'good');
         } else if (pickTarget === 'drink' && B.DRINK_IDS.includes(id)) {
           state.hasDrink = true;
           state.drink.foodId = id;
+          state.slotCooked.drink = false;
           toast(`${B.DISH_LABELS[id] || f.name} added as Drink!`, 'good');
         } else if (B.MIXIN_IDS.includes(id) && id !== state.main.foodId) {
           const cur = Array.isArray(state.main.mixIns) ? [...state.main.mixIns] : [];
@@ -21038,16 +21132,20 @@ function evFigHTML(id,n){
             state.main.mixIns = cur;
             toast(`Added ${f.name} to Main Mix-Ins!`, 'good');
           }
+          state.slotCooked.main = false;
         } else if (B.DRINK_IDS.includes(id)) {
           state.hasDrink = !(state.hasDrink && state.drink.foodId === id);
           if (state.hasDrink) state.drink.foodId = id;
+          state.slotCooked.drink = false;
           toast(state.hasDrink ? `${B.DISH_LABELS[id] || f.name} added as Drink!` : `Removed ${B.DISH_LABELS[id] || f.name}!`, state.hasDrink ? 'good' : 'info');
         } else if (B.MAIN_BASE_IDS.includes(id)) {
           state.main.foodId = id;
           delete state.main.chainedFrom;
+          state.slotCooked.main = false;
           toast(`${f.name} set as Main Base!`, 'good');
         } else if (B.SIDE_IDS.includes(id)) {
           state.side.foodId = id;
+          state.slotCooked.side = false;
           toast(`${B.DISH_LABELS[id] || f.name} set as Side!`, 'good');
         }
         sfx && sfx.play('tick');
@@ -21140,18 +21238,6 @@ function evFigHTML(id,n){
 
       const inTray = new Set([state.main.foodId, ...(state.main.mixIns || []), state.side.foodId, state.hasDrink ? state.drink.foodId : null]);
 
-      const pickedItems = [
-        { role: 'Main Base', id: state.main.foodId, label: B.getFood(state.main.foodId).name, img: foodImgKey(state.main.foodId), rmKind: 'food' },
-        ...(state.main.mixIns || []).map(id => ({ role: 'Mix-In', id, label: B.getFood(id).name, img: foodImgKey(id), rmKind: 'mixin' })),
-        { role: 'Side', id: state.side.foodId, label: B.DISH_LABELS[state.side.foodId] || B.getFood(state.side.foodId).name, img: foodImgKey(state.side.foodId), rmKind: 'side' },
-        ...(state.hasDrink ? [{ role: 'Drink', id: state.drink.foodId, label: B.DISH_LABELS[state.drink.foodId] || B.getFood(state.drink.foodId).name, img: foodImgKey(state.drink.foodId), rmKind: 'drink' }] : [])
-      ];
-      const activeHelpers = [
-        ...(state.main.helperId !== 'none' ? [{ slot: 'main', id: state.main.helperId, tag: B.helperFlavorBadge(state.main.helperId, state.main.stationId) }] : []),
-        ...(state.side.helperId !== 'none' ? [{ slot: 'side', id: state.side.helperId, tag: B.helperFlavorBadge(state.side.helperId, state.side.stationId) }] : []),
-        ...(state.hasDrink && state.drink.helperId !== 'none' ? [{ slot: 'drink', id: state.drink.helperId, tag: B.helperFlavorBadge(state.drink.helperId, state.drink.stationId) }] : [])
-      ];
-
       return `
         <div class="bs-shelf-scene ${isFridge ? 'is-fridge' : 'is-pantry'}" style="background-image:url('${art(bgKey)}')">
           <div class="bs-shelf-overlay">
@@ -21163,74 +21249,157 @@ function evFigHTML(id,n){
               <button type="button" class="btn mini" data-scene="hub">← Back to Kitchen</button>
             </div>
 
-            <div class="bs-shelf-layout">
-              <div class="bs-shelf-left">
-                <div class="bs-pick-target-bar">
-                  <span><strong>Put picked item in:</strong></span>
-                  <button type="button" class="bs-chip ${pickTarget === 'main' ? 'sel' : ''}" data-ptarget="main">🍽️ Main Base</button>
-                  <button type="button" class="bs-chip ${pickTarget === 'mixin' ? 'sel' : ''}" data-ptarget="mixin">➕ Mix-In (max 2)</button>
-                  <button type="button" class="bs-chip ${pickTarget === 'side' ? 'sel' : ''}" data-ptarget="side">🥗 Side</button>
-                  <button type="button" class="bs-chip ${pickTarget === 'drink' ? 'sel' : ''}" data-ptarget="drink">🥤 Drink</button>
-                  <button type="button" class="bs-chip ${pickTarget === 'helper' ? 'sel' : ''}" data-ptarget="helper">🧪 Helper</button>
-                </div>
+            <div class="bs-pick-target-bar">
+              <span><strong>Put picked item in:</strong></span>
+              <button type="button" class="bs-chip ${pickTarget === 'main' ? 'sel' : ''}" data-ptarget="main">🍽️ Main Base</button>
+              <button type="button" class="bs-chip ${pickTarget === 'mixin' ? 'sel' : ''}" data-ptarget="mixin">➕ Mix-In (max 2)</button>
+              <button type="button" class="bs-chip ${pickTarget === 'side' ? 'sel' : ''}" data-ptarget="side">🥗 Side</button>
+              <button type="button" class="bs-chip ${pickTarget === 'drink' ? 'sel' : ''}" data-ptarget="drink">🥤 Drink</button>
+              <button type="button" class="bs-chip ${pickTarget === 'helper' ? 'sel' : ''}" data-ptarget="helper">🧪 Helper</button>
+            </div>
 
-                <div class="bs-shelf-grid">
-                  ${fIds.map(id => {
-                    const f = B.getFood(id);
-                    const open = openFoodIds.has(id);
-                    const picked = inTray.has(id);
-                    const imgKey = foodImgKey(id);
-                    return `<button type="button" class="bs-shelf-item ${open ? '' : 'locked'} ${picked ? 'in-tray' : ''}" data-pick-food="${id}" ${open ? '' : 'disabled'} title="${esc(open ? (picked ? `Tap to remove ${f.name}` : f.tagline) : `Complete Class ${f.unlockClass} to unlock!`)}">
-                      <img src="${art(imgKey)}" alt="${esc(f.name)}">
-                      <span class="bs-si-name">${esc(B.DISH_LABELS[id] && ['fizzcup','berryice'].includes(id) ? B.DISH_LABELS[id] : f.name)}</span>
-                      <small>${open ? (picked ? '✓ On tray ✕' : `${DIET_META[f.diet].emoji} Grab`) : `🔒 Cl.${f.unlockClass}`}</small>
-                    </button>`;
-                  }).join('')}
-                </div>
+            <div class="bs-shelf-grid">
+              ${fIds.map(id => {
+                const f = B.getFood(id);
+                const open = openFoodIds.has(id);
+                const picked = inTray.has(id);
+                const imgKey = foodImgKey(id);
+                return `<button type="button" class="bs-shelf-item ${open ? '' : 'locked'} ${picked ? 'in-tray' : ''}" data-pick-food="${id}" ${open ? '' : 'disabled'} title="${esc(open ? (picked ? `Tap to remove ${f.name}` : f.tagline) : `Complete Class ${f.unlockClass} to unlock!`)}">
+                  <img src="${art(imgKey)}" alt="${esc(f.name)}">
+                  <span class="bs-si-name">${esc(B.DISH_LABELS[id] && ['fizzcup','berryice'].includes(id) ? B.DISH_LABELS[id] : f.name)}</span>
+                  <small>${open ? (picked ? '✓ On tray ✕' : `${DIET_META[f.diet].emoji} Grab`) : `🔒 Cl.${f.unlockClass}`}</small>
+                </button>`;
+              }).join('')}
+            </div>
 
-                <div class="bs-shelf-sub">Helpers &amp; Mix-Ins in the ${isFridge ? 'Door' : 'Spice Rack'}:</div>
-                <div class="bs-chip-row bs-helper-shelf">
-                  ${hIds.map(id => {
-                    const h = B.getHelper(id);
-                    const open = openHIds.has(id);
-                    const active = state.main.helperId === id || state.side.helperId === id || state.drink.helperId === id;
-                    const lbl = id === 'lemon' ? 'Lemon Juice' : h.label;
-                    const prefix = open ? (id === 'lemon' ? (active ? '✓ ' : '') : `${h.emoji} `) : '🔒 ';
-                    return `<button type="button" class="bs-chip bs-h-pill ${active ? 'sel' : ''} ${open ? '' : 'locked'}" data-pick-helper="${id}" ${open ? '' : 'disabled'} title="${esc(active ? `Tap to remove ${h.label}` : h.desc)}">${prefix}${esc(lbl)}${open ? (active ? ' ✕' : '') : ` (Cl.${h.unlockClass})`}</button>`;
-                  }).join('')}
-                </div>
-              </div>
-
-              <aside class="bs-picked-rail" aria-label="Chosen ingredients">
-                <div class="bs-rail-head">
-                  <strong>🧺 On Your Tray</strong>
-                  <small>Tap any to remove</small>
-                </div>
-                <div class="bs-rail-grid">
-                  ${pickedItems.map(it => `
-                    <button type="button" class="bs-rail-item" data-rail-rm="${esc(it.rmKind)}" data-rail-id="${esc(it.id)}" title="Tap to remove ${esc(it.label)}">
-                      <span class="bs-rail-x" aria-hidden="true">✕</span>
-                      <img src="${art(it.img)}" alt="${esc(it.label)}">
-                      <span class="bs-rail-name">${esc(it.label)}</span>
-                      <small>${esc(it.role)}</small>
-                    </button>
-                  `).join('')}
-                </div>
-                ${activeHelpers.length ? `
-                  <div class="bs-rail-flavors">
-                    ${activeHelpers.map(ah => `<button type="button" class="bs-flavor-chip" data-rm-helper="${ah.slot}" title="Tap to remove">${esc(ah.tag)} ✕</button>`).join('')}
-                  </div>
-                ` : ''}
-              </aside>
+            <div class="bs-shelf-sub">Helpers &amp; Mix-Ins in the ${isFridge ? 'Door' : 'Spice Rack'}:</div>
+            <div class="bs-chip-row bs-helper-shelf">
+              ${hIds.map(id => {
+                const h = B.getHelper(id);
+                const open = openHIds.has(id);
+                const active = state.main.helperId === id || state.side.helperId === id || state.drink.helperId === id;
+                const lbl = id === 'lemon' ? 'Lemon Juice' : h.label;
+                const prefix = open ? (id === 'lemon' ? (active ? '✓ ' : '') : `${h.emoji} `) : '🔒 ';
+                return `<button type="button" class="bs-chip bs-h-pill ${active ? 'sel' : ''} ${open ? '' : 'locked'}" data-pick-helper="${id}" ${open ? '' : 'disabled'} title="${esc(active ? `Tap to remove ${h.label}` : h.desc)}">${prefix}${esc(lbl)}${open ? (active ? ' ✕' : '') : ` (Cl.${h.unlockClass})`}</button>`;
+              }).join('')}
             </div>
           </div>
         </div>
       `;
     }
 
+    function renderMealRailHTML(recipePreview, mainPreview, lastPlate) {
+      const totalC = activeSlots().length;
+      const doneC = cookedCount();
+      const allReady = allCoursesReady();
+      const mainItems = [
+        { rmKind: 'food', id: state.main.foodId, label: B.getFood(state.main.foodId).name, img: foodImgKey(state.main.foodId), role: 'Base' },
+        ...(state.main.mixIns || []).map(id => ({ rmKind: 'mixin', id, label: B.getFood(id).name, img: foodImgKey(id), role: 'Mix-In' }))
+      ];
+      const mainDone = !!state.slotCooked.main;
+      const sideDone = !!state.slotCooked.side;
+      const drinkDone = !!state.slotCooked.drink;
+      const mainStLabel = B.getStation(state.main.stationId).label;
+      const sideStLabel = B.getStation(state.side.stationId).label;
+      const sideLabel = B.DISH_LABELS[state.side.foodId] || B.getFood(state.side.foodId).name;
+      const drinkLabel = B.DISH_LABELS[state.drink.foodId] || B.getFood(state.drink.foodId).name;
+
+      return `
+        <aside class="bs-picked-rail bs-meal-rail" aria-label="Your current meal and ingredients">
+          <div class="bs-meal-hero">
+            <img src="${art(recipePreview.heroSprite || mainPreview.spriteKey)}" alt="${esc(recipePreview.title)}">
+            <div class="bs-mh-text">
+              <div class="bs-pt-kicker">${mainPreview.dubious ? '💨 OVER-COOKED' : recipePreview.isWeird ? '🤪 WEIRD COMBO' : recipePreview.isCombo ? '✨ SIGNATURE DISH' : 'CURRENTLY MAKING'}</div>
+              <div class="bs-pt-title">${esc(recipePreview.title)}</div>
+              <div class="bs-mh-prog">${doneC} of ${totalC} ready</div>
+            </div>
+          </div>
+
+          <select class="bs-aim-sel bs-rail-aim" id="bsAimSel" aria-label="Choose Bistro Aim">
+            ${B.AIMS.map(a => `<option value="${a.id}" ${state.aimId === a.id ? 'selected' : ''}>${a.emoji} Aim: ${esc(a.title)}</option>`).join('')}
+          </select>
+
+          <div class="bs-course-box ${stationSlot === 'main' ? 'is-active' : ''} ${mainDone ? 'is-done' : ''}">
+            <button type="button" class="bs-course-head" data-cook-slot="main" title="Switch to cooking Main Dish">
+              <strong>🍽️ Main Dish</strong>
+              <span class="bs-course-status ${mainDone ? 'done' : 'todo'}">${mainDone ? `✓ ${esc(mainStLabel)}` : 'To cook →'}</span>
+            </button>
+            <div class="bs-rail-grid">
+              ${mainItems.map(it => `
+                <button type="button" class="bs-rail-item" data-rail-rm="${esc(it.rmKind)}" data-rail-id="${esc(it.id)}" title="Tap to remove ${esc(it.label)}">
+                  <span class="bs-rail-x" aria-hidden="true">✕</span>
+                  <img src="${art(it.img)}" alt="${esc(it.label)}">
+                  <span class="bs-rail-name">${esc(it.label)}</span>
+                  <small>${esc(it.role)}</small>
+                </button>
+              `).join('')}
+            </div>
+            ${state.main.chainedFrom === 'bowl' ? `<div class="bs-pt-chain" style="align-self:flex-start">🥣 Mixer → ${state.main.stationId === 'pan' ? 'Pan' : state.main.stationId === 'oven' ? 'Oven' : esc(mainStLabel)}</div>` : ''}
+            ${state.main.helperId !== 'none' ? `<div class="bs-rail-flavors"><button type="button" class="bs-flavor-chip" data-rm-helper="main" title="Tap to remove">${esc(B.helperFlavorBadge(state.main.helperId, state.main.stationId))} ✕</button></div>` : ''}
+          </div>
+
+          <div class="bs-course-box ${stationSlot === 'side' ? 'is-active' : ''} ${sideDone ? 'is-done' : ''}">
+            <button type="button" class="bs-course-head" data-cook-slot="side" title="Switch to cooking Side Dish">
+              <strong>🥗 Side Dish</strong>
+              <span class="bs-course-status ${sideDone ? 'done' : 'todo'}">${sideDone ? `✓ ${esc(sideStLabel)}` : 'To cook →'}</span>
+            </button>
+            <div class="bs-rail-single">
+              <button type="button" class="bs-rail-item" data-rail-rm="side" data-rail-id="${esc(state.side.foodId)}" title="Tap to swap ${esc(sideLabel)}">
+                <span class="bs-rail-x" aria-hidden="true">✕</span>
+                <img src="${art(foodImgKey(state.side.foodId))}" alt="${esc(sideLabel)}">
+                <span class="bs-rail-name">${esc(sideLabel)}</span>
+              </button>
+              ${state.side.helperId !== 'none' ? `<button type="button" class="bs-flavor-chip" data-rm-helper="side" title="Tap to remove">${esc(B.helperFlavorBadge(state.side.helperId, state.side.stationId))} ✕</button>` : ''}
+            </div>
+          </div>
+
+          <div class="bs-course-box ${state.hasDrink && stationSlot === 'drink' ? 'is-active' : ''} ${state.hasDrink && drinkDone ? 'is-done' : ''}">
+            <div class="bs-course-head-row">
+              <button type="button" class="bs-course-head is-inline" data-cook-slot="drink" ${state.hasDrink ? '' : 'disabled'}>
+                <strong>🥤 Drink</strong>
+              </button>
+              <button type="button" class="bs-pt-chip ${state.hasDrink ? '' : 'is-off'}" id="bsToggleDrink">${state.hasDrink ? 'Remove' : '+ Add Drink'}</button>
+            </div>
+            ${state.hasDrink ? `
+              <div class="bs-rail-single">
+                <button type="button" class="bs-rail-item" data-rail-rm="drink" data-rail-id="${esc(state.drink.foodId)}" title="Tap to remove ${esc(drinkLabel)}">
+                  <span class="bs-rail-x" aria-hidden="true">✕</span>
+                  <img src="${art(foodImgKey(state.drink.foodId))}" alt="${esc(drinkLabel)}">
+                  <span class="bs-rail-name">${esc(drinkLabel)}</span>
+                </button>
+                <div class="bs-drink-side-btns">
+                  <button type="button" class="btn mini ${drinkDone ? 'good' : ''}" id="bsMarkDrinkBtn">${drinkDone ? '✓ Ready!' : '✓ Pour & Ready'}</button>
+                  ${state.drink.helperId !== 'none' ? `<button type="button" class="bs-flavor-chip" data-rm-helper="drink" title="Tap to remove">${esc(B.helperFlavorBadge(state.drink.helperId, state.drink.stationId))} ✕</button>` : ''}
+                </div>
+              </div>
+            ` : `<div class="bs-rail-empty">Optional — tap <strong>+ Add Drink</strong> above.</div>`}
+          </div>
+
+          <div class="bs-rail-actions">
+            <button type="button" class="btn primary bs-cook-btn ${allReady ? 'bs-ready-pulse' : ''}" id="bsCookBtn">${allReady ? '🎉 Serve Full Meal!' : '🍽️ Serve Now!'}</button>
+            <div class="bs-rail-sub-btns">
+              <button type="button" class="btn mini" id="bsSurpriseBtn">🎲 Surprise</button>
+              <button type="button" class="btn mini bs-reset-dish-btn" id="bsResetDishBtn">↺ Reset Dish</button>
+            </div>
+            ${lastPlate ? `<button type="button" class="btn mini bs-card-btn" id="bsTastingCardBtn" style="width:100%">📄 Tasting Card PDF</button>` : ''}
+          </div>
+        </aside>
+      `;
+    }
+
     function renderHubHTML(unlocked) {
       const openStIds = new Set(unlocked.unlockedStations.map(s => s.id));
-      const curAim = B.getAim(state.aimId);
+      const allReady = allCoursesReady();
+      const doneC = cookedCount();
+      const totalC = activeSlots().length;
+      const nxt = nextUncookedSlot(null) || 'main';
+      const nxtLabel = nxt === 'main' ? `Main (${B.getFood(state.main.foodId).name})` : nxt === 'side' ? `Side (${B.DISH_LABELS[state.side.foodId] || B.getFood(state.side.foodId).name})` : `Drink (${B.DISH_LABELS[state.drink.foodId] || B.getFood(state.drink.foodId).name})`;
+      const stepMsg = allReady
+        ? `🎉 <strong>All ${totalC} dishes ready!</strong> Press <strong>Serve Full Meal!</strong> on the right →`
+        : doneC === 0
+          ? `<strong>Step 1:</strong> Grab ingredients from Fridge/Pantry → <strong>cook Main, Side${state.hasDrink ? ' & Drink' : ''} one at a time!</strong>`
+          : `✅ <strong>${doneC} of ${totalC} ready!</strong> Next: pick an appliance to cook your <strong>${esc(nxtLabel)}</strong>`;
+
       const hotspots = [
         { id: 'fridge', label: 'Fridge',  emoji: '🧊', x: 10, y: 55, open: true, scene: 'fridge' },
         { id: 'pantry', label: 'Pantry',  emoji: '🗄️', x: 28, y: 42, open: true, scene: 'pantry' },
@@ -21243,9 +21412,9 @@ function evFigHTML(id,n){
 
       return `
         <div class="bs-hub-wrap">
-          <div class="bs-hub-top-note">
-            <span><strong>Step 1 · Click the Fridge or Pantry</strong> to grab ingredients → <strong>click any Appliance</strong> to drag them in &amp; cook!</span>
-            <span class="bs-aim-pill-mini">${curAim.emoji} Aim: <strong>${esc(curAim.title)}</strong></span>
+          <div class="bs-hub-top-note ${allReady ? 'is-ready' : ''}">
+            <span>${stepMsg}</span>
+            ${!allReady ? `<span class="bs-slot-pill">Cooking now: <strong>${nxt === 'main' ? '🍽️ Main' : nxt === 'side' ? '🥗 Side' : '🥤 Drink'}</strong></span>` : ''}
           </div>
           <div class="bs-hub-scene" style="background-image:url('${art('bistro-hub-kitchen')}')">
             ${hotspots.map(h => `
@@ -21319,36 +21488,9 @@ function evFigHTML(id,n){
             <button type="button" class="bs-snav ${scene === 'station' && stationId === 'oven' ? 'cur' : ''} ${openStIds.has('oven') ? '' : 'locked'}" data-go-station="oven" ${openStIds.has('oven') ? '' : 'disabled'}>${openStIds.has('oven') ? '🔥' : '🔒'} Oven</button>
           </div>
 
-          <div class="bs-scene-frame">${sceneHTML}</div>
-
-          <div class="bs-prep-tray">
-            <div class="bs-pt-top">
-              <div class="bs-pt-recipe">
-                <img src="${art(recipePreview.heroSprite || mainPreview.spriteKey)}" alt="">
-                <div>
-                  <div class="bs-pt-kicker">${mainPreview.dubious ? '💨 DUBIOUS / OVER-COOKED' : recipePreview.isWeird ? '🤪 WEIRD COMBO' : recipePreview.isCombo ? '✨ REAL RECIPE' : 'LIVE PREP TRAY'}</div>
-                  <div class="bs-pt-title">${esc(recipePreview.title)}</div>
-                </div>
-              </div>
-              <select class="bs-aim-sel" id="bsAimSel" aria-label="Choose Bistro Aim">
-                ${B.AIMS.map(a => `<option value="${a.id}" ${state.aimId === a.id ? 'selected' : ''}>${a.emoji} Aim: ${esc(a.title)}</option>`).join('')}
-              </select>
-            </div>
-
-            <div class="bs-pt-items">
-              <span class="bs-pt-chip"><strong>Main:</strong> ${esc(B.getFood(state.main.foodId).name)}${(state.main.mixIns || []).length ? ` + ${(state.main.mixIns || []).map(id => esc(B.getFood(id).name)).join(' + ')}` : ''}</span>
-              ${state.main.chainedFrom === 'bowl' ? `<span class="bs-pt-chain">🥣 Mixer → ${state.main.stationId === 'pan' ? 'Pan' : state.main.stationId === 'oven' ? 'Oven' : esc(B.getStation(state.main.stationId).label)}</span>` : ''}
-              ${(state.main.mixIns || []).map(id => `<button type="button" class="bs-pt-x" data-rm-mixin="${id}" title="Remove ${esc(B.getFood(id).name)}">${esc(B.getFood(id).name)} ✕</button>`).join('')}
-              ${state.main.helperId !== 'none' ? `<button type="button" class="bs-pt-x bs-pt-h" data-rm-helper="main" title="Tap to remove">${esc(B.helperFlavorBadge(state.main.helperId, state.main.stationId))} ✕</button>` : ''}
-              <span class="bs-pt-chip"><strong>Side:</strong> ${esc(B.DISH_LABELS[state.side.foodId] || B.getFood(state.side.foodId).name)}</span>
-              <button type="button" class="bs-pt-chip ${state.hasDrink ? '' : 'is-off'}" id="bsToggleDrink">${state.hasDrink ? `🥤 ${esc(B.DISH_LABELS[state.drink.foodId] || B.getFood(state.drink.foodId).name)} ✓` : '+ Add Drink'}</button>
-            </div>
-
-            <div class="bs-pt-actions">
-              <button type="button" class="btn mini" id="bsSurpriseBtn">🎲 Surprise</button>
-              ${lastPlate ? `<button type="button" class="btn mini bs-card-btn" id="bsTastingCardBtn">📄 Tasting Card</button>` : ''}
-              <button type="button" class="btn primary bs-cook-btn" id="bsCookBtn">🍽️ Serve &amp; Reveal Meal!</button>
-            </div>
+          <div class="bs-workspace">
+            <div class="bs-scene-frame">${sceneHTML}</div>
+            ${renderMealRailHTML(recipePreview, mainPreview, lastPlate)}
           </div>
         </div>
       `;
@@ -21361,7 +21503,7 @@ function evFigHTML(id,n){
           force,
           kicker: 'WELCOME TO CHEF PAT’S SECRET BISTRO',
           title: 'How the walk-around kitchen works',
-          subtitle: 'Grab real food from the Fridge or Pantry, drag it into an appliance, then pitch your dish!',
+          subtitle: 'Grab real food from the Fridge or Pantry, cook each dish one at a time, then pitch your full meal!',
           initialStatus: '👆 Tap the pulsing <strong>3. Cook It</strong> card below to complete the kitchen loop!',
           renderBody: (chHost, api) => {
             let tried = false;
@@ -21376,13 +21518,13 @@ function evFigHTML(id,n){
                     </div>
                     <div style="border:2px solid #2b2118;border-radius:12px;padding:9px 8px;background:#fff4d8">
                       <div style="font-size:1.5rem">🧺</div>
-                      <strong style="font-size:.9rem">2. Prep Tray</strong>
-                      <div style="font-size:.82rem;color:#334155">Shows live recipe</div>
+                      <strong style="font-size:.9rem">2. Your Meal Rail</strong>
+                      <div style="font-size:.82rem;color:#334155">Always on the right</div>
                     </div>
                     <button type="button" id="bsCoachPanBtn" style="border:2.5px solid ${tried ? '#1d7f55' : '#c2700c'};border-radius:12px;padding:9px 8px;background:${tried ? '#e3f9ec' : '#fff8e1'};cursor:pointer;font:inherit" class="${tried ? '' : 'wab-step-pulse'}">
                       <div style="font-size:1.5rem">🍳 🍲 🔥</div>
                       <strong style="font-size:.9rem">3. Cook It ${tried ? '✓' : '← Tap!'}</strong>
-                      <div style="font-size:.82rem;color:#334155">Drag food inside</div>
+                      <div style="font-size:.82rem;color:#334155">One dish at a time</div>
                     </button>
                     <div style="border:2px solid #2b2118;border-radius:12px;padding:9px 8px;background:#f8effc">
                       <div style="font-size:1.5rem">🎤 📄</div>
@@ -21390,7 +21532,7 @@ function evFigHTML(id,n){
                       <div style="font-size:.82rem;color:#334155">Earn Pat’s stamp</div>
                     </div>
                   </div>
-                  ${tried ? '<div class="wab-demo-note good"><strong>You’re the chef!</strong> Click any appliance (Board, Mixer, Pan, cutaway Boiling Pot, or Oven) to drag food in, watch the Doneness / Soak Bar, then press <strong>Serve &amp; Reveal Meal!</strong> and <strong>Pitch to Chef Pat!</strong></div>' : ''}
+                  ${tried ? '<div class="wab-demo-note good"><strong>You’re the chef!</strong> The right-hand panel always shows what you are making, each course’s status, and a <strong>↺ Reset Dish</strong> button. Cook your Main, Side, and optional Drink one at a time — once everything is ready, the full meal pops up!</div>' : ''}
                 </div>`;
               chHost.querySelector('#bsCoachPanBtn')?.addEventListener('click', () => {
                 tried = true;
@@ -21406,8 +21548,8 @@ function evFigHTML(id,n){
       // Bind global controls
       host.querySelector('#bsHowBtn')?.addEventListener('click', () => openBistroCoach(true));
       host.querySelector('#bsSfxToggle')?.addEventListener('click', () => { sfx && sfx.toggle(); paint(); });
-      if (canEnter && !newCrate && host.isConnected) {
-        setTimeout(() => { if (!destroyed && host.isConnected) openBistroCoach(false); }, 160);
+      if (canEnter && !newCrate && scene === 'hub' && host.isConnected) {
+        setTimeout(() => { if (!destroyed && scene === 'hub' && host.isConnected) openBistroCoach(false); }, 160);
       }
       host.querySelector('#bsBookBtn')?.addEventListener('click', () => openDiscoveryBook('discoveries'));
       host.querySelector('#bsPitchLatestBtn')?.addEventListener('click', () => { const l = getLastPlate(); if (l) openPitchModal(l, { store, identity, onDone: paint }); });
@@ -21419,15 +21561,45 @@ function evFigHTML(id,n){
         paint();
       });
       host.querySelector('#bsAimSel')?.addEventListener('change', e => { state.aimId = e.target.value; saveState(); paint(); });
-      host.querySelector('#bsToggleDrink')?.addEventListener('click', () => { state.hasDrink = !state.hasDrink; sfx && sfx.play('tick'); saveState(); paint(); });
+      host.querySelector('#bsToggleDrink')?.addEventListener('click', () => {
+        state.hasDrink = !state.hasDrink;
+        if (!state.hasDrink) state.slotCooked.drink = false;
+        sfx && sfx.play('tick'); saveState(); paint();
+      });
+      host.querySelector('#bsMarkDrinkBtn')?.addEventListener('click', () => {
+        state.slotCooked.drink = !state.slotCooked.drink;
+        sfx && sfx.play(state.slotCooked.drink ? 'unlock' : 'tick');
+        saveState();
+        if (state.slotCooked.drink && allCoursesReady()) {
+          openRevealModal(B.simulatePlate(state.main, state.side, state.aimId, state.hasDrink ? state.drink : null));
+          return;
+        }
+        if (state.slotCooked.drink) {
+          toast('Drink poured & ready! Finish your remaining dish(es) to serve.', 'good');
+          const nxt = nextUncookedSlot('drink');
+          if (nxt) stationSlot = nxt;
+        }
+        paint();
+      });
+      host.querySelectorAll('[data-cook-slot]').forEach(b => b.addEventListener('click', () => {
+        const targetSlot = b.dataset.cookSlot;
+        if (targetSlot === 'drink' && !state.hasDrink) return;
+        stationSlot = targetSlot;
+        sfx && sfx.play('tick');
+        paint();
+      }));
+      host.querySelector('#bsResetDishBtn')?.addEventListener('click', resetDish);
       host.querySelectorAll('[data-rm-mixin]').forEach(b => b.addEventListener('click', () => {
         state.main.mixIns = (state.main.mixIns || []).filter(x => x !== b.dataset.rmMixin);
         if (!state.main.mixIns.length) delete state.main.chainedFrom;
+        state.slotCooked.main = false;
         sfx && sfx.play('tick');
         saveState(); paint();
       }));
       host.querySelectorAll('[data-rm-helper]').forEach(b => b.addEventListener('click', () => {
-        state[b.dataset.rmHelper].helperId = 'none';
+        const sl = b.dataset.rmHelper;
+        state[sl].helperId = 'none';
+        state.slotCooked[sl] = false;
         sfx && sfx.play('tick');
         saveState(); paint();
       }));
@@ -21437,13 +21609,16 @@ function evFigHTML(id,n){
         if (rk === 'mixin') {
           state.main.mixIns = (state.main.mixIns || []).filter(x => x !== rid);
           if (!state.main.mixIns.length) delete state.main.chainedFrom;
+          state.slotCooked.main = false;
           toast(`Removed ${B.getFood(rid).name} from Mix-Ins!`, 'info');
         } else if (rk === 'drink') {
           state.hasDrink = false;
+          state.slotCooked.drink = false;
           toast(`Removed ${B.DISH_LABELS[rid] || B.getFood(rid).name} from Drink!`, 'info');
         } else if (rk === 'side') {
           const fallback = rid === 'apple' ? 'potato' : 'apple';
           state.side.foodId = fallback;
+          state.slotCooked.side = false;
           toast(`Swapped Side off ${B.DISH_LABELS[rid] || B.getFood(rid).name} → ${B.DISH_LABELS[fallback] || B.getFood(fallback).name}.`, 'info');
         } else {
           removeFoodFromTray(rid);
@@ -21478,25 +21653,31 @@ function evFigHTML(id,n){
         state.side = { foodId: sId, role: 'side', stationId: 'pan', prepId: 'chopped', helperId: 'none', heatId: 'medium', timeId: '300' };
         state.hasDrink = true;
         state.drink = { foodId: pick(B.DRINK_IDS.filter(id => openIds.has(id))), role: 'side', stationId: 'air', prepId: 'whole', helperId: 'none', heatId: 'off', timeId: '60' };
+        state.slotCooked = freshSlotCooked();
+        stationSlot = 'main';
         sfx && sfx.play('unlock'); saveState(); paint();
-        toast('Chef Pat loaded a surprise meal onto your Prep Tray!', 'info');
+        toast('Chef Pat loaded a surprise meal! Cook each course one at a time.', 'info');
       });
 
       // Mount inline interactive appliance scene!
       if (scene === 'station') {
         const stHost = host.querySelector('#bsInlineStationHost');
         if (stHost) {
-          const slotLabel = stationSlot === 'main' ? 'Main Dish' : stationSlot === 'side' ? 'Side Dish' : 'Drink / Treat';
+          const slotLabel = stationSlot === 'main' ? 'Main Dish' : stationSlot === 'side' ? 'Side Dish' : 'Drink';
+          const remaining = activeSlots().filter(k => k !== stationSlot && !state.slotCooked[k]);
           activeStationCtrl = mountStationBench(stHost, {
             cfg: state[stationSlot],
             stationId,
             currentSlot: stationSlot,
             slotLabel,
+            slotCooked: state.slotCooked,
+            isLastCourse: remaining.length === 0,
             openStationIds: openStIds,
             onSlotChange: (nextSlot) => { stationSlot = nextSlot; paint(); },
             onBack: () => { scene = 'hub'; paint(); },
             onChainStation: (nextSt, nextCfg) => {
               state[stationSlot] = Object.assign({}, state[stationSlot], nextCfg);
+              state.slotCooked[stationSlot] = false;
               stationId = nextSt;
               scene = 'station';
               saveState();
@@ -21504,13 +21685,19 @@ function evFigHTML(id,n){
             },
             onFinish: (updated) => {
               state[stationSlot] = Object.assign({}, state[stationSlot], updated);
+              state.slotCooked[stationSlot] = true;
               saveState();
-              if (stationSlot === 'main') {
+              if (allCoursesReady()) {
                 const plate = B.simulatePlate(state.main, state.side, state.aimId, state.hasDrink ? state.drink : null);
                 openRevealModal(plate);
               } else {
-                toast(`${slotLabel} cooked in ${B.getStation(stationId).label}!`, 'good');
-                scene = 'hub'; paint();
+                const doneName = slotLabel;
+                const nxt = nextUncookedSlot(stationSlot);
+                if (nxt) stationSlot = nxt;
+                const nxtName = nxt === 'main' ? 'Main Dish' : nxt === 'side' ? 'Side Dish' : 'Drink';
+                toast(`✓ ${doneName} ready! Next up: ${nxtName}.`, 'good');
+                scene = 'hub';
+                paint();
               }
             }
           });

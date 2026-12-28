@@ -1756,44 +1756,88 @@ button.bs-pt-chip.is-off { background: #f2ece2; border-style: dashed; color: #5f
 }
 .bs-pt-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 
-/* Fridge & Pantry two-column layout with always-visible right-hand chosen ingredients rail */
-.bs-shelf-layout {
-  display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 14px; align-items: start;
+/* Persistent 2-column Bistro workspace (scene left + always-visible Your Meal rail right) */
+.bs-workspace {
+  display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 14px; align-items: start;
 }
-.bs-shelf-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.bs-picked-rail {
-  background: rgba(255,252,244,.95); border: 2.5px solid #2b2118; border-radius: 16px;
-  padding: 10px; box-shadow: 0 4px 0 #2b2118; display: flex; flex-direction: column; gap: 8px;
-  position: sticky; top: 10px;
+.bs-scene-frame { min-width: 0; }
+.bs-picked-rail, .bs-meal-rail {
+  background: #fff8e8; border: 3px solid #2b2118; border-radius: 18px;
+  padding: 10px; box-shadow: 0 5px 0 #2b2118; display: flex; flex-direction: column; gap: 7px;
+  position: sticky; top: 8px; color: #2b2118;
 }
-.bs-rail-head {
-  display: flex; flex-direction: column; gap: 1px; border-bottom: 2px dashed rgba(43,33,24,.22); padding-bottom: 6px;
+.bs-meal-hero {
+  display: flex; align-items: center; gap: 8px;
+  background: #fffdf8; border: 2px solid #2b2118; border-radius: 12px; padding: 6px 8px;
 }
-.bs-rail-head strong { font-size: .92rem; color: #2b2118; }
-.bs-rail-head small { font-size: .74rem; font-weight: 700; color: #6a5744; }
-.bs-rail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.bs-meal-hero img { width: 54px; height: 44px; object-fit: contain; flex: 0 0 54px; }
+.bs-mh-text { min-width: 0; flex: 1; }
+.bs-mh-text .bs-pt-title { font-size: .92rem; line-height: 1.15; word-break: break-word; }
+.bs-mh-prog { font-size: .72rem; font-weight: 800; color: #1e6b45; margin-top: 1px; }
+.bs-rail-aim { width: 100%; font-size: .76rem; padding: 4px 7px; }
+
+.bs-course-box {
+  background: #fffdf8; border: 2px solid #2b2118; border-radius: 12px; padding: 6px 8px;
+  display: flex; flex-direction: column; gap: 5px; transition: border-color .15s, background .15s;
+}
+.bs-course-box.is-active { border-color: #c75a1a; box-shadow: 0 0 0 2px rgba(199,90,26,.22); }
+.bs-course-box.is-done { background: #effbf3; border-color: #1e7348; }
+.bs-course-head-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.bs-course-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+  border: 0; background: transparent; padding: 0; font: inherit; font-size: .82rem;
+  color: #2b2118; cursor: pointer; text-align: left;
+}
+.bs-course-head.is-inline { width: auto; }
+.bs-course-head:disabled { cursor: default; opacity: .75; }
+.bs-course-status {
+  font-size: .66rem; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+  border: 1.5px solid #2b2118; white-space: nowrap;
+}
+.bs-course-status.todo { background: #fff0c2; color: #5f3400; border-color: #9a5a08; }
+.bs-course-status.done { background: #d5f7e1; color: #13532f; border-color: #1e7348; }
+
+.bs-rail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.bs-rail-single { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.bs-rail-single .bs-rail-item { flex: 0 0 88px; }
+.bs-drink-side-btns { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 86px; }
+.bs-rail-empty { font-size: .74rem; color: #6a5744; font-style: italic; }
+
 .bs-rail-item {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 8px 5px 6px; border-radius: 12px; border: 2px solid #2b2118;
-  background: #fffdf8; color: #2b2118; font: inherit; cursor: pointer; text-align: center;
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 5px 4px 4px; border-radius: 10px; border: 2px solid #2b2118;
+  background: #fff; color: #2b2118; font: inherit; cursor: pointer; text-align: center;
   box-shadow: 0 2px 0 #2b2118; transition: transform .12s, border-color .12s, background .12s;
 }
-.bs-rail-item:hover { transform: translateY(-2px); border-color: #b42318; background: #fff1f0; }
-.bs-rail-item img { width: 52px; height: 44px; object-fit: contain; pointer-events: none; }
-.bs-rail-name { font-size: .74rem; font-weight: 800; line-height: 1.15; word-break: break-word; }
-.bs-rail-item small { font-size: .65rem; font-weight: 700; color: #6a5744; }
+.bs-rail-item:hover { transform: translateY(-1px); border-color: #b42318; background: #fff1f0; }
+.bs-rail-item img { width: 42px; height: 34px; object-fit: contain; pointer-events: none; }
+.bs-rail-name { font-size: .72rem; font-weight: 800; line-height: 1.15; word-break: break-word; }
+.bs-rail-item small { font-size: .64rem; font-weight: 700; color: #6a5744; }
 .bs-rail-x {
-  position: absolute; top: 3px; right: 4px; width: 17px; height: 17px; border-radius: 50%;
+  position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%;
   background: #ffe1dc; border: 1.5px solid #9f1c1c; color: #9f1c1c;
-  font-size: .62rem; font-weight: 900; line-height: 14px; text-align: center;
+  font-size: .6rem; font-weight: 900; line-height: 13px; text-align: center;
 }
-.bs-rail-flavors { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 4px; border-top: 2px dashed rgba(43,33,24,.18); }
+.bs-rail-flavors { display: flex; flex-wrap: wrap; gap: 4px; }
 .bs-flavor-chip {
-  font: inherit; font-size: .74rem; font-weight: 800; padding: 3px 8px;
+  font: inherit; font-size: .72rem; font-weight: 800; padding: 3px 8px;
   border-radius: 999px; border: 2px solid #5d3fa3; background: #efe9ff; color: #2f1d63;
   cursor: pointer; transition: background .12s, border-color .12s;
 }
 .bs-flavor-chip:hover { background: #ffe4e1; border-color: #b42318; color: #8c1818; }
+
+.bs-rail-actions { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; border-top: 2px dashed rgba(43,33,24,.2); }
+.bs-rail-actions .bs-cook-btn { width: 100%; justify-content: center; }
+.bs-rail-sub-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.bs-reset-dish-btn { background: #fff0ed; border-color: #b42318; color: #8c1818; font-weight: 800; }
+.bs-reset-dish-btn:hover { background: #ffdcd6; }
+.bs-ready-pulse { background: #1d7f55 !important; border-color: #0e4a30 !important; animation: bs-pulse-ready 1.4s ease-in-out infinite; }
+.bs-hub-top-note.is-ready { background: #dcfce7; border-color: #1e7348; color: #14532d; }
+.bs-slot-pill {
+  background: #fff3c4; border: 2px solid #2b2118; border-radius: 999px;
+  padding: 2px 9px; font-size: .76rem; white-space: nowrap;
+}
+.bs-chip.is-cooked:not(.sel) { background: #dcfce7; border-color: #1e7348; color: #14532d; }
 
 /* Culinary flavor text pill inside appliances (replaces floating emoji) */
 .bs-flavor-pill {
@@ -1818,6 +1862,10 @@ button.bs-pt-chip.is-off { background: #f2ece2; border-style: dashed; color: #5f
 .bs-chain-btn:hover:not(:disabled) { background: #ffe182; transform: translateY(-1px); }
 .bs-chain-btn:disabled { opacity: .5; box-shadow: none; cursor: not-allowed; }
 
+@keyframes bs-pulse-ready {
+  0%, 100% { box-shadow: 0 3px 0 #0e4a30, 0 0 0 0 rgba(29,127,85,.35); }
+  50% { box-shadow: 0 3px 0 #0e4a30, 0 0 0 6px rgba(29,127,85,0); }
+}
 @keyframes bs-bubble-rise {
   0% { transform: translateY(0) scale(.7); opacity: 0; }
   20% { opacity: .95; }
@@ -1836,8 +1884,8 @@ button.bs-pt-chip.is-off { background: #f2ece2; border-style: dashed; color: #5f
   .bs-aim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bs-two-col, .bs-diner-layout { grid-template-columns: 1fr; }
   .bs-disc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bs-shelf-layout { grid-template-columns: 1fr; }
-  .bs-picked-rail { position: static; }
+  .bs-workspace { grid-template-columns: 1fr; }
+  .bs-picked-rail, .bs-meal-rail { position: static; }
   .bs-rail-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
   .bs-shelf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

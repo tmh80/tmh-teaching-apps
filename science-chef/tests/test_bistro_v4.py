@@ -217,7 +217,7 @@ def main():
         # Chain to PAN
         page.locator("[data-chain='pan']").click()
         page.wait_for_timeout(260)
-        assert "Mixer → Pan" in page.locator(".bs-prep-tray").inner_text(), "Prep Tray should show Mixer → Pan chain badge!"
+        assert "Mixer → Pan" in page.locator(".bs-meal-rail").inner_text(), "Meal Rail should show Mixer → Pan chain badge!"
         page.locator("#bsLoadAllBtn").click()
         page.wait_for_timeout(200)
         pan_pill = page.locator("#bsFlavorPill").inner_text()

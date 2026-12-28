@@ -198,8 +198,11 @@ def main():
         assert crumb_shown, "Expected soggy bread crumbs floating inside pot!"
         page.screenshot(path=str(OUT / "v3_pot_cutaway_soggy_melted.png"), full_page=True)
 
-        # Stop & Serve -> check Reveal has NO charcoal wording
+        # Finish Main in Pot -> marks Main done & advances to Side; press Serve Now to open full Reveal
         page.locator("#bsServeBtn").click()
+        page.wait_for_timeout(250)
+        assert page.locator(".bs-course-box.is-done").count() >= 1, "Main course should be marked cooked after Pot!"
+        page.locator("#bsCookBtn").click()
         page.wait_for_timeout(850)
         dish_name = page.locator(".bs-dish-name").inner_text()
         assert "charcoal" not in dish_name.lower() and "burnt" not in dish_name.lower(), f"Dish name must NOT say charcoal/burnt for boiled bread! Name: {dish_name}"
