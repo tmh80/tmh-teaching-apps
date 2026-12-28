@@ -256,23 +256,37 @@
           ...(helper.id !== 'none' ? [{ id: `h_${helper.id}`, foodId: null, label: flavorTag || helper.label, badgeText: flavorTag || helper.label, kind: 'helper' }] : [])
         ];
 
-    let loadedIds = new Set(opts.autoLoad ? trayItems.map(t => t.id) : []);
-    let ovenOpen = isOven;
-    let running = false;
-    let choppedCount = 0;
-    let speedMult = 1;
-    let heatId = usesHeat ? (cfg.heatId === 'off' ? 'medium' : cfg.heatId) : 'off';
-    let progress = 0;
+    const onSyncJob = opts.onSyncJob || null;
+    const initJob = (opts.initialJob && opts.initialJob.slot === currentSlot && opts.initialJob.foodId === food.id) ? opts.initialJob : null;
+    let loadedIds = new Set(initJob ? initJob.loadedIds : (opts.autoLoad ? trayItems.map(t => t.id) : []));
+    let ovenOpen = initJob ? !!initJob.ovenOpen : isOven;
+    let running = initJob ? !!initJob.running : false;
+    let choppedCount = initJob ? (initJob.choppedCount || 0) : 0;
+    let speedMult = initJob ? (initJob.speedMult || 1) : 1;
+    let heatId = initJob && usesHeat ? (initJob.heatId || 'medium') : (usesHeat ? (cfg.heatId === 'off' ? 'medium' : cfg.heatId) : 'off');
+    let progress = initJob ? (initJob.progress || 0) : 0;
     let rafId = null;
     let lastTs = 0;
     let ghostEl = null;
     let soundTick = 0;
     let alive = true;
+    let skipSyncOnDestroy = false;
 
     const doneness0 = B.computeDoneness(Object.assign({}, cfg, { stationId, heatId, timeId: '300' }));
     const idealStart = doneness0.idealStart;
     const idealEnd = doneness0.idealEnd;
     const maxScale = (food.cookRange ? food.cookRange[1] : 1.9) * 1.45;
+
+    function syncJobSnapshot(clearIt) {
+      if (!onSyncJob) return;
+      if (clearIt || loadedIds.size === 0) { onSyncJob(stationId, null); return; }
+      onSyncJob(stationId, {
+        slot: currentSlot, foodId: food.id, label: food.name,
+        loadedIds: [...loadedIds], ovenOpen, running, choppedCount,
+        speedMult, heatId, progress, idealStart, idealEnd,
+        isPot, isMixer, usesHeat
+      });
+    }
 
     function progressToTimeId(p) {
       if (!usesHeat) return cfg.timeId || '60';
@@ -289,6 +303,8 @@
     }
 
     function destroy() {
+      if (!alive) return;
+      if (!skipSyncOnDestroy && loadedIds.size > 0) syncJobSnapshot(false);
       alive = false;
       running = false;
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
@@ -300,11 +316,14 @@
         if (isOven && !ovenOpen) { ovenOpen = true; toast('Oven door opened — sliding food onto the rack!', 'info'); }
         loadedIds.add(id);
         sfx && sfx.play(isBoard ? 'chop' : 'tick');
+        syncJobSnapshot(false);
         paint();
       }
     }
 
     function finishAndServe() {
+      skipSyncOnDestroy = true;
+      syncJobSnapshot(true);
       destroy();
       const nextCfg = Object.assign({}, cfg, {
         stationId,
@@ -362,6 +381,7 @@
       if (progress >= 1) {
         running = false;
         sfx && sfx.play(isPot || isMixer ? 'oven' : 'dubious');
+        syncJobSnapshot(false);
         paint();
         return;
       }
@@ -375,10 +395,12 @@
         running = false;
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         sfx && sfx.play(isOven ? 'oven' : 'tick');
+        syncJobSnapshot(false);
         paint();
       } else {
         running = true; lastTs = 0; soundTick = 0;
         sfx && sfx.play(st.sfx || 'sizzle');
+        syncJobSnapshot(false);
         paint();
         rafId = requestAnimationFrame(tick);
       }
@@ -537,6 +559,8 @@
 
       container.querySelectorAll('[data-chain]').forEach(btn => btn.addEventListener('click', () => {
         const nextSt = btn.dataset.chain;
+        skipSyncOnDestroy = true;
+        syncJobSnapshot(true);
         destroy();
         const nextCfg = Object.assign({}, cfg, {
           prepId: 'mixed',
@@ -554,23 +578,27 @@
         if (isOven && !ovenOpen) ovenOpen = true;
         trayItems.forEach(it => loadedIds.add(it.id));
         sfx && sfx.play('tick');
+        syncJobSnapshot(false);
         paint();
       });
-      container.querySelector('#bsOvenDoorBtn')?.addEventListener('click', () => { ovenOpen = !ovenOpen; sfx && sfx.play('tick'); paint(); });
-      container.querySelector('#bsChopBtn')?.addEventListener('click', () => { choppedCount = Math.min(3, choppedCount + 1); sfx && sfx.play('chop'); paint(); });
-      container.querySelector('#bsSpeedBtn')?.addEventListener('click', () => { speedMult = speedMult === 1 ? 2 : 1; paint(); });
-      container.querySelectorAll('[data-bheat]').forEach(btn => btn.addEventListener('click', () => { heatId = btn.dataset.bheat; sfx && sfx.play('tick'); paint(); }));
+      container.querySelector('#bsOvenDoorBtn')?.addEventListener('click', () => { ovenOpen = !ovenOpen; sfx && sfx.play('tick'); syncJobSnapshot(false); paint(); });
+      container.querySelector('#bsChopBtn')?.addEventListener('click', () => { choppedCount = Math.min(3, choppedCount + 1); sfx && sfx.play('chop'); syncJobSnapshot(false); paint(); });
+      container.querySelector('#bsSpeedBtn')?.addEventListener('click', () => { speedMult = speedMult === 1 ? 2 : 1; syncJobSnapshot(false); paint(); });
+      container.querySelectorAll('[data-bheat]').forEach(btn => btn.addEventListener('click', () => { heatId = btn.dataset.bheat; sfx && sfx.play('tick'); syncJobSnapshot(false); paint(); }));
       container.querySelector('#bsStartStopBtn')?.addEventListener('click', toggleRun);
       container.querySelector('#bsServeBtn')?.addEventListener('click', finishAndServe);
       container.querySelector('#bsBoardDoneBtn')?.addEventListener('click', finishAndServe);
       container.querySelector('#bsResetBenchBtn')?.addEventListener('click', () => {
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-        running = false; loadedIds = new Set(); progress = 0; choppedCount = 0; ovenOpen = isOven; paint();
+        running = false; loadedIds = new Set(); progress = 0; choppedCount = 0; ovenOpen = isOven;
+        syncJobSnapshot(true);
+        paint();
       });
       attachPointerDrag();
     }
 
     paint();
+    if (running) { lastTs = 0; rafId = requestAnimationFrame(tick); }
     return { destroy };
   }
 
@@ -846,6 +874,402 @@
     let stationSlot = 'main'; // 'main' | 'side' | 'drink'
     let pickTarget = 'main';  // where Fridge/Pantry picks go: 'main' | 'mixin' | 'side' | 'drink' | 'helper'
 
+    /* ---- Live Background Appliances (Overcooked-style parallel timers!) ---- */
+    const bgJobs = {}; // keyed by stationId: { slot, foodId, label, loadedIds, ovenOpen, running, choppedCount, speedMult, heatId, progress, idealStart, idealEnd, isPot, isMixer, usesHeat, pausedGolden }
+
+    /* ---- Open the Bistro! Timed Service Shift State ---- */
+    const shift = {
+      active: false,
+      modeId: 'lunch',
+      pace: 'relaxed', // 'relaxed' | 'rush'
+      durationSec: 180,
+      closeAtSec: 60,
+      spawnEverySec: 32,
+      timeLeftSec: 0,
+      kitchenClosed: false,
+      nextSpawnIn: 0,
+      ticketCounter: 0,
+      openTickets: [],
+      activeTicketUid: null,
+      served: [],
+      usedTemplateIds: [],
+      lastServedCount: 0,
+      endedEarly: false
+    };
+
+    const formatClock = (s) => {
+      const sec = Math.max(0, Math.floor(s));
+      const m = Math.floor(sec / 60);
+      const r = sec % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    };
+
+    function getActiveTicket() {
+      if (!shift.active || !shift.openTickets.length) return null;
+      return shift.openTickets.find(t => t.uid === shift.activeTicketUid) || shift.openTickets[0];
+    }
+
+    function jobBadgeInfo(job) {
+      if (!job) return null;
+      const pct = Math.round((job.progress || 0) * 100);
+      if (job.isMixer) {
+        if (job.progress >= 0.85) return { txt: '✓ Mixed!', cls: 'is-good' };
+        return { txt: job.running ? `🥣 ${pct}%` : `⏸ ${pct}%`, cls: 'is-work' };
+      }
+      if (!job.usesHeat) return { txt: 'Loaded', cls: 'is-work' };
+      if (job.progress >= job.idealEnd - 0.02) {
+        return { txt: job.isPot ? '💧 Soggy!' : '⚠ Burn!', cls: 'is-warn' };
+      }
+      if (job.progress >= job.idealStart) {
+        return { txt: '✓ Golden!', cls: 'is-good' };
+      }
+      return { txt: job.running ? `${pct}%` : `⏸ ${pct}%`, cls: 'is-work' };
+    }
+
+    function updateLiveBadges() {
+      host.querySelectorAll('[data-live-badge]').forEach(el => {
+        const sid = el.dataset.liveBadge;
+        const job = bgJobs[sid];
+        const info = jobBadgeInfo(job);
+        if (!info) {
+          el.textContent = '';
+          el.className = 'bs-live-badge is-empty';
+        } else {
+          el.textContent = info.txt;
+          el.className = `bs-live-badge ${info.cls}`;
+        }
+      });
+    }
+
+    const bgTicker = setInterval(() => {
+      if (destroyed) return;
+      const dt = 0.2;
+      const pace = shift.active ? shift.pace : 'relaxed';
+      let changed = false;
+      Object.keys(bgJobs).forEach(sid => {
+        if (scene === 'station' && sid === stationId) return; // active station runs via RAF
+        const job = bgJobs[sid];
+        if (!job || !job.running) return;
+        const hMult = job.usesHeat ? (B.getHeat(job.heatId).mult || 0.6) : 1.0;
+        const rate = (job.isMixer ? 0.28 : job.isPot ? 0.125 * hMult : 0.105 * hMult) * (job.speedMult || 1);
+        job.progress = Math.min(1, (job.progress || 0) + dt * rate);
+        changed = true;
+        const goldenTarget = job.isMixer ? 0.88 : (job.idealStart + job.idealEnd) * 0.5;
+        if (pace === 'relaxed' && job.progress >= goldenTarget) {
+          job.progress = goldenTarget;
+          job.running = false;
+          sfx && sfx.play('oven');
+          toast(`✓ ${B.getStation(sid).label}: ${job.label} is ready & holding at Golden!`, 'good');
+        } else if (job.progress >= 1) {
+          job.running = false;
+          sfx && sfx.play(job.isPot || job.isMixer ? 'oven' : 'dubious');
+          toast(job.isPot ? `💧 ${job.label} got soggy in the Pot!` : job.isMixer ? `✓ ${job.label} finished mixing!` : `⚠ Check the ${B.getStation(sid).label}! ${job.label} is burning!`, 'info');
+        }
+      });
+      if (changed) updateLiveBadges();
+    }, 200);
+
+    let shiftTicker = null;
+    function stopShiftTicker() {
+      if (shiftTicker) { clearInterval(shiftTicker); shiftTicker = null; }
+    }
+
+    function updateShiftClockDOM() {
+      const clk = host.querySelector('#bsShiftClock');
+      if (!clk) return;
+      clk.textContent = formatClock(shift.timeLeftSec);
+      clk.classList.toggle('is-closed', shift.kitchenClosed);
+      clk.classList.toggle('is-urgent', shift.timeLeftSec <= 20);
+      const st = host.querySelector('#bsShiftStatusPill');
+      if (st) {
+        st.textContent = shift.kitchenClosed ? '🔔 KITCHEN CLOSED — Finish open orders!' : '🟢 OPEN · Orders rolling in';
+        st.classList.toggle('is-closed', shift.kitchenClosed);
+      }
+    }
+
+    function startShift(modeId, pace) {
+      const { unlocked } = getProgress();
+      const mode = B.SHIFT_MODES.find(m => m.id === modeId) || B.SHIFT_MODES[1];
+      document.getElementById('wabCoach-bistro_hub')?.remove();
+      stopShiftTicker();
+      Object.keys(bgJobs).forEach(k => delete bgJobs[k]);
+      shift.active = true;
+      shift.modeId = mode.id;
+      shift.pace = pace || 'relaxed';
+      shift.durationSec = mode.durationSec;
+      shift.closeAtSec = mode.closeAtSec;
+      shift.spawnEverySec = mode.spawnEverySec;
+      shift.timeLeftSec = mode.durationSec;
+      shift.kitchenClosed = false;
+      shift.nextSpawnIn = mode.spawnEverySec;
+      shift.ticketCounter = 1;
+      shift.served = [];
+      shift.usedTemplateIds = [];
+      shift.endedEarly = false;
+      const first = B.generateOrderTicket(unlocked, [], shift.ticketCounter);
+      shift.usedTemplateIds.push(first.templateId);
+      shift.openTickets = [first];
+      shift.activeTicketUid = first.uid;
+      state.aimId = first.aimId || state.aimId;
+      state.slotCooked = freshSlotCooked();
+      state.main.mixIns = [];
+      state.main.helperId = 'none';
+      state.side.helperId = 'none';
+      state.hasDrink = false;
+      scene = 'hub';
+      stationSlot = 'main';
+      saveState();
+      sfx && sfx.play('unlock');
+
+      shiftTicker = setInterval(() => {
+        if (destroyed || !shift.active) { stopShiftTicker(); return; }
+        shift.timeLeftSec = Math.max(0, shift.timeLeftSec - 1);
+        if (!shift.kitchenClosed && shift.timeLeftSec <= shift.closeAtSec) {
+          shift.kitchenClosed = true;
+          sfx && sfx.play('oven');
+          toast('🔔 Kitchen is now CLOSED! No more new orders — finish your remaining tickets!', 'info');
+          paint();
+          return;
+        }
+        if (!shift.kitchenClosed) {
+          shift.nextSpawnIn -= 1;
+          if (shift.nextSpawnIn <= 0 && shift.openTickets.length < 3) {
+            const { unlocked: u } = getProgress();
+            shift.ticketCounter += 1;
+            const nt = B.generateOrderTicket(u, shift.usedTemplateIds, shift.ticketCounter);
+            shift.usedTemplateIds.push(nt.templateId);
+            shift.openTickets.push(nt);
+            shift.nextSpawnIn = shift.spawnEverySec;
+            sfx && sfx.play('tick');
+            toast(`🛎️ New order from ${nt.customer.name}: ${nt.shortTitle}!`, 'info');
+            paint();
+            return;
+          }
+        }
+        if (shift.timeLeftSec <= 0) {
+          endShiftAndShowScorecard(false);
+          return;
+        }
+        updateShiftClockDOM();
+      }, 1000);
+
+      paint();
+      toast(`Service started (${mode.label} · ${shift.pace === 'rush' ? 'Rush' : 'Relaxed'})!`, 'good');
+    }
+
+    function openShiftSetupModal() {
+      let selMode = shift.modeId || 'lunch';
+      let selPace = shift.pace || 'relaxed';
+      const modal = document.createElement('div');
+      modal.className = 'bs-modal-bg';
+      const drawSetup = () => {
+        modal.innerHTML = `
+          <div class="bs-shift-modal">
+            <button type="button" class="bs-x-close" id="bsShiftSetupX" aria-label="Close">✕</button>
+            <div class="bs-kicker" style="color:#c75a1a">SERVICE MODE · TIMED FLUENCY RUN</div>
+            <h2 style="margin:2px 0 6px">🔔 Open the Bistro!</h2>
+            <p class="bs-muted" style="margin:0 0 12px">Customers pop up with unlock-safe requests (specific dishes, diets &amp; science clues). With <strong>1:00 left</strong>, the kitchen closes — no new orders! Power through the rest, then inspect your full scorecard &amp; pick any dish to <strong>Pitch to Chef Pat</strong>.</p>
+            <div class="bs-sublabel" style="margin-bottom:6px">1. Choose Shift Length:</div>
+            <div class="bs-shift-grid">
+              ${B.SHIFT_MODES.map(m => `
+                <button type="button" class="bs-shift-opt ${selMode === m.id ? 'sel' : ''}" data-smode="${m.id}">
+                  <strong>${m.id === 'quick' ? '⚡ ' : m.id === 'lunch' ? '🥪 ' : '🔥 '}${esc(m.label)}</strong>
+                  <span class="bs-so-time">${m.minutes}:00</span>
+                  <small>${esc(m.desc)}</small>
+                </button>
+              `).join('')}
+            </div>
+            <div class="bs-sublabel" style="margin:12px 0 6px">2. Choose Kitchen Pace (Multi-Dish Appliances):</div>
+            <div class="bs-pace-grid">
+              <button type="button" class="bs-shift-opt ${selPace === 'relaxed' ? 'sel' : ''}" data-space="relaxed">
+                <strong>😌 Relaxed</strong>
+                <small>Background Pan/Oven/Pot pause gently at Golden so you never burn food while shopping.</small>
+              </button>
+              <button type="button" class="bs-shift-opt ${selPace === 'rush' ? 'sel' : ''}" data-space="rush">
+                <strong>🏃 Rush (Overcooked!)</strong>
+                <small>Background appliances keep cooking — run back before they flash red &amp; burn!</small>
+              </button>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+              <button type="button" class="btn" id="bsShiftCancel">Cancel</button>
+              <button type="button" class="btn primary" id="bsShiftGoBtn">🚀 Open Doors &amp; Start Clock!</button>
+            </div>
+          </div>`;
+        modal.querySelector('#bsShiftSetupX').addEventListener('click', () => modal.remove());
+        modal.querySelector('#bsShiftCancel').addEventListener('click', () => modal.remove());
+        modal.querySelectorAll('[data-smode]').forEach(b => b.addEventListener('click', () => { selMode = b.dataset.smode; drawSetup(); }));
+        modal.querySelectorAll('[data-space]').forEach(b => b.addEventListener('click', () => { selPace = b.dataset.space; drawSetup(); }));
+        modal.querySelector('#bsShiftGoBtn').addEventListener('click', () => { modal.remove(); startShift(selMode, selPace); });
+      };
+      drawSetup();
+      modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+      document.body.appendChild(modal);
+    }
+
+    function openCustomerReactionModal(ticket, plate, score, onNext) {
+      const moodCls = score.stars === 3 ? 'is-great' : score.stars >= 2 ? 'is-good' : 'is-meh';
+      const modal = document.createElement('div');
+      modal.className = 'bs-modal-bg';
+      modal.innerHTML = `
+        <div class="bs-cust-react-card ${moodCls}">
+          <div class="bs-cr-top">
+            <img class="bs-cr-avatar" src="${art(ticket.customer.img)}" alt="${esc(ticket.customer.name)}">
+            <div>
+              <div class="bs-kicker" style="color:#c75a1a">${esc(ticket.customer.name)} · ${esc(ticket.customer.role)}</div>
+              <h2 style="margin:2px 0">${renderStars(score.stars)} <small style="font-size:.9rem;color:#6a5744">(${score.stars}/3)</small></h2>
+              <p style="margin:4px 0 0;font-weight:700">${esc(score.quote)}</p>
+            </div>
+          </div>
+          <div class="bs-cr-dish">
+            <img src="${art(plate.heroSprite || plate.main.spriteKey)}" alt="">
+            <div>
+              <strong>${esc(plate.dishName)}</strong>
+              <small style="display:block;color:#5f4e3c">Order: ${esc(ticket.requestText)}</small>
+            </div>
+          </div>
+          <div class="bs-cr-checks">
+            <div class="bs-crc ${score.req.ok ? 'ok' : 'miss'}">${score.req.ok ? '★' : '☆'} <strong>Request:</strong> ${esc(score.req.note)}</div>
+            <div class="bs-crc ${score.sci.ok ? 'ok' : 'miss'}">${score.sci.ok ? '★' : '☆'} <strong>Science:</strong> ${esc(score.sci.note)}</div>
+            <div class="bs-crc ${score.qual.ok ? 'ok' : 'miss'}">${score.qual.ok ? '★' : '☆'} <strong>Quality:</strong> ${esc(score.qual.note)}</div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:12px">
+            <button type="button" class="btn primary" id="bsNextOrderBtn">Next Order →</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+      modal.querySelector('#bsNextOrderBtn').addEventListener('click', () => { modal.remove(); onNext && onNext(); });
+    }
+
+    function endShiftAndShowScorecard(earlyFinish) {
+      stopShiftTicker();
+      shift.active = false;
+      shift.endedEarly = !!earlyFinish;
+      const unserved = shift.openTickets.slice();
+      const rank = B.rankForShift(shift.served, unserved.length);
+      const avgSec = shift.served.length
+        ? Math.round(shift.served.reduce((s, r) => s + r.servedInSec, 0) / shift.served.length)
+        : 0;
+      const modal = document.createElement('div');
+      modal.className = 'bs-modal-bg';
+      modal.innerHTML = `
+        <div class="bs-scorecard-modal">
+          <button type="button" class="bs-x-close" id="bsScoreX" aria-label="Close">✕</button>
+          <div class="bs-sc-hero">
+            <div class="bs-sc-badge">${rank.emoji} ${earlyFinish ? 'ALL ORDERS CLEARED EARLY!' : 'CLOSING BELL · SHIFT COMPLETE!'}</div>
+            <h2 style="margin:4px 0 2px">${esc(rank.title)}</h2>
+            <div class="bs-sc-stats">
+              <span>⭐ <strong>${rank.totalStars} / ${rank.totalPossible}</strong> stars</span>
+              <span>🍽️ <strong>${shift.served.length}</strong> served</span>
+              ${avgSec ? `<span>⏱ <strong>${avgSec}s</strong> avg / dish</span>` : ''}
+              <span>${shift.pace === 'rush' ? '🏃 Rush' : '😌 Relaxed'}</span>
+            </div>
+          </div>
+
+          <div class="bs-sublabel" style="margin:12px 0 6px">Detailed Shift Scorecard — Pick any dish to Pitch to Chef Pat!</div>
+          <div class="bs-sc-list">
+            ${shift.served.length === 0 ? `<div class="bs-empty-log">No dishes served this shift — try a Quick Shift (2:00) and serve your first customer!</div>` : shift.served.map((rec, i) => `
+              <div class="bs-sc-row">
+                <img class="bs-sc-cust" src="${art(rec.ticket.customer.img)}" alt="${esc(rec.ticket.customer.name)}">
+                <img class="bs-sc-dish" src="${art(rec.plate.heroSprite || rec.plate.main.spriteKey)}" alt="">
+                <div class="bs-sc-info">
+                  <div class="bs-sc-top-line">
+                    <strong>${esc(rec.plate.dishName)}</strong>
+                    <span class="bs-sc-stars">${renderStars(rec.score.stars)} (${rec.score.stars}/3)</span>
+                  </div>
+                  <div class="bs-sc-sub">For <strong>${esc(rec.ticket.customer.name)}</strong>: “${esc(rec.ticket.shortTitle)}” · ${rec.servedInSec}s</div>
+                  <div class="bs-sc-tags">
+                    <span class="${rec.score.req.ok ? 'ok' : 'miss'}">${rec.score.req.ok ? '✓' : '✗'} Request</span>
+                    <span class="${rec.score.sci.ok ? 'ok' : 'miss'}">${rec.score.sci.ok ? '✓' : '✗'} Science</span>
+                    <span class="${rec.score.qual.ok ? 'ok' : 'miss'}">${rec.score.qual.ok ? '✓' : '✗'} Quality</span>
+                  </div>
+                </div>
+                <button type="button" class="btn mini primary bs-sc-pitch-btn" data-sc-pitch="${i}">🎤 Pitch This Dish!</button>
+              </div>
+            `).join('')}
+            ${unserved.length ? `
+              <div class="bs-sc-unserved">
+                <strong>Still on the pass at Closing Time (${unserved.length}):</strong>
+                ${unserved.map(t => `<span>${esc(t.customer.name)} (${esc(t.shortTitle)})</span>`).join(' · ')}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="bs-sc-actions">
+            <button type="button" class="btn" id="bsScoreFreeBtn">Back to Free Play</button>
+            <button type="button" class="btn primary" id="bsScoreAgainBtn">🔔 Play Another Shift</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+      modal.querySelector('#bsScoreX').addEventListener('click', () => { modal.remove(); paint(); });
+      modal.querySelector('#bsScoreFreeBtn').addEventListener('click', () => { modal.remove(); paint(); });
+      modal.querySelector('#bsScoreAgainBtn').addEventListener('click', () => { modal.remove(); openShiftSetupModal(); });
+      modal.querySelectorAll('[data-sc-pitch]').forEach(b => b.addEventListener('click', () => {
+        const rec = shift.served[Number(b.dataset.scPitch)];
+        if (!rec) return;
+        modal.remove();
+        openPitchModal(rec.histEntry, { store, identity, onDone: paint });
+      }));
+      sfx && sfx.play('reveal');
+      paint();
+    }
+
+    function serveCurrentTicket(plate) {
+      const ticket = getActiveTicket();
+      if (!ticket) { openRevealModal(plate); return; }
+      const score = B.scoreOrderTicket(ticket, plate);
+      const elapsedSec = Math.max(4, Math.round((Date.now() - ticket.createdAt) / 1000));
+      const histEntry = {
+        at: Date.now(), dishName: plate.dishName, aimId: plate.aim.id, aimTitle: plate.aim.title,
+        dubious: plate.dubious, stars: plate.stars, heroSprite: plate.heroSprite,
+        mainSprite: plate.main.spriteKey, sideSprite: plate.side ? plate.side.spriteKey : null,
+        drinkSprite: plate.drink ? plate.drink.spriteKey : null,
+        mainChange: plate.main.changeType, sideChange: plate.side ? plate.side.changeType : 'none',
+        mainCfg: Object.assign({}, state.main), sideCfg: Object.assign({}, state.side),
+        drinkCfg: state.hasDrink ? Object.assign({}, state.drink) : null,
+        undoTested: false, xrayUsed: false, pitch: null
+      };
+      store.set('bistro.lastPlate', histEntry);
+      store.set('bistro.history', [histEntry, ...getHistory()].slice(0, 20));
+      shift.served.push({ ticket, plate, histEntry, score, servedInSec: elapsedSec });
+      shift.openTickets = shift.openTickets.filter(t => t.uid !== ticket.uid);
+      Object.keys(bgJobs).forEach(k => delete bgJobs[k]);
+      sfx && sfx.play(score.stars >= 2 ? 'reveal' : 'dubious');
+
+      // Reset tray for next order
+      state.main = defaultMain();
+      state.main.mixIns = [];
+      state.main.helperId = 'none';
+      state.side = defaultSide();
+      state.side.helperId = 'none';
+      state.drink = defaultDrink();
+      state.drink.helperId = 'none';
+      state.hasDrink = false;
+      state.slotCooked = freshSlotCooked();
+      stationSlot = 'main';
+      scene = 'hub';
+
+      // If kitchen still open & queue empty, bring in next customer immediately!
+      if (!shift.kitchenClosed && shift.openTickets.length === 0) {
+        const { unlocked } = getProgress();
+        shift.ticketCounter += 1;
+        const nt = B.generateOrderTicket(unlocked, shift.usedTemplateIds, shift.ticketCounter);
+        shift.usedTemplateIds.push(nt.templateId);
+        shift.openTickets.push(nt);
+        shift.nextSpawnIn = shift.spawnEverySec;
+      }
+      shift.activeTicketUid = shift.openTickets[0] ? shift.openTickets[0].uid : null;
+      if (shift.openTickets[0]) state.aimId = shift.openTickets[0].aimId || state.aimId;
+      saveState();
+
+      openCustomerReactionModal(ticket, plate, score, () => {
+        if (shift.kitchenClosed && shift.openTickets.length === 0) {
+          endShiftAndShowScorecard(true);
+        } else {
+          paint();
+        }
+      });
+    }
+
     function destroyStation() {
       if (activeStationCtrl) { try { activeStationCtrl.destroy(); } catch (_) {} activeStationCtrl = null; }
     }
@@ -889,6 +1313,7 @@
       state.drink.helperId = 'none';
       state.hasDrink = false;
       state.slotCooked = freshSlotCooked();
+      Object.keys(bgJobs).forEach(k => delete bgJobs[k]);
       scene = 'hub';
       stationSlot = 'main';
       pickTarget = 'main';
@@ -1207,9 +1632,22 @@
       const sideStLabel = B.getStation(state.side.stationId).label;
       const sideLabel = B.DISH_LABELS[state.side.foodId] || B.getFood(state.side.foodId).name;
       const drinkLabel = B.DISH_LABELS[state.drink.foodId] || B.getFood(state.drink.foodId).name;
+      const activeTicket = shift.active ? getActiveTicket() : null;
 
       return `
         <aside class="bs-picked-rail bs-meal-rail" aria-label="Your current meal and ingredients">
+          ${activeTicket ? (() => {
+            const kLbl = activeTicket.kind === 'critic' ? '⭐ Critic' : activeTicket.kind === 'diet' ? '🥗 Constraint' : activeTicket.kind === 'science' ? '🧪 Science Clue' : '🍽 Specific';
+            return `
+            <div class="bs-active-ticket ${activeTicket.kind === 'critic' ? 'is-critic' : ''}">
+              <img src="${art(activeTicket.customer.img)}" alt="${esc(activeTicket.customer.name)}">
+              <div class="bs-at-body">
+                <div class="bs-at-kicker">ORDER #${activeTicket.ticketNum} · ${esc(activeTicket.customer.name.toUpperCase())}</div>
+                <div class="bs-at-quote">“${esc(activeTicket.requestText)}”</div>
+                <div class="bs-at-meta">${kLbl} · ${esc(activeTicket.shortTitle)}</div>
+              </div>
+            </div>`;
+          })() : ''}
           <div class="bs-meal-hero">
             <img src="${art(recipePreview.heroSprite || mainPreview.spriteKey)}" alt="${esc(recipePreview.title)}">
             <div class="bs-mh-text">
@@ -1280,7 +1718,7 @@
           </div>
 
           <div class="bs-rail-actions">
-            <button type="button" class="btn primary bs-cook-btn ${allReady ? 'bs-ready-pulse' : ''}" id="bsCookBtn">${allReady ? '🎉 Serve Full Meal!' : '🍽️ Serve Now!'}</button>
+            <button type="button" class="btn primary bs-cook-btn ${allReady ? 'bs-ready-pulse' : ''}" id="bsCookBtn">${activeTicket ? `🔔 Serve to ${esc(activeTicket.customer.name)}!` : allReady ? '🎉 Serve Full Meal!' : '🍽️ Serve Now!'}</button>
             <div class="bs-rail-sub-btns">
               <button type="button" class="btn mini" id="bsSurpriseBtn">🎲 Surprise</button>
               <button type="button" class="btn mini bs-reset-dish-btn" id="bsResetDishBtn">↺ Reset Dish</button>
@@ -1325,6 +1763,7 @@
               <button type="button" class="bs-hub-spot ${h.open ? '' : 'locked'}" style="left:${h.x}%;top:${h.y}%" aria-label="${esc(h.label)}" ${h.scene ? `data-scene="${h.scene}"` : `data-go-station="${h.st}"`} ${h.open ? '' : 'disabled'} title="${h.open ? `Open ${h.label}` : `Complete Class ${h.cl} to unlock!`}">
                 <span class="bs-hs-emoji">${h.open ? h.emoji : '🔒'}</span>
                 <span class="bs-hs-label">${esc(h.label)}${h.open ? '' : ` Cl.${h.cl}`}</span>
+                ${h.st && h.open ? `<span class="bs-live-badge is-empty bs-hub-badge" data-live-badge="${h.st}"></span>` : ''}
               </button>
             `).join('')}
           </div>
@@ -1372,24 +1811,55 @@
               </div>
             </div>
             <div class="bs-hero-actions">
+              ${shift.active
+                ? `<span class="bs-stat-pill bs-pace-pill">${shift.pace === 'rush' ? '🔥 Rush' : '🌿 Relaxed'}</span>
+                   <button type="button" class="btn mini bs-end-shift-btn" id="bsEndShiftBtn">🏁 End Shift</button>`
+                : `<button type="button" class="btn mini bs-shift-btn" id="bsOpenShiftBtn">🔔 Open the Bistro!</button>`}
               <span class="bs-stat-pill">🧺 ${unlocked.unlockedFoods.length}/${B.FOODS.length} Foods</span>
               <button type="button" class="btn mini" id="bsHowBtn">? How to do this</button>
               <button type="button" class="btn mini" id="bsBookBtn">📖 Discoveries (${discs.length}/${B.DISCOVERIES.length})</button>
-              ${lastPlate ? `<button type="button" class="btn mini bs-quick-pitch" id="bsPitchLatestBtn">🎤 ${lastPitchRes ? `Verdict (${lastPitchRes.score}/6)` : 'Pitch Latest Plate'}</button>` : ''}
+              ${lastPlate && !shift.active ? `<button type="button" class="btn mini bs-quick-pitch" id="bsPitchLatestBtn">🎤 ${lastPitchRes ? `Verdict (${lastPitchRes.score}/6)` : 'Pitch Latest Plate'}</button>` : ''}
               <button type="button" class="btn mini ${soundMuted ? '' : 'primary'}" id="bsSfxToggle">${soundMuted ? '🔇 Sound Off' : '🔊 Sound On'}</button>
               ${user.teacher ? `<button type="button" class="btn mini" id="bsTeacherUnlockBtn">${unlocked.unlockAll ? '🔒 Normal Unlocks' : '🔓 Unlock All'}</button>` : ''}
             </div>
           </div>
 
+          ${shift.active ? (() => {
+            const totalStars = shift.served.reduce((acc, r) => acc + (r.score ? r.score.stars : 0), 0);
+            const curT = getActiveTicket();
+            return `
+            <div class="bs-pass-bar ${shift.kitchenClosed ? 'is-closed' : ''}">
+              <div class="bs-pass-left">
+                <div class="bs-clock-box ${shift.kitchenClosed ? 'is-closed' : ''} ${shift.timeLeftSec <= 20 ? 'is-urgent' : ''}" id="bsShiftClock">${formatClock(shift.timeLeftSec)}</div>
+                <div class="bs-pass-meta">
+                  <div class="bs-status-pill ${shift.kitchenClosed ? 'is-closed' : ''}" id="bsShiftStatusPill">${shift.kitchenClosed ? '🔔 KITCHEN CLOSED — Finish open orders!' : '🟢 OPEN · Orders rolling in'}</div>
+                  <div class="bs-pass-tally">Served: <strong>${shift.served.length}</strong> · Stars: <strong>⭐ ${totalStars}</strong></div>
+                </div>
+              </div>
+              <div class="bs-pass-tickets">
+                ${shift.openTickets.map(t => `
+                  <button type="button" class="bs-ticket-chip ${curT && t.uid === curT.uid ? 'cur' : ''} ${t.kind === 'critic' ? 'is-critic' : ''}" data-pick-ticket="${esc(t.uid)}" title="Work on ${esc(t.customer.name)}'s order">
+                    <img src="${art(t.customer.img)}" alt="${esc(t.customer.name)}">
+                    <span class="bs-tc-text">
+                      <strong>#${t.ticketNum} ${esc(t.customer.name)}</strong>
+                      <small>${esc(t.shortTitle)}</small>
+                    </span>
+                  </button>
+                `).join('')}
+                ${!shift.openTickets.length ? `<div class="bs-pass-empty">${shift.kitchenClosed ? 'All clear! Closing up…' : 'Next customer arriving…'}</div>` : ''}
+              </div>
+            </div>`;
+          })() : ''}
+
           <div class="bs-scene-nav">
             <button type="button" class="bs-snav ${scene === 'hub' ? 'cur' : ''}" data-scene="hub">🏠 Kitchen</button>
             <button type="button" class="bs-snav ${scene === 'fridge' ? 'cur' : ''}" data-scene="fridge">🧊 Fridge</button>
             <button type="button" class="bs-snav ${scene === 'pantry' ? 'cur' : ''}" data-scene="pantry">🗄️ Pantry</button>
-            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'board' ? 'cur' : ''}" data-go-station="board">🔪 Board</button>
-            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'bowl' ? 'cur' : ''} ${openStIds.has('bowl') ? '' : 'locked'}" data-go-station="bowl" ${openStIds.has('bowl') ? '' : 'disabled'}>${openStIds.has('bowl') ? '🥣' : '🔒'} Mixer</button>
-            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'pan' ? 'cur' : ''}" data-go-station="pan">🍳 Pan</button>
-            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'pot' ? 'cur' : ''} ${openStIds.has('pot') ? '' : 'locked'}" data-go-station="pot" ${openStIds.has('pot') ? '' : 'disabled'}>${openStIds.has('pot') ? '🍲' : '🔒'} Pot</button>
-            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'oven' ? 'cur' : ''} ${openStIds.has('oven') ? '' : 'locked'}" data-go-station="oven" ${openStIds.has('oven') ? '' : 'disabled'}>${openStIds.has('oven') ? '🔥' : '🔒'} Oven</button>
+            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'board' ? 'cur' : ''}" data-go-station="board">🔪 Board <span class="bs-live-badge is-empty" data-live-badge="board"></span></button>
+            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'bowl' ? 'cur' : ''} ${openStIds.has('bowl') ? '' : 'locked'}" data-go-station="bowl" ${openStIds.has('bowl') ? '' : 'disabled'}>${openStIds.has('bowl') ? '🥣' : '🔒'} Mixer <span class="bs-live-badge is-empty" data-live-badge="bowl"></span></button>
+            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'pan' ? 'cur' : ''}" data-go-station="pan">🍳 Pan <span class="bs-live-badge is-empty" data-live-badge="pan"></span></button>
+            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'pot' ? 'cur' : ''} ${openStIds.has('pot') ? '' : 'locked'}" data-go-station="pot" ${openStIds.has('pot') ? '' : 'disabled'}>${openStIds.has('pot') ? '🍲' : '🔒'} Pot <span class="bs-live-badge is-empty" data-live-badge="pot"></span></button>
+            <button type="button" class="bs-snav ${scene === 'station' && stationId === 'oven' ? 'cur' : ''} ${openStIds.has('oven') ? '' : 'locked'}" data-go-station="oven" ${openStIds.has('oven') ? '' : 'disabled'}>${openStIds.has('oven') ? '🔥' : '🔒'} Oven <span class="bs-live-badge is-empty" data-live-badge="oven"></span></button>
           </div>
 
           <div class="bs-workspace">
@@ -1452,8 +1922,8 @@
       // Bind global controls
       host.querySelector('#bsHowBtn')?.addEventListener('click', () => openBistroCoach(true));
       host.querySelector('#bsSfxToggle')?.addEventListener('click', () => { sfx && sfx.toggle(); paint(); });
-      if (canEnter && !newCrate && scene === 'hub' && host.isConnected) {
-        setTimeout(() => { if (!destroyed && scene === 'hub' && host.isConnected) openBistroCoach(false); }, 160);
+      if (canEnter && !newCrate && !shift.active && scene === 'hub' && host.isConnected && !document.querySelector('.bs-scorecard-modal, .bs-pitch-bg, .bs-shift-modal')) {
+        setTimeout(() => { if (!destroyed && !shift.active && scene === 'hub' && host.isConnected && !document.querySelector('.bs-scorecard-modal, .bs-pitch-bg, .bs-shift-modal')) openBistroCoach(false); }, 160);
       }
       host.querySelector('#bsBookBtn')?.addEventListener('click', () => openDiscoveryBook('discoveries'));
       host.querySelector('#bsPitchLatestBtn')?.addEventListener('click', () => { const l = getLastPlate(); if (l) openPitchModal(l, { store, identity, onDone: paint }); });
@@ -1543,8 +2013,18 @@
       host.querySelectorAll('[data-pick-food]').forEach(b => b.addEventListener('click', () => addIngredientToTray('food', b.dataset.pickFood)));
       host.querySelectorAll('[data-pick-helper]').forEach(b => b.addEventListener('click', () => addIngredientToTray('helper', b.dataset.pickHelper)));
 
+      host.querySelector('#bsOpenShiftBtn')?.addEventListener('click', () => openShiftSetupModal());
+      host.querySelector('#bsEndShiftBtn')?.addEventListener('click', () => endShiftAndShowScorecard(false));
+      host.querySelectorAll('[data-pick-ticket]').forEach(b => b.addEventListener('click', () => {
+        shift.activeTicketUid = b.dataset.pickTicket;
+        sfx && sfx.play('tick');
+        paint();
+      }));
+
       host.querySelector('#bsCookBtn')?.addEventListener('click', () => {
-        openRevealModal(B.simulatePlate(state.main, state.side, state.aimId, state.hasDrink ? state.drink : null));
+        const plate = B.simulatePlate(state.main, state.side, state.aimId, state.hasDrink ? state.drink : null);
+        if (shift.active) serveCurrentTicket(plate);
+        else openRevealModal(plate);
       });
       host.querySelector('#bsSurpriseBtn')?.addEventListener('click', () => {
         const openIds = new Set(unlocked.unlockedFoods.map(f => f.id));
@@ -1558,6 +2038,7 @@
         state.hasDrink = true;
         state.drink = { foodId: pick(B.DRINK_IDS.filter(id => openIds.has(id))), role: 'side', stationId: 'air', prepId: 'whole', helperId: 'none', heatId: 'off', timeId: '60' };
         state.slotCooked = freshSlotCooked();
+        Object.keys(bgJobs).forEach(k => delete bgJobs[k]);
         stationSlot = 'main';
         sfx && sfx.play('unlock'); saveState(); paint();
         toast('Chef Pat loaded a surprise meal! Cook each course one at a time.', 'info');
@@ -1577,6 +2058,12 @@
             slotCooked: state.slotCooked,
             isLastCourse: remaining.length === 0,
             openStationIds: openStIds,
+            initialJob: bgJobs[stationId] || null,
+            onSyncJob: (sid, snap) => {
+              if (snap) bgJobs[sid] = snap;
+              else delete bgJobs[sid];
+              updateLiveBadges();
+            },
             onSlotChange: (nextSlot) => { stationSlot = nextSlot; paint(); },
             onBack: () => { scene = 'hub'; paint(); },
             onChainStation: (nextSt, nextCfg) => {
@@ -1590,10 +2077,12 @@
             onFinish: (updated) => {
               state[stationSlot] = Object.assign({}, state[stationSlot], updated);
               state.slotCooked[stationSlot] = true;
+              delete bgJobs[stationId];
               saveState();
               if (allCoursesReady()) {
                 const plate = B.simulatePlate(state.main, state.side, state.aimId, state.hasDrink ? state.drink : null);
-                openRevealModal(plate);
+                if (shift.active) serveCurrentTicket(plate);
+                else openRevealModal(plate);
               } else {
                 const doneName = slotLabel;
                 const nxt = nextUncookedSlot(stationSlot);
@@ -1608,6 +2097,7 @@
         }
       }
 
+      updateLiveBadges();
       if (newCrate) setTimeout(() => { if (!destroyed) showCrateModal(newCrate); }, 180);
     }
 
@@ -1622,7 +2112,12 @@
       openPitchLatest: () => { const l = getLastPlate(); return l ? openPitchModal(l, { store, identity, onDone: paint }) : null; },
       openTastingCard: (mode, rec) => openTastingCard(mode || 'student', { store, identity }, rec),
       cookNow: () => openRevealModal(B.simulatePlate(state.main, state.side, state.aimId, state.hasDrink ? state.drink : null)),
-      destroy: () => { destroyed = true; destroyStation(); if (activeRevealTimer) clearTimeout(activeRevealTimer); }
+      openShiftSetup: openShiftSetupModal,
+      startShift,
+      getShift: () => shift,
+      endShift: () => endShiftAndShowScorecard(false),
+      getBgJobs: () => bgJobs,
+      destroy: () => { destroyed = true; clearInterval(bgTicker); stopShiftTicker(); destroyStation(); if (activeRevealTimer) clearTimeout(activeRevealTimer); }
     };
     global.__bistro = api;
     return api;

@@ -1259,6 +1259,260 @@
     return h && h.label ? h.label : '';
   }
 
+  /* ---- Open the Bistro! Timed Service Shift Customers & Tickets ---- */
+  const SHIFT_MODES = [
+    { id: 'quick',  label: 'Quick Shift',     minutes: 2, durationSec: 120, closeAtSec: 60, spawnEverySec: 26, desc: '2:00 total · Last orders at 1:00 left' },
+    { id: 'lunch',  label: 'Lunch Service',   minutes: 3, durationSec: 180, closeAtSec: 60, spawnEverySec: 32, desc: '3:00 total · Last orders at 1:00 left' },
+    { id: 'allday', label: 'All-Day Service', minutes: 5, durationSec: 300, closeAtSec: 60, spawnEverySec: 38, desc: '5:00 total · Last orders at 1:00 left' }
+  ];
+
+  const CUSTOMERS = [
+    { id: 'maya',   name: 'Maya',          role: 'Teacher',      img: 'bistro-cust-maya' },
+    { id: 'arthur', name: 'Mr. Arthur',    role: 'Regular',      img: 'bistro-cust-arthur' },
+    { id: 'leo',    name: 'Leo',           role: 'Skater',       img: 'bistro-cust-leo' },
+    { id: 'priya',  name: 'Critic Priya',  role: 'Food Critic',  img: 'bistro-cust-priya' },
+    { id: 'zoe',    name: 'Zoe',           role: 'Junior Guest', img: 'bistro-cust-zoe' },
+    { id: 'sam',    name: 'Sam',           role: 'Baker',        img: 'bistro-cust-sam' }
+  ];
+
+  const TICKET_TEMPLATES = [
+    // Class 1+ Specific & Warm-up Orders
+    {
+      id: 't_egg_toast', kind: 'specific', aimId: 'golden', reqFoods: ['egg', 'bread'], reqStations: ['pan'], reqHelpers: [],
+      shortTitle: 'Egg on Toast',
+      text: 'Morning! Could I get a golden Sunny Egg on Toast, please?',
+      checkReq: (p) => {
+        const ids = plateFoodIds(p);
+        const ok = ids.has('egg') && ids.has('bread');
+        return { ok, note: ok ? 'Egg and bread on the plate!' : 'Include both Egg and Bread Slice.' };
+      },
+      checkSci: (p) => ({ ok: p.main.stage === 'cooked' && !p.dubious, note: !p.dubious && p.main.stage === 'cooked' ? 'Golden chemical cook — spot on!' : 'Cook it until golden, not raw or burnt.' })
+    },
+    {
+      id: 't_buttered_toast', kind: 'specific', aimId: 'contrast', reqFoods: ['bread', 'butter'], reqStations: ['pan'], reqHelpers: [],
+      shortTitle: 'Buttered Toast',
+      text: 'Keep it cosy: warm golden Buttered Toast, with a side of your choice!',
+      checkReq: (p) => {
+        const ids = plateFoodIds(p);
+        const ok = ids.has('bread') && ids.has('butter');
+        return { ok, note: ok ? 'Warm bread + butter delivered!' : 'Combine Bread Slice and Butter.' };
+      },
+      checkSci: (p) => ({ ok: hasContrast(p), note: hasContrast(p) ? 'Great contrast — browning bread (chemical) + melting butter (physical)!' : 'Try toasting bread (chemical) while melting butter (physical).' })
+    },
+    {
+      id: 't_spanish_omelette', kind: 'specific', aimId: 'golden', reqFoods: ['egg', 'potato'], reqStations: ['pan'], reqHelpers: [],
+      shortTitle: 'Spanish Omelette',
+      text: 'I am starving! Make me a classic golden Egg & Potato omelette!',
+      checkReq: (p) => {
+        const ids = plateFoodIds(p);
+        const ok = ids.has('egg') && ids.has('potato');
+        return { ok, note: ok ? 'Egg + Potato nailed!' : 'Mix Egg with Potato as a Mix-In.' };
+      },
+      checkSci: (p) => ({ ok: p.main.stage === 'cooked' && !p.dubious, note: p.main.stage === 'cooked' && !p.dubious ? 'Cooked golden without burning!' : 'Cook your omelette until golden (not raw or burnt).' })
+    },
+    {
+      id: 't_cheesy_toastie', kind: 'specific', aimId: 'contrast', reqFoods: ['bread', 'cheese'], reqStations: ['pan'], reqHelpers: [],
+      shortTitle: 'Cheesy Toastie',
+      text: 'One gooey Cheesy Toastie, toasted golden brown on the Pan!',
+      checkReq: (p) => {
+        const ids = plateFoodIds(p);
+        const ok = ids.has('bread') && ids.has('cheese');
+        return { ok, note: ok ? 'Bread + Cheese toastie!' : 'Pair Bread Slice with Cheese Block.' };
+      },
+      checkSci: (p) => ({ ok: !p.dubious && p.main.stage !== 'raw', note: !p.dubious && p.main.stage !== 'raw' ? 'Melted cheese (physical) + toasted bread (chemical)!' : 'Toast it golden without burning or soaking.' })
+    },
+    {
+      id: 't_soft_undo', kind: 'science', aimId: 'melted', reqFoods: ['butter', 'apple'], reqStations: ['board'], reqHelpers: [],
+      shortTitle: 'Undo-able Plate',
+      text: 'Nothing browned today! Give me a plate where every change is physical and could undo.',
+      checkReq: (p) => {
+        const ok = !p.dubious && p.allParts.every(x => x.reversible);
+        return { ok, note: ok ? 'Every part on your plate is undo-able!' : 'Avoid browning/cooking chemical changes — chop, melt, or chill instead!' };
+      },
+      checkSci: (p) => {
+        const ok = p.allParts.some(x => x.changeType === 'physical') && p.allParts.every(x => x.changeType !== 'chemical' && x.changeType !== 'both');
+        return { ok, note: ok ? '100% physical science mastery!' : 'Keep every dish strictly physical (chopped, melted, or chilled).' };
+      }
+    },
+    {
+      id: 't_contrast_clue', kind: 'science', aimId: 'contrast', reqFoods: ['egg', 'apple'], reqStations: ['pan', 'board'], reqHelpers: [],
+      shortTitle: '1 Phys + 1 Chem',
+      text: 'Surprise me! I want ONE physical change AND ONE chemical change on the same plate.',
+      checkReq: (p) => {
+        const ok = !p.dubious && p.allParts.length >= 2;
+        return { ok, note: ok ? 'Full meal plated cleanly!' : 'Serve at least a Main + Side without burning.' };
+      },
+      checkSci: (p) => ({ ok: hasContrast(p), note: hasContrast(p) ? 'Both physical & chemical changes on one plate!' : 'Include one undo-able physical dish and one irreversible chemical dish.' })
+    },
+    {
+      id: 't_heattrap', kind: 'science', aimId: 'heattrap', reqFoods: ['butter', 'egg'], reqStations: ['pan'], reqHelpers: [],
+      shortTitle: 'Heat Trap Challenge',
+      text: 'Use HEAT on both my Main and Side — but make only ONE of them a chemical change!',
+      checkReq: (p) => {
+        const ok = p.main.usedHeat && p.side && p.side.usedHeat;
+        return { ok, note: ok ? 'Both Main and Side used heat!' : 'Cook both your Main AND your Side with heat turned ON.' };
+      },
+      checkSci: (p) => {
+        const m = p.main, s = p.side;
+        const ok = !!(m && s && m.usedHeat && s.usedHeat && !p.dubious && ((m.changeType === 'physical') !== (s.changeType === 'physical')));
+        return { ok, note: ok ? 'Heat Trap solved — heat caused physical on one and chemical on the other!' : 'Heat one food gently so it only melts/softens (physical), and cook the other golden (chemical).' };
+      }
+    },
+    {
+      id: 't_veg_crispy', kind: 'diet', aimId: 'golden', reqFoods: ['potato', 'bread'], reqStations: ['pan'], reqHelpers: [],
+      shortTitle: 'No-Meat Crispy',
+      text: 'No meat for me, please! Make me something vegetarian and crispy from the Pan.',
+      checkReq: (p) => {
+        const noMeat = p.allParts.every(x => x.food.diet !== 'meat');
+        const usedPan = p.main.station.id === 'pan' || (p.side && p.side.station.id === 'pan');
+        return { ok: noMeat && usedPan, note: noMeat && usedPan ? 'Meat-free and pan-cooked!' : 'Keep every ingredient meat-free and cook on the Frying Pan.' };
+      },
+      checkSci: (p) => ({ ok: !p.dubious && p.main.stage === 'cooked', note: !p.dubious && p.main.stage === 'cooked' ? 'Golden crisp cook!' : 'Cook the main golden without burning.' })
+    },
+    {
+      id: 't_tofu_stirfry', kind: 'specific', aimId: 'golden', reqFoods: ['tofu', 'veggies'], reqStations: ['pan'], reqHelpers: [],
+      shortTitle: 'Tofu Veggie Fry',
+      text: 'Can I have a plant-based Crispy Tofu Stir-Fry with veggies? Fresh and golden!',
+      checkReq: (p) => {
+        const ids = plateFoodIds(p);
+        const ok = ids.has('tofu') && ids.has('veggies') && p.allParts.every(x => x.food.diet === 'vegan');
+        return { ok, note: ok ? 'Vegan Tofu + Veggies!' : 'Use Tofu Block + Veggie Medley and keep it vegan.' };
+      },
+      checkSci: (p) => ({ ok: !p.dubious && p.main.stage === 'cooked', note: !p.dubious && p.main.stage === 'cooked' ? 'Nice golden protein + veg browning!' : 'Cook golden without burning.' })
+    },
+    {
+      id: 't_cheeseburger', kind: 'specific', aimId: 'contrast', reqFoods: ['burger', 'cheese'], reqStations: ['pan'], reqHelpers: [],
+      shortTitle: 'Diner Cheeseburger',
+      text: 'One Classic Cheeseburger with melted cheese — quick and juicy!',
+      checkReq: (p) => {
+        const ids = plateFoodIds(p);
+        const ok = ids.has('burger') && ids.has('cheese');
+        return { ok, note: ok ? 'Beef Patty + Cheese!' : 'Combine Beef Patty with Cheese Block.' };
+      },
+      checkSci: (p) => ({ ok: hasContrast(p), note: hasContrast(p) ? 'Browned patty (chemical) + melted cheese (physical)!' : 'Cook patty golden while melting cheese.' })
+    },
+    {
+      id: 't_cold_fizz', kind: 'science', aimId: 'fizzy', reqFoods: ['fizzcup'], reqStations: ['bowl'], reqHelpers: ['soda', 'lemon'],
+      shortTitle: 'Cold Fizzy Drink',
+      text: 'I want real gas bubbles made with the stove COMPLETELY OFF — surprise me with the rest!',
+      checkReq: (p) => {
+        const hasFizz = plateFoodIds(p).has('fizzcup') || p.allParts.some(x => x.triggers.includes('sour_soda') || x.triggers.includes('powder_water'));
+        return { ok: hasFizz, note: hasFizz ? 'Fizzy drink or cold-fizz mix served!' : 'Add Fizzy Lemonade or mix Baking Soda + Lemon Juice / Baking Powder + Water.' };
+      },
+      checkSci: (p) => {
+        const coldFizz = p.allParts.some(x => !x.usedHeat && (x.triggers.includes('sour_soda') || x.triggers.includes('powder_water') || x.food.id === 'fizzcup'));
+        return { ok: coldFizz, note: coldFizz ? 'Cold chemical fizz — gas made with zero heat!' : 'Keep heat OFF when making your fizz!' };
+      }
+    },
+    {
+      id: 't_apple_pancake', kind: 'specific', aimId: 'fluffy', reqFoods: ['pancake', 'apple'], reqStations: ['pan'], reqHelpers: ['powder'],
+      shortTitle: 'Fluffy Apple Pancakes',
+      text: 'Make me a tall Caramel Apple Pancake Stack — super fluffy!',
+      checkReq: (p) => {
+        const ids = plateFoodIds(p);
+        const ok = ids.has('pancake') && ids.has('apple');
+        return { ok, note: ok ? 'Pancake + Apple!' : 'Pair Pancake Batter with Apple Slices.' };
+      },
+      checkSci: (p) => ({ ok: !p.dubious && (p.main.outcome === 'puffed' || p.main.stage === 'cooked'), note: p.main.outcome === 'puffed' ? 'Trapped CO₂ gas puffed it tall!' : 'Add Baking Powder or cook golden!' })
+    },
+    {
+      id: 't_fritters', kind: 'specific', aimId: 'golden', reqFoods: ['chicken', 'potato'], reqStations: ['bowl', 'pan'], reqHelpers: [],
+      shortTitle: 'Crispy Fritters',
+      text: 'Mix Chicken & Potato together in the Mixer, then fry or bake them golden!',
+      checkReq: (p) => {
+        const ids = plateFoodIds(p);
+        const ok = ids.has('chicken') && ids.has('potato');
+        return { ok, note: ok ? 'Chicken + Potato combo!' : 'Combine Chicken Fillet and Potato in the Mixer.' };
+      },
+      checkSci: (p) => ({ ok: p.main.prep.id === 'mixed' && !p.dubious && p.main.stage === 'cooked', note: p.main.prep.id === 'mixed' && !p.dubious ? 'Mixed first, then cooked golden!' : 'Chain from the Mixer into the Pan or Oven and cook golden.' })
+    },
+    {
+      id: 't_critic_contrast', kind: 'critic', aimId: 'contrast', reqFoods: ['bread', 'cheese', 'apple'], reqStations: ['pan', 'oven'], reqHelpers: [],
+      shortTitle: 'Critic Special',
+      text: 'I am reviewing the Bistro! Bring me a 3-course meal with a Drink and BOTH physical & chemical changes.',
+      checkReq: (p) => {
+        const ok = !!p.drink && !p.dubious;
+        return { ok, note: ok ? 'Full 3-course meal with a Drink!' : 'Include a Main, Side, AND Drink with nothing burnt.' };
+      },
+      checkSci: (p) => ({ ok: hasContrast(p), note: hasContrast(p) ? 'Critic impressed — true contrast across your meal!' : 'Show both a physical change and a chemical change cleanly.' })
+    }
+  ];
+
+  function plateFoodIds(p) {
+    const s = new Set();
+    if (!p) return s;
+    (p.allParts || []).forEach(x => x && x.food && s.add(x.food.id));
+    return s;
+  }
+
+  function hasContrast(p) {
+    if (!p || p.dubious) return false;
+    const types = (p.allParts || []).map(x => x.changeType);
+    return types.includes('physical') && (types.includes('chemical') || types.includes('both'));
+  }
+
+  function generateOrderTicket(unlocked, avoidIds, ticketNum) {
+    const fSet = new Set((unlocked.unlockedFoods || []).map(f => f.id));
+    const sSet = new Set((unlocked.unlockedStations || []).map(s => s.id));
+    const hSet = new Set((unlocked.unlockedHelpers || []).map(h => h.id));
+    const eligible = TICKET_TEMPLATES.filter(t =>
+      t.reqFoods.every(id => fSet.has(id)) &&
+      t.reqStations.every(id => sSet.has(id)) &&
+      t.reqHelpers.every(id => hSet.has(id))
+    );
+    const pool = eligible.length ? eligible : [TICKET_TEMPLATES[0]];
+    const fresh = pool.filter(t => !(avoidIds || []).includes(t.id));
+    const pickPool = fresh.length ? fresh : pool;
+    const tpl = pickPool[Math.floor(Math.random() * pickPool.length)];
+    const cust = tpl.kind === 'critic'
+      ? CUSTOMERS.find(c => c.id === 'priya')
+      : CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+    return {
+      uid: `ord_${Date.now()}_${ticketNum || Math.floor(Math.random() * 9999)}`,
+      ticketNum: ticketNum || 1,
+      templateId: tpl.id,
+      kind: tpl.kind,
+      shortTitle: tpl.shortTitle,
+      requestText: tpl.text,
+      aimId: tpl.aimId,
+      customer: cust,
+      createdAt: Date.now()
+    };
+  }
+
+  function scoreOrderTicket(ticket, plate) {
+    const tpl = TICKET_TEMPLATES.find(t => t.id === ticket.templateId) || TICKET_TEMPLATES[0];
+    const req = tpl.checkReq(plate);
+    const sci = tpl.checkSci(plate);
+    const qualOk = !plate.dubious && plate.main && plate.main.stage !== 'raw';
+    const stars = (req.ok ? 1 : 0) + (sci.ok ? 1 : 0) + (qualOk ? 1 : 0);
+    const quote = stars === 3
+      ? 'Spot on — that hit every mark! Best meal today!'
+      : stars === 2
+        ? 'Tasty work! Almost nailed everything on my ticket.'
+        : stars === 1
+          ? 'Thanks for trying — check the ticket note for next time!'
+          : 'Ooh, not quite what I ordered… let’s check the kitchen science!';
+    return {
+      stars,
+      maxStars: 3,
+      req,
+      sci,
+      qual: { ok: qualOk, note: qualOk ? 'Cooked well (not raw or burnt)!' : (plate.dubious ? 'Over-cooked / dubious result.' : 'Still raw — cook it a little longer!') },
+      quote
+    };
+  }
+
+  function rankForShift(served, unservedCount) {
+    const totalStars = (served || []).reduce((sum, r) => sum + (r.score ? r.score.stars : 0), 0);
+    const totalPossible = Math.max(3, ((served || []).length + (unservedCount || 0)) * 3);
+    const pct = totalStars / totalPossible;
+    if (pct >= 0.85 && (served || []).length >= 1) return { title: 'Head Chef of the Secret Bistro', emoji: '🌟', totalStars, totalPossible, pct };
+    if (pct >= 0.65) return { title: 'Sous Chef', emoji: '👨‍🍳', totalStars, totalPossible, pct };
+    if (pct >= 0.40) return { title: 'Line Cook', emoji: '🔥', totalStars, totalPossible, pct };
+    return { title: 'Apprentice Prep Cook', emoji: '⭐', totalStars, totalPossible, pct };
+  }
+
   const FRIDGE_FOOD_IDS = ['egg', 'butter', 'cheese', 'tofu', 'burger', 'chicken', 'veggies', 'apple', 'berryice'];
   const PANTRY_FOOD_IDS = ['bread', 'potato', 'pancake', 'pizza', 'chocolate', 'sugar', 'fizzcup'];
   const FRIDGE_HELPER_IDS = ['lemon'];
@@ -1268,8 +1522,11 @@
     STATIONS, PREPS, HELPERS, HEATS, TIMES, FOODS, CLUE_CHIPS, AIMS, DISCOVERIES,
     MAIN_BASE_IDS, MIXIN_IDS, SIDE_IDS, DRINK_IDS, DISH_LABELS,
     FRIDGE_FOOD_IDS, PANTRY_FOOD_IDS, FRIDGE_HELPER_IDS, PANTRY_HELPER_IDS,
+    SHIFT_MODES, CUSTOMERS, TICKET_TEMPLATES,
     getFood, getStation, getPrep, getHelper, getHeat, getTime, getAim,
     getUnlocked, getMenuLists, computeDoneness, resolveMainRecipe,
-    isFritterCombo, fritterDishName, helperFlavorBadge, simulatePiece, simulatePlate, evaluateInterview
+    isFritterCombo, fritterDishName, helperFlavorBadge,
+    simulatePiece, simulatePlate, evaluateInterview,
+    generateOrderTicket, scoreOrderTicket, rankForShift
   };
 })(typeof window !== 'undefined' ? window : globalThis);
