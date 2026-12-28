@@ -577,7 +577,10 @@
             </div>
 
             <div>
-              <p style="margin:0 0 6px;font-weight:800">2. Calculate &amp; type each Mean Height (Sum ÷ 3):</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px">
+                <p style="margin:0;font-weight:800">2. Calculate &amp; type each Mean Height (Sum ÷ 3):</p>
+                <button type="button" class="btn soft mini lit-help-btn" id="c6MeanHowBtn">? How to do this</button>
+              </div>
               <table class="sh-data-table" style="width:100%">
                 <thead>
                   <tr><th>Batter</th><th>T1</th><th>T2</th><th>T3</th><th>Your Mean (cm)</th><th>Check</th></tr>
@@ -613,6 +616,47 @@
           </div>
         </div>
       `;
+
+      function openMeanTableCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c6_mean_table',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · 3-TRIAL MEAN TABLE',
+          title: 'How to find the Mean (Average)',
+          subtitle: 'Add all 3 trials together, then divide by 3. Try this quick practice first!',
+          initialStatus: '👆 What is the Mean of <strong>1.0 cm, 1.2 cm, and 1.4 cm</strong>?',
+          renderBody: (chHost, api) => {
+            let solved = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-demo-box" style="text-align:center">
+                  <div style="font-size:1rem;font-weight:800;color:#1e293b;margin-bottom:6px">Practice Trials: <strong>1.0</strong> + <strong>1.2</strong> + <strong>1.4</strong> = <strong>3.6 cm</strong></div>
+                  <div style="font-size:.95rem;color:#334155;margin-bottom:10px">Now divide <strong>3.6 ÷ 3</strong> (use the green <strong>Calculator</strong> button bottom-right anytime!):</div>
+                  <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+                    <button type="button" class="btn" data-mpick="3.6">3.6 cm</button>
+                    <button type="button" class="btn ${solved ? 'good' : 'wab-step-pulse'}" data-mpick="1.2">1.2 cm</button>
+                    <button type="button" class="btn" data-mpick="1.8">1.8 cm</button>
+                  </div>
+                  ${solved ? '<div class="wab-demo-note good"><strong>Nailed it!</strong> <strong>(1.0 + 1.2 + 1.4) ÷ 3 = 1.2 cm</strong>. Cook all 3 trials for each batter, then type each mean into the table!</div>' : ''}
+                </div>`;
+              chHost.querySelectorAll('[data-mpick]').forEach(b => b.addEventListener('click', () => {
+                if (b.dataset.mpick !== '1.2') {
+                  api.setStatus('💡 Remember to divide the sum (<strong>3.6</strong>) by <strong>3</strong> trials!');
+                  return;
+                }
+                solved = true;
+                api.setDone(true, '✅ Exact mean! You’re ready for the Cook-Off — press <strong>Got it — start!</strong>');
+                paint();
+              }));
+            };
+            paint();
+          }
+        });
+      }
+      cardHost.querySelector('#c6MeanHowBtn')?.addEventListener('click', () => openMeanTableCoach(true));
+      if (!allMeansDone() && cardHost.isConnected) setTimeout(() => { if (cardHost.isConnected) openMeanTableCoach(false); }, 120);
 
       cardHost.querySelectorAll('[data-bat]').forEach(b => b.addEventListener('click', () => { st.activeBatter = b.dataset.bat; save(); render(); }));
       cardHost.querySelector('#c6CookTrialBtn')?.addEventListener('click', () => {
@@ -659,7 +703,10 @@
           ${SC.ui.speechHTML('pat', 'Now turn your numbers into a clean <span class="sc-kw">Bar Graph</span>! Drag the yellow dot on top of each bar up or down (or type the cm height) to match your 3 means: <strong>Plain 1.2 cm · Baking Soda 1.4 cm · Baking Powder 4.6 cm</strong>.')}
           <div class="sc-bench">
             <div>
-              <p style="margin:0 0 8px;font-weight:800">1. Drag bars on the graph OR fine-tune each bar here:</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px">
+                <p style="margin:0;font-weight:800">1. Drag bars on the graph OR fine-tune each bar here:</p>
+                <button type="button" class="btn soft mini lit-help-btn" id="c6BarHowBtn">? How to do this</button>
+              </div>
               <div style="display:grid;gap:8px">
                 ${BATTERS.map(b => `
                   <div style="display:flex;align-items:center;justify-content:space-between;background:#fffdf5;border:2px solid #241c15;border-radius:10px;padding:8px 10px">
@@ -686,11 +733,90 @@
             </div>
             <div>
               <canvas id="c6BarCanvas" class="sc-canvas" width="500" height="320" style="background:#fff;touch-action:none"></canvas>
-              <div style="font-size:.82rem;color:var(--muted);margin-top:6px">Tip: Drag straight up or down on any bar with mouse, trackpad, or finger!</div>
+              <div style="font-size:.9rem;color:#334155;margin-top:6px">Tip: Drag straight up or down on any bar with mouse, trackpad, or finger!</div>
             </div>
           </div>
         </div>
       `;
+
+      function openBarGraphCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c6_bar_graph',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · DRAG-TO-PLOT BAR GRAPH',
+          title: 'How to raise a bar to match your mean',
+          subtitle: 'Drag the yellow dot up to the dashed green line at 3.0 cm (or tap the 3.0 cm mark).',
+          initialStatus: '👆 Drag the yellow dot up to <strong>3.0 cm</strong> — or tap the dashed green line!',
+          renderBody: (chHost, api) => {
+            let val = 1.0;
+            let hit = false;
+            chHost.innerHTML = `
+              <div class="wab-coach-demo-box">
+                <div class="wab-gm-grid-wrap">
+                  <svg id="c6DemoSvg" viewBox="0 0 280 180" class="wab-gm-svg" role="img" aria-label="Practice bar height dragging" style="touch-action:none;cursor:ns-resize">
+                    <line x1="56" y1="24" x2="56" y2="148" stroke="#2b2118" stroke-width="2.5"/>
+                    <line x1="56" y1="148" x2="244" y2="148" stroke="#2b2118" stroke-width="2.5"/>
+                    ${[0, 1, 2, 3, 4].map(t => {
+                      const py = 148 - (t / 4.0) * 116;
+                      return `<line x1="56" y1="${py}" x2="244" y2="${py}" stroke="${t === 3 ? '#1d7f55' : '#e2e8f0'}" stroke-width="${t === 3 ? 2.4 : 1.5}" stroke-dasharray="${t === 3 ? '6 4' : 'none'}"/><text x="48" y="${py + 4}" text-anchor="end" font-size="12.5" font-weight="${t === 3 ? '800' : '700'}" fill="${t === 3 ? '#14532d' : '#334155'}">${t} cm</text>`;
+                    }).join('')}
+                    <rect id="c6DemoRect" x="116" y="119" width="68" height="29" rx="6" fill="#ef7c2d" stroke="#2b2118" stroke-width="2.5"/>
+                    <circle id="c6DemoDot" cx="150" cy="119" r="12" fill="#ffd45e" stroke="#2b2118" stroke-width="2.5" style="cursor:ns-resize"/>
+                    <text id="c6DemoValTxt" x="150" y="168" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e293b">Sample Bar: 1.0 cm</text>
+                    <text x="200" y="55" font-size="12" font-weight="800" fill="#14532d">Target 3.0</text>
+                  </svg>
+                </div>
+                <div id="c6DemoDoneNote" class="wab-demo-note good" hidden><strong>Green ring unlocked!</strong> On the real graph, drag each bar’s yellow dot to match your 3 means (<strong>1.2, 1.4, 4.6 cm</strong>), then press <strong>Check My Bar Graph</strong>!</div>
+              </div>`;
+
+            const svg = chHost.querySelector('#c6DemoSvg');
+            const rectEl = chHost.querySelector('#c6DemoRect');
+            const dotEl = chHost.querySelector('#c6DemoDot');
+            const txtEl = chHost.querySelector('#c6DemoValTxt');
+            const noteEl = chHost.querySelector('#c6DemoDoneNote');
+
+            function syncVisual() {
+              const barTop = 148 - (val / 4.0) * 116;
+              rectEl.setAttribute('y', String(barTop));
+              rectEl.setAttribute('height', String(Math.max(0, 148 - barTop)));
+              rectEl.setAttribute('fill', hit ? '#2d8f61' : '#ef7c2d');
+              dotEl.setAttribute('cy', String(barTop));
+              dotEl.setAttribute('fill', hit ? '#7ef2b6' : '#ffd45e');
+              txtEl.textContent = `Sample Bar: ${val.toFixed(1)} cm${hit ? ' ✓' : ''}`;
+              if (hit && noteEl) noteEl.hidden = false;
+            }
+            syncVisual();
+
+            const setFromY = (clientY) => {
+              const r = svg.getBoundingClientRect();
+              const sy = (clientY - r.top) * (180 / r.height);
+              val = Math.round(clamp(((148 - sy) / 116) * 4.0, 0, 4.0) * 10) / 10;
+              if (Math.abs(val - 3.0) <= 0.25) {
+                val = 3.0;
+                hit = true;
+                api.setDone(true, '✅ Bullseye! <strong>3.0 cm</strong> hit — press <strong>Got it — start!</strong>');
+              }
+              syncVisual();
+            };
+
+            svg.addEventListener('pointerdown', e => {
+              if (hit) return;
+              setFromY(e.clientY);
+              const onMove = me => { if (!hit) setFromY(me.clientY); };
+              const onUp = () => {
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+              };
+              window.addEventListener('pointermove', onMove);
+              window.addEventListener('pointerup', onUp);
+            });
+          }
+        });
+      }
+      cardHost.querySelector('#c6BarHowBtn')?.addEventListener('click', () => openBarGraphCoach(true));
+      if (!st.graphPassed && cardHost.isConnected) setTimeout(() => { if (cardHost.isConnected) openBarGraphCoach(false); }, 120);
 
       const cv = cardHost.querySelector('#c6BarCanvas');
       const padL = 56, padR = 24, padT = 36, padB = 56;

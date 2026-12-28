@@ -1263,6 +1263,7 @@
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
                 <button type="button" class="btn primary" id="c2CheckSketch">✓ Check my heating curve</button>
                 <button type="button" class="btn" id="c2ResetSketch">↺ Reset dots</button>
+                <button type="button" class="btn soft mini lit-help-btn" id="c2CurveHowBtn">? How to do this</button>
               </div>
               ${st.sketchChecked ? `<div class="q-fb ${st.sketchPassed ? 'good' : 'info'}" style="margin-top:10px">
                 <strong>Score: ${st.sketchScore} of 4 shape checks!</strong> ${st.sketchPassed
@@ -1272,7 +1273,7 @@
             </div>
             <div>
               <canvas id="c2SketchCanvas" class="sc-canvas" width="460" height="320"></canvas>
-              <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Tap directly on any column of the graph OR use the sliders on the left to move each dot!</div>
+              <div style="font-size:.9rem;color:#334155;margin-top:6px">Tap directly on any column of the graph OR use the sliders on the left to move each dot!</div>
             </div>
           </div>
           <div class="sc-footer-nav">
@@ -1281,6 +1282,66 @@
           </div>
         </div>
       `;
+
+      function openHeatingCurveCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c2_heating_curve',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · HEATING CURVE SKETCH',
+          title: 'How to sketch water’s two flat steps',
+          subtitle: 'Ice melts at 0 °C before warming up — tap where the dot stays flat at 4 min.',
+          initialStatus: '👆 Tap the dashed orange circle at <strong>(4 min, 0 °C)</strong> to finish the flat melting step!',
+          renderBody: (chHost, api) => {
+            let placed = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-steps">
+                  <div class="wab-cstep done"><span>1</span> Start below 0 °C</div>
+                  <div class="wab-cstep ${placed ? 'done' : 'cur'}"><span>2</span> Tap flat step at <strong>0 °C</strong></div>
+                  <div class="wab-cstep"><span>3</span> Do the same at <strong>100 °C</strong></div>
+                </div>
+                <div class="wab-coach-demo-box">
+                  <div class="wab-gm-grid-wrap">
+                    <svg viewBox="0 0 320 190" class="wab-gm-svg" role="img" aria-label="Mini heating curve flat step practice">
+                      <line x1="56" y1="22" x2="56" y2="150" stroke="#2b2118" stroke-width="2.5"/>
+                      <line x1="56" y1="150" x2="290" y2="150" stroke="#2b2118" stroke-width="2.5"/>
+                      <line x1="56" y1="90" x2="290" y2="90" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
+                      <line x1="56" y1="36" x2="290" y2="36" stroke="#e2e8f0" stroke-width="1.5"/>
+                      <text x="48" y="138" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">−10 °C</text>
+                      <text x="48" y="94" text-anchor="end" font-size="12.5" font-weight="800" fill="#9a3412">0 °C</text>
+                      <text x="48" y="40" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">20 °C</text>
+                      <text x="96" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">0 min</text>
+                      <text x="176" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">2 min</text>
+                      <text x="256" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">4 min</text>
+                      <polyline points="96,134 176,90 ${placed ? '256,90' : ''}" fill="none" stroke="#c2410c" stroke-width="3"/>
+                      <circle cx="96" cy="134" r="6" fill="#c2410c"/>
+                      <circle cx="176" cy="90" r="6" fill="#c2410c"/>
+                      <circle id="c2WrongDot" cx="256" cy="40" r="13" fill="rgba(148,163,184,0.16)" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" style="cursor:pointer"/>
+                      <text x="256" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">20 °C?</text>
+                      <circle id="c2RightDot" cx="256" cy="90" r="${placed ? 10 : 14}" fill="${placed ? '#1d7f55' : 'rgba(245,158,11,0.2)'}" stroke="${placed ? '#14532d' : '#c2700c'}" stroke-width="2.5" stroke-dasharray="${placed ? 'none' : '5 3'}" style="cursor:pointer"/>
+                      ${placed ? '<circle cx="256" cy="90" r="16" fill="none" stroke="#1d7f55" stroke-width="2.5"/><text x="256" y="118" text-anchor="middle" font-size="12.5" font-weight="800" fill="#14532d">Flat step ✓</text>' : '<text x="256" y="118" text-anchor="middle" font-size="12" font-weight="800" fill="#9a4f06">0 °C (flat!)</text>'}
+                    </svg>
+                  </div>
+                  ${placed ? '<div class="wab-demo-note good"><strong>Yes!</strong> While ice is still melting, heat loosens the particles instead of raising the temperature — so the curve stays flat at <strong>0 °C</strong> (and later at <strong>100 °C</strong> while boiling!).</div>' : ''}
+                </div>`;
+              chHost.querySelector('#c2WrongDot')?.addEventListener('click', () => {
+                if (placed) return;
+                api.setStatus('💡 Careful! At <strong>4 min</strong> the ice is <strong>still melting</strong>, so the temperature stays flat at <strong>0 °C</strong> — tap the orange dot!');
+              });
+              chHost.querySelector('#c2RightDot')?.addEventListener('click', () => {
+                placed = true;
+                api.setDone(true, '✅ Nailed the flat step! Now sketch all 6 dots — press <strong>Got it — start!</strong>');
+                paint();
+              });
+            };
+            paint();
+          }
+        });
+      }
+      body.querySelector('#c2CurveHowBtn')?.addEventListener('click', () => openHeatingCurveCoach(true));
+      if (!st.sketchChecked && body.isConnected) setTimeout(() => { if (body.isConnected) openHeatingCurveCoach(false); }, 120);
 
       const cv = cardHostOr(body, '#c2SketchCanvas');
       const padL = 52, padR = 20, padT = 22, padB = 42;

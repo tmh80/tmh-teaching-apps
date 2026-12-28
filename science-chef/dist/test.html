@@ -11272,6 +11272,7 @@ function evFigHTML(id,n){
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
                 <button type="button" class="btn primary" id="c2CheckSketch">✓ Check my heating curve</button>
                 <button type="button" class="btn" id="c2ResetSketch">↺ Reset dots</button>
+                <button type="button" class="btn soft mini lit-help-btn" id="c2CurveHowBtn">? How to do this</button>
               </div>
               ${st.sketchChecked ? `<div class="q-fb ${st.sketchPassed ? 'good' : 'info'}" style="margin-top:10px">
                 <strong>Score: ${st.sketchScore} of 4 shape checks!</strong> ${st.sketchPassed
@@ -11281,7 +11282,7 @@ function evFigHTML(id,n){
             </div>
             <div>
               <canvas id="c2SketchCanvas" class="sc-canvas" width="460" height="320"></canvas>
-              <div style="font-size:.84rem;color:var(--muted);margin-top:6px">Tap directly on any column of the graph OR use the sliders on the left to move each dot!</div>
+              <div style="font-size:.9rem;color:#334155;margin-top:6px">Tap directly on any column of the graph OR use the sliders on the left to move each dot!</div>
             </div>
           </div>
           <div class="sc-footer-nav">
@@ -11290,6 +11291,66 @@ function evFigHTML(id,n){
           </div>
         </div>
       `;
+
+      function openHeatingCurveCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c2_heating_curve',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · HEATING CURVE SKETCH',
+          title: 'How to sketch water’s two flat steps',
+          subtitle: 'Ice melts at 0 °C before warming up — tap where the dot stays flat at 4 min.',
+          initialStatus: '👆 Tap the dashed orange circle at <strong>(4 min, 0 °C)</strong> to finish the flat melting step!',
+          renderBody: (chHost, api) => {
+            let placed = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-steps">
+                  <div class="wab-cstep done"><span>1</span> Start below 0 °C</div>
+                  <div class="wab-cstep ${placed ? 'done' : 'cur'}"><span>2</span> Tap flat step at <strong>0 °C</strong></div>
+                  <div class="wab-cstep"><span>3</span> Do the same at <strong>100 °C</strong></div>
+                </div>
+                <div class="wab-coach-demo-box">
+                  <div class="wab-gm-grid-wrap">
+                    <svg viewBox="0 0 320 190" class="wab-gm-svg" role="img" aria-label="Mini heating curve flat step practice">
+                      <line x1="56" y1="22" x2="56" y2="150" stroke="#2b2118" stroke-width="2.5"/>
+                      <line x1="56" y1="150" x2="290" y2="150" stroke="#2b2118" stroke-width="2.5"/>
+                      <line x1="56" y1="90" x2="290" y2="90" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
+                      <line x1="56" y1="36" x2="290" y2="36" stroke="#e2e8f0" stroke-width="1.5"/>
+                      <text x="48" y="138" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">−10 °C</text>
+                      <text x="48" y="94" text-anchor="end" font-size="12.5" font-weight="800" fill="#9a3412">0 °C</text>
+                      <text x="48" y="40" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">20 °C</text>
+                      <text x="96" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">0 min</text>
+                      <text x="176" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">2 min</text>
+                      <text x="256" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">4 min</text>
+                      <polyline points="96,134 176,90 ${placed ? '256,90' : ''}" fill="none" stroke="#c2410c" stroke-width="3"/>
+                      <circle cx="96" cy="134" r="6" fill="#c2410c"/>
+                      <circle cx="176" cy="90" r="6" fill="#c2410c"/>
+                      <circle id="c2WrongDot" cx="256" cy="40" r="13" fill="rgba(148,163,184,0.16)" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" style="cursor:pointer"/>
+                      <text x="256" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">20 °C?</text>
+                      <circle id="c2RightDot" cx="256" cy="90" r="${placed ? 10 : 14}" fill="${placed ? '#1d7f55' : 'rgba(245,158,11,0.2)'}" stroke="${placed ? '#14532d' : '#c2700c'}" stroke-width="2.5" stroke-dasharray="${placed ? 'none' : '5 3'}" style="cursor:pointer"/>
+                      ${placed ? '<circle cx="256" cy="90" r="16" fill="none" stroke="#1d7f55" stroke-width="2.5"/><text x="256" y="118" text-anchor="middle" font-size="12.5" font-weight="800" fill="#14532d">Flat step ✓</text>' : '<text x="256" y="118" text-anchor="middle" font-size="12" font-weight="800" fill="#9a4f06">0 °C (flat!)</text>'}
+                    </svg>
+                  </div>
+                  ${placed ? '<div class="wab-demo-note good"><strong>Yes!</strong> While ice is still melting, heat loosens the particles instead of raising the temperature — so the curve stays flat at <strong>0 °C</strong> (and later at <strong>100 °C</strong> while boiling!).</div>' : ''}
+                </div>`;
+              chHost.querySelector('#c2WrongDot')?.addEventListener('click', () => {
+                if (placed) return;
+                api.setStatus('💡 Careful! At <strong>4 min</strong> the ice is <strong>still melting</strong>, so the temperature stays flat at <strong>0 °C</strong> — tap the orange dot!');
+              });
+              chHost.querySelector('#c2RightDot')?.addEventListener('click', () => {
+                placed = true;
+                api.setDone(true, '✅ Nailed the flat step! Now sketch all 6 dots — press <strong>Got it — start!</strong>');
+                paint();
+              });
+            };
+            paint();
+          }
+        });
+      }
+      body.querySelector('#c2CurveHowBtn')?.addEventListener('click', () => openHeatingCurveCoach(true));
+      if (!st.sketchChecked && body.isConnected) setTimeout(() => { if (body.isConnected) openHeatingCurveCoach(false); }, 120);
 
       const cv = cardHostOr(body, '#c2SketchCanvas');
       const padL = 52, padR = 20, padT = 22, padB = 42;
@@ -11991,7 +12052,10 @@ function evFigHTML(id,n){
             </div>
 
             <div>
-              <p style="margin:0 0 6px;font-weight:800">2. Collect your data here (type the final scale reading in grams):</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px">
+                <p style="margin:0;font-weight:800">2. Collect your data here (type the final scale reading in grams):</p>
+                <button type="button" class="btn soft mini lit-help-btn" id="c3ScaleHowBtn">? How to do this</button>
+              </div>
               <table class="sh-data-table" style="width:100%">
                 <thead>
                   <tr><th>Mixture</th><th>Liquid (g)</th><th>Added (g)</th><th>Final Scale Mass (g)</th><th>Check</th></tr>
@@ -12025,6 +12089,46 @@ function evFigHTML(id,n){
           </div>
         </div>
       `;
+
+      function openScaleTableCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c3_scale_table',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · DIGITAL KITCHEN SCALE TABLE',
+          title: 'How to compare Before vs. After mass',
+          subtitle: 'Sugar looks like it “vanishes” in water — predict what the kitchen scale reads after stirring!',
+          initialStatus: '👆 Tap what the digital scale reads after mixing <strong>100 g Water + 10 g Sugar</strong>!',
+          renderBody: (chHost, api) => {
+            let solved = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-demo-box" style="text-align:center">
+                  <div style="font-size:.98rem;font-weight:800;margin-bottom:8px;color:#1e293b">Before mixing: <strong>100 g Water</strong> + <strong>10 g Sugar</strong> → After stirring until clear:</div>
+                  <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0">
+                    <button type="button" class="btn" data-scpick="90">90 g (less)</button>
+                    <button type="button" class="btn" data-scpick="100">100 g (sugar vanished)</button>
+                    <button type="button" class="btn ${solved ? 'good' : 'wab-step-pulse'}" data-scpick="110">110 g (exact total!)</button>
+                  </div>
+                  ${solved ? '<div class="wab-demo-note good"><strong>Spot on!</strong> The sugar particles didn’t vanish — they spread into the empty spaces between water particles, so the total mass stays <strong>110 g</strong>! Mix each bowl and type the final scale reading into the table.</div>' : ''}
+                </div>`;
+              chHost.querySelectorAll('[data-scpick]').forEach(b => b.addEventListener('click', () => {
+                if (b.dataset.scpick !== '110') {
+                  api.setStatus('💡 Sugar particles are tiny and invisible in water — they are STILL in the bowl! Add <strong>100 g + 10 g</strong>.');
+                  return;
+                }
+                solved = true;
+                api.setDone(true, '✅ Exact match! Nothing disappeared — press <strong>Got it — start!</strong>');
+                paint();
+              }));
+            };
+            paint();
+          }
+        });
+      }
+      cardHost.querySelector('#c3ScaleHowBtn')?.addEventListener('click', () => openScaleTableCoach(true));
+      if (!allScalesDone() && cardHost.isConnected) setTimeout(() => { if (cardHost.isConnected) openScaleTableCoach(false); }, 120);
 
       cardHost.querySelectorAll('[data-stid]').forEach(b => b.addEventListener('click', () => {
         st.activeScaleId = b.dataset.stid;
@@ -12404,20 +12508,20 @@ function evFigHTML(id,n){
     ],
     paragraphs: [[0, 1], [2, 3], [4, 5, 6]],
     source: 'Science Chef Academy Kitchen Report (Grade 6)',
-    writePrompt: 'How can our school kitchen keep cut apples from turning brown without making extra plastic trash? Mention the science, one good effect, and one drawback or cost.',
+    writePrompt: 'Using evidence from the report, how can our school kitchen support SDG 12 by keeping cut apples fresh? Explain the science, at least one benefit (for people, food waste, or the environment), and one drawback or trade-off.',
     words: ['oxygen', 'chemical change', 'reusable', 'plastic trash', 'SDG 12'],
     starters: [
       'Air makes cut apples turn brown because oxygen causes a…',
-      'One good way to stop this chemical change is…',
+      'One good way to support SDG 12 is…',
       'A drawback of plastic wrap is…, whereas a reusable box…',
-      'This helps UN Goal 12 because…'
+      'This helps the environment and cuts waste because…'
     ],
     minWords: 16,
-    model: 'Oxygen in the air causes a chemical change that turns cut apples brown. Storing apple slices in sealed reusable boxes or adding a little lemon juice blocks the oxygen so students waste less healthy food, which supports SDG 12. Although reusable boxes cost a little more at first, they avoid the single-use plastic trash that harms the environment.',
+    model: 'Oxygen in the air causes a chemical change that turns cut apples brown. Storing apple slices in sealed reusable boxes or adding a little lemon juice blocks the oxygen so students waste less healthy food and cut plastic pollution, which supports SDG 12. Although reusable boxes cost a little more at first, they avoid the single-use plastic trash that harms parks and oceans.',
     checklist: [
       'Explains how blocking oxygen stops the browning chemical change',
-      'Gives one clear benefit for people or food waste (SDG 12)',
-      'Mentions a drawback or trade-off (plastic trash or upfront box cost)'
+      'Uses evidence from the report to give a benefit for people, food waste, or the environment (less plastic pollution / SDG 12)',
+      'Mentions a drawback or trade-off (single-use plastic trash or upfront box cost)'
     ]
   };
 
@@ -13632,6 +13736,7 @@ function evFigHTML(id,n){
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
             <button type="button" class="btn primary" id="c5CheckModelBtn">✓ Check My Particle Model</button>
             <button type="button" class="btn" id="c5CompareLensBtn" ${!st.modelChecked ? 'disabled' : ''}>🥽 Compare to X-Ray Lens</button>
+            <button type="button" class="btn soft mini lit-help-btn" id="c5ModelHowBtn">? How to do this</button>
           </div>
 
           ${st.modelChecked ? `<div class="q-fb ${st.modelScore >= 4 ? 'good' : 'info'}" style="margin-top:10px">
@@ -13649,6 +13754,50 @@ function evFigHTML(id,n){
             </div>` : ''}
         </div>
       `;
+
+      function openParticleModelCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c5_particle_model',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · PARTICLE MODEL BUILDER',
+          title: 'How to sort BEFORE vs. AFTER particles',
+          subtitle: 'Watch out for trap cards! Pick the real new product made when Baking Powder meets cold water.',
+          initialStatus: '👆 Tap which card belongs in <strong>2. AFTER Reacting (New Products!)</strong>:',
+          renderBody: (chHost, api) => {
+            let solved = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-demo-box">
+                  <p style="margin:0 0 10px;font-weight:800;font-size:.98rem;color:#1e293b">Cold Baking Powder + Plain Water (22 °C) makes fizz bubbles — which card is a real <strong>NEW product</strong>?</p>
+                  <div style="display:grid;gap:8px">
+                    <button type="button" class="q-opt" data-pmpick="steam">🔥 Boiling steam at 100 °C</button>
+                    <button type="button" class="q-opt ${solved ? 'right' : 'wab-step-pulse'}" data-pmpick="co2">🫧 Rising Carbon Dioxide (CO₂) gas bubbles</button>
+                    <button type="button" class="q-opt" data-pmpick="water">🔵 Blue Plain Water particles</button>
+                  </div>
+                  ${solved ? '<div class="wab-demo-note good"><strong>Sharp detective work!</strong> Plain water is a starting card (<strong>BEFORE</strong>), and 100 °C steam is a trap — cold fizz makes brand-new <strong>CO₂ bubbles</strong> (<strong>AFTER</strong>)!</div>' : ''}
+                </div>`;
+              chHost.querySelectorAll('[data-pmpick]').forEach(b => b.addEventListener('click', () => {
+                if (b.dataset.pmpick === 'steam') {
+                  api.setStatus('💡 Trap card! The bowl stays cold (22 °C), so it is NOT boiling steam — try again!');
+                  return;
+                }
+                if (b.dataset.pmpick === 'water') {
+                  api.setStatus('💡 Water was already there at the start (<strong>BEFORE</strong>) — pick the brand-new gas made!');
+                  return;
+                }
+                solved = true;
+                api.setDone(true, '✅ Nailed it! Now sort all 5 cards — press <strong>Got it — start!</strong>');
+                paint();
+              }));
+            };
+            paint();
+          }
+        });
+      }
+      cardHost.querySelector('#c5ModelHowBtn')?.addEventListener('click', () => openParticleModelCoach(true));
+      if (!st.modelChecked && cardHost.isConnected) setTimeout(() => { if (cardHost.isConnected) openParticleModelCoach(false); }, 120);
 
       if (st.showCompareLens) {
         const eng = WAB.particles.create(cardHost.querySelector('#c5CompareCv'), { substance: 'baking_powder_water', temp: 22, showSpeedTrails: true });
@@ -13826,8 +13975,9 @@ function evFigHTML(id,n){
               </div>`;
             }).join('')}
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             ${!st.varChecked ? `<button type="button" class="btn primary" id="c5VarCheckBtn">✓ Check My Variable Tags</button>` : `<button type="button" class="btn" id="c5VarRetryBtn">↺ Try Tagging Again</button>`}
+            <button type="button" class="btn soft mini lit-help-btn" id="c5VarHowBtn">? How to do this</button>
           </div>
           <div class="sc-footer-nav">
             <button type="button" class="btn" id="c5BackLearn">← Back to Learn</button>
@@ -13835,6 +13985,46 @@ function evFigHTML(id,n){
           </div>
         </div>
       `;
+
+      function openVarTagCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c5_var_tagging',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · FAIR-TEST VARIABLES',
+          title: 'How to tag Change, Measure & Keep Same',
+          subtitle: 'Before tagging all 6 items, try sorting one quick example!',
+          initialStatus: '👆 In a fizz test, what kind of variable is <strong>“Height of the foam (cm)”</strong>?',
+          renderBody: (chHost, api) => {
+            let solved = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-demo-box">
+                  <div style="font-size:1rem;font-weight:800;color:#1e293b;margin-bottom:10px">Sample card: <strong>“Height of the foam (cm)”</strong></div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <button type="button" class="btn" data-vt-demo="iv">Change (IV)</button>
+                    <button type="button" class="btn ${solved ? 'good' : 'wab-step-pulse'}" data-vt-demo="dv">Measure (DV)</button>
+                    <button type="button" class="btn" data-vt-demo="cv">Keep Same (CV)</button>
+                  </div>
+                  ${solved ? '<div class="wab-demo-note good"><strong>Yes!</strong> You measure the foam height with a ruler, so it’s the <strong>Measure (DV)</strong> result!<br>Remember: <strong>Change</strong> 1 thing (IV) · <strong>Measure</strong> 1 result (DV) · <strong>Keep Same</strong> everything else (CV).</div>' : ''}
+                </div>`;
+              chHost.querySelectorAll('[data-vt-demo]').forEach(b => b.addEventListener('click', () => {
+                if (b.dataset.vtDemo !== 'dv') {
+                  api.setStatus('💡 Think: do you pick foam height at the start, keep it fixed, or <strong>measure it with a ruler</strong>?');
+                  return;
+                }
+                solved = true;
+                api.setDone(true, '✅ Fair-test pro! Now tag all 6 cards — press <strong>Got it — start!</strong>');
+                paint();
+              }));
+            };
+            paint();
+          }
+        });
+      }
+      body.querySelector('#c5VarHowBtn')?.addEventListener('click', () => openVarTagCoach(true));
+      if (!st.varChecked && body.isConnected) setTimeout(() => { if (body.isConnected) openVarTagCoach(false); }, 120);
 
       body.querySelectorAll('[data-vt]').forEach(b => b.addEventListener('click', () => {
         st.varTags[b.dataset.vt] = b.dataset.vc;
@@ -14520,7 +14710,10 @@ function evFigHTML(id,n){
             </div>
 
             <div>
-              <p style="margin:0 0 6px;font-weight:800">2. Calculate &amp; type each Mean Height (Sum ÷ 3):</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px">
+                <p style="margin:0;font-weight:800">2. Calculate &amp; type each Mean Height (Sum ÷ 3):</p>
+                <button type="button" class="btn soft mini lit-help-btn" id="c6MeanHowBtn">? How to do this</button>
+              </div>
               <table class="sh-data-table" style="width:100%">
                 <thead>
                   <tr><th>Batter</th><th>T1</th><th>T2</th><th>T3</th><th>Your Mean (cm)</th><th>Check</th></tr>
@@ -14556,6 +14749,47 @@ function evFigHTML(id,n){
           </div>
         </div>
       `;
+
+      function openMeanTableCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c6_mean_table',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · 3-TRIAL MEAN TABLE',
+          title: 'How to find the Mean (Average)',
+          subtitle: 'Add all 3 trials together, then divide by 3. Try this quick practice first!',
+          initialStatus: '👆 What is the Mean of <strong>1.0 cm, 1.2 cm, and 1.4 cm</strong>?',
+          renderBody: (chHost, api) => {
+            let solved = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-demo-box" style="text-align:center">
+                  <div style="font-size:1rem;font-weight:800;color:#1e293b;margin-bottom:6px">Practice Trials: <strong>1.0</strong> + <strong>1.2</strong> + <strong>1.4</strong> = <strong>3.6 cm</strong></div>
+                  <div style="font-size:.95rem;color:#334155;margin-bottom:10px">Now divide <strong>3.6 ÷ 3</strong> (use the green <strong>Calculator</strong> button bottom-right anytime!):</div>
+                  <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+                    <button type="button" class="btn" data-mpick="3.6">3.6 cm</button>
+                    <button type="button" class="btn ${solved ? 'good' : 'wab-step-pulse'}" data-mpick="1.2">1.2 cm</button>
+                    <button type="button" class="btn" data-mpick="1.8">1.8 cm</button>
+                  </div>
+                  ${solved ? '<div class="wab-demo-note good"><strong>Nailed it!</strong> <strong>(1.0 + 1.2 + 1.4) ÷ 3 = 1.2 cm</strong>. Cook all 3 trials for each batter, then type each mean into the table!</div>' : ''}
+                </div>`;
+              chHost.querySelectorAll('[data-mpick]').forEach(b => b.addEventListener('click', () => {
+                if (b.dataset.mpick !== '1.2') {
+                  api.setStatus('💡 Remember to divide the sum (<strong>3.6</strong>) by <strong>3</strong> trials!');
+                  return;
+                }
+                solved = true;
+                api.setDone(true, '✅ Exact mean! You’re ready for the Cook-Off — press <strong>Got it — start!</strong>');
+                paint();
+              }));
+            };
+            paint();
+          }
+        });
+      }
+      cardHost.querySelector('#c6MeanHowBtn')?.addEventListener('click', () => openMeanTableCoach(true));
+      if (!allMeansDone() && cardHost.isConnected) setTimeout(() => { if (cardHost.isConnected) openMeanTableCoach(false); }, 120);
 
       cardHost.querySelectorAll('[data-bat]').forEach(b => b.addEventListener('click', () => { st.activeBatter = b.dataset.bat; save(); render(); }));
       cardHost.querySelector('#c6CookTrialBtn')?.addEventListener('click', () => {
@@ -14602,7 +14836,10 @@ function evFigHTML(id,n){
           ${SC.ui.speechHTML('pat', 'Now turn your numbers into a clean <span class="sc-kw">Bar Graph</span>! Drag the yellow dot on top of each bar up or down (or type the cm height) to match your 3 means: <strong>Plain 1.2 cm · Baking Soda 1.4 cm · Baking Powder 4.6 cm</strong>.')}
           <div class="sc-bench">
             <div>
-              <p style="margin:0 0 8px;font-weight:800">1. Drag bars on the graph OR fine-tune each bar here:</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px">
+                <p style="margin:0;font-weight:800">1. Drag bars on the graph OR fine-tune each bar here:</p>
+                <button type="button" class="btn soft mini lit-help-btn" id="c6BarHowBtn">? How to do this</button>
+              </div>
               <div style="display:grid;gap:8px">
                 ${BATTERS.map(b => `
                   <div style="display:flex;align-items:center;justify-content:space-between;background:#fffdf5;border:2px solid #241c15;border-radius:10px;padding:8px 10px">
@@ -14629,11 +14866,90 @@ function evFigHTML(id,n){
             </div>
             <div>
               <canvas id="c6BarCanvas" class="sc-canvas" width="500" height="320" style="background:#fff;touch-action:none"></canvas>
-              <div style="font-size:.82rem;color:var(--muted);margin-top:6px">Tip: Drag straight up or down on any bar with mouse, trackpad, or finger!</div>
+              <div style="font-size:.9rem;color:#334155;margin-top:6px">Tip: Drag straight up or down on any bar with mouse, trackpad, or finger!</div>
             </div>
           </div>
         </div>
       `;
+
+      function openBarGraphCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c6_bar_graph',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · DRAG-TO-PLOT BAR GRAPH',
+          title: 'How to raise a bar to match your mean',
+          subtitle: 'Drag the yellow dot up to the dashed green line at 3.0 cm (or tap the 3.0 cm mark).',
+          initialStatus: '👆 Drag the yellow dot up to <strong>3.0 cm</strong> — or tap the dashed green line!',
+          renderBody: (chHost, api) => {
+            let val = 1.0;
+            let hit = false;
+            chHost.innerHTML = `
+              <div class="wab-coach-demo-box">
+                <div class="wab-gm-grid-wrap">
+                  <svg id="c6DemoSvg" viewBox="0 0 280 180" class="wab-gm-svg" role="img" aria-label="Practice bar height dragging" style="touch-action:none;cursor:ns-resize">
+                    <line x1="56" y1="24" x2="56" y2="148" stroke="#2b2118" stroke-width="2.5"/>
+                    <line x1="56" y1="148" x2="244" y2="148" stroke="#2b2118" stroke-width="2.5"/>
+                    ${[0, 1, 2, 3, 4].map(t => {
+                      const py = 148 - (t / 4.0) * 116;
+                      return `<line x1="56" y1="${py}" x2="244" y2="${py}" stroke="${t === 3 ? '#1d7f55' : '#e2e8f0'}" stroke-width="${t === 3 ? 2.4 : 1.5}" stroke-dasharray="${t === 3 ? '6 4' : 'none'}"/><text x="48" y="${py + 4}" text-anchor="end" font-size="12.5" font-weight="${t === 3 ? '800' : '700'}" fill="${t === 3 ? '#14532d' : '#334155'}">${t} cm</text>`;
+                    }).join('')}
+                    <rect id="c6DemoRect" x="116" y="119" width="68" height="29" rx="6" fill="#ef7c2d" stroke="#2b2118" stroke-width="2.5"/>
+                    <circle id="c6DemoDot" cx="150" cy="119" r="12" fill="#ffd45e" stroke="#2b2118" stroke-width="2.5" style="cursor:ns-resize"/>
+                    <text id="c6DemoValTxt" x="150" y="168" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e293b">Sample Bar: 1.0 cm</text>
+                    <text x="200" y="55" font-size="12" font-weight="800" fill="#14532d">Target 3.0</text>
+                  </svg>
+                </div>
+                <div id="c6DemoDoneNote" class="wab-demo-note good" hidden><strong>Green ring unlocked!</strong> On the real graph, drag each bar’s yellow dot to match your 3 means (<strong>1.2, 1.4, 4.6 cm</strong>), then press <strong>Check My Bar Graph</strong>!</div>
+              </div>`;
+
+            const svg = chHost.querySelector('#c6DemoSvg');
+            const rectEl = chHost.querySelector('#c6DemoRect');
+            const dotEl = chHost.querySelector('#c6DemoDot');
+            const txtEl = chHost.querySelector('#c6DemoValTxt');
+            const noteEl = chHost.querySelector('#c6DemoDoneNote');
+
+            function syncVisual() {
+              const barTop = 148 - (val / 4.0) * 116;
+              rectEl.setAttribute('y', String(barTop));
+              rectEl.setAttribute('height', String(Math.max(0, 148 - barTop)));
+              rectEl.setAttribute('fill', hit ? '#2d8f61' : '#ef7c2d');
+              dotEl.setAttribute('cy', String(barTop));
+              dotEl.setAttribute('fill', hit ? '#7ef2b6' : '#ffd45e');
+              txtEl.textContent = `Sample Bar: ${val.toFixed(1)} cm${hit ? ' ✓' : ''}`;
+              if (hit && noteEl) noteEl.hidden = false;
+            }
+            syncVisual();
+
+            const setFromY = (clientY) => {
+              const r = svg.getBoundingClientRect();
+              const sy = (clientY - r.top) * (180 / r.height);
+              val = Math.round(clamp(((148 - sy) / 116) * 4.0, 0, 4.0) * 10) / 10;
+              if (Math.abs(val - 3.0) <= 0.25) {
+                val = 3.0;
+                hit = true;
+                api.setDone(true, '✅ Bullseye! <strong>3.0 cm</strong> hit — press <strong>Got it — start!</strong>');
+              }
+              syncVisual();
+            };
+
+            svg.addEventListener('pointerdown', e => {
+              if (hit) return;
+              setFromY(e.clientY);
+              const onMove = me => { if (!hit) setFromY(me.clientY); };
+              const onUp = () => {
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+              };
+              window.addEventListener('pointermove', onMove);
+              window.addEventListener('pointerup', onUp);
+            });
+          }
+        });
+      }
+      cardHost.querySelector('#c6BarHowBtn')?.addEventListener('click', () => openBarGraphCoach(true));
+      if (!st.graphPassed && cardHost.isConnected) setTimeout(() => { if (cardHost.isConnected) openBarGraphCoach(false); }, 120);
 
       const cv = cardHost.querySelector('#c6BarCanvas');
       const padL = 56, padR = 24, padT = 36, padB = 56;

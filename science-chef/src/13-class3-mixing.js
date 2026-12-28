@@ -484,7 +484,10 @@
             </div>
 
             <div>
-              <p style="margin:0 0 6px;font-weight:800">2. Collect your data here (type the final scale reading in grams):</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px">
+                <p style="margin:0;font-weight:800">2. Collect your data here (type the final scale reading in grams):</p>
+                <button type="button" class="btn soft mini lit-help-btn" id="c3ScaleHowBtn">? How to do this</button>
+              </div>
               <table class="sh-data-table" style="width:100%">
                 <thead>
                   <tr><th>Mixture</th><th>Liquid (g)</th><th>Added (g)</th><th>Final Scale Mass (g)</th><th>Check</th></tr>
@@ -518,6 +521,46 @@
           </div>
         </div>
       `;
+
+      function openScaleTableCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c3_scale_table',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · DIGITAL KITCHEN SCALE TABLE',
+          title: 'How to compare Before vs. After mass',
+          subtitle: 'Sugar looks like it “vanishes” in water — predict what the kitchen scale reads after stirring!',
+          initialStatus: '👆 Tap what the digital scale reads after mixing <strong>100 g Water + 10 g Sugar</strong>!',
+          renderBody: (chHost, api) => {
+            let solved = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-demo-box" style="text-align:center">
+                  <div style="font-size:.98rem;font-weight:800;margin-bottom:8px;color:#1e293b">Before mixing: <strong>100 g Water</strong> + <strong>10 g Sugar</strong> → After stirring until clear:</div>
+                  <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0">
+                    <button type="button" class="btn" data-scpick="90">90 g (less)</button>
+                    <button type="button" class="btn" data-scpick="100">100 g (sugar vanished)</button>
+                    <button type="button" class="btn ${solved ? 'good' : 'wab-step-pulse'}" data-scpick="110">110 g (exact total!)</button>
+                  </div>
+                  ${solved ? '<div class="wab-demo-note good"><strong>Spot on!</strong> The sugar particles didn’t vanish — they spread into the empty spaces between water particles, so the total mass stays <strong>110 g</strong>! Mix each bowl and type the final scale reading into the table.</div>' : ''}
+                </div>`;
+              chHost.querySelectorAll('[data-scpick]').forEach(b => b.addEventListener('click', () => {
+                if (b.dataset.scpick !== '110') {
+                  api.setStatus('💡 Sugar particles are tiny and invisible in water — they are STILL in the bowl! Add <strong>100 g + 10 g</strong>.');
+                  return;
+                }
+                solved = true;
+                api.setDone(true, '✅ Exact match! Nothing disappeared — press <strong>Got it — start!</strong>');
+                paint();
+              }));
+            };
+            paint();
+          }
+        });
+      }
+      cardHost.querySelector('#c3ScaleHowBtn')?.addEventListener('click', () => openScaleTableCoach(true));
+      if (!allScalesDone() && cardHost.isConnected) setTimeout(() => { if (cardHost.isConnected) openScaleTableCoach(false); }, 120);
 
       cardHost.querySelectorAll('[data-stid]').forEach(b => b.addEventListener('click', () => {
         st.activeScaleId = b.dataset.stid;

@@ -29,20 +29,20 @@
     ],
     paragraphs: [[0, 1], [2, 3], [4, 5, 6]],
     source: 'Science Chef Academy Kitchen Report (Grade 6)',
-    writePrompt: 'How can our school kitchen keep cut apples from turning brown without making extra plastic trash? Mention the science, one good effect, and one drawback or cost.',
+    writePrompt: 'Using evidence from the report, how can our school kitchen support SDG 12 by keeping cut apples fresh? Explain the science, at least one benefit (for people, food waste, or the environment), and one drawback or trade-off.',
     words: ['oxygen', 'chemical change', 'reusable', 'plastic trash', 'SDG 12'],
     starters: [
       'Air makes cut apples turn brown because oxygen causes a…',
-      'One good way to stop this chemical change is…',
+      'One good way to support SDG 12 is…',
       'A drawback of plastic wrap is…, whereas a reusable box…',
-      'This helps UN Goal 12 because…'
+      'This helps the environment and cuts waste because…'
     ],
     minWords: 16,
-    model: 'Oxygen in the air causes a chemical change that turns cut apples brown. Storing apple slices in sealed reusable boxes or adding a little lemon juice blocks the oxygen so students waste less healthy food, which supports SDG 12. Although reusable boxes cost a little more at first, they avoid the single-use plastic trash that harms the environment.',
+    model: 'Oxygen in the air causes a chemical change that turns cut apples brown. Storing apple slices in sealed reusable boxes or adding a little lemon juice blocks the oxygen so students waste less healthy food and cut plastic pollution, which supports SDG 12. Although reusable boxes cost a little more at first, they avoid the single-use plastic trash that harms parks and oceans.',
     checklist: [
       'Explains how blocking oxygen stops the browning chemical change',
-      'Gives one clear benefit for people or food waste (SDG 12)',
-      'Mentions a drawback or trade-off (plastic trash or upfront box cost)'
+      'Uses evidence from the report to give a benefit for people, food waste, or the environment (less plastic pollution / SDG 12)',
+      'Mentions a drawback or trade-off (single-use plastic trash or upfront box cost)'
     ]
   };
 

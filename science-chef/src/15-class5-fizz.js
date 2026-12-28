@@ -464,6 +464,7 @@
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
             <button type="button" class="btn primary" id="c5CheckModelBtn">✓ Check My Particle Model</button>
             <button type="button" class="btn" id="c5CompareLensBtn" ${!st.modelChecked ? 'disabled' : ''}>🥽 Compare to X-Ray Lens</button>
+            <button type="button" class="btn soft mini lit-help-btn" id="c5ModelHowBtn">? How to do this</button>
           </div>
 
           ${st.modelChecked ? `<div class="q-fb ${st.modelScore >= 4 ? 'good' : 'info'}" style="margin-top:10px">
@@ -481,6 +482,50 @@
             </div>` : ''}
         </div>
       `;
+
+      function openParticleModelCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c5_particle_model',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · PARTICLE MODEL BUILDER',
+          title: 'How to sort BEFORE vs. AFTER particles',
+          subtitle: 'Watch out for trap cards! Pick the real new product made when Baking Powder meets cold water.',
+          initialStatus: '👆 Tap which card belongs in <strong>2. AFTER Reacting (New Products!)</strong>:',
+          renderBody: (chHost, api) => {
+            let solved = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-demo-box">
+                  <p style="margin:0 0 10px;font-weight:800;font-size:.98rem;color:#1e293b">Cold Baking Powder + Plain Water (22 °C) makes fizz bubbles — which card is a real <strong>NEW product</strong>?</p>
+                  <div style="display:grid;gap:8px">
+                    <button type="button" class="q-opt" data-pmpick="steam">🔥 Boiling steam at 100 °C</button>
+                    <button type="button" class="q-opt ${solved ? 'right' : 'wab-step-pulse'}" data-pmpick="co2">🫧 Rising Carbon Dioxide (CO₂) gas bubbles</button>
+                    <button type="button" class="q-opt" data-pmpick="water">🔵 Blue Plain Water particles</button>
+                  </div>
+                  ${solved ? '<div class="wab-demo-note good"><strong>Sharp detective work!</strong> Plain water is a starting card (<strong>BEFORE</strong>), and 100 °C steam is a trap — cold fizz makes brand-new <strong>CO₂ bubbles</strong> (<strong>AFTER</strong>)!</div>' : ''}
+                </div>`;
+              chHost.querySelectorAll('[data-pmpick]').forEach(b => b.addEventListener('click', () => {
+                if (b.dataset.pmpick === 'steam') {
+                  api.setStatus('💡 Trap card! The bowl stays cold (22 °C), so it is NOT boiling steam — try again!');
+                  return;
+                }
+                if (b.dataset.pmpick === 'water') {
+                  api.setStatus('💡 Water was already there at the start (<strong>BEFORE</strong>) — pick the brand-new gas made!');
+                  return;
+                }
+                solved = true;
+                api.setDone(true, '✅ Nailed it! Now sort all 5 cards — press <strong>Got it — start!</strong>');
+                paint();
+              }));
+            };
+            paint();
+          }
+        });
+      }
+      cardHost.querySelector('#c5ModelHowBtn')?.addEventListener('click', () => openParticleModelCoach(true));
+      if (!st.modelChecked && cardHost.isConnected) setTimeout(() => { if (cardHost.isConnected) openParticleModelCoach(false); }, 120);
 
       if (st.showCompareLens) {
         const eng = WAB.particles.create(cardHost.querySelector('#c5CompareCv'), { substance: 'baking_powder_water', temp: 22, showSpeedTrails: true });
@@ -658,8 +703,9 @@
               </div>`;
             }).join('')}
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             ${!st.varChecked ? `<button type="button" class="btn primary" id="c5VarCheckBtn">✓ Check My Variable Tags</button>` : `<button type="button" class="btn" id="c5VarRetryBtn">↺ Try Tagging Again</button>`}
+            <button type="button" class="btn soft mini lit-help-btn" id="c5VarHowBtn">? How to do this</button>
           </div>
           <div class="sc-footer-nav">
             <button type="button" class="btn" id="c5BackLearn">← Back to Learn</button>
@@ -667,6 +713,46 @@
           </div>
         </div>
       `;
+
+      function openVarTagCoach(force) {
+        if (!WAB.coach) return null;
+        return WAB.coach.open({
+          id: 'c5_var_tagging',
+          store,
+          force,
+          kicker: 'QUICK TRY-IT · FAIR-TEST VARIABLES',
+          title: 'How to tag Change, Measure & Keep Same',
+          subtitle: 'Before tagging all 6 items, try sorting one quick example!',
+          initialStatus: '👆 In a fizz test, what kind of variable is <strong>“Height of the foam (cm)”</strong>?',
+          renderBody: (chHost, api) => {
+            let solved = false;
+            const paint = () => {
+              chHost.innerHTML = `
+                <div class="wab-coach-demo-box">
+                  <div style="font-size:1rem;font-weight:800;color:#1e293b;margin-bottom:10px">Sample card: <strong>“Height of the foam (cm)”</strong></div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <button type="button" class="btn" data-vt-demo="iv">Change (IV)</button>
+                    <button type="button" class="btn ${solved ? 'good' : 'wab-step-pulse'}" data-vt-demo="dv">Measure (DV)</button>
+                    <button type="button" class="btn" data-vt-demo="cv">Keep Same (CV)</button>
+                  </div>
+                  ${solved ? '<div class="wab-demo-note good"><strong>Yes!</strong> You measure the foam height with a ruler, so it’s the <strong>Measure (DV)</strong> result!<br>Remember: <strong>Change</strong> 1 thing (IV) · <strong>Measure</strong> 1 result (DV) · <strong>Keep Same</strong> everything else (CV).</div>' : ''}
+                </div>`;
+              chHost.querySelectorAll('[data-vt-demo]').forEach(b => b.addEventListener('click', () => {
+                if (b.dataset.vtDemo !== 'dv') {
+                  api.setStatus('💡 Think: do you pick foam height at the start, keep it fixed, or <strong>measure it with a ruler</strong>?');
+                  return;
+                }
+                solved = true;
+                api.setDone(true, '✅ Fair-test pro! Now tag all 6 cards — press <strong>Got it — start!</strong>');
+                paint();
+              }));
+            };
+            paint();
+          }
+        });
+      }
+      body.querySelector('#c5VarHowBtn')?.addEventListener('click', () => openVarTagCoach(true));
+      if (!st.varChecked && body.isConnected) setTimeout(() => { if (body.isConnected) openVarTagCoach(false); }, 120);
 
       body.querySelectorAll('[data-vt]').forEach(b => b.addEventListener('click', () => {
         st.varTags[b.dataset.vt] = b.dataset.vc;
