@@ -2584,6 +2584,28 @@ button.bs-pt-chip.is-off { background: #f2ece2; border-style: dashed; color: #5f
 .bs-at-quote { font-size: .82rem; font-weight: 800; color: #2b2118; line-height: 1.25; margin: 2px 0; }
 .bs-at-meta { font-size: .7rem; font-weight: 700; color: #6a533c; }
 
+/* Collapsible course dropdowns inside right-hand meal rail */
+.bs-workspace > * { min-width: 0; max-width: 100%; }
+.bs-course-acc { min-width: 0; max-width: 100%; }
+.bs-course-acc.is-collapsed { padding: 6px 8px; background: #fcf6e8; border-color: #d6c2a4; }
+.bs-course-acc.is-collapsed:hover { border-color: #c2410c; background: #fff4dd; }
+.bs-course-acc.is-open { padding: 8px; }
+.bs-course-acc .bs-course-head { width: 100%; min-width: 0; max-width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; }
+.bs-acc-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.bs-acc-caret { font-size: .78rem; font-weight: 900; color: #8c5a2b; flex: 0 0 auto; width: 12px; text-align: center; }
+.bs-acc-thumb {
+  width: 24px; height: 24px; object-fit: contain;
+  background: #fff; border: 1px solid #dcc8aa; border-radius: 6px; flex: 0 0 auto;
+}
+.bs-acc-title { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.15; overflow: hidden; }
+.bs-acc-title strong { font-size: .8rem; color: #2b2118; white-space: nowrap; }
+.bs-acc-sum {
+  font-size: .7rem; font-weight: 700; color: #6a543c; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bs-acc-body { margin-top: 7px; display: flex; flex-direction: column; gap: 6px; }
+
+
 /* Live Background Appliance Badges */
 .bs-snav { position: relative; }
 .bs-live-badge {
@@ -20925,7 +20947,7 @@ function evFigHTML(id,n){
       const dt = Math.min(0.1, (ts - lastTs) / 1000);
       lastTs = ts;
       const hMult = usesHeat ? (B.getHeat(heatId).mult || 0.6) : 1.0;
-      const rate = (isMixer ? 0.28 : isPot ? 0.125 * hMult : 0.105 * hMult) * speedMult;
+      const rate = (isMixer ? 0.085 : isPot ? 0.026 * hMult : 0.022 * hMult) * speedMult;
       progress = Math.min(1, progress + dt * rate);
 
       soundTick += dt;
@@ -21431,7 +21453,7 @@ function evFigHTML(id,n){
     let stationSlot = 'main'; // 'main' | 'side' | 'drink'
     let pickTarget = 'main';  // where Fridge/Pantry picks go: 'main' | 'mixin' | 'side' | 'drink' | 'helper'
 
-    /* ---- Live Background Appliances (Overcooked-style parallel timers!) ---- */
+    /* ---- Live Background Appliances (multi-dish parallel timers!) ---- */
     const bgJobs = {}; // keyed by stationId: { slot, foodId, label, loadedIds, ovenOpen, running, choppedCount, speedMult, heatId, progress, idealStart, idealEnd, isPot, isMixer, usesHeat, pausedGolden }
 
     /* ---- Open the Bistro! Timed Service Shift State ---- */
@@ -21508,7 +21530,7 @@ function evFigHTML(id,n){
         const job = bgJobs[sid];
         if (!job || !job.running) return;
         const hMult = job.usesHeat ? (B.getHeat(job.heatId).mult || 0.6) : 1.0;
-        const rate = (job.isMixer ? 0.28 : job.isPot ? 0.125 * hMult : 0.105 * hMult) * (job.speedMult || 1);
+        const rate = (job.isMixer ? 0.085 : job.isPot ? 0.026 * hMult : 0.022 * hMult) * (job.speedMult || 1);
         job.progress = Math.min(1, (job.progress || 0) + dt * rate);
         changed = true;
         const goldenTarget = job.isMixer ? 0.88 : (job.idealStart + job.idealEnd) * 0.5;
@@ -21643,8 +21665,8 @@ function evFigHTML(id,n){
                 <small>Background Pan/Oven/Pot pause gently at Golden so you never burn food while shopping.</small>
               </button>
               <button type="button" class="bs-shift-opt ${selPace === 'rush' ? 'sel' : ''}" data-space="rush">
-                <strong>🏃 Rush (Overcooked!)</strong>
-                <small>Background appliances keep cooking — run back before they flash red &amp; burn!</small>
+                <strong>🏃 Rush</strong>
+                <small>Background appliances keep cooking — prep another dish, then hurry back before food burns!</small>
               </button>
             </div>
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
@@ -22191,6 +22213,12 @@ function evFigHTML(id,n){
       const drinkLabel = B.DISH_LABELS[state.drink.foodId] || B.getFood(state.drink.foodId).name;
       const activeTicket = shift.active ? getActiveTicket() : null;
 
+      const openSlot = (stationSlot === 'drink' && !state.hasDrink) ? 'main' : stationSlot;
+      const mainOpen = openSlot === 'main';
+      const sideOpen = openSlot === 'side';
+      const drinkOpen = state.hasDrink && openSlot === 'drink';
+      const mainSummary = mainItems.map(i => i.label).join(' + ');
+
       return `
         <aside class="bs-picked-rail bs-meal-rail" aria-label="Your current meal and ingredients">
           ${activeTicket ? (() => {
@@ -22218,60 +22246,91 @@ function evFigHTML(id,n){
             ${B.AIMS.map(a => `<option value="${a.id}" ${state.aimId === a.id ? 'selected' : ''}>${a.emoji} Aim: ${esc(a.title)}</option>`).join('')}
           </select>
 
-          <div class="bs-course-box ${stationSlot === 'main' ? 'is-active' : ''} ${mainDone ? 'is-done' : ''}">
-            <button type="button" class="bs-course-head" data-cook-slot="main" title="Switch to cooking Main Dish">
-              <strong>🍽️ Main Dish</strong>
-              <span class="bs-course-status ${mainDone ? 'done' : 'todo'}">${mainDone ? `✓ ${esc(mainStLabel)}` : 'To cook →'}</span>
+          <div class="bs-course-box bs-course-acc ${mainOpen ? 'is-active is-open' : 'is-collapsed'} ${mainDone ? 'is-done' : ''}">
+            <button type="button" class="bs-course-head" data-cook-slot="main" aria-expanded="${mainOpen}" title="${mainOpen ? 'Focused on Main Dish' : 'Open Main Dish ingredients'}">
+              <span class="bs-acc-left">
+                <span class="bs-acc-caret" aria-hidden="true">${mainOpen ? '▾' : '▸'}</span>
+                ${!mainOpen ? `<img class="bs-acc-thumb" src="${art(foodImgKey(state.main.foodId))}" alt="">` : ''}
+                <span class="bs-acc-title">
+                  <strong>🍽️ Main Dish</strong>
+                  ${!mainOpen ? `<small class="bs-acc-sum">${esc(mainSummary)}</small>` : ''}
+                </span>
+              </span>
+              <span class="bs-course-status ${mainDone ? 'done' : 'todo'}">${mainDone ? `✓ ${esc(mainStLabel)}` : (mainOpen ? 'Focusing' : 'Open')}</span>
             </button>
-            <div class="bs-rail-grid">
-              ${mainItems.map(it => `
-                <button type="button" class="bs-rail-item" data-rail-rm="${esc(it.rmKind)}" data-rail-id="${esc(it.id)}" title="Tap to remove ${esc(it.label)}">
-                  <span class="bs-rail-x" aria-hidden="true">✕</span>
-                  <img src="${art(it.img)}" alt="${esc(it.label)}">
-                  <span class="bs-rail-name">${esc(it.label)}</span>
-                  <small>${esc(it.role)}</small>
-                </button>
-              `).join('')}
-            </div>
-            ${state.main.chainedFrom === 'bowl' ? `<div class="bs-pt-chain" style="align-self:flex-start">🥣 Mixer → ${state.main.stationId === 'pan' ? 'Pan' : state.main.stationId === 'oven' ? 'Oven' : esc(mainStLabel)}</div>` : ''}
-            ${state.main.helperId !== 'none' ? `<div class="bs-rail-flavors"><button type="button" class="bs-flavor-chip" data-rm-helper="main" title="Tap to remove">${esc(B.helperFlavorBadge(state.main.helperId, state.main.stationId))} ✕</button></div>` : ''}
+            ${mainOpen ? `
+              <div class="bs-acc-body">
+                <div class="bs-rail-grid">
+                  ${mainItems.map(it => `
+                    <button type="button" class="bs-rail-item" data-rail-rm="${esc(it.rmKind)}" data-rail-id="${esc(it.id)}" title="Tap to remove ${esc(it.label)}">
+                      <span class="bs-rail-x" aria-hidden="true">✕</span>
+                      <img src="${art(it.img)}" alt="${esc(it.label)}">
+                      <span class="bs-rail-name">${esc(it.label)}</span>
+                      <small>${esc(it.role)}</small>
+                    </button>
+                  `).join('')}
+                </div>
+                ${state.main.chainedFrom === 'bowl' ? `<div class="bs-pt-chain" style="align-self:flex-start">🥣 Mixer → ${state.main.stationId === 'pan' ? 'Pan' : state.main.stationId === 'oven' ? 'Oven' : esc(mainStLabel)}</div>` : ''}
+                ${state.main.helperId !== 'none' ? `<div class="bs-rail-flavors"><button type="button" class="bs-flavor-chip" data-rm-helper="main" title="Tap to remove">${esc(B.helperFlavorBadge(state.main.helperId, state.main.stationId))} ✕</button></div>` : ''}
+              </div>
+            ` : ''}
           </div>
 
-          <div class="bs-course-box ${stationSlot === 'side' ? 'is-active' : ''} ${sideDone ? 'is-done' : ''}">
-            <button type="button" class="bs-course-head" data-cook-slot="side" title="Switch to cooking Side Dish">
-              <strong>🥗 Side Dish</strong>
-              <span class="bs-course-status ${sideDone ? 'done' : 'todo'}">${sideDone ? `✓ ${esc(sideStLabel)}` : 'To cook →'}</span>
+          <div class="bs-course-box bs-course-acc ${sideOpen ? 'is-active is-open' : 'is-collapsed'} ${sideDone ? 'is-done' : ''}">
+            <button type="button" class="bs-course-head" data-cook-slot="side" aria-expanded="${sideOpen}" title="${sideOpen ? 'Focused on Side Dish' : 'Open Side Dish ingredients'}">
+              <span class="bs-acc-left">
+                <span class="bs-acc-caret" aria-hidden="true">${sideOpen ? '▾' : '▸'}</span>
+                ${!sideOpen ? `<img class="bs-acc-thumb" src="${art(foodImgKey(state.side.foodId))}" alt="">` : ''}
+                <span class="bs-acc-title">
+                  <strong>🥗 Side Dish</strong>
+                  ${!sideOpen ? `<small class="bs-acc-sum">${esc(sideLabel)}</small>` : ''}
+                </span>
+              </span>
+              <span class="bs-course-status ${sideDone ? 'done' : 'todo'}">${sideDone ? `✓ ${esc(sideStLabel)}` : (sideOpen ? 'Focusing' : 'Open')}</span>
             </button>
-            <div class="bs-rail-single">
-              <button type="button" class="bs-rail-item" data-rail-rm="side" data-rail-id="${esc(state.side.foodId)}" title="Tap to swap ${esc(sideLabel)}">
-                <span class="bs-rail-x" aria-hidden="true">✕</span>
-                <img src="${art(foodImgKey(state.side.foodId))}" alt="${esc(sideLabel)}">
-                <span class="bs-rail-name">${esc(sideLabel)}</span>
-              </button>
-              ${state.side.helperId !== 'none' ? `<button type="button" class="bs-flavor-chip" data-rm-helper="side" title="Tap to remove">${esc(B.helperFlavorBadge(state.side.helperId, state.side.stationId))} ✕</button>` : ''}
-            </div>
+            ${sideOpen ? `
+              <div class="bs-acc-body">
+                <div class="bs-rail-single">
+                  <button type="button" class="bs-rail-item" data-rail-rm="side" data-rail-id="${esc(state.side.foodId)}" title="Tap to swap ${esc(sideLabel)}">
+                    <span class="bs-rail-x" aria-hidden="true">✕</span>
+                    <img src="${art(foodImgKey(state.side.foodId))}" alt="${esc(sideLabel)}">
+                    <span class="bs-rail-name">${esc(sideLabel)}</span>
+                  </button>
+                  ${state.side.helperId !== 'none' ? `<button type="button" class="bs-flavor-chip" data-rm-helper="side" title="Tap to remove">${esc(B.helperFlavorBadge(state.side.helperId, state.side.stationId))} ✕</button>` : ''}
+                </div>
+              </div>
+            ` : ''}
           </div>
 
-          <div class="bs-course-box ${state.hasDrink && stationSlot === 'drink' ? 'is-active' : ''} ${state.hasDrink && drinkDone ? 'is-done' : ''}">
+          <div class="bs-course-box bs-course-acc ${drinkOpen ? 'is-active is-open' : 'is-collapsed'} ${state.hasDrink && drinkDone ? 'is-done' : ''}">
             <div class="bs-course-head-row">
-              <button type="button" class="bs-course-head is-inline" data-cook-slot="drink" ${state.hasDrink ? '' : 'disabled'}>
-                <strong>🥤 Drink</strong>
+              <button type="button" class="bs-course-head is-inline" data-cook-slot="drink" aria-expanded="${drinkOpen}" ${state.hasDrink ? '' : 'disabled'}>
+                <span class="bs-acc-left">
+                  ${state.hasDrink ? `<span class="bs-acc-caret" aria-hidden="true">${drinkOpen ? '▾' : '▸'}</span>` : ''}
+                  ${state.hasDrink && !drinkOpen ? `<img class="bs-acc-thumb" src="${art(foodImgKey(state.drink.foodId))}" alt="">` : ''}
+                  <span class="bs-acc-title">
+                    <strong>🥤 Drink</strong>
+                    ${state.hasDrink && !drinkOpen ? `<small class="bs-acc-sum">${esc(drinkLabel)}${drinkDone ? ' · ✓ Ready' : ''}</small>` : ''}
+                  </span>
+                </span>
               </button>
               <button type="button" class="bs-pt-chip ${state.hasDrink ? '' : 'is-off'}" id="bsToggleDrink">${state.hasDrink ? 'Remove' : '+ Add Drink'}</button>
             </div>
-            ${state.hasDrink ? `
-              <div class="bs-rail-single">
-                <button type="button" class="bs-rail-item" data-rail-rm="drink" data-rail-id="${esc(state.drink.foodId)}" title="Tap to remove ${esc(drinkLabel)}">
-                  <span class="bs-rail-x" aria-hidden="true">✕</span>
-                  <img src="${art(foodImgKey(state.drink.foodId))}" alt="${esc(drinkLabel)}">
-                  <span class="bs-rail-name">${esc(drinkLabel)}</span>
-                </button>
-                <div class="bs-drink-side-btns">
-                  <button type="button" class="btn mini ${drinkDone ? 'good' : ''}" id="bsMarkDrinkBtn">${drinkDone ? '✓ Ready!' : '✓ Pour & Ready'}</button>
-                  ${state.drink.helperId !== 'none' ? `<button type="button" class="bs-flavor-chip" data-rm-helper="drink" title="Tap to remove">${esc(B.helperFlavorBadge(state.drink.helperId, state.drink.stationId))} ✕</button>` : ''}
+            ${state.hasDrink && drinkOpen ? `
+              <div class="bs-acc-body">
+                <div class="bs-rail-single">
+                  <button type="button" class="bs-rail-item" data-rail-rm="drink" data-rail-id="${esc(state.drink.foodId)}" title="Tap to remove ${esc(drinkLabel)}">
+                    <span class="bs-rail-x" aria-hidden="true">✕</span>
+                    <img src="${art(foodImgKey(state.drink.foodId))}" alt="${esc(drinkLabel)}">
+                    <span class="bs-rail-name">${esc(drinkLabel)}</span>
+                  </button>
+                  <div class="bs-drink-side-btns">
+                    <button type="button" class="btn mini ${drinkDone ? 'good' : ''}" id="bsMarkDrinkBtn">${drinkDone ? '✓ Ready!' : '✓ Pour & Ready'}</button>
+                    ${state.drink.helperId !== 'none' ? `<button type="button" class="bs-flavor-chip" data-rm-helper="drink" title="Tap to remove">${esc(B.helperFlavorBadge(state.drink.helperId, state.drink.stationId))} ✕</button>` : ''}
+                  </div>
                 </div>
               </div>
-            ` : `<div class="bs-rail-empty">Optional — tap <strong>+ Add Drink</strong> above.</div>`}
+            ` : ''}
           </div>
 
           <div class="bs-rail-actions">
@@ -22494,7 +22553,12 @@ function evFigHTML(id,n){
       host.querySelector('#bsAimSel')?.addEventListener('change', e => { state.aimId = e.target.value; saveState(); paint(); });
       host.querySelector('#bsToggleDrink')?.addEventListener('click', () => {
         state.hasDrink = !state.hasDrink;
-        if (!state.hasDrink) state.slotCooked.drink = false;
+        if (state.hasDrink) {
+          stationSlot = 'drink';
+        } else {
+          state.slotCooked.drink = false;
+          if (stationSlot === 'drink') stationSlot = 'main';
+        }
         sfx && sfx.play('tick'); saveState(); paint();
       });
       host.querySelector('#bsMarkDrinkBtn')?.addEventListener('click', () => {
@@ -22565,7 +22629,11 @@ function evFigHTML(id,n){
         stationId = b.dataset.goStation; scene = 'station'; sfx && sfx.play('tick'); paint();
       }));
       host.querySelectorAll('[data-ptarget]').forEach(b => b.addEventListener('click', () => {
-        pickTarget = b.dataset.ptarget; paint();
+        pickTarget = b.dataset.ptarget;
+        if (pickTarget === 'side') stationSlot = 'side';
+        else if (pickTarget === 'drink' && state.hasDrink) stationSlot = 'drink';
+        else if (pickTarget === 'main' || pickTarget === 'mixin') stationSlot = 'main';
+        paint();
       }));
       host.querySelectorAll('[data-pick-food]').forEach(b => b.addEventListener('click', () => addIngredientToTray('food', b.dataset.pickFood)));
       host.querySelectorAll('[data-pick-helper]').forEach(b => b.addEventListener('click', () => addIngredientToTray('helper', b.dataset.pickHelper)));

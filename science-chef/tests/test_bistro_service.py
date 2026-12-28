@@ -246,7 +246,7 @@ def main():
           const j = window.__bistro.getBgJobs().pan;
           if (j) { j.progress = Math.max(j.progress, ((j.idealStart + j.idealEnd) * 0.5) - 0.05); j.running = true; }
         }""")
-        page.wait_for_timeout(1600)
+        page.wait_for_timeout(2800)
         pan_job = page.evaluate("() => window.__bistro.getBgJobs().pan")
         assert pan_job and pan_job["running"] is False and pan_job["progress"] < 0.95, f"Relaxed mode must pause at Golden! got {pan_job}"
         print(f"  ✓ Relaxed mode auto-held Pan at Golden (progress={pan_job['progress']:.2f}, running={pan_job['running']})")

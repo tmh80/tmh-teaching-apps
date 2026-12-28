@@ -185,7 +185,8 @@ def main():
         page.locator("[data-bheat='high']").click()
         page.locator("#bsSpeedBtn").click()
         page.locator("#bsStartStopBtn").click()
-        page.wait_for_timeout(3200)
+        page.locator("#bsCrumbLayer.show").wait_for(state="attached", timeout=12000)
+        page.wait_for_timeout(300)
 
         done_lbl = page.locator("#bsDoneLabel").inner_text()
         assert "burnt" not in done_lbl.lower() and "charcoal" not in done_lbl.lower(), f"Pot must NOT burn/char! Badge: {done_lbl}"

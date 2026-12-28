@@ -2020,6 +2020,28 @@ button.bs-pt-chip.is-off { background: #f2ece2; border-style: dashed; color: #5f
 .bs-at-quote { font-size: .82rem; font-weight: 800; color: #2b2118; line-height: 1.25; margin: 2px 0; }
 .bs-at-meta { font-size: .7rem; font-weight: 700; color: #6a533c; }
 
+/* Collapsible course dropdowns inside right-hand meal rail */
+.bs-workspace > * { min-width: 0; max-width: 100%; }
+.bs-course-acc { min-width: 0; max-width: 100%; }
+.bs-course-acc.is-collapsed { padding: 6px 8px; background: #fcf6e8; border-color: #d6c2a4; }
+.bs-course-acc.is-collapsed:hover { border-color: #c2410c; background: #fff4dd; }
+.bs-course-acc.is-open { padding: 8px; }
+.bs-course-acc .bs-course-head { width: 100%; min-width: 0; max-width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; }
+.bs-acc-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.bs-acc-caret { font-size: .78rem; font-weight: 900; color: #8c5a2b; flex: 0 0 auto; width: 12px; text-align: center; }
+.bs-acc-thumb {
+  width: 24px; height: 24px; object-fit: contain;
+  background: #fff; border: 1px solid #dcc8aa; border-radius: 6px; flex: 0 0 auto;
+}
+.bs-acc-title { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.15; overflow: hidden; }
+.bs-acc-title strong { font-size: .8rem; color: #2b2118; white-space: nowrap; }
+.bs-acc-sum {
+  font-size: .7rem; font-weight: 700; color: #6a543c; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bs-acc-body { margin-top: 7px; display: flex; flex-direction: column; gap: 6px; }
+
+
 /* Live Background Appliance Badges */
 .bs-snav { position: relative; }
 .bs-live-badge {
