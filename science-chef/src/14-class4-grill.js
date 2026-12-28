@@ -396,9 +396,17 @@
               <button type="button" class="btn primary mini" id="c4HeatBoth" ${!st.panPredict ? 'disabled' : ''}>🔥 Heat Both to 80 °C</button>
               <button type="button" class="btn mini" id="c4CoolBoth" ${!st.heatedBoth ? 'disabled' : ''}>❄️ Cool Both to 20 °C</button>
             </div>
-            <div style="font-size:.88rem;margin-top:4px">
-              ${st.heatedBoth ? '✓ Heated both to 80 °C' : '☐ Heat both pans to 80 °C'} &nbsp;·&nbsp;
-              ${st.cooledBoth ? '✓ Cooled both back to 20 °C!' : '☐ Cool both back to 20 °C to test reversibility'}
+            <div class="sc-reactant-banner" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:7px 10px;border-radius:10px;background:#eef6ff;border:1.5px solid #93c5fd;font-size:.9rem">
+              <strong style="color:#1e3a8a">New Science Words:</strong>
+              <span><strong>Reactant</strong> = starting ingredient (before)</span>
+              <span>→</span>
+              <span><strong>Product</strong> = brand-new substance made (after)</span>
+            </div>
+            <div style="font-size:.9rem;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 12px;font-weight:700">
+              <span style="color:${st.panPredict ? 'var(--good)' : '#475569'}">${st.panPredict ? '✓' : '☐'} 1. Prediction picked</span>
+              <span style="color:${st.heatedBoth ? 'var(--good)' : '#475569'}">${st.heatedBoth ? '✓' : '☐'} 2. Heated both to 80 °C</span>
+              <span style="color:${st.cooledBoth ? 'var(--good)' : '#475569'}">${st.cooledBoth ? '✓' : '☐'} 3. Cooled both to 20 °C</span>
+              <span style="color:${store.get('keyidea.c4_k1', {}).done ? 'var(--good)' : '#475569'}">${store.get('keyidea.c4_k1', {}).done ? '✓' : '☐'} 4. Key Idea check below</span>
             </div>
           </div>
 
@@ -406,14 +414,14 @@
             <div style="border:2px solid #241c15;border-radius:14px;padding:10px;background:#fff">
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
                 <img src="${art(butterMelted ? 'prop-butter-melted' : 'prop-butter-solid')}" alt="Butter" style="width:48px;height:48px;object-fit:contain">
-                <div><strong>Pan 1 · Butter</strong><div style="font-size:.82rem;color:var(--muted)">${butterMelted ? 'Melted Liquid (Physical)' : 'Solid Butter (Reversible!)'}</div></div>
+                <div><strong>Pan 1 · Butter</strong><div style="font-size:.86rem;color:#334155">${butterMelted ? 'Melted Liquid (Physical · NO new product!)' : 'Solid Butter (Reversible!)'}</div></div>
               </div>
               <canvas id="c4ButterCv" class="sc-canvas" width="420" height="230"></canvas>
             </div>
             <div style="border:2px solid #241c15;border-radius:14px;padding:10px;background:#fff">
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
                 <img src="${art(eggCooked ? 'prop-egg-cooked' : 'prop-egg-raw')}" alt="Egg" style="width:48px;height:48px;object-fit:contain">
-                <div><strong>Pan 2 · Raw Egg</strong><div style="font-size:.82rem;color:var(--muted)">${eggCooked ? 'Firm Cooked Solid (Chemical · Irreversible!)' : 'Runny Raw Egg'}</div></div>
+                <div><strong>Pan 2 · Raw Egg</strong><div style="font-size:.86rem;color:#334155">${eggCooked ? '<strong>Product:</strong> Cooked Solid (Chemical · Irreversible!)' : '<strong>Reactant:</strong> Runny Raw Egg'}</div></div>
               </div>
               <canvas id="c4EggCv" class="sc-canvas" width="420" height="230"></canvas>
             </div>
@@ -513,10 +521,15 @@
               </div>
               <div class="sc-chalkboard" style="margin-top:10px">
                 <h3>🕵️ Real Chemical Clues vs. Physical Traps</h3>
-                <p style="margin:4px 0;font-size:.88rem">✅ <strong>Real Clue:</strong> Permanent new colour &amp; smell (toast, brown apple, burnt sugar).</p>
-                <p style="margin:4px 0;font-size:.88rem">⚠️ <strong>Trap:</strong> Food dye in water (just mixing colour — physical!).</p>
-                <p style="margin:4px 0;font-size:.88rem">✅ <strong>Real Clue:</strong> New gas bubbles in a COLD bowl (next class!).</p>
-                <p style="margin:4px 0;font-size:.88rem">⚠️ <strong>Trap:</strong> Boiling water bubbles at 100 °C (still water — physical!).</p>
+                <p style="margin:4px 0;font-size:.9rem">✅ <strong>Real Clue:</strong> Permanent new colour &amp; smell (toast, brown apple, burnt sugar).</p>
+                <p style="margin:4px 0;font-size:.9rem">⚠️ <strong>Trap:</strong> Food dye in water (just mixing colour — physical!).</p>
+                <p style="margin:4px 0;font-size:.9rem">✅ <strong>Real Clue:</strong> New gas bubbles in a COLD bowl (next class!).</p>
+                <p style="margin:4px 0;font-size:.9rem">⚠️ <strong>Trap:</strong> Boiling water bubbles at 100 °C (still water — physical!).</p>
+                <p style="margin:6px 0 0;padding-top:6px;border-top:1px dashed rgba(254,240,179,.45);font-size:.9rem"><strong>Reactant → Product:</strong> Soft white bread (<strong>reactant</strong>) → Crunchy brown toast (<strong>product</strong>)</p>
+              </div>
+              <div style="font-size:.9rem;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 12px;font-weight:700">
+                <span style="color:${st.toastedBread ? 'var(--good)' : '#475569'}">${st.toastedBread ? '✓' : '☐'} 1. Toasted bread past 140 °C</span>
+                <span style="color:${store.get('keyidea.c4_k2', {}).done ? 'var(--good)' : '#475569'}">${store.get('keyidea.c4_k2', {}).done ? '✓' : '☐'} 2. Answered sentence check below</span>
               </div>
             </div>
             <div>
@@ -610,6 +623,9 @@
                 <li>${st.testedAppleOpen ? '✓' : '☐'} Tested cut apple in open air (oxygen reacts!)</li>
                 <li>${st.testedAppleWrap ? '✓' : '☐'} Tested sealed / lemon-coated apple (oxygen blocked!)</li>
               </ul>
+              <div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:#eef6ff;border:1.5px solid #93c5fd;font-size:.9rem">
+                <strong>Reactants → Product:</strong> Fresh apple + oxygen gas (<strong>reactants</strong>) → Brown apple (<strong>product</strong>)
+              </div>
             </div>
             <div>
               <canvas id="c4AppleCv" class="sc-canvas" width="460" height="250"></canvas>

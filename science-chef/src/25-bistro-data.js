@@ -929,6 +929,25 @@
         isWeird: false
       };
     }
+    const isMixed = mainSim.prep.id === 'mixed' || mainSim.station.id === 'bowl';
+    if (has('chicken') && has('potato') && isMixed) {
+      if (mainSim.station.id === 'oven' && cookedish) {
+        return { id: 'chicken_fritter_oven', title: 'Oven-Baked Chicken-Potato Fritters', heroSprite: 'bistro-dish-fritter-oven', isCombo: true, isWeird: false };
+      }
+      if (mainSim.station.id === 'pan' && cookedish) {
+        return { id: 'chicken_fritter_pan', title: 'Crispy Chicken-Potato Fritters', heroSprite: 'bistro-dish-fritter-pan', isCombo: true, isWeird: false };
+      }
+      return { id: 'chicken_fritter_raw', title: 'Chicken-Potato Fritter Mix', heroSprite: 'bistro-dish-fritter-raw', isCombo: true, isWeird: false };
+    }
+    if (has('tofu') && has('potato') && isMixed) {
+      if (mainSim.station.id === 'oven' && cookedish) {
+        return { id: 'tofu_fritter_oven', title: 'Oven-Baked Tofu-Potato Fritters', heroSprite: 'bistro-dish-fritter-oven', isCombo: true, isWeird: false };
+      }
+      if (mainSim.station.id === 'pan' && cookedish) {
+        return { id: 'tofu_fritter_pan', title: 'Crispy Tofu-Potato Fritters', heroSprite: 'bistro-dish-fritter-pan', isCombo: true, isWeird: false };
+      }
+      return { id: 'tofu_fritter_raw', title: 'Tofu-Potato Fritter Mix', heroSprite: 'bistro-dish-fritter-raw', isCombo: true, isWeird: false };
+    }
     if (has('chicken') && (has('veggies') || has('potato')) && cookedish) {
       return {
         id: 'roast_chicken_bake',
@@ -1196,6 +1215,28 @@
     return { score, maxScore, stamp, stampEmoji, patMood, matchedKeywords, trapsCaught, feedback };
   }
 
+  function helperFlavorBadge(helperId, stationId) {
+    if (!helperId || helperId === 'none') return '';
+    if (helperId === 'lemon') {
+      if (stationId === 'air') return 'Lemon-Shielded';
+      if (stationId === 'board') return 'Lemon-Zested';
+      if (stationId === 'bowl') return 'Lemon-Infused';
+      if (stationId === 'pan') return 'Lemon-Drizzled';
+      if (stationId === 'oven') return 'Lemon-Glazed';
+      if (stationId === 'pot') return 'Lemon-Simmered';
+      return 'Lemon-Glazed';
+    }
+    if (helperId === 'oil') return stationId === 'oven' ? 'Oil-Roasted' : stationId === 'pan' ? 'Oil-Sizzled' : 'Oil-Coated';
+    if (helperId === 'salt') return 'Lightly Salted';
+    if (helperId === 'water') return stationId === 'bowl' ? 'Water-Mixed' : 'Water Added';
+    if (helperId === 'vinegar') return (stationId === 'pan' || stationId === 'oven') ? 'Vinegar-Glazed' : 'Vinegar-Tangy';
+    if (helperId === 'soda') return 'Baking Soda Mix';
+    if (helperId === 'powder') return 'Baking Powder Mix';
+    if (helperId === 'yeast') return 'Yeast + Sugar Mix';
+    const h = getHelper(helperId);
+    return h && h.label ? h.label : '';
+  }
+
   const FRIDGE_FOOD_IDS = ['egg', 'butter', 'cheese', 'tofu', 'burger', 'chicken', 'veggies', 'apple', 'berryice'];
   const PANTRY_FOOD_IDS = ['bread', 'potato', 'pancake', 'pizza', 'chocolate', 'sugar', 'fizzcup'];
   const FRIDGE_HELPER_IDS = ['lemon'];
@@ -1207,6 +1248,6 @@
     FRIDGE_FOOD_IDS, PANTRY_FOOD_IDS, FRIDGE_HELPER_IDS, PANTRY_HELPER_IDS,
     getFood, getStation, getPrep, getHelper, getHeat, getTime, getAim,
     getUnlocked, getMenuLists, computeDoneness, resolveMainRecipe,
-    simulatePiece, simulatePlate, evaluateInterview
+    helperFlavorBadge, simulatePiece, simulatePlate, evaluateInterview
   };
 })(typeof window !== 'undefined' ? window : globalThis);

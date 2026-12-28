@@ -1750,7 +1750,73 @@ button.bs-pt-chip.is-off { background: #f2ece2; border-style: dashed; color: #5f
   cursor: pointer;
 }
 .bs-pt-x.bs-pt-h { background: #e8e0ff; }
+.bs-pt-chain {
+  font-size: .74rem; font-weight: 900; padding: 3px 9px;
+  border-radius: 999px; border: 2px solid #9a5a08; background: #fff0c2; color: #5f3400;
+}
 .bs-pt-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+
+/* Fridge & Pantry two-column layout with always-visible right-hand chosen ingredients rail */
+.bs-shelf-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 14px; align-items: start;
+}
+.bs-shelf-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bs-picked-rail {
+  background: rgba(255,252,244,.95); border: 2.5px solid #2b2118; border-radius: 16px;
+  padding: 10px; box-shadow: 0 4px 0 #2b2118; display: flex; flex-direction: column; gap: 8px;
+  position: sticky; top: 10px;
+}
+.bs-rail-head {
+  display: flex; flex-direction: column; gap: 1px; border-bottom: 2px dashed rgba(43,33,24,.22); padding-bottom: 6px;
+}
+.bs-rail-head strong { font-size: .92rem; color: #2b2118; }
+.bs-rail-head small { font-size: .74rem; font-weight: 700; color: #6a5744; }
+.bs-rail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.bs-rail-item {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 5px 6px; border-radius: 12px; border: 2px solid #2b2118;
+  background: #fffdf8; color: #2b2118; font: inherit; cursor: pointer; text-align: center;
+  box-shadow: 0 2px 0 #2b2118; transition: transform .12s, border-color .12s, background .12s;
+}
+.bs-rail-item:hover { transform: translateY(-2px); border-color: #b42318; background: #fff1f0; }
+.bs-rail-item img { width: 52px; height: 44px; object-fit: contain; pointer-events: none; }
+.bs-rail-name { font-size: .74rem; font-weight: 800; line-height: 1.15; word-break: break-word; }
+.bs-rail-item small { font-size: .65rem; font-weight: 700; color: #6a5744; }
+.bs-rail-x {
+  position: absolute; top: 3px; right: 4px; width: 17px; height: 17px; border-radius: 50%;
+  background: #ffe1dc; border: 1.5px solid #9f1c1c; color: #9f1c1c;
+  font-size: .62rem; font-weight: 900; line-height: 14px; text-align: center;
+}
+.bs-rail-flavors { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 4px; border-top: 2px dashed rgba(43,33,24,.18); }
+.bs-flavor-chip {
+  font: inherit; font-size: .74rem; font-weight: 800; padding: 3px 8px;
+  border-radius: 999px; border: 2px solid #5d3fa3; background: #efe9ff; color: #2f1d63;
+  cursor: pointer; transition: background .12s, border-color .12s;
+}
+.bs-flavor-chip:hover { background: #ffe4e1; border-color: #b42318; color: #8c1818; }
+
+/* Culinary flavor text pill inside appliances (replaces floating emoji) */
+.bs-flavor-pill {
+  position: absolute; bottom: 10px; right: 12px; z-index: 6;
+  padding: 5px 11px; border-radius: 999px;
+  border: 2.5px solid #2b2118; background: #fff4c8; color: #4a2a00;
+  font-size: .8rem; font-weight: 900; letter-spacing: .01em;
+  box-shadow: 0 2px 0 #2b2118; pointer-events: none;
+}
+.bs-tray-item.is-helper-card { background: #f2edff; border-color: #4f3b8c; }
+.bs-tray-tag {
+  display: inline-block; padding: 6px 8px; border-radius: 10px;
+  border: 2px solid #4f3b8c; background: #fff; color: #34216a;
+  font-size: .74rem; font-weight: 900; line-height: 1.15; text-align: center;
+}
+
+/* Mixer -> Pan / Oven multi-step chain button */
+.bs-chain-btn {
+  background: #ffd45e; border: 2.5px solid #2b2118; color: #2b2118;
+  font-weight: 900; box-shadow: 0 3px 0 #2b2118;
+}
+.bs-chain-btn:hover:not(:disabled) { background: #ffe182; transform: translateY(-1px); }
+.bs-chain-btn:disabled { opacity: .5; box-shadow: none; cursor: not-allowed; }
 
 @keyframes bs-bubble-rise {
   0% { transform: translateY(0) scale(.7); opacity: 0; }
@@ -1770,6 +1836,9 @@ button.bs-pt-chip.is-off { background: #f2ece2; border-style: dashed; color: #5f
   .bs-aim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bs-two-col, .bs-diner-layout { grid-template-columns: 1fr; }
   .bs-disc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bs-shelf-layout { grid-template-columns: 1fr; }
+  .bs-picked-rail { position: static; }
+  .bs-rail-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
   .bs-shelf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {

@@ -159,10 +159,21 @@
     };
   }
 
-  /* ---- Realistic Stage Sprite Helper (shows soggy bread & melted cheese LIVE!) ---- */
-  function liveFoodSprite(foodId, stationId, p, idealStart, idealEnd) {
+  /* ---- Realistic Stage Sprite Helper (shows soggy bread, melted cheese & fritters LIVE!) ---- */
+  function liveFoodSprite(foodId, stationId, p, idealStart, idealEnd, extra) {
     const B = SC.bistroData;
     const food = B.getFood(foodId);
+    if (extra && extra.isFritter && (stationId === 'pan' || stationId === 'oven')) {
+      if (p < idealStart * 0.5) return 'bistro-dish-fritter-raw';
+      if (p <= idealEnd + 0.14) return stationId === 'oven' ? 'bistro-dish-fritter-oven' : 'bistro-dish-fritter-pan';
+      return food.sprites.burnt;
+    }
+    if (extra && extra.isMixedBatter) {
+      if (stationId === 'bowl') return p >= 0.45 ? (extra.isFritter ? 'bistro-dish-fritter-raw' : 'bistro-mix-batter') : food.sprites.raw;
+      if (p < idealStart * 0.5) return 'bistro-mix-batter';
+      if (p <= idealEnd + 0.14) return food.sprites.cooked;
+      return food.sprites.burnt;
+    }
     if (stationId === 'pot') {
       if (foodId === 'bread' && p >= 0.2) return 'bistro-bread-soggy';
       if (foodId === 'cheese' && p >= 0.22) return 'bistro-cheese-melted';
@@ -212,19 +223,36 @@
     const isBoard = st.id === 'board';
     const usesHeat = st.usesHeat;
     const onFinish = opts.onFinish || (() => {});
+    const onChainStation = opts.onChainStation || null;
     const onSlotChange = opts.onSlotChange || null;
     const onBack = opts.onBack || null;
     const currentSlot = opts.currentSlot || 'main';
+    const openStationIds = opts.openStationIds || new Set(['board', 'pan', 'pot', 'bowl', 'oven']);
 
     const food = B.getFood(cfg.foodId);
     const mixFoods = (currentSlot === 'main' && Array.isArray(cfg.mixIns) ? cfg.mixIns : []).filter(id => id && id !== cfg.foodId).map(id => B.getFood(id));
     const helper = B.getHelper(cfg.helperId);
+    const comboIds = new Set([food.id, ...mixFoods.map(f => f.id)]);
+    const isFritter = (comboIds.has('chicken') || comboIds.has('tofu')) && comboIds.has('potato');
+    const isMixedBatter = (cfg.prepId === 'mixed' || cfg.chainedFrom === 'bowl') && mixFoods.length > 0;
+    const flavorTag = B.helperFlavorBadge(helper.id, stationId);
+    const sprExtra = { isFritter, isMixedBatter };
 
-    const trayItems = [
-      { id: food.id, foodId: food.id, label: food.name, sprite: food.sprites.raw, kind: 'base' },
-      ...mixFoods.map(f => ({ id: f.id, foodId: f.id, label: f.name, sprite: f.sprites.raw, kind: 'mixin' })),
-      ...(helper.id !== 'none' ? [{ id: `h_${helper.id}`, foodId: null, label: helper.label, emoji: helper.emoji, kind: 'helper' }] : [])
-    ];
+    const trayItems = (isMixedBatter && (isPan || isOven))
+      ? [
+          {
+            id: food.id, foodId: food.id,
+            label: isFritter ? `${comboIds.has('chicken') ? 'Chicken' : 'Tofu'}-Potato Fritter Mix` : `Mixed ${food.name} Batter`,
+            sprite: isFritter ? 'bistro-dish-fritter-raw' : 'bistro-mix-batter',
+            kind: 'base'
+          },
+          ...(helper.id !== 'none' ? [{ id: `h_${helper.id}`, foodId: null, label: flavorTag || helper.label, badgeText: flavorTag || helper.label, kind: 'helper' }] : [])
+        ]
+      : [
+          { id: food.id, foodId: food.id, label: food.name, sprite: food.sprites.raw, kind: 'base' },
+          ...mixFoods.map(f => ({ id: f.id, foodId: f.id, label: f.name, sprite: f.sprites.raw, kind: 'mixin' })),
+          ...(helper.id !== 'none' ? [{ id: `h_${helper.id}`, foodId: null, label: flavorTag || helper.label, badgeText: flavorTag || helper.label, kind: 'helper' }] : [])
+        ];
 
     let loadedIds = new Set(opts.autoLoad ? trayItems.map(t => t.id) : []);
     let ovenOpen = isOven;
@@ -296,10 +324,10 @@
         zBadge.textContent = zl.txt;
         zBadge.className = `bs-done-badge ${zl.cls}`;
       }
-      // Update EVERY food sprite inside the station live (so Cheese melts AND Bread gets soggy in real time!)
+      // Update EVERY food sprite inside the station live (so Cheese melts, Bread gets soggy & Fritters crisp up!)
       container.querySelectorAll('[data-live-food]').forEach(img => {
         const fid = img.dataset.liveFood;
-        const spr = liveFoodSprite(fid, stationId, isBoard ? choppedCount / 3 : progress, idealStart, idealEnd);
+        const spr = liveFoodSprite(fid, stationId, isBoard ? choppedCount / 3 : progress, idealStart, idealEnd, sprExtra);
         if (img.dataset.curSpr !== spr) {
           img.dataset.curSpr = spr;
           img.src = art(spr);
@@ -433,10 +461,9 @@
               <div class="bs-tray-list">
                 ${trayItems.map(it => {
                   const done = loadedIds.has(it.id);
-                  return `<button type="button" class="bs-tray-item ${done ? 'loaded' : ''}" data-drag-item="${esc(it.id)}" ${done ? 'disabled' : ''}>
-                    ${it.sprite ? `<img src="${art(it.sprite)}" alt="" draggable="false">` : `<span class="bs-tray-emoji">${it.emoji}</span>`}
-                    <span>${esc(it.label)}</span>
-                    <small>${done ? '✓ In!' : 'Drag / Tap →'}</small>
+                  return `<button type="button" class="bs-tray-item ${done ? 'loaded' : ''} ${it.kind === 'helper' ? 'is-helper-card' : ''}" data-drag-item="${esc(it.id)}" ${done ? 'disabled' : ''}>
+                    ${it.sprite ? `<img src="${art(it.sprite)}" alt="" draggable="false"><span>${esc(it.label)}</span>` : `<span class="bs-tray-tag">${esc(it.badgeText || it.label)}</span>`}
+                    <small>${done ? '✓ Added!' : 'Drag / Tap →'}</small>
                   </button>`;
                 }).join('')}
               </div>
@@ -447,14 +474,13 @@
               <div class="bs-drop-zone ${isPot ? 'is-pot-cut' : ''} ${isMixer ? 'is-mixer-cut' : ''} ${running ? 'is-running' : ''} ${isOven && !ovenOpen ? 'oven-closed' : ''} ${loadedIds.size > 0 ? 'has-food' : ''}" id="bsDropZone">
                 <img class="bs-app-img ${isMixer && running ? 'is-mixing' : ''} ${isPan && running ? 'is-sizzling' : ''} ${isPot ? 'bs-pot-cut-img' : ''}" src="${art(appSprite)}" alt="${esc(st.label)}" draggable="false">
                 ${isPot ? `<div class="bs-pot-bubbles ${running ? 'on' : ''}"><span></span><span></span><span></span><span></span><span></span><span></span></div>` : ''}
-                <div class="bs-inside-items ${isOven && !ovenOpen ? 'behind-glass' : ''} ${isBoard ? 'on-board' : ''} ${isMixer ? 'in-mixer-cut' : isPan ? 'in-pan' : isPot ? 'in-pot-cut' : isOven ? 'in-oven' : ''} ${inItems.length === 0 ? 'is-empty' : ''}">
-                  ${inItems.length === 0 ? `<div class="bs-drop-hint">Drop food here!</div>` : inItems.map(it => {
-                    const spr = it.foodId ? liveFoodSprite(it.foodId, stationId, isBoard ? choppedCount / 3 : progress, idealStart, idealEnd) : '';
-                    return it.sprite
-                      ? `<img data-live-food="${esc(it.foodId)}" data-cur-spr="${esc(spr)}" class="bs-inside-food ${running ? 'bob' : ''} ${isPot && it.foodId === 'bread' && progress >= 0.25 ? 'is-soaking' : ''} ${(isPot || isPan || isOven) && it.foodId === 'cheese' && progress >= 0.22 ? 'is-melting' : ''}" src="${art(spr)}" alt="${esc(it.label)}" draggable="false">`
-                      : `<span class="bs-inside-emoji ${running ? 'bob' : ''}">${it.emoji}</span>`;
+                <div class="bs-inside-items ${isOven && !ovenOpen ? 'behind-glass' : ''} ${isBoard ? 'on-board' : ''} ${isMixer ? 'in-mixer-cut' : isPan ? 'in-pan' : isPot ? 'in-pot-cut' : isOven ? 'in-oven' : ''} ${inItems.filter(x => x.sprite).length === 0 ? 'is-empty' : ''}">
+                  ${inItems.filter(x => x.sprite).length === 0 ? `<div class="bs-drop-hint">Drop food here!</div>` : inItems.filter(x => x.sprite).map(it => {
+                    const spr = it.foodId ? liveFoodSprite(it.foodId, stationId, isBoard ? choppedCount / 3 : progress, idealStart, idealEnd, sprExtra) : it.sprite;
+                    return `<img data-live-food="${esc(it.foodId)}" data-cur-spr="${esc(spr)}" class="bs-inside-food ${running ? 'bob' : ''} ${isPot && it.foodId === 'bread' && progress >= 0.25 ? 'is-soaking' : ''} ${(isPot || isPan || isOven) && it.foodId === 'cheese' && progress >= 0.22 ? 'is-melting' : ''}" src="${art(spr)}" alt="${esc(it.label)}" draggable="false">`;
                   }).join('')}
                 </div>
+                ${inItems.some(x => x.kind === 'helper') ? `<div class="bs-flavor-pill" id="bsFlavorPill">${esc(flavorTag || helper.label)}</div>` : ''}
                 ${isPot ? `<div id="bsCrumbLayer" class="bs-crumb-layer ${hasBreadInPot ? 'show' : ''}"><i></i><i></i><i></i><i></i><i></i><i></i></div>` : ''}
                 ${isPot ? `<div class="bs-pot-water-glass"></div>` : ''}
                 ${running && (isPan || isPot) ? `<img class="bs-stage-fx bs-fx-steam" src="${art('bistro-fx-steam')}" alt="">` : ''}
@@ -490,8 +516,14 @@
 
               <div class="bs-bench-actions">
                 ${isBoard ? `<button type="button" class="btn primary" id="bsBoardDoneBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>✓ Put on Plate!</button>`
-                : (usesHeat || isMixer) ? `
-                  <button type="button" class="btn ${running ? 'bs-stop-btn' : 'primary'}" id="bsStartStopBtn">${running ? '⏹ Stop!' : (isMixer ? '▶ Start Mixer' : isOven ? '▶ Start Baking' : isPot ? '▶ Start Boiling' : '▶ Start Cooking')}</button>
+                : isMixer ? `
+                  <button type="button" class="btn ${running ? 'bs-stop-btn' : 'primary'}" id="bsStartStopBtn">${running ? '⏹ Stop!' : '▶ Start Mixer'}</button>
+                  ${onChainStation ? `
+                    <button type="button" class="btn bs-chain-btn" data-chain="pan" ${loadedIds.size === 0 ? 'disabled' : ''}>🍳 Next: Fry in Pan →</button>
+                    <button type="button" class="btn bs-chain-btn" data-chain="oven" ${loadedIds.size === 0 || !openStationIds.has('oven') ? 'disabled' : ''}>${openStationIds.has('oven') ? '🔥 Next: Bake in Oven →' : '🔒 Oven (Cl.4)'}</button>` : ''}
+                  <button type="button" class="btn" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>🍽️ Serve Raw Mix</button>`
+                : usesHeat ? `
+                  <button type="button" class="btn ${running ? 'bs-stop-btn' : 'primary'}" id="bsStartStopBtn">${running ? '⏹ Stop!' : (isOven ? '▶ Start Baking' : isPot ? '▶ Start Boiling' : '▶ Start Cooking')}</button>
                   <button type="button" class="btn primary" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>🍽️ Take Off &amp; Serve!</button>`
                 : `<button type="button" class="btn primary" id="bsServeBtn" ${loadedIds.size === 0 ? 'disabled' : ''}>🍽️ Serve on Plate!</button>`}
                 <button type="button" class="btn mini" id="bsResetBenchBtn">↺ Reset</button>
@@ -501,6 +533,19 @@
         </div>
       `;
 
+      container.querySelectorAll('[data-chain]').forEach(btn => btn.addEventListener('click', () => {
+        const nextSt = btn.dataset.chain;
+        destroy();
+        const nextCfg = Object.assign({}, cfg, {
+          prepId: 'mixed',
+          chainedFrom: 'bowl',
+          stationId: nextSt,
+          heatId: 'medium'
+        });
+        sfx && sfx.play('tick');
+        toast(`Mixed batch carried straight to the ${B.getStation(nextSt).label}!`, 'good');
+        onChainStation(nextSt, nextCfg);
+      }));
       container.querySelector('#bsStBackBtn')?.addEventListener('click', () => { destroy(); onBack(); });
       container.querySelectorAll('[data-st-slot]').forEach(btn => btn.addEventListener('click', () => { destroy(); onSlotChange(btn.dataset.stSlot); }));
       container.querySelector('#bsLoadAllBtn')?.addEventListener('click', () => {
@@ -863,17 +908,67 @@
       modal.querySelector('#bsCrateOk').addEventListener('click', () => modal.remove());
     }
 
+    function removeFoodFromTray(id) {
+      const f = B.getFood(id);
+      if ((state.main.mixIns || []).includes(id)) {
+        state.main.mixIns = state.main.mixIns.filter(x => x !== id);
+        if (!state.main.mixIns.length) delete state.main.chainedFrom;
+        toast(`Removed ${f.name} from Mix-Ins!`, 'info');
+        return true;
+      }
+      if (state.hasDrink && state.drink.foodId === id) {
+        state.hasDrink = false;
+        toast(`Removed ${B.DISH_LABELS[id] || f.name} from Drink!`, 'info');
+        return true;
+      }
+      if (state.main.foodId === id) {
+        if (state.main.mixIns && state.main.mixIns.length) {
+          const nextBase = state.main.mixIns.shift();
+          state.main.foodId = nextBase;
+          if (!state.main.mixIns.length) delete state.main.chainedFrom;
+          if (!B.getFood(nextBase).prepOptions.includes(state.main.prepId)) state.main.prepId = B.getFood(nextBase).prepOptions[0];
+          toast(`Removed ${f.name}! ${B.getFood(nextBase).name} is now your Main Base.`, 'info');
+          return true;
+        }
+        toast(`${f.name} is your only Main Base — pick another base to swap it!`, 'info');
+        return false;
+      }
+      if (state.side.foodId === id) {
+        const fallback = id === 'apple' ? 'potato' : 'apple';
+        state.side.foodId = fallback;
+        toast(`Swapped Side off ${B.DISH_LABELS[id] || f.name} → ${B.DISH_LABELS[fallback] || B.getFood(fallback).name}.`, 'info');
+        return true;
+      }
+      return false;
+    }
+
     function addIngredientToTray(kind, id) {
       if (kind === 'helper') {
         const target = pickTarget === 'drink' ? 'drink' : (pickTarget === 'side' ? 'side' : 'main');
-        state[target].helperId = id;
+        if (state[target].helperId === id || (pickTarget !== 'drink' && pickTarget !== 'side' && state.main.helperId === id)) {
+          state[target].helperId = 'none';
+          toast(`Removed ${B.getHelper(id).label}!`, 'info');
+        } else {
+          state[target].helperId = id;
+          const tag = B.helperFlavorBadge(id, state[target].stationId);
+          toast(`${B.getHelper(id).label} added (${tag})!`, 'good');
+        }
         sfx && sfx.play('tick');
-        toast(`Added ${B.getHelper(id).label} to your ${target}!`, 'good');
       } else {
         const f = B.getFood(id);
-        if (pickTarget === 'main' && B.MAIN_BASE_IDS.includes(id)) {
+        const alreadyIn =
+          (pickTarget === 'mixin' && (state.main.mixIns || []).includes(id)) ||
+          (pickTarget === 'drink' && state.hasDrink && state.drink.foodId === id) ||
+          (pickTarget === 'main' && state.main.foodId === id) ||
+          (pickTarget === 'side' && state.side.foodId === id) ||
+          (pickTarget === 'helper' && (state.main.foodId === id || (state.main.mixIns || []).includes(id) || state.side.foodId === id || (state.hasDrink && state.drink.foodId === id)));
+
+        if (alreadyIn) {
+          removeFoodFromTray(id);
+        } else if (pickTarget === 'main' && B.MAIN_BASE_IDS.includes(id)) {
           state.main.foodId = id;
           state.main.mixIns = (state.main.mixIns || []).filter(x => x !== id);
+          delete state.main.chainedFrom;
           if (!f.prepOptions.includes(state.main.prepId)) state.main.prepId = f.prepOptions[0];
           toast(`${f.name} set as Main Base!`, 'good');
         } else if (pickTarget === 'side' && B.SIDE_IDS.includes(id)) {
@@ -886,13 +981,22 @@
           toast(`${B.DISH_LABELS[id] || f.name} added as Drink!`, 'good');
         } else if (B.MIXIN_IDS.includes(id) && id !== state.main.foodId) {
           const cur = Array.isArray(state.main.mixIns) ? [...state.main.mixIns] : [];
-          if (!cur.includes(id)) { if (cur.length >= 2) cur.shift(); cur.push(id); state.main.mixIns = cur; }
-          toast(`Tossed ${f.name} into Main Mix-Ins!`, 'good');
+          if (cur.includes(id)) {
+            state.main.mixIns = cur.filter(x => x !== id);
+            toast(`Removed ${f.name} from Mix-Ins!`, 'info');
+          } else {
+            if (cur.length >= 2) cur.shift();
+            cur.push(id);
+            state.main.mixIns = cur;
+            toast(`Added ${f.name} to Main Mix-Ins!`, 'good');
+          }
         } else if (B.DRINK_IDS.includes(id)) {
-          state.hasDrink = true; state.drink.foodId = id;
-          toast(`${B.DISH_LABELS[id] || f.name} added as Drink!`, 'good');
+          state.hasDrink = !(state.hasDrink && state.drink.foodId === id);
+          if (state.hasDrink) state.drink.foodId = id;
+          toast(state.hasDrink ? `${B.DISH_LABELS[id] || f.name} added as Drink!` : `Removed ${B.DISH_LABELS[id] || f.name}!`, state.hasDrink ? 'good' : 'info');
         } else if (B.MAIN_BASE_IDS.includes(id)) {
           state.main.foodId = id;
+          delete state.main.chainedFrom;
           toast(`${f.name} set as Main Base!`, 'good');
         } else if (B.SIDE_IDS.includes(id)) {
           state.side.foodId = id;
@@ -972,6 +1076,12 @@
       }, 600);
     }
 
+    function foodImgKey(id) {
+      if (id === 'fizzcup') return 'bistro-drink-lemonade';
+      if (id === 'berryice') return 'bistro-drink-berryslush';
+      return B.getFood(id).sprites.raw;
+    }
+
     function renderShelfHTML(kind, unlocked) {
       const openFoodIds = new Set(unlocked.unlockedFoods.map(f => f.id));
       const openHIds = new Set(unlocked.unlockedHelpers.map(h => h.id));
@@ -982,48 +1092,88 @@
 
       const inTray = new Set([state.main.foodId, ...(state.main.mixIns || []), state.side.foodId, state.hasDrink ? state.drink.foodId : null]);
 
+      const pickedItems = [
+        { role: 'Main Base', id: state.main.foodId, label: B.getFood(state.main.foodId).name, img: foodImgKey(state.main.foodId), rmKind: 'food' },
+        ...(state.main.mixIns || []).map(id => ({ role: 'Mix-In', id, label: B.getFood(id).name, img: foodImgKey(id), rmKind: 'mixin' })),
+        { role: 'Side', id: state.side.foodId, label: B.DISH_LABELS[state.side.foodId] || B.getFood(state.side.foodId).name, img: foodImgKey(state.side.foodId), rmKind: 'side' },
+        ...(state.hasDrink ? [{ role: 'Drink', id: state.drink.foodId, label: B.DISH_LABELS[state.drink.foodId] || B.getFood(state.drink.foodId).name, img: foodImgKey(state.drink.foodId), rmKind: 'drink' }] : [])
+      ];
+      const activeHelpers = [
+        ...(state.main.helperId !== 'none' ? [{ slot: 'main', id: state.main.helperId, tag: B.helperFlavorBadge(state.main.helperId, state.main.stationId) }] : []),
+        ...(state.side.helperId !== 'none' ? [{ slot: 'side', id: state.side.helperId, tag: B.helperFlavorBadge(state.side.helperId, state.side.stationId) }] : []),
+        ...(state.hasDrink && state.drink.helperId !== 'none' ? [{ slot: 'drink', id: state.drink.helperId, tag: B.helperFlavorBadge(state.drink.helperId, state.drink.stationId) }] : [])
+      ];
+
       return `
         <div class="bs-shelf-scene ${isFridge ? 'is-fridge' : 'is-pantry'}" style="background-image:url('${art(bgKey)}')">
           <div class="bs-shelf-overlay">
             <div class="bs-shelf-head">
               <div>
                 <div class="bs-shelf-kicker">${isFridge ? 'CHILLED FRIDGE' : 'DRY PANTRY SHELVES'}</div>
-                <h2>${isFridge ? '🧊 Open Fridge — Grab Chilled Foods' : '🗄️ Pantry Shelves — Grab Dry Goods & Helpers'}</h2>
+                <h2>${isFridge ? '🧊 Open Fridge — Grab or Tap to Remove' : '🗄️ Pantry Shelves — Grab or Tap to Remove'}</h2>
               </div>
               <button type="button" class="btn mini" data-scene="hub">← Back to Kitchen</button>
             </div>
 
-            <div class="bs-pick-target-bar">
-              <span><strong>Put picked item in:</strong></span>
-              <button type="button" class="bs-chip ${pickTarget === 'main' ? 'sel' : ''}" data-ptarget="main">🍽️ Main Base</button>
-              <button type="button" class="bs-chip ${pickTarget === 'mixin' ? 'sel' : ''}" data-ptarget="mixin">➕ Mix-In (max 2)</button>
-              <button type="button" class="bs-chip ${pickTarget === 'side' ? 'sel' : ''}" data-ptarget="side">🥗 Side</button>
-              <button type="button" class="bs-chip ${pickTarget === 'drink' ? 'sel' : ''}" data-ptarget="drink">🥤 Drink</button>
-              <button type="button" class="bs-chip ${pickTarget === 'helper' ? 'sel' : ''}" data-ptarget="helper">🧪 Helper</button>
-            </div>
+            <div class="bs-shelf-layout">
+              <div class="bs-shelf-left">
+                <div class="bs-pick-target-bar">
+                  <span><strong>Put picked item in:</strong></span>
+                  <button type="button" class="bs-chip ${pickTarget === 'main' ? 'sel' : ''}" data-ptarget="main">🍽️ Main Base</button>
+                  <button type="button" class="bs-chip ${pickTarget === 'mixin' ? 'sel' : ''}" data-ptarget="mixin">➕ Mix-In (max 2)</button>
+                  <button type="button" class="bs-chip ${pickTarget === 'side' ? 'sel' : ''}" data-ptarget="side">🥗 Side</button>
+                  <button type="button" class="bs-chip ${pickTarget === 'drink' ? 'sel' : ''}" data-ptarget="drink">🥤 Drink</button>
+                  <button type="button" class="bs-chip ${pickTarget === 'helper' ? 'sel' : ''}" data-ptarget="helper">🧪 Helper</button>
+                </div>
 
-            <div class="bs-shelf-grid">
-              ${fIds.map(id => {
-                const f = B.getFood(id);
-                const open = openFoodIds.has(id);
-                const picked = inTray.has(id);
-                const imgKey = f.id === 'fizzcup' ? 'bistro-drink-lemonade' : f.id === 'berryice' ? 'bistro-drink-berryslush' : f.sprites.raw;
-                return `<button type="button" class="bs-shelf-item ${open ? '' : 'locked'} ${picked ? 'in-tray' : ''}" data-pick-food="${id}" ${open ? '' : 'disabled'} title="${esc(open ? f.tagline : `Complete Class ${f.unlockClass} to unlock!`)}">
-                  <img src="${art(imgKey)}" alt="${esc(f.name)}">
-                  <span class="bs-si-name">${esc(B.DISH_LABELS[id] && ['fizzcup','berryice'].includes(id) ? B.DISH_LABELS[id] : f.name)}</span>
-                  <small>${open ? (picked ? '✓ On tray' : `${DIET_META[f.diet].emoji} Grab`) : `🔒 Cl.${f.unlockClass}`}</small>
-                </button>`;
-              }).join('')}
-            </div>
+                <div class="bs-shelf-grid">
+                  ${fIds.map(id => {
+                    const f = B.getFood(id);
+                    const open = openFoodIds.has(id);
+                    const picked = inTray.has(id);
+                    const imgKey = foodImgKey(id);
+                    return `<button type="button" class="bs-shelf-item ${open ? '' : 'locked'} ${picked ? 'in-tray' : ''}" data-pick-food="${id}" ${open ? '' : 'disabled'} title="${esc(open ? (picked ? `Tap to remove ${f.name}` : f.tagline) : `Complete Class ${f.unlockClass} to unlock!`)}">
+                      <img src="${art(imgKey)}" alt="${esc(f.name)}">
+                      <span class="bs-si-name">${esc(B.DISH_LABELS[id] && ['fizzcup','berryice'].includes(id) ? B.DISH_LABELS[id] : f.name)}</span>
+                      <small>${open ? (picked ? '✓ On tray ✕' : `${DIET_META[f.diet].emoji} Grab`) : `🔒 Cl.${f.unlockClass}`}</small>
+                    </button>`;
+                  }).join('')}
+                </div>
 
-            <div class="bs-shelf-sub">Helpers &amp; Mix-Ins in the ${isFridge ? 'Door' : 'Spice Rack'}:</div>
-            <div class="bs-chip-row bs-helper-shelf">
-              ${hIds.map(id => {
-                const h = B.getHelper(id);
-                const open = openHIds.has(id);
-                const active = state.main.helperId === id || state.side.helperId === id || state.drink.helperId === id;
-                return `<button type="button" class="bs-chip bs-h-pill ${active ? 'sel' : ''} ${open ? '' : 'locked'}" data-pick-helper="${id}" ${open ? '' : 'disabled'} title="${esc(h.desc)}">${open ? h.emoji : '🔒'} ${esc(h.label)}${open ? '' : ` (Cl.${h.unlockClass})`}</button>`;
-              }).join('')}
+                <div class="bs-shelf-sub">Helpers &amp; Mix-Ins in the ${isFridge ? 'Door' : 'Spice Rack'}:</div>
+                <div class="bs-chip-row bs-helper-shelf">
+                  ${hIds.map(id => {
+                    const h = B.getHelper(id);
+                    const open = openHIds.has(id);
+                    const active = state.main.helperId === id || state.side.helperId === id || state.drink.helperId === id;
+                    const lbl = id === 'lemon' ? 'Lemon Juice' : h.label;
+                    const prefix = open ? (id === 'lemon' ? (active ? '✓ ' : '') : `${h.emoji} `) : '🔒 ';
+                    return `<button type="button" class="bs-chip bs-h-pill ${active ? 'sel' : ''} ${open ? '' : 'locked'}" data-pick-helper="${id}" ${open ? '' : 'disabled'} title="${esc(active ? `Tap to remove ${h.label}` : h.desc)}">${prefix}${esc(lbl)}${open ? (active ? ' ✕' : '') : ` (Cl.${h.unlockClass})`}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <aside class="bs-picked-rail" aria-label="Chosen ingredients">
+                <div class="bs-rail-head">
+                  <strong>🧺 On Your Tray</strong>
+                  <small>Tap any to remove</small>
+                </div>
+                <div class="bs-rail-grid">
+                  ${pickedItems.map(it => `
+                    <button type="button" class="bs-rail-item" data-rail-rm="${esc(it.rmKind)}" data-rail-id="${esc(it.id)}" title="Tap to remove ${esc(it.label)}">
+                      <span class="bs-rail-x" aria-hidden="true">✕</span>
+                      <img src="${art(it.img)}" alt="${esc(it.label)}">
+                      <span class="bs-rail-name">${esc(it.label)}</span>
+                      <small>${esc(it.role)}</small>
+                    </button>
+                  `).join('')}
+                </div>
+                ${activeHelpers.length ? `
+                  <div class="bs-rail-flavors">
+                    ${activeHelpers.map(ah => `<button type="button" class="bs-flavor-chip" data-rm-helper="${ah.slot}" title="Tap to remove">${esc(ah.tag)} ✕</button>`).join('')}
+                  </div>
+                ` : ''}
+              </aside>
             </div>
           </div>
         </div>
@@ -1139,8 +1289,9 @@
 
             <div class="bs-pt-items">
               <span class="bs-pt-chip"><strong>Main:</strong> ${esc(B.getFood(state.main.foodId).name)}${(state.main.mixIns || []).length ? ` + ${(state.main.mixIns || []).map(id => esc(B.getFood(id).name)).join(' + ')}` : ''}</span>
+              ${state.main.chainedFrom === 'bowl' ? `<span class="bs-pt-chain">🥣 Mixer → ${state.main.stationId === 'pan' ? 'Pan' : state.main.stationId === 'oven' ? 'Oven' : esc(B.getStation(state.main.stationId).label)}</span>` : ''}
               ${(state.main.mixIns || []).map(id => `<button type="button" class="bs-pt-x" data-rm-mixin="${id}" title="Remove ${esc(B.getFood(id).name)}">${esc(B.getFood(id).name)} ✕</button>`).join('')}
-              ${state.main.helperId !== 'none' ? `<button type="button" class="bs-pt-x bs-pt-h" data-rm-helper="main">${B.getHelper(state.main.helperId).emoji} ${esc(B.getHelper(state.main.helperId).label)} ✕</button>` : ''}
+              ${state.main.helperId !== 'none' ? `<button type="button" class="bs-pt-x bs-pt-h" data-rm-helper="main" title="Tap to remove">${esc(B.helperFlavorBadge(state.main.helperId, state.main.stationId))} ✕</button>` : ''}
               <span class="bs-pt-chip"><strong>Side:</strong> ${esc(B.DISH_LABELS[state.side.foodId] || B.getFood(state.side.foodId).name)}</span>
               <button type="button" class="bs-pt-chip ${state.hasDrink ? '' : 'is-off'}" id="bsToggleDrink">${state.hasDrink ? `🥤 ${esc(B.DISH_LABELS[state.drink.foodId] || B.getFood(state.drink.foodId).name)} ✓` : '+ Add Drink'}</button>
             </div>
@@ -1223,10 +1374,33 @@
       host.querySelector('#bsToggleDrink')?.addEventListener('click', () => { state.hasDrink = !state.hasDrink; sfx && sfx.play('tick'); saveState(); paint(); });
       host.querySelectorAll('[data-rm-mixin]').forEach(b => b.addEventListener('click', () => {
         state.main.mixIns = (state.main.mixIns || []).filter(x => x !== b.dataset.rmMixin);
+        if (!state.main.mixIns.length) delete state.main.chainedFrom;
+        sfx && sfx.play('tick');
         saveState(); paint();
       }));
       host.querySelectorAll('[data-rm-helper]').forEach(b => b.addEventListener('click', () => {
         state[b.dataset.rmHelper].helperId = 'none';
+        sfx && sfx.play('tick');
+        saveState(); paint();
+      }));
+      host.querySelectorAll('[data-rail-rm]').forEach(b => b.addEventListener('click', () => {
+        const rk = b.dataset.railRm;
+        const rid = b.dataset.railId;
+        if (rk === 'mixin') {
+          state.main.mixIns = (state.main.mixIns || []).filter(x => x !== rid);
+          if (!state.main.mixIns.length) delete state.main.chainedFrom;
+          toast(`Removed ${B.getFood(rid).name} from Mix-Ins!`, 'info');
+        } else if (rk === 'drink') {
+          state.hasDrink = false;
+          toast(`Removed ${B.DISH_LABELS[rid] || B.getFood(rid).name} from Drink!`, 'info');
+        } else if (rk === 'side') {
+          const fallback = rid === 'apple' ? 'potato' : 'apple';
+          state.side.foodId = fallback;
+          toast(`Swapped Side off ${B.DISH_LABELS[rid] || B.getFood(rid).name} → ${B.DISH_LABELS[fallback] || B.getFood(fallback).name}.`, 'info');
+        } else {
+          removeFoodFromTray(rid);
+        }
+        sfx && sfx.play('tick');
         saveState(); paint();
       }));
 
@@ -1270,8 +1444,16 @@
             stationId,
             currentSlot: stationSlot,
             slotLabel,
+            openStationIds: openStIds,
             onSlotChange: (nextSlot) => { stationSlot = nextSlot; paint(); },
             onBack: () => { scene = 'hub'; paint(); },
+            onChainStation: (nextSt, nextCfg) => {
+              state[stationSlot] = Object.assign({}, state[stationSlot], nextCfg);
+              stationId = nextSt;
+              scene = 'station';
+              saveState();
+              paint();
+            },
             onFinish: (updated) => {
               state[stationSlot] = Object.assign({}, state[stationSlot], updated);
               saveState();
